@@ -540,6 +540,16 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     a "hysteresis" mode exists in strategy.regime_series. One live case, not proof, and the parameters are frozen
     (2026-11-16): evidence only, for rule 4 when the freeze allows. No new look at the history to tune it.
 
+87. [research][new source][owner 2026-11-29: "what is this?" about a TikTok on Kronos] Kronos, an open-source
+    foundation model for OHLCV candles (github.com/shiyu-coder/Kronos, MIT licence; arXiv 2508.02739, accepted at
+    AAAI 2026; pretrained on data from over 45 exchanges; open sizes mini 4.1M, small 24.7M and base 102.3M
+    parameters, so small runs on a CPU). Candidate as a LOG-ONLY forecast source, forward only: its pretraining data
+    covers the history our time machine replays, so any backtest on it is look-ahead by construction (hard rule 7's
+    reasoning). If taken: daily next-day and 5-day direction forecasts for the stock universe and BTC, journaled
+    before the open, graded like the quant source (hit rate, IC, against the existing signals), at least 40 distinct
+    dates before any reading; no trade, weight or rule changes (the freeze of 2026-11-16 holds). Behind item 3 (the
+    insider book) in priority. Claims in the paper are forecasting metrics, not trading profit after costs.
+
 ## Done
 - 2026-11-28: backlog 72 step 2 shipped, log mode only (weekly review; merged 974b77c3): the forward record of the Coinbase close
   cross-check is kept by the code (close_audits.jsonl, `xcheck-tally --book crypto`); item 72 stays open for the enforce decision.
