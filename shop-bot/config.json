@@ -18,6 +18,12 @@
     "sold_base_min": 100,
     "sold_abs": 1000
   },
+  "delivery_days": {
+    "median": 10,
+    "low": 5,
+    "high": 17,
+    "shock": 60
+  },
   "grade_after_days": 28,
   "grade_retry_days": 5,
   "gate": {
