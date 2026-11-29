@@ -33,6 +33,14 @@ class MoneyTest(unittest.TestCase):
         cfg = {**cfg, "fees": {**cfg["fees"], "gateway_rate": 0.60}}
         self.assertIsNone(planned_price_ils(8.0, 3.3, cfg))
 
+    def test_cap_refuses_a_price_above_2_5x_even_when_30_percent_is_reachable(self):
+        cfg = load_config()
+        cfg = {**cfg, "fees": {**cfg["fees"], "gateway_rate": 0.25}}
+        # landed 8 USD at 3.3 = 26.4 ILS; 30% is first reached at 69 ILS, above the cap of 66 ILS
+        self.assertGreaterEqual(margin(69.0, 8.0, 3.3, cfg), cfg["margin_min"])
+        self.assertGreater(69.0, max_price_ils(8.0, 3.3, cfg))
+        self.assertIsNone(planned_price_ils(8.0, 3.3, cfg))
+
 
 if __name__ == "__main__":
     unittest.main()
