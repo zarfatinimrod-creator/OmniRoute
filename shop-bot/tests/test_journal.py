@@ -29,6 +29,19 @@ class JournalTest(unittest.TestCase):
         self.assertTrue(path.read_bytes().endswith(b"\n"))
         self.assertFalse(read_torn(path))
 
+    def test_unicode_line_separators_inside_a_row_do_not_split_it(self):
+        # scraped titles carry these; only "\n" ends a journal line
+        titles = ["Phone\u2028stand", "Phone\u2029stand", "Phone\x85stand"]
+        path = self.dir / "picks.jsonl"
+        for i, title in enumerate(titles):
+            append(path, {"product_id": str(i), "title": title})
+        self.assertEqual([r["title"] for r in read(path)], titles)
+        self.assertFalse(read_torn(path))
+        pool = self.dir / "pool" / "2026-11-29.jsonl"
+        write_once(pool, [{"title": title} for title in titles])
+        self.assertEqual([r["title"] for r in read(pool)], titles)
+        self.assertFalse(read_torn(pool))
+
     def test_missing_journal_reads_as_empty(self):
         path = self.dir / "picks.jsonl"
         self.assertEqual(read(path), [])

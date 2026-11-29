@@ -36,7 +36,9 @@ def _parse(path: Path) -> tuple[list[dict], bool]:
     rows, torn = [], False
     if not path.exists():
         return rows, torn
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+    # Split on "\n" only: splitlines() also breaks at U+2028, U+2029 and U+0085, which the
+    # writer leaves raw inside a title, and would cut a whole row in two.
+    for line in path.read_text(encoding="utf-8", errors="replace").split("\n"):
         if not line.strip():
             continue
         try:
