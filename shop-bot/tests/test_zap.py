@@ -178,22 +178,13 @@ class QueriesForTest(unittest.TestCase):
     def test_queries_for_gives_item_and_type(self):
         title = "Adjustable Aluminum Desk Phone Stand Holder, Foldable for iPhone Samsung"
         words = title.replace(",", "").split()
-        self.assertIn("phone stand", CFG["queries"])
         self.assertEqual(
-            queries_for(product(title)),
+            queries_for(product(title), "phone stand"),
             {"same_item": " ".join(words[: CFG["zap"]["same_item_words"]]), "same_type": "phone stand"},
         )
 
-    def test_the_type_is_the_longest_configured_query_in_the_title(self):
-        with mock.patch.object(zap, "load_config", return_value={**CFG, "queries": ["phone stand", "bike phone stand"]}):
-            self.assertEqual(queries_for(product("Silicone Bike Phone Holder Stand"))["same_type"], "bike phone stand")
-            self.assertEqual(queries_for(product("Silicone PHONE Holder Stand"))["same_type"], "phone stand")
-
-    def test_a_title_without_a_configured_query_gives_its_first_words(self):
-        title = "Walnut Wood Base Tablet Dock 720° Rotating"
-        self.assertEqual(
-            queries_for(product(title))["same_type"], " ".join(title.split()[: CFG["zap"]["same_type_words"]])
-        )
+    def test_the_type_is_the_pool_query_not_a_guess_from_the_title(self):
+        self.assertEqual(queries_for(product("Walnut Wood Base Tablet Dock"), "laptop stand")["same_type"], "laptop stand")
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@
   "margin_min": 0.30,
   "price_multiple_max": 2.5,
   "landed_max_usd": 75,
+  "ship_usd_assumed": 5.00,
   "picks_min": 15,
   "picks_max": 20,
   "full_plans": 5,
@@ -27,13 +28,14 @@
   },
   "pilot_weeks": 2,
   "max_pages_per_week": 40,
+  "pool_pages_max": 20,
   "min_seconds_between_requests": 20,
   "fetch_timeout_seconds": 30,
   "zap": {
     "page_size": 10,
-    "same_item_words": 5,
-    "same_type_words": 2
+    "same_item_words": 5
   },
+  "zap_min_seconds_between_calls": 2,
   "exclusions": {
     "food and supplements": {
       "he": ["מזון", "אוכל", "תוסף תזונה", "תוספי תזונה", "ויטמין", "חלבון", "עלי תה", "פולי קפה", "ממתק", "חטיף"],

@@ -128,20 +128,9 @@ def zap_count(query: str, post=post_json) -> ZapCount:
     return ZapCount(offers=total, stores=sum(stores), matched=names[0] if names else None)
 
 
-def queries_for(product: Product) -> dict:
-    """The two Zap queries of a product, both from its title:
-    - same_item: the first words of the title (config `zap.same_item_words`);
-    - same_type: the configured search query (config `queries`) whose words are all in the title,
-      the longest one; when none is, the first words of the title (config `zap.same_type_words`)."""
-    # ponytail: the type comes from the search queries of the config, not from a product taxonomy;
-    # a title that names its type in other words gets its first words. A category lookup
-    # (zap_list_categories) if the pilot shows the readings need it.
-    cfg = load_config()
+def queries_for(product: Product, query: str) -> dict:
+    """The two Zap queries of a product:
+    - same_item: the first words of its title (config `zap.same_item_words`);
+    - same_type: the pool query that found it."""
     words = _WORD.findall(product.title)
-    lowered = {word.lower() for word in words}
-    types = [q for q in cfg["queries"] if q.split() and all(word.lower() in lowered for word in q.split())]
-    longest = max(types, key=lambda q: len(q.split()), default=None)
-    return {
-        "same_item": " ".join(words[: cfg["zap"]["same_item_words"]]),
-        "same_type": longest or " ".join(words[: cfg["zap"]["same_type_words"]]),
-    }
+    return {"same_item": " ".join(words[: load_config()["zap"]["same_item_words"]]), "same_type": query}
