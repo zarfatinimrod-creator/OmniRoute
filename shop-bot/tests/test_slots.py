@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from shopbot import __main__ as cli
+from shopbot import picks
 from shopbot.config import ROOT, load_config
 
 SLOTS = ROOT / "slots"
@@ -81,11 +82,28 @@ class SlotsTest(unittest.TestCase):
 
     def test_weekly_slot_stops_on_a_pool_too_small_for_the_controls(self):
         weekly = " ".join(text(SLOTS / "weekly.md").split())
+        line = "`החנות על הנייר, שבוע <week>: המאגר קטן מכדי להגריל ביקורת, דבר לא נרשם. כסף נייר`"
+        # The stop depends on the pool's row count alone, and is decided before any id is chosen or recorded.
+        stop = "Fewer rows than 2 x config `picks_min` (fewer than 30): the pool is too small to draw the controls; do not pick, run no pick command, nothing is recorded this week; skip step 4, and step 7's line is " + line
+        self.assertIn(stop, weekly)
+        self.assertEqual(2 * load_config()["picks_min"], 30)
+        self.assertLess(weekly.index(stop), weekly.index("`python3 -m shopbot pick "))
+        self.assertEqual(weekly.count(line), 1, "no exit code of pick sends the small-pool line")
+        # A pool of 30 rows or more is never stopped by the refusal: the list is cut to half the pool.
+        self.assertIn("Record at most half of the pool's rows, rounded down", weekly)
         # The words are the refusal's own (picks.record), so the prompt and the command cannot drift apart.
-        self.assertIn('"the pool leaves"', weekly)
         self.assertIn("refused: the pool leaves", text(ROOT / "shopbot" / "picks.py"))
-        self.assertIn("record no other id list", weekly)
-        self.assertIn("`החנות על הנייר, שבוע <week>: המאגר קטן מכדי להגריל ביקורת, דבר לא נרשם. כסף נייר`", weekly)
+        self.assertIn('Exit 2 with "the pool leaves": the id list is longer than half the pool\'s rows', weekly)
+        self.assertIn("record once more with the first ids of the same ranked list, as many as half the pool's rows", weekly)
+
+    def test_half_the_pool_always_leaves_enough_controls(self):
+        # The slot's rule: 35 rows and 20 ids leave 15 controls (refused), 17 ids leave 18 (recorded).
+        pool = [{"product_id": str(n), "sold_band": ("<10", "10-25", "75+")[n % 3], "price_band": ("<10", "10-25")[n % 2]} for n in range(35)]
+        ids = [row["product_id"] for row in pool]
+        self.assertEqual(len(picks.draw_controls(pool, set(ids[:20]), 20, "2026-11-29")), 15)
+        for rows in range(30, 36):
+            for n in range(15, rows // 2 + 1):
+                self.assertEqual(len(picks.draw_controls(pool[:rows], set(ids[:n]), n, "2026-11-29")), n, (rows, n))
 
     def test_daily_slot_reads_the_exit_codes_of_grade_as_they_are(self):
         daily = " ".join(text(SLOTS / "daily.md").split())
