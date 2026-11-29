@@ -1,7 +1,7 @@
 # Shop bot - an Israel-market dropshipping bot, proven before money is spent
 
-Design, 2026-11-29. Owner: Nimrod (Hebrew speaker, not a programmer, approves anything that costs money or goes
-out in his name). Status: design for his approval. Nothing is built until he approves it.
+Design, 2026-11-29, APPROVED by the owner on 2026-11-29 (answer א). Owner: Nimrod (Hebrew speaker, not a programmer, approves anything that costs money or goes
+out in his name). The first build is Stage 1 only (section 7a).
 
 The fact base behind every number here is the verified recon of 2026-11-29 (three web researchers and one editor
 who re-checked each figure). Its sources are listed in section 12. A fact marked [unverified] below must be read by
