@@ -142,8 +142,9 @@ def write(week: date, text: str) -> Path:
 def plan_sheet(week: date, product_id: str, cfg: dict) -> str:
     """The numbers of one product's plan, as the week's pool recorded them on day 0: the card
     price and its kind, the shipping (assumed when the card shows none), the landed cost, the
-    rate, the planned price, the margin, the check against config `landed_max_usd` and the
-    delivery time. No page is read.
+    rate, the planned price, the margin, the check against config `landed_max_usd`, the delivery
+    time, the supplier link (text for the owner to open himself) and the card's rating. No page
+    is read.
     Raises ValueError ("refused: ...") when the week has no pool or the product is not in it,
     TornJournal when the pool is torn."""
     path = pool.pool_path(week)
@@ -160,6 +161,7 @@ def plan_sheet(week: date, product_id: str, cfg: dict) -> str:
         shipping = f"משלוח: {row['ship_usd']:.2f} דולר, לפי הכרטיס"
     limit, days = cfg["landed_max_usd"], cfg["delivery_days"]
     under = "עובר" if row["landed_usd"] < limit else "לא עובר"
+    rating = row.get("rating")
     return "\n".join([
         f"גיליון תכנון, שבוע {week.isoformat()} (כסף נייר): {row['title']} ({product_id})",
         f"מחיר בכרטיס: {row['price_usd']:.2f} דולר ({PRICE_KINDS[row['price_kind']]})",
@@ -169,4 +171,6 @@ def plan_sheet(week: date, product_id: str, cfg: dict) -> str:
         f"רווח אחרי עמלות: {row['margin']:.1%}",
         f"בדיקת {limit} דולר: {under} ({row['landed_usd']:.2f})",
         f"אספקה לישראל: חציון {days['median']} ימים, טווח {days['low']}-{days['high']}, בזעזוע מלחמה עד {days['shock']}",
+        f"קישור לספק, לא נפתח: https://{aliexpress.HOST}/item/{product_id}.html",
+        f"rating: {'none' if rating is None else rating}",
     ]) + "\n"

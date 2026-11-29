@@ -120,10 +120,17 @@ class PoolTest(unittest.TestCase):
                     "page": 2,
                     "sold_band": "1000-10000",
                     "price_band": "10-25",
+                    "rating": 4.5,
+                    "url_path": "/item/77.html",
                 }
             ],
         )
         self.assertEqual(journal.read(self.dir / "2026-11-30.jsonl"), rows)
+
+    def test_a_product_without_a_rating_is_kept_with_none(self):
+        unrated = Product("5", "Aluminum Phone Stand", 8.0, "sale", 0.0, 5000, None, "/item/5.html")
+        (row,) = self.build([unrated])
+        self.assertEqual((row["rating"], row["url_path"]), (None, "/item/5.html"))
 
     def test_bands_follow_the_config_edges(self):
         rows = self.build(

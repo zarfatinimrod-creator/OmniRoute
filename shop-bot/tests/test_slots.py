@@ -73,11 +73,31 @@ class SlotsTest(unittest.TestCase):
     def test_weekly_owner_lines_are_hebrew_and_end_with_paper_money(self):
         weekly = text(SLOTS / "weekly.md")
         lines = re.findall(r"`(החנות על הנייר[^`]*)`", weekly)
-        self.assertEqual(len(lines), 3, "the pool-unreadable line, the torn-journal line and the weekly line")
+        self.assertEqual(len(lines), 4, "the pool-unreadable, small-pool and torn-journal lines and the weekly line")
         for line in lines:
             self.assertTrue(line.endswith("כסף נייר"), line)
             self.assertIsNone(re.search(r"[A-Za-z!]", re.sub(r"<\w+>|AliExpress", "", line)), line)
         self.assertNotIn("stderr line.", weekly)  # an owner line is never the command's error text
+
+    def test_weekly_slot_stops_on_a_pool_too_small_for_the_controls(self):
+        weekly = " ".join(text(SLOTS / "weekly.md").split())
+        # The words are the refusal's own (picks.record), so the prompt and the command cannot drift apart.
+        self.assertIn('"the pool leaves"', weekly)
+        self.assertIn("refused: the pool leaves", text(ROOT / "shopbot" / "picks.py"))
+        self.assertIn("record no other id list", weekly)
+        self.assertIn("`החנות על הנייר, שבוע <week>: המאגר קטן מכדי להגריל ביקורת, דבר לא נרשם. כסף נייר`", weekly)
+
+    def test_daily_slot_reads_the_exit_codes_of_grade_as_they_are(self):
+        daily = " ".join(text(SLOTS / "daily.md").split())
+        step = daily[daily.index("2. Grade."):daily.index("3. Gate.")]
+        self.assertIn("Exit 0", step)
+        self.assertIn("`grade_retry_days`", step)
+        self.assertIn('"unreadable"', step)
+        self.assertIn("Exit 3: a journal is torn", step)
+        self.assertIn("steps 4-5", step)
+        self.assertNotIn("Exit 3 (data unreadable", step)
+        self.assertIn("never record a miss by hand", step)
+        self.assertIn("never run it a second time today", step)
 
 
 if __name__ == "__main__":

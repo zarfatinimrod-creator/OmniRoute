@@ -1,6 +1,7 @@
 """The gate: the sample size, Fisher's exact test, a registration written once, a gate read once."""
 import tempfile
 import unittest
+from datetime import date, timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -12,6 +13,7 @@ from shopbot.journal import TornJournal
 CFG = load_config()
 MODEL = CFG["picker"]["model"]
 FALLBACK = "another-model"
+CAP = CFG["gate"]["cap_weeks"]
 NUMBERS = ("counted_picks", "counted_controls", "hits_picks", "hits_controls", "rate_picks", "rate_controls", "p", "ready", "passed")
 
 
@@ -67,7 +69,7 @@ class StateTest(unittest.TestCase):
         for i in range(n):
             self.next_id += 1
             key = {"week": week, "arm": arm, "product_id": str(self.next_id)}
-            journal.append(self.paths["picks"], {**key, "model": model})
+            journal.append(self.paths["picks"], {**key, "model": model, "counted": changes.get("counted", True)})
             journal.append(self.paths["grades"], {
                 **key, "counted": True, "sold_day28": 1200, "zap_day28": None,
                 "a": i < hits, "b_same_item": i < hits, "b_same_type": i < hits, "status": "graded", **changes,
@@ -76,6 +78,19 @@ class StateTest(unittest.TestCase):
     def both(self, n: int, hits_picks: int, hits_controls: int, **more):
         self.graded("pick", n, hits_picks, **more)
         self.graded("control", n, hits_controls, **more)
+
+    def waiting(self, arm: str, n: int, week: str = "2026-12-06") -> list[dict]:
+        """n counted products of the arm in that week with no grade yet; returns their keys."""
+        keys = []
+        for _ in range(n):
+            self.next_id += 1
+            keys.append({"week": week, "arm": arm, "product_id": str(self.next_id)})
+            journal.append(self.paths["picks"], {**keys[-1], "model": MODEL, "counted": True})
+        return keys
+
+    def weeks(self, n: int) -> list[str]:
+        """The first n week dates, a week apart."""
+        return [(date(2026, 12, 6) + timedelta(weeks=i)).isoformat() for i in range(n)]
 
     def clear(self):
         for path in self.paths.values():
@@ -190,6 +205,83 @@ class GateTest(StateTest):
         self.assertEqual(sorted(without), sorted(NUMBERS))
         self.assertEqual([without[key] for key in NUMBERS], [50, 50, 6, 1, 6 / 50, 1 / 50, fisher_one_sided(6, 50, 1, 50), False, False])
         self.assertEqual(journal.read(self.paths["gate"]), [status])
+
+    def test_a_week_with_an_ungraded_counted_row_is_left_out(self):
+        register("same_type", 10, "the controller")
+        first, second = self.weeks(2)
+        self.both(6, 2, 1, week=first)
+        self.both(6, 6, 0, week=second)
+        (late,) = self.waiting("control", 1, week=second)  # still inside its retry window
+        status = gate_status(CFG)
+        # With the second week both groups would hold 10; it is not read until its last row has a grade.
+        self.assertEqual([status[key] for key in NUMBERS[:6]], [6, 6, 2, 1, 2 / 6, 1 / 6])
+        self.assertEqual([status["without_fallback"][key] for key in NUMBERS[:4]], [6, 6, 2, 1])
+        self.assertFalse(status["ready"])
+        self.assertFalse(self.paths["gate"].exists())
+        # A grade of any status completes the week; an unreadable row stays out of both groups.
+        journal.append(self.paths["grades"], {**late, "counted": True, "sold_day28": None, "zap_day28": None,
+                                              "a": None, "b_same_item": None, "b_same_type": None, "status": "unreadable"})
+        status = gate_status(CFG)
+        self.assertEqual([status[key] for key in NUMBERS[:4]], [12, 12, 8, 1])
+        self.assertTrue(status["ready"])
+        self.assertEqual(journal.read(self.paths["gate"]), [status])
+
+    def test_an_uncounted_week_without_grades_holds_nothing_back(self):
+        register("same_type", 5, "the controller")
+        self.both(5, 3, 0)
+        journal.append(self.paths["picks"], {"week": "2026-11-29", "arm": "pick", "product_id": "p", "model": MODEL, "counted": False})
+        self.assertTrue(gate_status(CFG)["ready"])
+
+    def test_the_size_is_reached_before_the_cap(self):
+        register("same_type", 12, "the controller")
+        for week in self.weeks(3):
+            self.both(4, 2, 0, week=week)
+            self.assertEqual(gate_status(CFG)["ready"], week == self.weeks(3)[-1])
+        status = gate_status(CFG)
+        self.assertEqual([status[key] for key in NUMBERS[:4]], [12, 12, 6, 0])
+        self.assertTrue(status["passed"])
+
+    def test_the_cap_of_complete_weeks_makes_the_gate_ready_under_the_size(self):
+        register("same_type", 62, "the controller")
+        for week in self.weeks(CAP - 1):
+            self.both(2, 1, 0, week=week)
+        self.waiting("pick", 1, week=self.weeks(CAP)[-1])  # the last week is picked and not graded
+        status = gate_status(CFG)
+        self.assertEqual((status["counted_picks"], status["ready"]), (2 * (CAP - 1), False))
+        self.assertFalse(self.paths["gate"].exists())
+        self.clear()
+        register("same_type", 62, "the controller")
+        for week in self.weeks(CAP):
+            self.both(2, 1, 0, week=week)
+        status = gate_status(CFG)
+        n = 2 * CAP
+        self.assertLess(n, 62)
+        self.assertEqual([status[key] for key in NUMBERS], [n, n, CAP, 0, 0.5, 0.0, fisher_one_sided(CAP, n, 0, n), True, True])
+        self.assertEqual([status["without_fallback"][key] for key in NUMBERS], [status[key] for key in NUMBERS])
+        self.assertEqual(journal.read(self.paths["gate"]), [status])
+
+    def test_a_week_after_the_cap_never_enters_the_read(self):
+        register("same_type", 62, "the controller")
+        *capped, extra = self.weeks(CAP + 1)
+        self.both(5, 5, 5, week=extra)  # written first: the weeks are taken by date, not by journal order
+        for week in capped:
+            self.both(2, 1, 0, week=week)
+        status = gate_status(CFG)
+        n = 2 * CAP
+        self.assertEqual([status[key] for key in NUMBERS[:4]], [n, n, CAP, 0])
+        self.assertEqual([status["without_fallback"][key] for key in NUMBERS[:4]], [n, n, CAP, 0])
+        self.assertTrue(status["ready"])
+
+    def test_the_cap_read_without_the_fallback_weeks_is_short_of_the_cap(self):
+        register("same_type", 62, "the controller")
+        fallback, *rest = self.weeks(CAP)
+        self.both(2, 2, 0, week=fallback, model=FALLBACK)
+        for week in rest:
+            self.both(2, 1, 0, week=week)
+        status = gate_status(CFG)
+        self.assertEqual((status["counted_picks"], status["hits_picks"], status["ready"]), (2 * CAP, CAP + 1, True))
+        without = status["without_fallback"]
+        self.assertEqual((without["counted_picks"], without["hits_picks"], without["ready"], without["passed"]), (2 * CAP - 2, CAP - 1, False, False))
 
     def test_a_torn_journal_stops_the_gate(self):
         register("same_type", 62, "the controller")

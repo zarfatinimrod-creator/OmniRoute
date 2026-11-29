@@ -1,5 +1,6 @@
-"""The Stage 1 gate: the numbers registered once after the pilot, and the one read of the result
-at the first moment both groups reach the registered size."""
+"""The Stage 1 gate: the numbers registered once after the pilot, and the one read of the result,
+over complete counted weeks, at the first moment both groups reach the registered size or the
+complete counted weeks reach the cap."""
 import math
 from datetime import datetime, timezone
 from statistics import NormalDist
@@ -58,8 +59,8 @@ def register(zap_reading: str, n_per_group: int, by: str) -> None:
         raise ValueError("refused: already registered; the registration is written once") from None
 
 
-def _numbers(grades: list[dict], registration: dict, cfg: dict) -> dict:
-    """The gate's numbers over these grades."""
+def _numbers(grades: list[dict], n_weeks: int, registration: dict, cfg: dict) -> dict:
+    """The gate's numbers over these grades, the readable grades of n_weeks complete counted weeks."""
     arms = {arm: [row for row in grades if row["arm"] == arm] for arm in ("pick", "control")}
     b = f"b_{registration.get('zap_reading')}"
     # A hit is (a) and (b) under the registered reading; a missing product is counted and is no hit.
@@ -68,7 +69,8 @@ def _numbers(grades: list[dict], registration: dict, cfg: dict) -> dict:
     rate_picks = hits["pick"] / n_picks if n_picks else 0.0
     rate_controls = hits["control"] / n_controls if n_controls else 0.0
     p = fisher_one_sided(hits["pick"], n_picks, hits["control"], n_controls)
-    ready = bool(registration) and min(n_picks, n_controls) >= registration["n_per_group"]
+    full = bool(registration) and min(n_picks, n_controls) >= registration["n_per_group"]
+    ready = full or n_weeks >= cfg["gate"]["cap_weeks"]
     return {
         "counted_picks": n_picks,
         "counted_controls": n_controls,
@@ -83,14 +85,21 @@ def _numbers(grades: list[dict], registration: dict, cfg: dict) -> dict:
 
 
 def gate_status(cfg: dict) -> dict:
-    """The gate as it stands: the counted picks and controls with a grade, their hits and hit
-    rates, Fisher's p, `ready` (both groups hold the registered size) and `passed` (ready, the
+    """The gate as it stands, read over complete counted weeks only: the counted picks and
+    controls with a grade, their hits and hit rates, Fisher's p, `ready` and `passed` (ready, the
     picks' rate at least config `gate.ratio` times the controls', and p under `gate.alpha`).
-    `without_fallback` holds the same numbers without the weeks picked on a model other than the
-    registered one.
+
+    A counted week is complete when every counted pick and control of it in picks.jsonl has a row
+    in grades.jsonl, of any status; a week with a row still waiting for its grade is not read.
+    The read covers the first config `gate.cap_weeks` complete counted weeks, by week date, and
+    no later week. `ready`: both groups hold the registered size over those weeks, or those weeks
+    number `gate.cap_weeks`.
 
     Counted: a grade whose pick was counted, of status "graded" or "missing"; an "unreadable"
-    grade is in neither group. Before the registration nothing is counted.
+    grade completes its week and is in neither group. Before the registration nothing is counted.
+
+    `without_fallback` holds the same numbers over the same weeks without those picked on a model
+    other than the registered one; it is ready by the same rule, on the weeks it is left with.
 
     The first read that is ready is written to state/gate.json, once; every later call returns
     that result as it was written, whatever was graded since.
@@ -104,11 +113,16 @@ def gate_status(cfg: dict) -> dict:
         return frozen[0]
     registration = (read(picks.REGISTRATION_PATH) or [{}])[0]
     key = lambda row: (row["week"], row["arm"], row["product_id"])
-    model_of = {key(row): row["model"] for row in read(picks.PICKS_PATH)}
-    grades = [row for row in read(grade.GRADES_PATH) if registration and row["counted"] and row["status"] != "unreadable"]
-    status = _numbers(grades, registration, cfg)
-    on_model = [row for row in grades if model_of[key(row)] == registration["model"]]
-    status["without_fallback"] = _numbers(on_model, registration, cfg)
+    counted = [row for row in read(picks.PICKS_PATH) if registration and row["counted"]]
+    grades = [row for row in read(grade.GRADES_PATH) if registration and row["counted"]]
+    has_grade = {key(row) for row in grades}
+    waiting = {row["week"] for row in counted if key(row) not in has_grade}
+    weeks = sorted({row["week"] for row in counted} - waiting)[: cfg["gate"]["cap_weeks"]]  # ISO dates sort by date
+    on_model = {key(row) for row in counted if row["model"] == registration["model"]}
+    readable = [row for row in grades if row["week"] in weeks and row["status"] != "unreadable"]
+    status = _numbers(readable, len(weeks), registration, cfg)
+    weeks_on_model = {week for week, _, _ in on_model}.intersection(weeks)
+    status["without_fallback"] = _numbers([row for row in readable if key(row) in on_model], len(weeks_on_model), registration, cfg)
     if status["ready"]:
         write_once(GATE_PATH, [status])
     return status

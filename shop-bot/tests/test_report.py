@@ -9,7 +9,7 @@ from unittest import mock
 from shopbot import gate, grade, journal, picks, pool, report
 from shopbot.config import load_config
 from shopbot.journal import TornJournal
-from shopbot.sources import aliexpress
+from shopbot.sources import aliexpress, fx, zap
 
 CFG = load_config()
 MODEL = CFG["picker"]["model"]
@@ -43,6 +43,8 @@ def pool_row(pid: str, **changes) -> dict:
         "page": 1,
         "sold_band": "<1000",
         "price_band": "10-25",
+        "rating": 4.7,
+        "url_path": f"/item/{pid}.html",
     }
     return {**row, **changes}
 
@@ -224,6 +226,23 @@ class PlanSheetTest(StateCase):
         self.assertIn("משלוח: 0.00 דולר, לפי הכרטיס", other)
         self.assertNotIn("משוער", other)
         self.assertNotIn("!", sheet + other)
+
+    def test_plan_sheet_prints_the_supplier_link_and_the_rating_and_fetches_nothing(self):
+        journal.write_once(pool.pool_path(WEEK), [pool_row("1005001"), pool_row("1005002", rating=None)])
+        fetchers = [(aliexpress, "fetch_url"), (aliexpress, "_urlopen"), (aliexpress, "search"), (fx, "fetch_url"), (fx, "_urlopen"),
+                    (zap, "post_json"), (zap, "_urlopen")]
+        mocks = []
+        for module, name in fetchers:
+            patch = mock.patch.object(module, name, side_effect=AssertionError(f"plan-sheet called {name}"))
+            mocks.append(patch.start())
+            self.addCleanup(patch.stop)
+        sheet = report.plan_sheet(WEEK, "1005001", CFG).splitlines()
+        self.assertIn("קישור לספק, לא נפתח: https://www.aliexpress.com/item/1005001.html", sheet)
+        self.assertIn("rating: 4.7", sheet)
+        other = report.plan_sheet(WEEK, "1005002", CFG).splitlines()
+        self.assertIn("קישור לספק, לא נפתח: https://www.aliexpress.com/item/1005002.html", other)
+        self.assertIn("rating: none", other)
+        self.assertEqual([m.call_count for m in mocks], [0] * len(fetchers))
 
     def test_plan_sheet_refuses_a_week_without_a_pool_and_an_unknown_id(self):
         with self.assertRaisesRegex(ValueError, "refused: .*no pool"):
