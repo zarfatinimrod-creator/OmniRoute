@@ -29,17 +29,24 @@
   - **שורת הבדיקה הראשונה שהקוד כתב בעצמו** (`state/crypto/close_audits.jsonl`, 01:52:10): ההחלטה של 11-27 התקבלה על 59,858.49, והסגירה הסופית של Yahoo היא 59,866.37, כלומר ‎+1.32 bp. alert false, והתוצאה clean.
   - `xcheck-tally --book crypto`: 7 שורות, 2 דגלים, 2 caught, 0 false_alarm, 0 miss, 1 clean, 3 unaudited, 1 awaiting (11-28).
 
+### סיכום בוקר (06:04 UTC)
+- סנכרון: merge-tree יצא 0, הענף מעודכן.
+- `cycle --book crypto` (06:04:24 UTC, rc=0): אין החלטה חדשה ואין מילוי. ההחלטה של 11-28 (exec_ts 02:00 UTC) מסומנת executed, בלי פקודות, כי risk_off. equity 93,819.73 (‎-6.18%), במזומן. מקור: פלט ה-cycle ו-`state/crypto/pending.json`.
+- `summary --book crypto --send`: exit 2, נמסר ב-ntfy עם פריט דחוף אחד: "2 skipped runs in 24 h (last: null_value)". אלה שתי הריצות שנדחו הלילה, ב-00:13 וב-01:08, כשהנר של 11-28 היה ריק. newest 2026-11-29T01:52:11+00:00, והתור אושר. לא נדרש PushNotification.
+- `postmortem`: אין הפסד ממתין (pending ריק).
+- לוח הבקרה: `dashboard` רץ (rc=0). ה-snapshot הועלה כ-/_blob/0c86f91eef3e3d59652382f5d99e1ae7. datasets/snapshot עודכן מגרסה 138 לגרסה 139. ה-blob הישן 7402c445… נמחק. data/users/me ריק.
+
 ## קבצים ששונו
 `state/crypto/*` (כולל `close_audits.jsonl` החדש), `state/backlog.md` (פריט 72), הלוג הזה.
 
 ## החלטות
-אין התערבות של Claude. אין push בלילה.
+אין התערבות של Claude. אין push בלילה, ובבוקר לא נדרש push כי הסיכום נמסר ב-ntfy (exit 2, הפריט הדחוף נרשם כאן).
 
 ## כשלים בדרך
 הבנייה של 11-28 נדחתה ב-00:13 וב-01:08 (null_value). ההחלטה התקבלה ב-01:52, אחרי בדיקה מאושרת.
 
 ## אימות
-`verify` (פעמיים) ו-`cycle` (שלוש ריצות) החזירו 0. ההחלטה של 11-28 התקבלה ב-01:52 UTC.
+`verify` (פעמיים), `cycle` (ארבע ריצות), `summary` (exit 2, נמסר), `postmortem` ו-`dashboard` החזירו כצפוי. ההחלטה של 11-28 התקבלה ב-01:52 UTC. הלילה נסגר.
 
 ## עבודה ידנית חוזרת → לאוטומציה
 הבדיקה ברקע עם אישור כפול עדיין ידנית. הספירה של פריט 72 כבר בקוד (`xcheck-tally --book crypto`).
