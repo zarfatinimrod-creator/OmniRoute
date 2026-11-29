@@ -70,6 +70,15 @@ class SlotsTest(unittest.TestCase):
         for rules in (weekly, text(RULES)):
             self.assertIn("never sees the controls", " ".join(rules.split()))  # whatever the line wrap
 
+    def test_weekly_owner_lines_are_hebrew_and_end_with_paper_money(self):
+        weekly = text(SLOTS / "weekly.md")
+        lines = re.findall(r"`(החנות על הנייר[^`]*)`", weekly)
+        self.assertEqual(len(lines), 3, "the pool-unreadable line, the torn-journal line and the weekly line")
+        for line in lines:
+            self.assertTrue(line.endswith("כסף נייר"), line)
+            self.assertIsNone(re.search(r"[A-Za-z!]", re.sub(r"<\w+>|AliExpress", "", line)), line)
+        self.assertNotIn("stderr line.", weekly)  # an owner line is never the command's error text
+
 
 if __name__ == "__main__":
     unittest.main()
