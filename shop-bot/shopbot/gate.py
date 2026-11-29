@@ -98,8 +98,9 @@ def gate_status(cfg: dict) -> dict:
     Counted: a grade whose pick was counted, of status "graded" or "missing"; an "unreadable"
     grade completes its week and is in neither group. Before the registration nothing is counted.
 
-    `without_fallback` holds the same numbers over the same weeks without those picked on a model
-    other than the registered one; it is ready by the same rule, on the weeks it is left with.
+    `without_fallback` holds the same numbers over the same weeks without the products picked on
+    a model other than the registered one; it is ready by the same rule, on the weeks it is left
+    with.
 
     The first read that is ready is written to state/gate.json, once; every later call returns
     that result as it was written, whatever was graded since.
