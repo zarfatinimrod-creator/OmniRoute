@@ -184,6 +184,13 @@ class RecordTest(unittest.TestCase):
             self.record(week=other)
         self.assertEqual(self.picks_path.read_bytes(), b'{"week": "2026-11-23", "arm": "pi\n')
         self.assertEqual(self.zap.asked, [])
+        # A torn registration would read as the pilot and turn a counted week into an uncounted one.
+        self.picks_path.unlink()
+        self.registration.write_bytes(b'{"zap_reading": "same_ty')
+        with self.assertRaisesRegex(ValueError, "refused.*torn"):
+            self.record(week=other)
+        self.assertFalse(self.picks_path.exists())
+        self.assertEqual(self.zap.asked, [])
         self.assertFalse(issubclass(TornJournal, ValueError))  # the readers' stop (Task 7), not a refused input
 
     def test_pilot_rows_are_not_counted(self):
