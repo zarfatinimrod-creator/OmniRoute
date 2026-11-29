@@ -433,6 +433,10 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     flags, no false alarm, misses split by cause (Coinbase missing / basis / not final), and a written rule for a
     decline that lasts past the fill time (a held position must never lose its exit to a decline: the 2026-11-13 loss).
     Then rule 4 and the owner's word.
+    2026-11-29 01:52: FIRST CODE-WRITTEN AUDIT ROW (state/crypto/close_audits.jsonl): 11-27 decided 59,858.49 vs settled
+    daily 59,866.37 = +1.32 bp, alert false, verdict clean. The 11-28 decision (01:52:10, after a confirmed poll; one
+    flicker at 01:47:14 was null on the confirm probe) logged close_xcheck +0.022 bp vs Coinbase 59,315.85 and final_5m
+    0.0 bp. xcheck-tally: rows 7, flags 2, caught 2, false_alarm 0, miss 0, clean 1, unaudited 3, awaiting 1.
 71. [crypto][follow-ups of 70] Non-blocking notes of the backlog 70 gate (quant-critic and live-path review,
     2026-11-13, commit d2e0c77e): (a) the R6 audit of a rebuilt close is lost when Yahoo's daily row stays null
     for more than 24 hours, because the next decision replaces pending.json first (log when a decision carrying
