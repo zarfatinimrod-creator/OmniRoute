@@ -1,0 +1,214 @@
+"""The gate: the sample size, Fisher's exact test, a registration written once, a gate read once."""
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from shopbot import gate, grade, journal, picks
+from shopbot.config import ROOT, load_config
+from shopbot.gate import fisher_one_sided, gate_status, register, sample_size
+from shopbot.journal import TornJournal
+
+CFG = load_config()
+MODEL = CFG["picker"]["model"]
+FALLBACK = "another-model"
+NUMBERS = ("counted_picks", "counted_controls", "hits_picks", "hits_controls", "rate_picks", "rate_controls", "p", "ready", "passed")
+
+
+class MathTest(unittest.TestCase):
+    def test_fisher_matches_known_value(self):  # 5/62 vs 0/62
+        self.assertEqual(round(fisher_one_sided(5, 62, 0, 62), 4), 0.0287)
+
+    def test_fisher_by_hand(self):
+        # 3/4 vs 1/4, 4 hits of 8: P(3) + P(4) = (C(4,3)C(4,1) + C(4,4)C(4,0)) / C(8,4) = 17/70
+        self.assertAlmostEqual(fisher_one_sided(3, 4, 1, 4), 17 / 70)
+        self.assertEqual(fisher_one_sided(0, 62, 3, 62), 1.0)  # no pick hit is never evidence for the picks
+        self.assertEqual(fisher_one_sided(0, 0, 0, 0), 1.0)
+        self.assertLess(fisher_one_sided(10, 62, 2, 62), fisher_one_sided(6, 62, 2, 62))
+
+    def test_sample_size_grows_as_edge_shrinks(self):
+        self.assertGreater(sample_size(0.10, 2.0, 0.05, 0.8), sample_size(0.10, 3.0, 0.05, 0.8))
+
+    def test_sample_size_by_hand(self):
+        # p0 0.10, p1 0.20: ((1.6449 * sqrt(2 * 0.15 * 0.85) + 0.8416 * sqrt(0.09 + 0.16)) / 0.10) ** 2 = 156.6
+        self.assertEqual(sample_size(0.10, 2.0, 0.05, 0.8), 157)
+        self.assertGreater(sample_size(0.05, 2.0, 0.05, 0.8), 157)  # a rarer hit needs more products
+
+    def test_sample_size_refuses_rates_it_cannot_size(self):
+        for p0, ratio in ((0.0, 2.0), (0.6, 2.0), (0.1, 1.0), (-0.1, 2.0)):
+            with self.assertRaisesRegex(ValueError, "refused"):
+                sample_size(p0, ratio, 0.05, 0.8)
+
+
+class StateTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        self.paths = {
+            "picks": self.dir / "picks.jsonl",
+            "registration": self.dir / "registration.json",
+            "grades": self.dir / "grades.jsonl",
+            "gate": self.dir / "gate.json",
+        }
+        for target, name, key in (
+            (picks, "PICKS_PATH", "picks"),
+            (picks, "REGISTRATION_PATH", "registration"),
+            (grade, "GRADES_PATH", "grades"),
+            (gate, "GATE_PATH", "gate"),
+        ):
+            patch = mock.patch.object(target, name, self.paths[key])
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.next_id = 0
+
+    def graded(self, arm: str, n: int, hits: int = 0, week: str = "2026-12-06", model: str = MODEL, **changes):
+        """n graded products of the arm in that week, the first `hits` of them hits under both readings."""
+        for i in range(n):
+            self.next_id += 1
+            key = {"week": week, "arm": arm, "product_id": str(self.next_id)}
+            journal.append(self.paths["picks"], {**key, "model": model})
+            journal.append(self.paths["grades"], {
+                **key, "counted": True, "sold_day28": 1200, "zap_day28": None,
+                "a": i < hits, "b_same_item": i < hits, "b_same_type": i < hits, "status": "graded", **changes,
+            })
+
+    def both(self, n: int, hits_picks: int, hits_controls: int, **more):
+        self.graded("pick", n, hits_picks, **more)
+        self.graded("control", n, hits_controls, **more)
+
+    def clear(self):
+        for path in self.paths.values():
+            path.unlink(missing_ok=True)
+
+
+class RegisterTest(StateTest):
+    def test_register_writes_the_frozen_numbers(self):
+        register("same_type", 62, "the controller")
+        (row,) = journal.read(self.paths["registration"])
+        self.assertEqual(sorted(row), ["by", "model", "n_per_group", "prompt_sha", "registered_at", "zap_reading"])
+        self.assertEqual((row["zap_reading"], row["n_per_group"], row["by"]), ("same_type", 62, "the controller"))
+        self.assertEqual(row["model"], MODEL)
+        self.assertEqual(row["prompt_sha"], picks.prompt_sha(ROOT / CFG["picker"]["prompt"]))
+        self.assertRegex(row["registered_at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00$")
+
+    def test_register_twice_refused(self):
+        register("same_type", 62, "the controller")
+        written = self.paths["registration"].read_bytes()
+        with self.assertRaisesRegex(ValueError, "refused.*already"):
+            register("same_item", 80, "someone else")
+        self.assertEqual(self.paths["registration"].read_bytes(), written)
+
+    def test_register_refuses_an_unknown_reading_or_size(self):
+        for reading, n in (("stores", 62), ("same_type", 0), ("same_type", -5), ("same_type", 62.5), ("same_type", True)):
+            with self.assertRaisesRegex(ValueError, "refused"):
+                register(reading, n, "the controller")
+        with self.assertRaisesRegex(ValueError, "refused"):
+            register("same_type", 62, "  ")
+        self.assertFalse(self.paths["registration"].exists())
+
+
+class GateTest(StateTest):
+    def test_the_pilot_has_no_gate(self):
+        self.both(70, 9, 1, counted=False)  # no registration: nothing counts
+        status = gate_status(CFG)
+        self.assertEqual((status["counted_picks"], status["counted_controls"], status["ready"], status["passed"]), (0, 0, False, False))
+        self.assertFalse(self.paths["gate"].exists())
+
+    def test_gate_waits_until_both_groups_reach_the_size(self):
+        register("same_type", 62, "the controller")
+        self.graded("pick", 62, 9)
+        self.graded("control", 61, 0)
+        status = gate_status(CFG)
+        self.assertEqual([status[key] for key in NUMBERS], [62, 61, 9, 0, 9 / 62, 0.0, fisher_one_sided(9, 62, 0, 61), False, False])
+        self.assertFalse(self.paths["gate"].exists())  # not ready: nothing is frozen
+        self.graded("control", 1, 0)
+        status = gate_status(CFG)
+        self.assertEqual((status["ready"], status["passed"]), (True, True))
+        self.assertEqual(journal.read(self.paths["gate"]), [status])
+
+    def test_gate_read_once_and_frozen(self):
+        register("same_type", 62, "the controller")
+        self.both(62, 3, 2)
+        first = gate_status(CFG)
+        self.assertEqual((first["ready"], first["passed"], first["hits_picks"]), (True, False, 3))
+        written = self.paths["gate"].read_bytes()
+        self.graded("pick", 20, 20, week="2026-12-13")  # a later, lucky week
+        self.assertEqual(gate_status(CFG), first)
+        self.assertEqual(self.paths["gate"].read_bytes(), written)
+
+    def test_gate_needs_double_rate_and_p_below_alpha(self):
+        alpha = CFG["gate"]["alpha"]
+        cases = (
+            (5, 0, True),  # p 0.0287
+            (20, 10, True),  # exactly double, p 0.03
+            (40, 25, False),  # significant, but 1.6 times the controls
+            (2, 1, False),  # double, but p 0.5
+            (0, 0, False),
+        )
+        for hits_picks, hits_controls, passes in cases:
+            with self.subTest(picks=hits_picks, controls=hits_controls):
+                self.clear()
+                register("same_type", 62, "the controller")
+                self.both(62, hits_picks, hits_controls)
+                status = gate_status(CFG)
+                self.assertTrue(status["ready"])
+                self.assertEqual(status["passed"], passes)
+                self.assertEqual(status["p"], fisher_one_sided(hits_picks, 62, hits_controls, 62))
+                double = status["rate_picks"] >= CFG["gate"]["ratio"] * status["rate_controls"]
+                self.assertEqual(passes, double and status["p"] < alpha)
+
+    def test_a_hit_needs_a_and_b_under_the_registered_reading(self):
+        for reading, hits in (("same_type", 2), ("same_item", 3)):
+            with self.subTest(reading=reading):
+                self.clear()
+                register(reading, 5, "the controller")
+                self.graded("pick", 2, 2)
+                self.graded("pick", 1, 1, b_same_type=False)  # more offers for the item only
+                self.graded("pick", 1, 1, a=False)  # more offers, the "sold" floor did not move
+                self.graded("pick", 1, 0)
+                self.graded("control", 5, 0)
+                self.assertEqual(gate_status(CFG)["hits_picks"], hits)
+
+    def test_missing_counts_as_a_miss_and_unreadable_and_uncounted_rows_are_left_out(self):
+        register("same_type", 10, "the controller")
+        self.both(4, 2, 1)
+        self.both(3, 0, 0, status="missing", a=False, b_same_item=None, b_same_type=None, sold_day28=None)
+        self.both(2, 0, 0, status="unreadable", a=None, b_same_item=None, b_same_type=None, sold_day28=None)
+        self.both(5, 5, 5, counted=False)  # a pilot week, or a week picked with another prompt
+        status = gate_status(CFG)
+        self.assertEqual([status[key] for key in NUMBERS[:6]], [7, 7, 2, 1, 2 / 7, 1 / 7])
+        self.assertFalse(status["ready"])
+
+    def test_gate_is_also_read_without_the_fallback_model_weeks(self):
+        register("same_type", 62, "the controller")
+        self.both(50, 6, 1)
+        self.both(20, 9, 0, week="2026-12-13", model=FALLBACK)
+        status = gate_status(CFG)
+        self.assertEqual([status[key] for key in NUMBERS], [70, 70, 15, 1, 15 / 70, 1 / 70, fisher_one_sided(15, 70, 1, 70), True, True])
+        without = status["without_fallback"]
+        self.assertEqual(sorted(without), sorted(NUMBERS))
+        self.assertEqual([without[key] for key in NUMBERS], [50, 50, 6, 1, 6 / 50, 1 / 50, fisher_one_sided(6, 50, 1, 50), False, False])
+        self.assertEqual(journal.read(self.paths["gate"]), [status])
+
+    def test_a_torn_journal_stops_the_gate(self):
+        register("same_type", 62, "the controller")
+        self.both(62, 5, 0)
+        for name in ("registration", "picks", "grades", "gate"):
+            with self.subTest(journal=name):
+                path = self.paths[name]
+                whole = path.read_bytes() if path.exists() else None
+                with open(path, "ab") as f:
+                    f.write(b'{"week": "2026-12-06", "ar')
+                with self.assertRaises(TornJournal):
+                    gate_status(CFG)
+                if whole is None:
+                    path.unlink()
+                else:
+                    path.write_bytes(whole)
+        self.assertFalse(self.paths["gate"].exists())  # nothing was frozen on the way
+        self.assertTrue(gate_status(CFG)["passed"])
+
+
+if __name__ == "__main__":
+    unittest.main()
