@@ -1,0 +1,81 @@
+"""Append-only journals: one JSON object per line, written before any outcome exists."""
+import json
+import os
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+class AlreadyWritten(Exception):
+    """write_once was asked to write a file that already exists."""
+
+
+def _line(row: dict) -> str:
+    return json.dumps(row, ensure_ascii=False) + "\n"
+
+
+def append(path: Path, row: dict) -> None:
+    """Adds one row as one line and syncs it to disk; a row without "t" gets the UTC time now."""
+    if "t" not in row:
+        row = {**row, "t": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a+b") as f:
+        # A torn line left by a write that died is closed first, so the new row stays whole.
+        if f.tell() > 0:
+            f.seek(-1, os.SEEK_END)
+            if f.read(1) != b"\n":
+                f.write(b"\n")
+        f.write(_line(row).encode("utf-8"))
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def _parse(path: Path) -> tuple[list[dict], bool]:
+    """The whole rows of the journal, and whether a torn line was skipped. A torn line is one
+    that is not a complete JSON object: the trace of a write that died mid-row."""
+    rows, torn = [], False
+    if not path.exists():
+        return rows, torn
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            row = None
+        if isinstance(row, dict):
+            rows.append(row)
+        else:
+            torn = True
+    return rows, torn
+
+
+def read(path: Path) -> list[dict]:
+    """Every whole row, oldest first; a torn line is skipped. A missing file has no rows."""
+    return _parse(path)[0]
+
+
+def read_torn(path: Path) -> bool:
+    """True when read(path) skips a torn line."""
+    return _parse(path)[1]
+
+
+def write_once(path: Path, rows: list[dict]) -> None:
+    """Creates the file with these rows; raises AlreadyWritten, changing nothing, if it exists."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        raise AlreadyWritten(f"{path} is already written")
+    # Written whole beside the target, then linked in: a link never replaces an existing file,
+    # and a write that dies leaves no half file under the real name.
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.writelines(_line(row) for row in rows)
+            f.flush()
+            os.fsync(f.fileno())
+        try:
+            os.link(tmp, path)
+        except FileExistsError:
+            raise AlreadyWritten(f"{path} is already written") from None
+    finally:
+        os.unlink(tmp)
