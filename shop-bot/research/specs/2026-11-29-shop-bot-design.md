@@ -102,7 +102,10 @@ Runs weekly, in a cloud session like the trader, as scheduled tasks. No accounts
 Before anything is frozen, a 2-week pilot runs the cycle without counting toward the gate. It answers three
 questions: (1) can the AliExpress "sold" floors and the Zap readings be taken from the cloud session within the
 terms, reliably, every week; (2) what is the controls' real hit rate under each reading of condition (b) in 5.2;
-(3) how many products the filtered pool really holds per week. The pilot's result sets the frozen numbers in 5.3
+(3) how many products the filtered pool really holds per week. If the pilot shows that the "sold" floors cannot be
+read reliably within the terms, Nimrod opens a free AliExpress affiliate (Open Platform) account himself, and the
+bot reads sales volume through the official API instead (his decision of 2026-11-29). That volume field is a
+different number from the page's "sold" floor, so condition (a) of 5.2 is then restated on it before the freeze. The pilot's result sets the frozen numbers in 5.3
 (the reading of (b) and the sample size). The controller sets them and shows them to Nimrod before the first
 counted week; after that they do not move.
 
@@ -227,6 +230,8 @@ a stage that may never come.
 - A separate bot from the trader.
 - No money until it is shown to work; never waste money.
 - Stages 1 and 2 combined (paper first, then organic real store), Israel, Hebrew.
+- If AliExpress pages cannot be read within the terms, he opens a free AliExpress affiliate account for the official
+  API (answer א of 2026-11-29).
 
 ## 10. The controller's calls (he can override any of them)
 
