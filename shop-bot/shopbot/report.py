@@ -59,10 +59,13 @@ def _hits(rows: list[dict], reading: str) -> int:
 
 
 def _grade_lines(week: date) -> list[str]:
-    """The grades written in the seven days from `week`, per arm, and the missing products so far.
-    Before the registration there is no one reading of (b), so the hits are shown under both."""
+    """The grades written in the seven days that end on `week` (the report's day), per arm, and
+    the missing and unreadable products so far. The report runs on Sunday after that day's
+    grading, so a grade written on a retry day lands in the next Sunday's report, each grade in
+    exactly one. Before the registration there is no one reading of (b), so the hits are shown
+    under both."""
     grades = read(grade.GRADES_PATH)
-    days = {(week + timedelta(days=n)).isoformat() for n in range(7)}
+    days = {(week - timedelta(days=n)).isoformat() for n in range(7)}
     matured = [row for row in grades if row.get("t", "")[:10] in days]
     if not matured:
         lines = ["ציונים שהבשילו השבוע: אין."]
@@ -78,8 +81,9 @@ def _grade_lines(week: date) -> list[str]:
             missing, unreadable = (sum(row["status"] == status for row in rows) for status in ("missing", "unreadable"))
             lines.append(f"- {name}: {len(rows)} ציונים, {hits}, חסרים {missing}, לא קריאים {unreadable}")
     if grades:
-        gone = [f"{name} {sum(row['arm'] == arm and row['status'] == 'missing' for row in grades)}" for arm, name in ARMS]
-        lines.append(f"חסרים עד כה: {', '.join(gone)}.")
+        for status, lead in (("missing", "חסרים עד כה"), ("unreadable", "לא קריאים עד כה")):
+            counts = [f"{name} {sum(row['arm'] == arm and row['status'] == status for row in grades)}" for arm, name in ARMS]
+            lines.append(f"{lead}: {', '.join(counts)}.")
     return lines
 
 
@@ -113,7 +117,8 @@ def gate_lines(cfg: dict) -> list[str]:
 
 def build(week: date, cfg: dict) -> str:
     """The weekly summary of the week that starts on `week`: the pool and the pages spent, the
-    picks, the grades that matured, the counted hit rates, the progress, the gate, the cost.
+    picks, the grades that matured in the seven days ending on `week`, the counted hit rates, the
+    progress, the gate, the cost.
     With a torn journal it says which, and shows no number."""
     lines = [f"# דוח שבועי - {week.isoformat()} (כסף נייר)", ""]
     names = torn(week)

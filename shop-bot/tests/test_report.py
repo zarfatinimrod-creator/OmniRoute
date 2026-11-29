@@ -14,8 +14,13 @@ from shopbot.sources import aliexpress
 CFG = load_config()
 MODEL = CFG["picker"]["model"]
 WEEK = date(2026, 11, 29)  # a Sunday
-DAY0 = WEEK - timedelta(days=CFG["grade_after_days"])  # the week whose grades mature in WEEK
-MATURED = f"{WEEK + timedelta(days=1)}T08:00:00+00:00"
+DAY0 = WEEK - timedelta(days=CFG["grade_after_days"])  # the week whose grades mature on WEEK
+MATURED = f"{WEEK}T07:00:00+00:00"  # the Sunday's own grading, an hour before the report
+
+
+def written(days: int) -> str:
+    """The write time of a grade written this many days from the report's Sunday."""
+    return f"{WEEK + timedelta(days=days)}T07:00:00+00:00"
 COST_LINE = 'עלות השבוע: 0 ש"ח'
 
 
@@ -107,13 +112,32 @@ class ReportTest(StateCase):
             grade_row("c", "control", False, a=True, item=False, kind=False),
             grade_row("d", "control", False, status="missing"),
             grade_row("e", "control", False, status="unreadable"),
-            grade_row("f", "pick", False, a=True, item=True, kind=True, t=f"{WEEK - timedelta(days=1)}T08:00:00+00:00"),  # last week's
+            grade_row("f", "pick", False, a=True, item=True, kind=True, t=written(-7)),  # in last Sunday's report
         ):
             journal.append(grade.GRADES_PATH, row)
         text = report.build(WEEK, CFG)
         self.assertIn("- בחירות: 2 ציונים, פגיעות לפי same_item 1, לפי same_type 2, חסרים 0, לא קריאים 0", text)
         self.assertIn("- ביקורת: 3 ציונים, פגיעות לפי same_item 0, לפי same_type 0, חסרים 1, לא קריאים 1", text)
-        self.assertIn("חסרים עד כה: בחירות 0, ביקורת 1", text)
+        self.assertIn("חסרים עד כה: בחירות 0, ביקורת 1.", text)
+        self.assertIn("לא קריאים עד כה: בחירות 0, ביקורת 1.", text)
+
+    def test_report_shows_grades_written_on_retry_days_once(self):
+        """The Sunday report holds the grades of the six days before it too: a hit graded on a
+        retry Monday and a product given up as unreadable on the Friday. Each is in one report."""
+        for row in (
+            grade_row("a", "pick", False, a=True, item=True, kind=True, t=written(-6)),  # the Monday retry
+            grade_row("b", "control", False, status="unreadable", t=written(-2)),  # the Friday, retries spent
+            grade_row("c", "pick", False, a=True, item=True, kind=True, t=written(1)),  # the next Monday
+        ):
+            journal.append(grade.GRADES_PATH, row)
+        text = report.build(WEEK, CFG)
+        self.assertIn("- בחירות: 1 ציונים, פגיעות לפי same_item 1, לפי same_type 1, חסרים 0, לא קריאים 0", text)
+        self.assertIn("- ביקורת: 1 ציונים, פגיעות לפי same_item 0, לפי same_type 0, חסרים 0, לא קריאים 1", text)
+        self.assertIn("לא קריאים עד כה: בחירות 0, ביקורת 1.", text)
+        before, after = report.build(WEEK - timedelta(days=7), CFG), report.build(WEEK + timedelta(days=7), CFG)
+        self.assertIn("ציונים שהבשילו השבוע: אין.", before)
+        self.assertIn("- בחירות: 1 ציונים", after)  # only the next Monday's
+        self.assertIn("- ביקורת: 0 ציונים", after)
 
     def test_report_counted_week_shows_rates_and_progress(self):
         self.register(4)
