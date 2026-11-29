@@ -1,0 +1,184 @@
+"""Reads AliExpress search pages: products with their "sold" floors, within robots.txt and the terms.
+
+Only `/w/` search pages and `/item/` pages are ever asked for, a few a week, slowly. A page that
+cannot be read (a login redirect, a captcha, a changed layout) raises Unreadable; it never reads
+as an empty result.
+"""
+import json
+import os
+import re
+import time
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+
+from shopbot.config import ROOT, load_config
+
+HOST = "www.aliexpress.com"
+ALLOWED_PATHS = ("/w/", "/item/")  # robots.txt disallows /search/* and /api/*; nothing else is needed
+USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+# The site's own display preference: prices in USD, shipping to Israel, English text.
+PREFERENCE_COOKIE = "aep_usuc_f=site=glo&c_tp=USD&region=IL&b_locale=en_US"
+PAGES_PATH = ROOT / "state" / "aliexpress_pages.json"  # the pages asked for this week, and when the last one was
+
+# Replaced in tests, so no test reaches the network or waits.
+_urlopen = urllib.request.urlopen
+_sleep = time.sleep
+_now = time.time
+
+_SOLD = re.compile(r"\s*(\d[\d,]*(?:\.\d+)?)\s*([KM]?)\+?\s*sold\s*", re.IGNORECASE)
+_SOLD_UNITS = {"": 1, "K": 1_000, "M": 1_000_000}
+_DATA_BLOCK = re.compile(r"_init_data_\s*=\s*\{\s*data:\s*")
+_TAG = re.compile(r"<[^>]+>")
+_BLOCKED_MARKERS = ("login.aliexpress.com", "/_____tmd_____/", "captcha")
+
+
+class Unreadable(Exception):
+    """The page could not be read as data; the caller records nothing and tries again later."""
+
+
+@dataclass
+class Product:
+    product_id: str
+    title: str
+    price_usd: float
+    ship_usd: float | None  # None: the page does not say
+    sold_floor: int | None  # None: the page shows no "sold" count
+    rating: float | None
+    url_path: str
+
+
+def parse_sold(text: str | None) -> int | None:
+    """The floor of a "sold" label: "1.2K+ sold" is 1200; None when there is no count to read."""
+    match = _SOLD.fullmatch(text or "")
+    if not match:
+        return None
+    number, unit = match.groups()
+    return round(float(number.replace(",", "")) * _SOLD_UNITS[unit.upper()])
+
+
+def _ship_usd(item: dict) -> float | None:
+    """0.0 when the card says "Free shipping"; None otherwise (the search page shows no other cost)."""
+    for point in item.get("sellingPoints") or []:
+        for material in point.get("materials") or []:
+            if material.get("type") == "TEXT" and _TAG.sub("", material.get("value") or "").strip() == "Free shipping":
+                return 0.0
+    return None
+
+
+def _product(item: dict) -> Product | None:
+    """One item of the data block as a Product; None when it has no id, no title or no USD price."""
+    try:
+        product_id = item["productId"]
+        title = item["title"]["displayTitle"]
+        sale = item["prices"]["salePrice"]
+        price, currency = sale["minPrice"], sale["currencyCode"]
+    except (KeyError, TypeError):
+        return None
+    if not (isinstance(product_id, str) and product_id.isdigit() and isinstance(title, str) and title):
+        return None
+    if currency != "USD" or isinstance(price, bool) or not isinstance(price, (int, float)) or price <= 0:
+        return None
+    rating = (item.get("evaluation") or {}).get("starRating")
+    return Product(
+        product_id=product_id,
+        title=title,
+        price_usd=float(price),
+        ship_usd=_ship_usd(item),
+        sold_floor=parse_sold((item.get("trade") or {}).get("tradeDesc")),
+        rating=float(rating) if isinstance(rating, (int, float)) and not isinstance(rating, bool) else None,
+        url_path=f"/item/{product_id}.html",
+    )
+
+
+def parse_search_page(html: str) -> list[Product]:
+    """The products of a search page, read from its embedded product data. Raises Unreadable when
+    the data block is missing or no longer has the known shape."""
+    start = _DATA_BLOCK.search(html)
+    if not start:
+        raise Unreadable("no product data block in the page")
+    try:
+        data, _ = json.JSONDecoder().raw_decode(html, start.end())
+        items = data["data"]["root"]["fields"]["mods"]["itemList"]["content"]
+    except (ValueError, KeyError, TypeError):
+        raise Unreadable("the product data block has an unknown shape") from None
+    if not isinstance(items, list):
+        raise Unreadable("the product data block has an unknown shape")
+    products = [p for p in (_product(item) for item in items if isinstance(item, dict)) if p]
+    if items and not products:
+        raise Unreadable(f"none of the {len(items)} items in the page reads as a product")
+    return products
+
+
+def _allowed(url: str) -> bool:
+    parts = urllib.parse.urlsplit(url)
+    return (
+        parts.scheme == "https"
+        and parts.netloc == HOST
+        and parts.path.startswith(ALLOWED_PATHS)
+        and ".." not in parts.path
+    )
+
+
+def _week_of(now: float) -> str:
+    """The Sunday (UTC) that starts the week of this moment, as an ISO date."""
+    day = datetime.fromtimestamp(now, timezone.utc).date()
+    return (day - timedelta(days=(day.weekday() + 1) % 7)).isoformat()
+
+
+def _take_a_page(cfg: dict) -> None:
+    """Waits out the gap since the last request, then counts one page against the week's maximum.
+    Raises Unreadable when the week's pages are spent or the counter cannot be trusted."""
+    seen = {"week": "", "pages": 0, "last": 0.0}
+    if PAGES_PATH.exists():
+        try:
+            seen = json.loads(PAGES_PATH.read_text(encoding="utf-8"))
+            seen = {"week": str(seen["week"]), "pages": int(seen["pages"]), "last": float(seen["last"])}
+        except (ValueError, KeyError, TypeError):
+            raise Unreadable(f"the page counter {PAGES_PATH.name} is broken; no page is asked for") from None
+    week = _week_of(_now())
+    pages = seen["pages"] if seen["week"] == week else 0
+    if pages >= cfg["max_pages_per_week"]:
+        raise Unreadable(f"the week's {cfg['max_pages_per_week']} AliExpress pages are spent")
+    gap = cfg["min_seconds_between_requests"]
+    wait = min(gap, seen["last"] + gap - _now())  # a clock set back never waits longer than one gap
+    if wait > 0:
+        _sleep(wait)
+    # Counted before the request: a request that fails has still reached the site.
+    PAGES_PATH.parent.mkdir(parents=True, exist_ok=True)
+    tmp = PAGES_PATH.with_name(PAGES_PATH.name + ".tmp")
+    tmp.write_text(json.dumps({"week": week, "pages": pages + 1, "last": _now()}) + "\n", encoding="utf-8")
+    os.replace(tmp, PAGES_PATH)
+
+
+def fetch_url(url: str) -> str:
+    """The text of one AliExpress `/w/` or `/item/` page. Any other URL is refused with ValueError
+    before anything is sent. Keeps the configured gap between requests and the weekly page
+    maximum; raises Unreadable when the page cannot be had."""
+    if not _allowed(url):
+        raise ValueError(f"refused: only https://{HOST}/w/ and /item/ pages are read, not {url}")
+    cfg = load_config()
+    _take_a_page(cfg)
+    request = urllib.request.Request(
+        url, headers={"User-Agent": USER_AGENT, "Accept-Language": "en-US,en;q=0.9", "Cookie": PREFERENCE_COOKIE}
+    )
+    try:
+        with _urlopen(request, timeout=cfg["fetch_timeout_seconds"]) as response:
+            landed, body = response.geturl(), response.read()
+    except OSError as error:  # URLError, HTTPError and timeouts are all OSError
+        raise Unreadable(f"AliExpress did not answer: {type(error).__name__}") from None
+    if not _allowed(landed):
+        raise Unreadable(f"redirected away from the page, to {urllib.parse.urlsplit(landed).netloc}")
+    return body.decode("utf-8", errors="replace")
+
+
+def search(query: str, page: int, fetch=fetch_url) -> list[Product]:
+    """One `/w/` search page of the query as products. Raises Unreadable on a login redirect, a
+    captcha or a page without the product block."""
+    slug = urllib.parse.quote("-".join(query.split()), safe="")
+    html = fetch(f"https://{HOST}/w/wholesale-{slug}.html?page={int(page)}")
+    if not _DATA_BLOCK.search(html):
+        blocked = any(marker in html for marker in _BLOCKED_MARKERS)
+        raise Unreadable("a login or captcha page came back" if blocked else "no product data block in the page")
+    return parse_search_page(html)
