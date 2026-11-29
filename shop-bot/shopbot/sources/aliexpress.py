@@ -32,7 +32,7 @@ PAGES_PATH = ROOT / "state" / "aliexpress_pages.json"  # the pages asked for thi
 
 _sleep = time.sleep  # replaced in tests, with _now and _urlopen below, so no test reaches the network or waits
 _now = time.time
-_robots = None  # the site's parsed robots.txt, read once per run
+_robots = None  # the site's robots.txt, asked for once per run: its parsed rules, or the Unreadable of a failed read
 
 _SOLD = re.compile(r"\s*(\d[\d,]*(?:\.\d+)?)\s*([KM]?)\+?\s*sold\s*", re.IGNORECASE)
 _SOLD_UNITS = {"": 1, "K": 1_000, "M": 1_000_000}
@@ -266,19 +266,26 @@ def fetch_url(url: str) -> str:
 
 
 def robots_allows(path: str, fetch=fetch_url) -> bool:
-    """Whether the site's robots.txt allows this path. The file is read once per run; a file that
-    cannot be had, or comes back as something other than rules, raises Unreadable (never "allowed")."""
+    """Whether the site's robots.txt allows this path. The file is asked for once per run; a file
+    that cannot be had, or comes back as something other than rules, raises Unreadable (never
+    "allowed"), and so does every later call of the run, without asking for the file again."""
     global _robots
     if _robots is None:
-        text = fetch(f"https://{HOST}{ROBOTS_PATH}")
-        if not _ROBOTS_RULES.search(text):
-            raise Unreadable("robots.txt did not come back as rules")
+        try:
+            text = fetch(f"https://{HOST}{ROBOTS_PATH}")
+            if not _ROBOTS_RULES.search(text):
+                raise Unreadable("robots.txt did not come back as rules")
+        except Unreadable as failed:
+            _robots = failed  # remembered: a failed read is not retried per query and page
+            raise
         # ponytail: urllib.robotparser matches by prefix only. A trailing "*" (the site writes
         # "/search/*") means the same as no star, so it is dropped; a star inside a rule never
         # matches. Enough for /w/ and /item/; a wildcard-aware parser if the site ever needs one.
         parser = urllib.robotparser.RobotFileParser()
         parser.parse([_TRAILING_STAR.sub("", line) for line in text.splitlines()])
         _robots = parser
+    if isinstance(_robots, Unreadable):
+        raise Unreadable(str(_robots))
     return _robots.can_fetch("*", f"https://{HOST}{path}")
 
 

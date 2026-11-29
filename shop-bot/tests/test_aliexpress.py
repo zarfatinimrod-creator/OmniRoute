@@ -446,10 +446,28 @@ class FetchUrlTest(unittest.TestCase):
         with self.assertRaises(Unreadable):
             fetch_url(SEARCH_URL)
         self.assertEqual(self.opened, [])
-        self.robots_txt = ROBOTS_OK  # not remembered: the next call asks again
+        self.robots_txt = ROBOTS_OK  # remembered for the run: the file is not asked for again
         self.now += GAP
-        self.assertEqual(fetch_url(SEARCH_URL), "<html>ok</html>")
-        self.assertEqual(self.robots_asked, 2)
+        with self.assertRaises(Unreadable):
+            fetch_url(SEARCH_URL)
+        self.assertEqual((self.opened, self.robots_asked), ([], 1))
+
+    def test_unreachable_robots_txt_is_asked_for_once_per_run(self):
+        asked = []
+
+        def down(request, timeout):
+            asked.append(request.full_url)
+            raise OSError("no route")
+
+        with mock.patch.object(aliexpress, "_urlopen", down):
+            for query in ["phone stand", "desk lamp"]:  # a caller that goes on to its next query
+                with self.assertRaises(Unreadable) as failed:
+                    search(query, 1)
+                self.assertIn("did not answer", str(failed.exception))
+                self.now += GAP
+        self.assertEqual(asked, [ROBOTS_URL])
+        self.assertEqual(self.slept, [])  # no gap was waited for a second request
+        self.assertEqual(json.loads(self.pages.read_text(encoding="utf-8"))["pages"], 0)
 
     def test_robots_allows_reads_the_rules_through_the_given_fetch(self):
         asked = []
