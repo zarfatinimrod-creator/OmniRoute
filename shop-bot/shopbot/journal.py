@@ -10,6 +10,10 @@ class AlreadyWritten(Exception):
     """write_once was asked to write a file that already exists."""
 
 
+class TornJournal(Exception):
+    """A journal holds a torn line (read_torn), so what it says cannot be relied on."""
+
+
 def _line(row: dict) -> str:
     return json.dumps(row, ensure_ascii=False) + "\n"
 
