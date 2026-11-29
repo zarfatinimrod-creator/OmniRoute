@@ -67,7 +67,7 @@ def _row(product: Product, query: str, page: int, rate: float, cfg: dict) -> dic
         "query": query,
         "page": page,
         "sold_band": _band(product.sold_floor, cfg["sold_bands"]),
-        "price_band": _band(landed_usd, cfg["price_bands_usd"]),
+        "price_band": _band(landed_usd, cfg["price_bands_usd"]),  # of the landed cost, the cost the pool filters on
     }
 
 
