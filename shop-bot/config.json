@@ -29,6 +29,11 @@
   "max_pages_per_week": 40,
   "min_seconds_between_requests": 20,
   "fetch_timeout_seconds": 30,
+  "zap": {
+    "page_size": 10,
+    "same_item_words": 5,
+    "same_type_words": 2
+  },
   "exclusions": {
     "food and supplements": {
       "he": ["מזון", "אוכל", "תוסף תזונה", "תוספי תזונה", "ויטמין", "חלבון", "עלי תה", "פולי קפה", "ממתק", "חטיף"],
