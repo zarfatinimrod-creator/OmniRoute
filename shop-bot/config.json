@@ -1,0 +1,81 @@
+{
+  "fees": {
+    "shopify_gateway_fee": 0.02,
+    "gateway_rate": 0.01,
+    "gateway_fee_vat": 0.18
+  },
+  "margin_min": 0.30,
+  "price_multiple_max": 2.5,
+  "landed_max_usd": 75,
+  "picks_min": 15,
+  "picks_max": 20,
+  "full_plans": 5,
+  "price_bands_usd": [10, 25, 75],
+  "sold_bands": [1000, 10000],
+  "hit": {
+    "sold_mult": 2.0,
+    "sold_base_min": 100,
+    "sold_abs": 1000
+  },
+  "grade_after_days": 28,
+  "grade_retry_days": 5,
+  "gate": {
+    "alpha": 0.05,
+    "power": 0.8,
+    "ratio": 2.0,
+    "cap_weeks": 12
+  },
+  "pilot_weeks": 2,
+  "max_pages_per_week": 40,
+  "min_seconds_between_requests": 20,
+  "exclusions": {
+    "food and supplements": {
+      "he": ["מזון", "אוכל", "תוסף תזונה", "תוספי תזונה", "ויטמין", "חלבון", "עלי תה", "פולי קפה", "ממתק", "חטיף"],
+      "en": ["food", "snack", "candy", "supplement", "vitamin", "protein powder", "tea bags", "coffee beans", "spice", "edible"]
+    },
+    "cosmetics and skin products": {
+      "he": ["קוסמטיקה", "איפור", "קרם", "סרום", "שפתון", "מסקרה", "בושם", "שמפו", "סבון", "עור הפנים"],
+      "en": ["cosmetic", "makeup", "cream", "serum", "lipstick", "mascara", "perfume", "shampoo", "lotion", "skincare", "skin care"]
+    },
+    "medical-like items": {
+      "he": ["רפואי", "רפואה", "פיזיותרפיה", "כאבים", "לחץ דם", "מד חום", "אורתופדי", "עיסוי", "תחבושת", "שיכוך"],
+      "en": ["medical", "therapy", "pain relief", "blood pressure", "thermometer", "orthopedic", "massager", "bandage", "posture corrector", "hearing aid"]
+    },
+    "mains-powered electrical goods": {
+      "he": ["חשמלי", "חשמלית", "220V", "תקע", "שקע", "מפצל", "כבל מאריך", "מתאם חשמל", "תנור", "קומקום"],
+      "en": ["electric", "220v", "110v", "ac power", "wall plug", "power strip", "extension cord", "power adapter", "heater", "kettle"]
+    },
+    "chargers and power banks": {
+      "he": ["מטען", "מטענים", "סוללת גיבוי", "סוללה ניידת", "מטען נייד", "פאוור בנק", "טעינה מהירה", "תחנת טעינה"],
+      "en": ["charger", "power bank", "powerbank", "charging", "fast charge", "battery pack"]
+    },
+    "toys and children's products": {
+      "he": ["צעצוע", "צעצועים", "ילדים", "לילדים", "תינוק", "תינוקות", "לתינוק", "פעוט", "בובה", "משחק לילדים"],
+      "en": ["toy", "kids", "kid", "children", "child", "baby", "infant", "toddler", "doll", "montessori"]
+    },
+    "wireless gadgets and drones": {
+      "he": ["אלחוטי", "אלחוטית", "בלוטות", "בלוטוס", "רחפן", "אוזניות", "שלט רחוק", "ווקי טוקי", "משדר"],
+      "en": ["wireless", "bluetooth", "wifi", "wi-fi", "drone", "quadcopter", "earbuds", "remote control", "walkie talkie", "transmitter"]
+    },
+    "weapon-like items": {
+      "he": ["נשק", "סכין", "סכינים", "אקדח", "רובה", "אלה טלסקופית", "גז פלפל", "שוקר", "חץ וקשת", "רוגטקה"],
+      "en": ["weapon", "knife", "gun", "pistol", "rifle", "airsoft", "pepper spray", "taser", "stun", "slingshot", "crossbow", "baton", "tactical"]
+    }
+  },
+  "queries": [
+    "phone stand",
+    "laptop stand",
+    "desk organizer",
+    "drawer organizer",
+    "kitchen storage rack",
+    "shoe organizer",
+    "car seat organizer",
+    "pet grooming brush",
+    "travel packing cubes",
+    "bike phone holder"
+  ],
+  "picker": {
+    "model": "claude-opus-5-5",
+    "prompt": "prompts/picker.md"
+  }
+}
