@@ -3,7 +3,13 @@
 Only `/w/` search pages and `/item/` pages are ever asked for, a few a week, slowly, and only after
 the site's robots.txt (read once per run) allows the path. A page that cannot be read (a login
 redirect, a captcha, a changed layout) raises Unreadable; it never reads as an empty result.
+
+The cost of a product is the price a returning buyer pays. A signed-out search page shows some
+cards at a "New shoppers" deal, several times below that price; for those cards the cost is the
+card's list price (the deal's "save US $x" is counted from it), and a card that shows no list
+price has no cost at all.
 """
+import http.client
 import json
 import os
 import re
@@ -35,6 +41,9 @@ _TAG = re.compile(r"<[^>]+>")
 _BLOCKED_MARKERS = ("login.aliexpress.com", "/_____tmd_____/", "captcha")
 _ROBOTS_RULES = re.compile(r"^\s*user-agent\s*:", re.IGNORECASE | re.MULTILINE)
 _TRAILING_STAR = re.compile(r"\*+\s*$")
+_SLUG_WORD = re.compile(r"[^\W_]+")  # a run of letters and digits
+_NEW_SHOPPER_TAG = "welcomedeal"  # in the tag id or the source of a selling point ("welcomedeal_test", ...)
+_NEW_SHOPPER_TEXT = "new shoppers"  # how the text of such a selling point starts
 
 
 class Unreadable(Exception):
@@ -45,7 +54,8 @@ class Unreadable(Exception):
 class Product:
     product_id: str
     title: str
-    price_usd: float
+    price_usd: float | None  # None: the page shows only a new-shopper deal, not what a returning buyer pays
+    price_kind: str | None  # "sale": the card's sale price; "regular": its list price (the sale price is a deal)
     ship_usd: float | None  # None: the page does not say
     sold_floor: int | None  # None: the page shows no "sold" count
     rating: float | None
@@ -61,34 +71,73 @@ def parse_sold(text: str | None) -> int | None:
     return round(float(number.replace(",", "")) * _SOLD_UNITS[unit.upper()])
 
 
-def _ship_usd(item: dict) -> float | None:
-    """0.0 when the card says "Free shipping"; None otherwise (the search page shows no other cost)."""
+def _selling_points(item: dict) -> list[tuple[str, list[str]]]:
+    """The card's selling points, each as (its tag id and source, its texts without markup). The
+    page has written the text in two places: `tagContent.tagText`, and `materials` of type TEXT."""
+    points = []
     for point in item.get("sellingPoints") or []:
-        for material in point.get("materials") or []:
-            if material.get("type") == "TEXT" and _TAG.sub("", material.get("value") or "").strip() == "Free shipping":
-                return 0.0
-    return None
+        if not isinstance(point, dict):
+            continue
+        content, materials = point.get("tagContent"), point.get("materials")
+        texts = [content.get("tagText")] if isinstance(content, dict) else []
+        for material in materials if isinstance(materials, list) else []:
+            if isinstance(material, dict) and material.get("type") == "TEXT":
+                texts.append(material.get("value"))
+        tag = f"{point.get('sellingPointTagId')} {point.get('source')}"
+        points.append((tag, [_TAG.sub("", text).strip() for text in texts if isinstance(text, str)]))
+    return points
+
+
+def _ship_usd(points) -> float | None:
+    """0.0 when the card says "Free shipping"; None otherwise (the search page shows no other cost)."""
+    return 0.0 if any(text == "Free shipping" for _, texts in points for text in texts) else None
+
+
+def _new_shopper_deal(points) -> bool:
+    """Whether the card's sale price is a deal for new shoppers only."""
+    return any(
+        _NEW_SHOPPER_TAG in tag.lower() or any(text.lower().startswith(_NEW_SHOPPER_TEXT) for text in texts)
+        for tag, texts in points
+    )
+
+
+def _usd(price) -> float | None:
+    """The amount of one price of the card's `prices`; None unless it is a positive number of USD."""
+    if not isinstance(price, dict) or price.get("currencyCode") != "USD":
+        return None
+    amount = price.get("minPrice")
+    if isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount <= 0:
+        return None
+    return float(amount)
 
 
 def _product(item: dict) -> Product | None:
-    """One item of the data block as a Product; None when it has no id, no title or no USD price."""
+    """One item of the data block as a Product; None when it has no id, no title or no USD price.
+    A card whose only readable price is a new-shopper deal is a Product with price_usd None."""
     try:
         product_id = item["productId"]
         title = item["title"]["displayTitle"]
-        sale = item["prices"]["salePrice"]
-        price, currency = sale["minPrice"], sale["currencyCode"]
+        prices = item["prices"]
+        price, kind = _usd(prices["salePrice"]), "sale"
     except (KeyError, TypeError):
         return None
     if not (isinstance(product_id, str) and product_id.isdigit() and isinstance(title, str) and title):
         return None
-    if currency != "USD" or isinstance(price, bool) or not isinstance(price, (int, float)) or price <= 0:
+    if price is None:
         return None
+    points = _selling_points(item)
+    if _new_shopper_deal(points):
+        # ponytail: the list price is the most a returning buyer pays, so the margin is never
+        # overstated; the price after the seller's own discount is on the /item/ page only.
+        regular = _usd(prices.get("originalPrice"))
+        price, kind = (regular, "regular") if regular is not None and regular > price else (None, None)
     rating = (item.get("evaluation") or {}).get("starRating")
     return Product(
         product_id=product_id,
         title=title,
-        price_usd=float(price),
-        ship_usd=_ship_usd(item),
+        price_usd=price,
+        price_kind=kind,
+        ship_usd=_ship_usd(points),
         sold_floor=parse_sold((item.get("trade") or {}).get("tradeDesc")),
         rating=float(rating) if isinstance(rating, (int, float)) and not isinstance(rating, bool) else None,
         url_path=f"/item/{product_id}.html",
@@ -97,8 +146,9 @@ def _product(item: dict) -> Product | None:
 
 def parse_search_page(html: str) -> list[Product]:
     """The products of a search page, read from its embedded product data. Raises Unreadable when
-    the data block is missing or no longer has the known shape, also when only the "sold" or the
-    shipping field stopped reading: a page where no product has one is a changed layout."""
+    the data block is missing or no longer has the known shape, also when only the "sold" field
+    stopped reading: a page where no product has one is a changed layout. A page without shipping
+    text is readable (ship_usd None on every card): its "sold" floors are still what was asked for."""
     start = _DATA_BLOCK.search(html)
     if not start:
         raise Unreadable("no product data block in the page")
@@ -114,8 +164,6 @@ def parse_search_page(html: str) -> list[Product]:
         raise Unreadable(f"none of the {len(items)} items in the page reads as a product")
     if products and all(p.sold_floor is None for p in products):
         raise Unreadable(f'none of the {len(products)} products in the page shows a "sold" count')
-    if products and all(p.ship_usd is None for p in products):
-        raise Unreadable(f"none of the {len(products)} products in the page shows a shipping cost")
     return products
 
 
@@ -139,6 +187,8 @@ def _take_a_page(cfg: dict, counted: bool = True) -> None:
     """Waits out the gap since the last request, then counts one page against the week's maximum
     (robots.txt keeps the gap but is not a page: counted=False).
     Raises Unreadable when the week's pages are spent or the counter cannot be trusted."""
+    # ponytail: no lock on the counter: one session reads the site at a time. Two at once could both
+    # pass the maximum and skip the gap; an exclusive lock file around this function if that changes.
     seen = {"week": "", "pages": 0, "last": 0.0}
     if PAGES_PATH.exists():
         try:
@@ -178,6 +228,10 @@ class _AllowedRedirects(urllib.request.HTTPRedirectHandler):
     send up to ten more requests, to any address, before the caller sees where it landed."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urllib.parse.urlsplit(req.full_url).path == ROBOTS_PATH:
+            # Never followed: the rules must come from the one address, and clearing the next hop
+            # would ask for robots.txt again, without end.
+            raise Unreadable("robots.txt redirects; no page is asked for")
         if not _allowed(newurl):
             raise Unreadable(f"redirected away from the page, to {urllib.parse.urlsplit(newurl).netloc}")
         _clear(newurl, load_config())
@@ -202,8 +256,10 @@ def fetch_url(url: str) -> str:
     try:
         with _urlopen(request, timeout=cfg["fetch_timeout_seconds"]) as response:
             landed, body = response.geturl(), response.read()
-    except OSError as error:  # URLError, HTTPError and timeouts are all OSError
+    except (OSError, http.client.HTTPException) as error:  # URLError, HTTPError, timeouts; a cut-off answer
         raise Unreadable(f"AliExpress did not answer: {type(error).__name__}") from None
+    if urllib.parse.urlsplit(url).path == ROBOTS_PATH and landed != url:
+        raise Unreadable("robots.txt redirects; no page is asked for")
     if not _allowed(landed):
         raise Unreadable(f"redirected away from the page, to {urllib.parse.urlsplit(landed).netloc}")
     return body.decode("utf-8", errors="replace")
@@ -228,8 +284,12 @@ def robots_allows(path: str, fetch=fetch_url) -> bool:
 
 def search(query: str, page: int, fetch=fetch_url) -> list[Product]:
     """One `/w/` search page of the query as products. Raises Unreadable on a login redirect, a
-    captcha or a page without the product block."""
-    slug = urllib.parse.quote("-".join(query.split()), safe="")
+    captcha or a page without the product block; ValueError, before anything is asked for, when
+    the query has no letter or digit to search for."""
+    # Letters, digits and single hyphens only: no dot, slash or "?" of a query reaches the path.
+    slug = urllib.parse.quote("-".join(_SLUG_WORD.findall(query)), safe="")
+    if not slug:
+        raise ValueError("refused: the query has no letter or digit to search for")
     html = fetch(f"https://{HOST}/w/wholesale-{slug}.html?page={int(page)}")
     if not _DATA_BLOCK.search(html):
         blocked = any(marker in html for marker in _BLOCKED_MARKERS)
