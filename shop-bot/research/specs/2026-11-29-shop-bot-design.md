@@ -98,23 +98,42 @@ writes for each pick, never as the goal.
 
 Runs weekly, in a cloud session like the trader, as scheduled tasks. No accounts, no money.
 
+**5.0 A pilot first (2 weeks, not counted)**
+Before anything is frozen, a 2-week pilot runs the cycle without counting toward the gate. It answers three
+questions: (1) can the AliExpress "sold" floors and the Zap readings be taken from the cloud session within the
+terms, reliably, every week; (2) what is the controls' real hit rate under each reading of condition (b) in 5.2;
+(3) how many products the filtered pool really holds per week. The pilot's result sets the frozen numbers in 5.3
+(the reading of (b) and the sample size). The controller sets them and shows them to Nimrod before the first
+counted week; after that they do not move.
+
 **5.1 The weekly cycle**
 1. **Candidates.** Gather candidates from public sources: AliExpress search pages (`/w/` only, a few pages a week,
    within robots.txt and the terms), the Zap public MCP server (`https://mcp.zap.co.il/claude/mcp`, read-only,
    no sign-in: Israeli offers, stores and price history) and Google Trends Israel. TikTok Creative Center is read
    by Nimrod or the bot only if Israel is in its region list [unverified].
-2. **Filter.** Drop anything on the exclusion list until a lawyer clears it: food and supplements; cosmetics and
+2. **Filter.** Drop anything whose planned margin after all Stage 2 fees is under 30% at a price of at most 2.5x
+   the landed cost (a product that cannot be sold at a profit is not a fair pick). Drop anything on the exclusion list until a lawyer clears it: food and supplements; cosmetics and
    skin products; medical-like items; mains-powered electrical goods; chargers and power banks; toys and children's
    products; wireless gadgets and drones; weapon-like items. Drop anything whose landed cost (product plus shipping
    to Israel) is USD 75 or more.
-3. **Pick and control.** The bot picks N products it judges most likely to become hits (N = 15-20 a week). From
+3. **Pick and control.** The picker is Claude's judgement in the shop session, on Opus (`claude-opus-5-5`, the
+   model rule's "everything else"), driven by one prompt file kept in the repository. Each pick records the model id
+   and the prompt file's hash. A prompt change restarts the count from zero; a week run on another model (a usage
+   fallback) is tagged and reported separately, and the gate is read with and without it. The picker picks N
+   products it judges most likely to become hits (N = 15-20 a week). From
    the same filtered pool, a seeded random draw takes N controls, stratified by starting "sold" band (<1K / 1K-10K /
    10K+) and price band. Picks and controls are written to the journal before any outcome exists, with the day-0
    reading of every signal.
-4. **The plan for each pick** (the showcase work, text only in Stage 1):
+4. **The plan for each pick** (the showcase work, text only in Stage 1). To spare the usage limit the whole
+   account shares with the trader, only the top 5 picks of a week get the full plan below; the others get one line
+   (product, landed cost, price, margin). If the usage limit is near, the shop session skips the full plans and
+   keeps only the picks, controls and readings:
    - product, supplier link and supplier rating;
-   - landed cost in USD and ILS; a sale price in ILS including VAT; margin after the Stage 2 fees (Shopify 2%
-     gateway fee, the gateway's rate, VAT); a check that the order stays under USD 75;
+   - landed cost in USD and ILS; a sale price in ILS; margin after the Stage 2 fees (Shopify 2% gateway fee, the
+     gateway's rate and its VAT), on an exempt dealer's basis: an exempt dealer charges no VAT on sales, so the
+     shown price is the final price; a check that the order stays under USD 75;
+   - AliExpress's own price to Israel for the same item, recorded beside the planned price, so every report shows
+     the premium a customer would pay over buying it there himself;
    - expected delivery time to Israel (recent median 10 days, range 5-17, war shock up to 60);
    - a Hebrew product page draft with the legal disclosures and the 14-day cancellation text;
    - three organic video scripts (hook, shots, Hebrew voice-over, captions) and a post caption.
@@ -131,8 +150,12 @@ Google Trends Israel is recorded as context only (most niche items read 0). Ever
 and source. AliExpress counts are global and rounded floors, so a hit is evidence of demand, not proof of Israeli
 demand: reports say so.
 
-**5.3 The Stage 1 gate (registered now)**
-- At least 62 graded picks and 62 graded controls (about 4-6 weeks at 15-20 a week).
+**5.3 The Stage 1 gate (registered after the pilot, then frozen)**
+- The sample size per group is set from the pilot's control hit rate, for 80% power to detect a 2x edge, and capped
+  at 12 counted weeks. The design's starting figure was 62 per group; a builder's simulation showed that 62 detects a
+  3x edge about 83% of the time but a 2x edge only about 38-51% of the time, which is why the pilot sets it.
+- The gate is checked once, at the first week both groups reach the frozen size, never week by week until it
+  passes.
 - The picks' hit rate is at least double the controls' rate, and the difference is significant by Fisher's exact
   test at alpha 0.05 (one-sided, picks better).
 - No goalpost moves: the definition, the gate and the pool rules above are frozen once the first week is
@@ -179,6 +202,13 @@ Only after the Stage 2 gate passes and Nimrod approves a written budget cap (for
 written kill rule (for example stop when cost per order exceeds margin per order after 100 ILS of spend). The bot
 prepares campaigns; he approves and pays. Out of scope for the first build.
 
+## 7a. Scope of the first build
+
+Stage 1 only: the pilot, the weekly cycle, the journals, the day-28 grading, the gate report and the weekly Hebrew
+summary. Stage 2 tooling (the store build, post drafting, order tracking, storage outside the repository) is
+designed in detail and built only after the Stage 1 gate passes and Nimrod says yes, so no effort or money goes into
+a stage that may never come.
+
 ## 8. Where it lives and how it runs
 
 - **Code and state:** a new folder `shop-bot/` in this repository, beside `ai-trader/` (the same arrangement).
@@ -206,6 +236,14 @@ prepares campaigns; he approves and pays. Out of scope for the first build.
 - `shop-bot/` in this repository, Python, `unittest`, the trader's working rules.
 - Text-only plans in Stage 1 (no paid generation); free tools only.
 - No sales chat in Stage 2.
+
+- A 2-week uncounted pilot before the freeze; the sample size set from it, capped at 12 counted weeks; the gate read
+  once.
+- The picker is Claude on Opus with one versioned prompt file; prompt changes restart the count; fallback weeks are
+  tagged.
+- Full plans for the top 5 picks a week only; the first build is Stage 1 only.
+- Margin on an exempt dealer's basis, a 30% minimum margin at no more than 2.5x landed cost, and AliExpress's own
+  Israeli price shown beside every planned price.
 
 ## 11. Left to the builder
 
