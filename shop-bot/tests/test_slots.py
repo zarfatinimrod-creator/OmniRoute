@@ -1,0 +1,75 @@
+"""The session rules (CLAUDE.md) and the two scheduled prompts (slots/): they run only command
+lines the CLI accepts, the public repository names no session, task, topic or address, and the
+weekly prompt shows the picker the pool and its prompt file, nothing else."""
+import re
+import shlex
+import unittest
+from pathlib import Path
+
+from shopbot import __main__ as cli
+from shopbot.config import ROOT, load_config
+
+SLOTS = ROOT / "slots"
+RULES = ROOT / "CLAUDE.md"
+COMMAND = re.compile(r"`python3 -m shopbot ([^`]*)`")
+PLACEHOLDERS = {"<week>": "2026-11-29", "<ids>": "1005001,1005002", "<id>": "1005001", "<model>": "claude-fable-5-2"}
+LEAKS = (
+    r"(session|trig|env)_(?=[A-Za-z0-9]*\d)[A-Za-z0-9]{6,}",  # an id has a digit in it; "session_context" is a word
+    r"[A-Za-z0-9._-]+@[A-Za-z0-9-]+\.[a-z]{2,}",  # an email address
+    r"ntfy\.sh/[A-Za-z0-9_-]+",  # a push topic
+    r'"topic"\s*:\s*"',
+)
+
+
+def text(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def commands(path: Path) -> list[list[str]]:
+    """The arguments of every `python3 -m shopbot ...` line in the file, placeholders filled."""
+    found = COMMAND.findall(text(path))
+    if len(found) != text(path).count("python3 -m shopbot"):
+        raise AssertionError(f"{path.name}: a shopbot command is not written as one `code span`")
+    filled = []
+    for line in found:
+        for name, value in PLACEHOLDERS.items():
+            line = line.replace(name, value)
+        filled.append(shlex.split(line))
+    return filled
+
+
+class SlotsTest(unittest.TestCase):
+    def test_slots_name_only_existing_commands(self):
+        for path, expected in ((SLOTS / "weekly.md", ["pool", "pick", "plan-sheet", "report"]), (SLOTS / "daily.md", ["grade", "gate"])):
+            ran = commands(path)
+            for argv in ran:
+                cli._parser().parse_args(argv)  # raises ValueError on an unknown command or flag
+                self.assertNotIn("<", " ".join(argv), f"{path.name}: an unknown placeholder")
+            self.assertEqual(list(dict.fromkeys(argv[0] for argv in ran)), expected, path.name)
+        for argv in commands(RULES):
+            cli._parser().parse_args(argv)
+
+    def test_no_slot_or_fixture_leaks(self):
+        self.assertEqual(sorted(p.name for p in SLOTS.glob("*.md")), ["daily.md", "weekly.md"])
+        files = [RULES, *SLOTS.glob("*.md"), *(ROOT / "prompts").glob("*.md")]
+        files += [p for p in (ROOT / "tests" / "fixtures").rglob("*") if p.is_file()]
+        for path in files:
+            self.assertEqual([pat for pat in LEAKS if re.search(pat, text(path))], [], path.name)
+
+    def test_weekly_slot_never_shows_controls_to_the_picker(self):
+        weekly = text(SLOTS / "weekly.md")
+        before, pick, after = weekly.partition("`python3 -m shopbot pick ")
+        self.assertTrue(pick, "the weekly prompt records the picks")
+        # Until the picks are recorded the session opens the week's pool and the picker's prompt only.
+        self.assertIn("state/pool/<week>.jsonl", before)
+        self.assertIn(load_config()["picker"]["prompt"], before)
+        for unseen in ("picks.jsonl", "grades.jsonl", "reports/", "shopbot report", "shopbot gate", "shopbot grade"):
+            self.assertNotIn(unseen, before, f"shown to the picker before the picks are recorded: {unseen}")
+        # The controls are drawn by the command, after the ids are given; the plans are for picks only.
+        self.assertIn("plan-sheet", after)
+        for rules in (weekly, text(RULES)):
+            self.assertIn("never sees the controls", " ".join(rules.split()))  # whatever the line wrap
+
+
+if __name__ == "__main__":
+    unittest.main()
