@@ -72,9 +72,14 @@ class ZapCountTest(unittest.TestCase):
         )
 
     def test_stores_are_summed_over_the_listings(self):
-        listings = [{"name": "a", "store_count": 4}, {"name": "b", "store_count": 2}, {"name": "c"}]
+        listings = [{"name": "a", "store_count": 4}, {"name": "b", "store_count": 2}, {"name": "c", "store_count": 0}]
         server = FakeServer(call=call_reply(status="ok", total_results=40, products=listings))
         self.assertEqual(zap_count("desk organizer", post=server), ZapCount(offers=40, stores=6, matched="a"))
+
+    def test_a_too_broad_search_that_lists_results_is_read(self):
+        listings = [{"name": "a", "store_count": 3}]
+        server = FakeServer(call=call_reply(status="too_broad", total_results=900, products=listings))
+        self.assertEqual(zap_count("stand", post=server), ZapCount(offers=900, stores=3, matched="a"))
 
     def test_zero_results_is_a_reading_of_zero(self):
         server = FakeServer(call=call_reply(status="zero_results", total_results=0, products=[]))
@@ -105,6 +110,12 @@ class ZapCountTest(unittest.TestCase):
             {"status": "ok", "total_results": 13, "products": [{"name": "a", "store_count": "2"}]},
             {"status": "ok", "total_results": 13, "products": []},  # results, and none listed
             {"status": "moved", "total_results": 0, "products": []},
+            {"status": "too_broad", "total_results": 0, "products": []},  # too broad to list is not "none on Zap"
+            {"status": "too_broad", "total_results": 0, "products": [], "categories": [{"code": "e-cellphone"}]},
+            {"status": "ok", "total_results": 0, "products": []},  # nothing, and not said to be nothing
+            {"status": "zero_results", "total_results": 2, "products": [{"name": "a", "store_count": 1}]},
+            {"status": "ok", "total_results": 13, "products": [{"name": "a"}, {"name": "b"}]},  # store_count gone
+            {"status": "ok", "total_results": 13, "products": [{"name": "a", "store_count": 2}, {"name": "b"}]},
         ):
             with self.subTest(content=content), self.assertRaises(Unreadable):
                 zap_count("phone stand", post=FakeServer(call=call_reply(**content)))

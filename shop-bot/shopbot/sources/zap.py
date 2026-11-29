@@ -8,7 +8,8 @@ One count is one search (`zap_search_products`) of the first page of results:
 - matched: the name of the first listing; None when Zap has none.
 
 A reply that cannot be read as that (a transport error, a tool error, a changed shape) raises
-Unreadable; it never reads as a count of zero.
+Unreadable; it never reads as a count of zero. Zero offers is read only from the status
+`zero_results`, and zero stores only from listings that each carry a `store_count`.
 """
 import http.client
 import json
@@ -22,7 +23,8 @@ from shopbot.sources.aliexpress import Product, Unreadable
 URL = "https://mcp.zap.co.il/claude/mcp"
 PROTOCOL = "2025-03-26"  # the MCP revision this client speaks (Streamable HTTP)
 SEARCH_TOOL = "zap_search_products"
-_STATUSES = ("ok", "too_broad", "zero_results")  # too_broad: many categories matched; the counts still stand
+_EMPTY = "zero_results"  # the one status under which Zap has nothing for the query
+_STATUSES = ("ok", "too_broad", _EMPTY)  # too_broad: many categories matched; read only when it lists results
 _WORD = re.compile(r"[^\W_]+(?:[-'][^\W_]+)*")  # letters and digits, with a hyphen or apostrophe inside
 
 
@@ -117,7 +119,9 @@ def zap_count(query: str, post=post_json) -> ZapCount:
         raise Unreadable("Zap's search result has an unknown shape")
     if bool(total) != bool(listings) or not all(isinstance(listing, dict) for listing in listings):
         raise Unreadable("Zap's search result has an unknown shape")
-    stores = [listing["store_count"] for listing in listings if "store_count" in listing]
+    if (total == 0) != (found["status"] == _EMPTY):  # no results under another status is not a count of zero
+        raise Unreadable("Zap's search result has an unknown shape")
+    stores = [listing.get("store_count") for listing in listings]  # a listing without one fails the check below
     names = [listing.get("name") for listing in listings[:1]]
     if not all(type(count) is int and count >= 0 for count in stores) or not all(isinstance(n, str) for n in names):
         raise Unreadable("Zap's search result has an unknown shape")
