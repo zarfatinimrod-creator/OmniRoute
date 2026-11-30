@@ -20088,3 +20088,4 @@
 {"key": "eba6e0edb43a1dba", "symbol": "NVDA", "published": "2026-11-30T15:38:15+00:00", "first_seen": "2026-11-30T16:07:55.331552+00:00", "outcome": "scored"}
 {"key": "3fd8b4aaa2cc4b7c", "symbol": "COST", "published": "2026-11-30T14:56:00+00:00", "first_seen": "2026-11-30T16:08:55.344158+00:00", "outcome": "stale"}
 {"key": "1e3c74480d04988f", "symbol": "NVDA", "published": "2026-11-30T15:35:03+00:00", "first_seen": "2026-11-30T16:09:15.358594+00:00", "outcome": "stale"}
+{"key": "7bb3e6b542a17105", "symbol": "MSFT", "published": "2026-11-30T14:27:30+00:00", "first_seen": "2026-11-30T16:09:55.379803+00:00", "outcome": "stale"}

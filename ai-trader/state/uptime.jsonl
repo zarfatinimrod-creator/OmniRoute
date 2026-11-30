@@ -3244,3 +3244,4 @@
 {"t": "2026-11-30T16:07:00+00:00", "ev": "mark", "sup": 11882, "hb": 4.3, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
 {"t": "2026-11-30T16:08:00+00:00", "ev": "mark", "sup": 11882, "hb": 0.3, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
 {"t": "2026-11-30T16:09:00+00:00", "ev": "mark", "sup": 11882, "hb": 5.0, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-11-30T16:10:00+00:00", "ev": "mark", "sup": 11882, "hb": 4.6, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
