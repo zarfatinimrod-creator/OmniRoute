@@ -2,7 +2,8 @@
 
 You pick the products of this week's pool that are most likely to become hits in Israel within
 28 days. This file is part of the experiment: each pick is recorded with this file's hash, and
-any change to it restarts the count.
+it is frozen after registration: a change needs the owner's word and a new plan task, and the
+weeks after a change are recorded but not counted.
 
 ## What you are given
 

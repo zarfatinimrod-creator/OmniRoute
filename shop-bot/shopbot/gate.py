@@ -1,7 +1,9 @@
 """The Stage 1 gate: the numbers registered once after the pilot, and the one read of the result,
-over the first complete counted weeks at which both groups hold the registered size, or the
-first complete counted weeks up to the cap."""
+over the first counted weeks at which both groups hold the registered size, or the first counted
+weeks up to the cap. Only a contiguous prefix is read: the complete counted weeks before the
+first counted week that is not complete."""
 import math
+from itertools import takewhile
 from datetime import datetime, timezone
 from functools import lru_cache
 from statistics import NormalDist
@@ -175,11 +177,13 @@ def gate_status(cfg: dict) -> dict:
     A counted week is complete when every counted pick and control of it in picks.jsonl has a row
     in grades.jsonl, of any status; a week with a row still waiting for its grade is not read.
 
-    The read is fixed by the journals, not by the day of the call. The complete counted weeks are
-    walked by week date, up to config `gate.cap_weeks` of them: the read covers the fewest first
-    weeks over which both groups hold the registered size; when no such run of weeks exists and
-    the complete counted weeks number `gate.cap_weeks`, it covers those. Until then the gate is
-    not ready, and the numbers are those of the complete counted weeks so far.
+    The read is fixed by the journals, not by the day of the call. The counted weeks are walked
+    by week date, and the walk stops at the first one that is not complete: only the complete
+    weeks before it can be read, for the size and for the cap alike, and a complete week after a
+    waiting one is never read ahead of it. Of those weeks, up to config `gate.cap_weeks`: the read
+    covers the fewest first weeks over which both groups hold the registered size; when no such
+    run of weeks exists and they number `gate.cap_weeks`, it covers those. Until then the gate is
+    not ready, and the numbers are those of the complete counted weeks before the first waiting one.
 
     Counted: a grade whose pick was counted, of status "graded" or "missing"; an "unreadable"
     grade completes its week and is in neither group. Before the registration nothing is counted.
@@ -204,7 +208,8 @@ def gate_status(cfg: dict) -> dict:
     grades = [row for row in read(grade.GRADES_PATH) if registration and row["counted"]]
     has_grade = {key(row) for row in grades}
     waiting = {row["week"] for row in counted if key(row) not in has_grade}
-    weeks = sorted({row["week"] for row in counted} - waiting)[: cfg["gate"]["cap_weeks"]]  # ISO dates sort by date
+    by_date = sorted({row["week"] for row in counted})  # ISO dates sort by date
+    weeks = list(takewhile(lambda week: week not in waiting, by_date))[: cfg["gate"]["cap_weeks"]]
     readable = [row for row in grades if row["status"] != "unreadable"]
     held = {(week, arm): 0 for week in weeks for arm in ("pick", "control")}
     for row in readable:

@@ -337,6 +337,37 @@ class GateTest(StateTest):
         self.assertTrue(status["ready"])
         self.assertEqual(journal.read(self.paths["gate"]), [status])
 
+    def test_a_waiting_week_is_not_jumped_by_the_size_read(self):
+        register("same_type", 8, "the controller")
+        first, second, third = self.weeks(3)
+        self.both(4, 2, 1, week=first)
+        self.both(4, 4, 0, week=second)
+        (late,) = self.waiting("pick", 1, week=second)  # still inside its retry window
+        self.both(4, 4, 0, week=third)
+        status = gate_status(CFG)
+        # Weeks 1 and 3 hold the size between them; the read stops at week 2 and covers week 1 only.
+        self.assertEqual([status[key] for key in NUMBERS[:4]], [4, 4, 2, 1])
+        self.assertEqual([status["without_fallback"][key] for key in NUMBERS[:4]], [4, 4, 2, 1])
+        self.assertFalse(status["ready"])
+        self.assertFalse(self.paths["gate"].exists())
+        # Once week 2 is complete the read is the shortest run from the start: weeks 1 and 2, not 1 and 3.
+        journal.append(self.paths["grades"], {**late, "counted": True, "sold_day28": None, "zap_day28": None,
+                                              "a": None, "b_same_item": None, "b_same_type": None, "status": "unreadable"})
+        status = gate_status(CFG)
+        self.assertEqual([status[key] for key in NUMBERS[:4]] + [status["ready"]], [8, 8, 6, 1, True])
+
+    def test_a_waiting_week_is_not_jumped_by_the_cap(self):
+        register("same_type", 62, "the controller")
+        first, second, *rest = self.weeks(CAP + 1)
+        self.both(2, 1, 0, week=first)
+        self.waiting("control", 1, week=second)
+        for week in rest:
+            self.both(2, 1, 0, week=week)  # with the first week, the cap's number of complete weeks
+        status = gate_status(CFG)
+        # The cap counts the complete weeks before the waiting one: one week, not the cap.
+        self.assertEqual([status[key] for key in NUMBERS[:4]] + [status["ready"]], [2, 2, 1, 0, False])
+        self.assertFalse(self.paths["gate"].exists())
+
     def test_an_uncounted_week_without_grades_holds_nothing_back(self):
         register("same_type", 5, "the controller")
         self.both(5, 3, 0)
