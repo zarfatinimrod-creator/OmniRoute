@@ -19828,3 +19828,6 @@
 {"key": "b88f712bf9eae9bb", "symbol": "CRM", "published": "2026-11-30T14:40:22+00:00", "first_seen": "2026-11-30T14:53:16.415789+00:00", "outcome": "scored"}
 {"key": "75d4ea2b5720e057", "symbol": "SBUX", "published": "2026-11-30T14:38:27+00:00", "first_seen": "2026-11-30T14:53:16.416091+00:00", "outcome": "scored"}
 {"key": "add8d09a899702d6", "symbol": "GE", "published": "2026-11-30T14:44:46+00:00", "first_seen": "2026-11-30T14:53:16.416729+00:00", "outcome": "scored"}
+{"key": "0317bec1f7f3874e", "symbol": "AAPL", "published": "2026-11-30T14:44:59+00:00", "first_seen": "2026-11-30T14:54:16.068035+00:00", "outcome": "scored"}
+{"key": "739c163803caaeda", "symbol": "NVDA", "published": "2026-11-30T14:32:04+00:00", "first_seen": "2026-11-30T14:54:16.068084+00:00", "outcome": "scored"}
+{"key": "07c2260e86bcc875", "symbol": "AMZN", "published": "2026-11-30T14:44:59+00:00", "first_seen": "2026-11-30T14:54:16.068301+00:00", "outcome": "scored"}
