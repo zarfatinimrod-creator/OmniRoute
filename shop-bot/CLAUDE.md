@@ -43,10 +43,24 @@ Keys live only in environment variables or the environment's network secrets, an
 - The picker is given the week's pool file, `state/pool/<week>.jsonl`, and the prompt file. The picker never sees
   the controls: the controls are drawn by `python3 -m shopbot pick --week <week> --ids <ids>` after the ids are
   given, and no session opens `state/picks.jsonl`, the grades or a report before the week's picks are recorded.
-- A change to `prompts/picker.md` restarts the count from zero: never edit it without the owner's word. A week
-  picked on another model is recorded with `--model <model>` (the full id), so the gate is read with and without it.
-- The hit definition, the gate, the pool rules and the registration are frozen. `register` is run once, after the
-  pilot, by the controller, never by a scheduled slot. The gate is read once.
+- The picker prompt `prompts/picker.md` is frozen after the registration. Stage 1 has one count and no second
+  one: a change needs the owner's word and a new plan task, and the weeks picked after a change are recorded but
+  not counted. The report and the weekly owner line say which weeks were recorded but not counted, and why.
+- A week picked on another model is recorded with `--model <model>` (the full id), so the gate is read with and
+  without it.
+- The hit definition, the gate, the pool rules and the registration are frozen. The gate is read once.
+
+### Registration (once, after the pilot)
+
+- `register` is run once, after the pilot, by the controller, never by a scheduled slot, and the frozen numbers
+  are shown to the owner before the first counted week.
+- The size of each group comes from `size_for_power` and `gate_power` (in `shopbot/gate.py`): the exact power of
+  the full gate rule, the observed pick rate at least 2x the controls' AND Fisher's p under alpha, never from
+  `sample_size` alone: that one sizes a plain test of two rates, and under the full rule a true 2x edge passes
+  only about half the time at any size.
+- The owner chooses, before the first counted week, between keeping the observed-2x rule, sized for 80% power at
+  a true 3x edge, and keeping the 2x target with a relaxed observed condition. The controller shows him the exact
+  power at a true 2x and a true 3x edge and asks it as one question; the choice is his.
 
 ## 5. Commands and their answers
 
