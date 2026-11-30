@@ -20239,3 +20239,5 @@
 {"key": "3044c56c2f0f0371", "symbol": "NVDA", "published": "2026-11-30T17:22:46+00:00", "first_seen": "2026-11-30T17:24:57.330292+00:00", "outcome": "scored"}
 {"key": "f3ce3863f70a7f80", "symbol": "IBM", "published": "2026-11-30T17:16:43+00:00", "first_seen": "2026-11-30T17:36:36.156793+00:00", "outcome": "scored"}
 {"key": "fb2bf84edb3161c9", "symbol": "NKE", "published": "2026-11-30T17:17:25+00:00", "first_seen": "2026-11-30T17:36:56.167370+00:00", "outcome": "scored"}
+{"key": "755a8f97cb2059fa", "symbol": "AMZN", "published": "2026-11-30T17:14:24+00:00", "first_seen": "2026-11-30T17:37:36.180359+00:00", "outcome": "scored"}
+{"key": "da6ee9e142ed7d3f", "symbol": "COST", "published": "2026-11-30T17:13:33+00:00", "first_seen": "2026-11-30T17:37:36.180581+00:00", "outcome": "scored"}
