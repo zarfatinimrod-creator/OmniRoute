@@ -1,26 +1,26 @@
 {
   "date": "2026-11-30",
-  "as_of_utc": "2026-11-30T14:53:15+00:00",
+  "as_of_utc": "2026-11-30T17:53:49+00:00",
   "market": {
     "is_open": true,
     "regular_start_utc": "2026-11-30T14:30:00+00:00",
     "regular_end_utc": "2026-11-30T21:00:00+00:00",
-    "last_trade_utc": "2026-11-30T14:53:11+00:00",
-    "price": 731.595
+    "last_trade_utc": "2026-11-30T17:53:47+00:00",
+    "price": 734.15
   },
-  "equity": 98233.21,
+  "equity": 98090.64,
   "cash": 54330.43,
-  "gross": 0.4469,
-  "return_since_start": -0.0177,
-  "shadow_return_since_start": -0.0137,
+  "gross": 0.4461,
+  "return_since_start": -0.0191,
+  "shadow_return_since_start": -0.0152,
   "baselines": {
-    "spy_since_start": -0.0052,
-    "equal_weight_since_start": -0.0009
+    "spy_since_start": -0.0016,
+    "equal_weight_since_start": 0.0025
   },
   "started": "2026-11-06",
   "regime": "risk_on+defensive",
   "dd_state": "normal",
-  "drawdown": -0.0341,
+  "drawdown": -0.0355,
   "decided_now": false,
   "weights": {
     "tsmom": 0.25,
@@ -353,109 +353,109 @@
     "CVX": {
       "qty": 9,
       "avg_cost": 211.88,
-      "last": 214.22,
-      "pnl_pct": 0.011,
+      "last": 213.62,
+      "pnl_pct": 0.0082,
       "since": "2026-11-09"
     },
     "UNP": {
       "qty": 8,
       "avg_cost": 297.59,
-      "last": 297.07,
-      "pnl_pct": -0.0018,
+      "last": 298.3,
+      "pnl_pct": 0.0024,
       "since": "2026-11-09"
     },
     "AMGN": {
       "qty": 5,
       "avg_cost": 465.37,
-      "last": 470.42,
-      "pnl_pct": 0.0109,
+      "last": 467.89,
+      "pnl_pct": 0.0054,
       "since": "2026-11-09"
     },
     "LLY": {
       "qty": 2,
       "avg_cost": 1366.08,
-      "last": 1393.0,
-      "pnl_pct": 0.0197,
+      "last": 1388.0,
+      "pnl_pct": 0.016,
       "since": "2026-11-09"
     },
     "KO": {
       "qty": 67,
       "avg_cost": 96.22,
-      "last": 96.53,
-      "pnl_pct": 0.0032,
+      "last": 96.21,
+      "pnl_pct": -0.0001,
       "since": "2026-11-09"
     },
     "JNJ": {
       "qty": 14,
       "avg_cost": 278.14,
-      "last": 273.77,
-      "pnl_pct": -0.0157,
+      "last": 272.3,
+      "pnl_pct": -0.021,
       "since": "2026-11-09"
     },
     "ABBV": {
       "qty": 14,
       "avg_cost": 293.99,
-      "last": 290.14,
-      "pnl_pct": -0.0131,
+      "last": 289.78,
+      "pnl_pct": -0.0143,
       "since": "2026-11-09"
     },
     "AAPL": {
       "qty": 14,
       "avg_cost": 347.14,
-      "last": 357.22,
-      "pnl_pct": 0.029,
+      "last": 354.84,
+      "pnl_pct": 0.0222,
       "since": "2026-11-09"
     },
     "COP": {
       "qty": 21,
       "avg_cost": 136.5,
-      "last": 139.5,
-      "pnl_pct": 0.022,
+      "last": 139.0,
+      "pnl_pct": 0.0183,
       "since": "2026-11-11"
     },
     "XLP": {
       "qty": 63,
       "avg_cost": 90.16,
-      "last": 91.68,
-      "pnl_pct": 0.0168,
+      "last": 91.27,
+      "pnl_pct": 0.0123,
       "since": "2026-11-23"
     },
     "V": {
       "qty": 5,
       "avg_cost": 409.2,
-      "last": 427.13,
-      "pnl_pct": 0.0438,
+      "last": 428.3,
+      "pnl_pct": 0.0467,
       "since": "2026-11-24"
     },
     "PG": {
       "qty": 12,
       "avg_cost": 170.99,
-      "last": 173.21,
-      "pnl_pct": 0.013,
+      "last": 172.94,
+      "pnl_pct": 0.0114,
       "since": "2026-11-24"
     },
     "COST": {
       "qty": 2,
       "avg_cost": 1071.92,
-      "last": 1088.68,
-      "pnl_pct": 0.0156,
+      "last": 1083.54,
+      "pnl_pct": 0.0108,
       "since": "2026-11-24"
     }
   },
   "day_moves": {
-    "CVX": 0.0083,
-    "UNP": -0.0028,
-    "AMGN": -0.0077,
-    "LLY": 0.0004,
-    "KO": -0.0089,
-    "JNJ": -0.0063,
-    "ABBV": -0.006,
-    "AAPL": -0.0037,
-    "COP": 0.0197,
-    "XLP": -0.0108,
-    "V": -0.0057,
-    "PG": 0.002,
-    "COST": -0.0083
+    "CVX": 0.0055,
+    "UNP": 0.0014,
+    "AMGN": -0.0131,
+    "LLY": -0.0031,
+    "KO": -0.0122,
+    "JNJ": -0.0117,
+    "ABBV": -0.0072,
+    "AAPL": -0.0103,
+    "COP": 0.0161,
+    "XLP": -0.0152,
+    "V": -0.0029,
+    "PG": 0.0005,
+    "COST": -0.013
   },
   "events": []
 }
