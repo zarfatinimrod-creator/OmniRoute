@@ -437,6 +437,14 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     daily 59,866.37 = +1.32 bp, alert false, verdict clean. The 11-28 decision (01:52:10, after a confirmed poll; one
     flicker at 01:47:14 was null on the confirm probe) logged close_xcheck +0.022 bp vs Coinbase 59,315.85 and final_5m
     0.0 bp. xcheck-tally: rows 7, flags 2, caught 2, false_alarm 0, miss 0, clean 1, unaudited 3, awaiting 1.
+    2026-11-30 06:04: second code-written audit row: 11-28 decided 59,315.98 vs settled daily 59,321.42 = +0.92 bp, alert
+    false, verdict clean (the row also carries the decision-time xcheck: Coinbase +0.022 bp, final_5m 0.0 bp). The
+    11-29 decision came only at the 06:04 morning cycle: the 1h 23:00 bar was null at 00:13 and 01:08 (two skips) and on
+    all 232 background probes from 01:08:29 to 03:08:04 (the poll stopped at the 2 h background limit); it appeared
+    between 03:08 and 06:04. Rebuilt close 59,938.79 vs Coinbase 59,938.80 = -0.002 bp, final_5m 0.0 bp, no decline.
+    Yahoo's daily row for 11-29 was still null at 06:04, so its R6 audit waits for that row (item 71 (a): lost if the
+    row stays null past the next decision). xcheck-tally: rows 8, flags 2, caught 2, false_alarm 0, miss 0, clean 2,
+    unaudited 3, awaiting 1.
 71. [crypto][follow-ups of 70] Non-blocking notes of the backlog 70 gate (quant-critic and live-path review,
     2026-11-13, commit d2e0c77e): (a) the R6 audit of a rebuilt close is lost when Yahoo's daily row stays null
     for more than 24 hours, because the next decision replaces pending.json first (log when a decision carrying
@@ -549,6 +557,16 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     before the open, graded like the quant source (hit rate, IC, against the existing signals), at least 40 distinct
     dates before any reading; no trade, weight or rule changes (the freeze of 2026-11-16 holds). Behind item 3 (the
     insider book) in priority. Claims in the paper are forecasting metrics, not trading profit after costs.
+
+88. [alerts][observability][defect, small] `notify.send` drops the reason a channel failed when the HTTP reply is
+    not ok: only an exception is printed, a 4xx/5xx reply leaves no trace. First seen 2026-11-30 06:04 UTC: the crypto
+    morning summary `summary --book crypto --send` exited 3 with `"channels": []` although AITRADER_NTFY_TOPIC was set
+    (15 characters) and https://ntfy.sh/v1/health answered 200 `{"healthy":true}` at 06:05. The status code is unknown;
+    a 429 (ntfy.sh's per-IP quota for anonymous publishers, behind a shared egress) is a guess, not a measurement. The
+    summary went out by PushNotification instead (step 3 of the slot). Fix: print the channel and `r.status_code`
+    (never the topic or the body) on a non-ok reply, and count failures per channel for the supervisor (basic law 2:
+    nothing fails silently). Touches `aitrader/notify.py` only, not on the rule 4 list: quant-critic + unit suite.
+    Watch: if the morning summary exits 3 again, the next fix is the channel itself, not the logging.
 
 ## Done
 - 2026-11-28: backlog 72 step 2 shipped, log mode only (weekly review; merged 974b77c3): the forward record of the Coinbase close
