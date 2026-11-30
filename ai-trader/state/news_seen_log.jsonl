@@ -19831,3 +19831,6 @@
 {"key": "0317bec1f7f3874e", "symbol": "AAPL", "published": "2026-11-30T14:44:59+00:00", "first_seen": "2026-11-30T14:54:16.068035+00:00", "outcome": "scored"}
 {"key": "739c163803caaeda", "symbol": "NVDA", "published": "2026-11-30T14:32:04+00:00", "first_seen": "2026-11-30T14:54:16.068084+00:00", "outcome": "scored"}
 {"key": "07c2260e86bcc875", "symbol": "AMZN", "published": "2026-11-30T14:44:59+00:00", "first_seen": "2026-11-30T14:54:16.068301+00:00", "outcome": "scored"}
+{"key": "c2290b503a0f818f", "symbol": "NVDA", "published": "2026-11-30T14:44:59+00:00", "first_seen": "2026-11-30T14:54:36.079561+00:00", "outcome": "scored"}
+{"key": "e284994cd011a940", "symbol": "GOOGL", "published": "2026-11-30T14:44:59+00:00", "first_seen": "2026-11-30T14:55:16.067319+00:00", "outcome": "scored"}
+{"key": "34de118fc6b4f4d9", "symbol": "META", "published": "2026-11-30T14:56:41+00:00", "first_seen": "2026-11-30T14:56:56.096073+00:00", "outcome": "scored"}
