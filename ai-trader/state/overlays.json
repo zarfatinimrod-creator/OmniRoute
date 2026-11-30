@@ -1,6 +1,72 @@
 {
-  "date": "2026-11-27",
+  "date": "2026-11-30",
   "insider_cluster": [
+    {
+      "filing_date": "2026-11-30",
+      "trade_date": "2026-11-25",
+      "ticker": "ETN",
+      "company": "Eaton Corp Plc",
+      "industry": "Misc Industrial & Commercial Machinery & Equipment",
+      "insiders": 4,
+      "price": 315.57,
+      "value": 820480.0,
+      "delta_own": "+6%"
+    },
+    {
+      "filing_date": "2026-11-30",
+      "trade_date": "2026-11-25",
+      "ticker": "OTF",
+      "company": "Blue Owl Technology Finance Corp.",
+      "industry": "Closed-End Funds",
+      "insiders": 2,
+      "price": 9.21,
+      "value": 700503.0,
+      "delta_own": ">999%"
+    },
+    {
+      "filing_date": "2026-11-30",
+      "trade_date": "2026-09-24",
+      "ticker": "INR",
+      "company": "Infinity Natural Resources, Inc.",
+      "industry": "Crude Petroleum & Natural Gas",
+      "insiders": 3,
+      "price": 12.72,
+      "value": 791959.0,
+      "delta_own": "+57%"
+    },
+    {
+      "filing_date": "2026-11-30",
+      "trade_date": "2026-11-27",
+      "ticker": "BORR",
+      "company": "Borr Drilling Ltd",
+      "industry": "Drilling Oil & Gas Wells",
+      "insiders": 2,
+      "price": 3.99,
+      "value": 84014700.0,
+      "delta_own": "+68%"
+    },
+    {
+      "filing_date": "2026-11-30",
+      "trade_date": "2026-11-25",
+      "ticker": "LUMN",
+      "company": "Lumen Technologies, Inc.",
+      "industry": "Telephone Communications (No Radiotelephone)",
+      "insiders": 3,
+      "price": 3.87,
+      "value": 599605.0,
+      "delta_own": "+1%"
+    },
+    {
+      "filing_date": "2026-11-30",
+      "trade_date": "2026-11-27",
+      "ticker": "GNL",
+      "company": "Global Net Lease, Inc.",
+      "industry": "Real Estate Investment Trusts",
+      "insiders": 8,
+      "price": 6.08,
+      "value": 701270.0,
+      "delta_own": "+3%"
+    },
     {
       "filing_date": "2026-11-25",
       "trade_date": "2026-11-23",
@@ -113,17 +179,6 @@
     },
     {
       "filing_date": "2026-11-25",
-      "trade_date": "2026-11-24",
-      "ticker": "BORR",
-      "company": "Borr Drilling Ltd",
-      "industry": "Drilling Oil & Gas Wells",
-      "insiders": 2,
-      "price": 3.99,
-      "value": 81926850.0,
-      "delta_own": "+66%"
-    },
-    {
-      "filing_date": "2026-11-25",
       "trade_date": "2026-11-18",
       "ticker": "DX",
       "company": "Dynex Capital Inc",
@@ -132,17 +187,6 @@
       "price": 11.15,
       "value": 434808.0,
       "delta_own": "+3%"
-    },
-    {
-      "filing_date": "2026-11-25",
-      "trade_date": "2026-11-24",
-      "ticker": "SCOR",
-      "company": "Comscore, Inc.",
-      "industry": "Business Services",
-      "insiders": 2,
-      "price": 3.66,
-      "value": 695262.0,
-      "delta_own": "+52%"
     },
     {
       "filing_date": "2026-11-24",
@@ -231,50 +275,6 @@
       "price": 21.93,
       "value": 747635.0,
       "delta_own": "+9%"
-    },
-    {
-      "filing_date": "2026-11-23",
-      "trade_date": "2026-11-19",
-      "ticker": "FUN",
-      "company": "Six Flags Entertainment Corporation/New",
-      "industry": "Amusement & Recreation Services",
-      "insiders": 3,
-      "price": 10.88,
-      "value": 34952320.0,
-      "delta_own": "+62%"
-    },
-    {
-      "filing_date": "2026-11-23",
-      "trade_date": "2026-11-20",
-      "ticker": "FPS",
-      "company": "Forgent Power Solutions, Inc.",
-      "industry": "Electrical Industrial Apparatus",
-      "insiders": 3,
-      "price": 19.4,
-      "value": 771936.0,
-      "delta_own": "+24%"
-    },
-    {
-      "filing_date": "2026-11-23",
-      "trade_date": "2026-11-20",
-      "ticker": "ETN",
-      "company": "Eaton Corp Plc",
-      "industry": "Misc Industrial & Commercial Machinery & Equipment",
-      "insiders": 3,
-      "price": 332.87,
-      "value": 316223.0,
-      "delta_own": "+2%"
-    },
-    {
-      "filing_date": "2026-11-23",
-      "trade_date": "2026-11-20",
-      "ticker": "CCAP",
-      "company": "Crescent Capital Bdc, Inc.",
-      "industry": "Closed-End Funds",
-      "insiders": 2,
-      "price": 9.88,
-      "value": 138280.0,
-      "delta_own": "+18%"
     }
   ],
   "congress_buy": null,
