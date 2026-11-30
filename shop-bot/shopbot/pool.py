@@ -1,11 +1,12 @@
 """The weekly pool: the week's legal, sellable candidates, each with its day-0 AliExpress reading."""
+import json
 import re
 from bisect import bisect_right
 from datetime import date
 from pathlib import Path
 
 from shopbot.config import ROOT
-from shopbot.journal import AlreadyWritten, write_once
+from shopbot.journal import AlreadyWritten, TornJournal, read, read_torn, write_once
 from shopbot.money import margin, planned_price_ils
 from shopbot.sources.aliexpress import Product, Unreadable, search
 from shopbot.sources.fx import usd_ils
@@ -14,9 +15,23 @@ from shopbot.sources.zap import queries_for
 POOL_DIR = ROOT / "state" / "pool"
 
 
+class RateUnreadable(Unreadable):
+    """The dollar rate could not be read and none is kept: no pool is costed without it."""
+
+
 def pool_path(week: date) -> Path:
     """The journal of the week's pool."""
     return POOL_DIR / f"{week.isoformat()}.jsonl"
+
+
+def repeats_path(week: date) -> Path:
+    """Beside the week's pool: the products left out of it because an earlier week recorded them."""
+    return POOL_DIR / f"{week.isoformat()}.repeats.jsonl"
+
+
+def left_out(week: date) -> int:
+    """How many products the week's pool left out because an earlier week recorded them."""
+    return len(read(repeats_path(week)))
 
 
 def excluded(product: Product, cfg: dict) -> str | None:
@@ -82,13 +97,27 @@ def build_pool(week: date, cfg: dict, search=search, fx=usd_ils) -> list[dict]:
     `landed_max_usd` or more, and one with no planned price. A product found twice is kept from
     its first page.
 
-    Raises AlreadyWritten, before any page is read, when the week has a pool; Unreadable, with
-    nothing written, when no page showed a product."""
+    One product, one trial: a product that would be in the pool and that an earlier week recorded
+    in state/picks.jsonl, as a pick or as a control, is left out, so neither the picker nor the
+    control draw sees it again. Those are written beside the pool (`repeats_path`), each with the
+    week of its first record.
+
+    Raises AlreadyWritten, before any page is read, when the week has a pool; TornJournal, also
+    before any page, when picks.jsonl is torn; RateUnreadable when there is no dollar rate;
+    Unreadable, with nothing written, when no page showed a product."""
+    from shopbot import picks  # here, not at the top: picks imports this module for pool_path
+
     path = pool_path(week)
     if path.exists():
         raise AlreadyWritten(f"{path} is already written")
-    rate = float(fx(week))
-    rows, seen, pages_read = [], set(), 0
+    if read_torn(picks.PICKS_PATH):
+        raise TornJournal(f"{picks.PICKS_PATH.name} has a torn line; no pool is built until it is repaired")
+    tried = picks.recorded_before(week)
+    try:
+        rate = float(fx(week))
+    except Unreadable as error:
+        raise RateUnreadable(str(error)) from None
+    rows, repeats, seen, pages_read = [], [], set(), 0
     queries, page = list(cfg["queries"]), 1
     while queries and pages_read < cfg["pool_pages_max"]:
         for query in list(queries):
@@ -106,11 +135,18 @@ def build_pool(week: date, cfg: dict, search=search, fx=usd_ils) -> list[dict]:
                     continue
                 seen.add(product.product_id)
                 row = _row(product, query, page, rate, cfg)
-                if row is not None:
+                if row is None:
+                    continue
+                if product.product_id in tried:
+                    repeats.append({"product_id": product.product_id, "recorded": tried[product.product_id]})
+                else:
                     rows.append(row)
         page += 1
     if not seen:
         # No product on any page is a failed read (a captcha, a changed layout), not a quiet week.
         raise Unreadable("no AliExpress page showed a product; the week's pool is not written")
+    # Before the pool, and over whatever a run that died left: the list counts only beside a pool.
+    path.parent.mkdir(parents=True, exist_ok=True)
+    repeats_path(week).write_text("".join(json.dumps(row) + "\n" for row in repeats), encoding="utf-8")
     write_once(path, rows)
     return rows

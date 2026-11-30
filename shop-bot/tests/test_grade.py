@@ -153,9 +153,44 @@ class GradeTest(unittest.TestCase):
         self.search.pages[("desk organizer", 1)] = [product("4", 900)]
         self.picked(pick_row("1"), pick_row("2", arm="control"), pick_row("3", page=2), pick_row("4", query="desk organizer"))
         self.assertEqual(len(self.grade()), 4)
-        self.assertEqual(self.search.asked, [(QUERY, 1), (QUERY, 2), ("desk organizer", 1)])
+        self.assertEqual(self.search.asked, [("desk organizer", 1), (QUERY, 1), (QUERY, 2)])  # sorted, not as picked
         self.assertEqual(sorted(self.zap.asked), sorted(["Stand 1", "Stand 2", "Stand 3", "Stand 4", QUERY, "desk organizer"]))
         self.assertEqual(self.slept, [PAUSE] * 5)  # a pause between counts, none before the first
+
+    def test_pages_are_read_in_sorted_order_so_a_spent_budget_falls_on_pages_not_on_an_arm(self):
+        spent = Unreadable("the week's 40 AliExpress pages are spent")
+        on_page = {1: ["11", "12"], 2: ["21", "22"], 3: ["31", "32"], 4: ["41", "42"]}  # a pick and a control a page
+        # The journal holds the picks first, those of the last pages at the top: read in that order, the
+        # budget would go to the picks' pages and leave the controls of pages 1 and 2 unread.
+        for arm, place in (("pick", 0), ("control", 1)):
+            self.picked(*(pick_row(on_page[page][place], arm=arm, page=page) for page in (4, 3, 2, 1)))
+
+        class Budget(FakeSearch):
+            """The page counter runs out after two pages: every later read is refused."""
+
+            def __call__(self, query, page):
+                self.asked.append((query, page))
+                if len(self.asked) > 2:
+                    raise spent
+                return [product(pid, 1200) for pid in on_page[page]]
+
+        self.search = Budget({})
+        written = self.grade()
+        self.assertEqual(self.search.asked, [(QUERY, 1), (QUERY, 2), (QUERY, 3), (QUERY, 4)])
+        self.assertEqual(sorted((row["product_id"], row["arm"]) for row in written),
+                         [("11", "pick"), ("12", "control"), ("21", "pick"), ("22", "control")])
+        self.assertEqual({row["status"] for row in written}, {"graded"})
+        # The rows of pages 3 and 4 wait, a pick and a control of each, and are read on the next day.
+        self.search = FakeSearch({(QUERY, page): [product(pid, 1200) for pid in ids] for page, ids in on_page.items()})
+        later = self.grade(DUE + timedelta(days=1))
+        self.assertEqual(self.search.asked, [(QUERY, 3), (QUERY, 4)])
+        self.assertEqual(sorted((row["product_id"], row["arm"]) for row in later),
+                         [("31", "pick"), ("32", "control"), ("41", "pick"), ("42", "control")])
+
+    def test_a_page_no_due_row_sits_on_is_not_read(self):
+        self.picked(pick_row("1"), pick_row("3", page=2, week=WEEK + timedelta(days=7)))  # page 2 is not due yet
+        self.assertEqual(len(self.grade()), 1)
+        self.assertEqual(self.search.asked, [(QUERY, 1)])
 
     def test_missing_product_is_not_a_hit_for_either_arm(self):
         self.picked(pick_row("8"), pick_row("9", arm="control"), pick_row("1"))

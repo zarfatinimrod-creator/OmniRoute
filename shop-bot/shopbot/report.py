@@ -37,10 +37,11 @@ def _pages_spent(week: date) -> int | None:
 def _pool_lines(week: date, cfg: dict) -> list[str]:
     path = pool.pool_path(week)
     pages = _pages_spent(week)
-    return [
-        f"מאגר: {len(read(path))} מוצרים." if path.exists() else "מאגר: לא נבנה השבוע.",
-        "מונה דפי AliExpress לא קריא." if pages is None else f"דפי AliExpress השבוע: {pages} מתוך {cfg['max_pages_per_week']}.",
-    ]
+    spent = "מונה דפי AliExpress לא קריא." if pages is None else f"דפי AliExpress השבוע: {pages} מתוך {cfg['max_pages_per_week']}."
+    if not path.exists():
+        return ["מאגר: לא נבנה השבוע.", spent]
+    # One product, one trial: a product an earlier week recorded is not in the pool again.
+    return [f"מאגר: {len(read(path))} מוצרים.", f"הושמטו מהמאגר, נרשמו כבר בשבוע קודם: {pool.left_out(week)}.", spent]
 
 
 def _pick_lines(week: date, cfg: dict) -> list[str]:
@@ -58,12 +59,41 @@ def _hits(rows: list[dict], reading: str) -> int:
     return sum(row["status"] == "graded" and bool(row["a"]) and bool(row[f"b_{reading}"]) for row in rows)
 
 
+def _missing_by_page(grades: list[dict]) -> list[str]:
+    """The missing products so far on each search page that has one, per arm: a page that lost
+    its products shows here, and so does an arm that sits on such pages more than the other."""
+    gone = [row for row in grades if row["status"] == "missing"]
+    if not gone:
+        return []
+    pages = {grade._key(row): row["readings"]["page"] for row in read(picks.PICKS_PATH)}
+    missing = [(pages.get(grade._key(row)), row["arm"]) for row in gone]
+    parts = []
+    for page in sorted({page for page, _ in missing}, key=lambda page: (page is None, page)):
+        counts = ", ".join(f"{name} {missing.count((page, arm))}" for arm, name in ARMS)
+        parts.append(f"{'דף לא ידוע' if page is None else f'דף {page}'} - {counts}")
+    return [f"חסרים לפי דף: {'; '.join(parts)}."]
+
+
+def _uncounted_lines() -> list[str]:
+    """Each week that was recorded and is not counted, and why: it was recorded before the
+    registration, or with a picker prompt file that is not the registered one."""
+    registration = (read(picks.REGISTRATION_PATH) or [None])[0]
+    reasons = {}
+    for row in read(picks.PICKS_PATH):
+        if not row["counted"]:
+            before = registration is None or row.get("t", "") < registration.get("registered_at", "")
+            reasons.setdefault(row["week"], "נרשם לפני הרישום" if before else "קובץ ההנחיות של הבוחר שונה מזה שנרשם")
+    if not reasons:
+        return []
+    return ["שבועות שנרשמו ולא נספרים:"] + [f"- {week}: {reasons[week]}" for week in sorted(reasons)]
+
+
 def _grade_lines(week: date) -> list[str]:
     """The grades written in the seven days that end on `week` (the report's day), per arm, and
-    the missing and unreadable products so far. The report runs on Sunday after that day's
-    grading, so a grade written on a retry day lands in the next Sunday's report, each grade in
-    exactly one. Before the registration there is no one reading of (b), so the hits are shown
-    under both."""
+    the missing (in all, and per search page) and unreadable products so far. The report runs on
+    Sunday after that day's grading, so a grade written on a retry day lands in the next Sunday's
+    report, each grade in exactly one. Before the registration there is no one reading of (b), so
+    the hits are shown under both."""
     grades = read(grade.GRADES_PATH)
     days = {(week - timedelta(days=n)).isoformat() for n in range(7)}
     matured = [row for row in grades if row.get("t", "")[:10] in days]
@@ -84,6 +114,8 @@ def _grade_lines(week: date) -> list[str]:
         for status, lead in (("missing", "חסרים עד כה"), ("unreadable", "לא קריאים עד כה")):
             counts = [f"{name} {sum(row['arm'] == arm and row['status'] == status for row in grades)}" for arm, name in ARMS]
             lines.append(f"{lead}: {', '.join(counts)}.")
+            if status == "missing":
+                lines += _missing_by_page(grades)
     return lines
 
 
@@ -110,22 +142,23 @@ def gate_lines(cfg: dict) -> list[str]:
     lines.append(f"השער: {'עבר' if status['passed'] else 'לא עבר'} (p = {status['p']:.3f}).")
     other = status["without_fallback"]
     if (other["counted_picks"], other["counted_controls"]) != (status["counted_picks"], status["counted_controls"]):
-        result = ("עבר" if other["passed"] else "לא עבר") if other["ready"] else "קטן מהגודל שנרשם"
-        lines.append(f"בלי שבועות על מודל אחר, פגיעות: {_arm_counts(other)}, {result}.")
+        # The same weeks without those products, at whatever size is left: its own counts, verdict and p.
+        lines.append(f"בלי שבועות על מודל אחר, פגיעות: {_arm_counts(other)}, {'עבר' if other['passed'] else 'לא עבר'} (p = {other['p']:.3f}).")
     return lines
 
 
 def build(week: date, cfg: dict) -> str:
-    """The weekly summary of the week that starts on `week`: the pool and the pages spent, the
-    picks, the grades that matured in the seven days ending on `week`, the counted hit rates, the
-    progress, the gate, the cost.
+    """The weekly summary of the week that starts on `week`: the pool, what it left out as
+    already recorded and the pages spent, the picks, the grades that matured in the seven days
+    ending on `week`, the weeks recorded but not counted, the counted hit rates, the progress,
+    the gate, the cost.
     With a torn journal it says which, and shows no number."""
     lines = [f"# דוח שבועי - {week.isoformat()} (כסף נייר)", ""]
     names = torn(week)
     if names:
         lines.append(f"יומן קרוע: {', '.join(names)}. המספרים לא נקראים עד לתיקון.")
     else:
-        lines += _pool_lines(week, cfg) + _pick_lines(week, cfg) + _grade_lines(week) + gate_lines(cfg)
+        lines += _pool_lines(week, cfg) + _pick_lines(week, cfg) + _grade_lines(week) + _uncounted_lines() + gate_lines(cfg)
         lines.append("פגיעה היא עדות לביקוש, לא הוכחה לביקוש בישראל.")
     lines.append(COST_LINE)
     return "\n".join(lines) + "\n"
@@ -144,14 +177,19 @@ def plan_sheet(week: date, product_id: str, cfg: dict) -> str:
     price and its kind, the shipping (assumed when the card shows none), the landed cost, the
     rate, the planned price, the margin, the check against config `landed_max_usd`, the delivery
     time, the supplier link (text for the owner to open himself) and the card's rating. No page
-    is read.
-    Raises ValueError ("refused: ...") when the week has no pool or the product is not in it,
-    TornJournal when the pool is torn."""
+    is read. A plan is for a pick: the product must be a recorded pick of the week.
+    Raises ValueError ("refused: ...") when the week has no pool, or the product is not a
+    recorded pick of the week (a control, a product never recorded, a pick of another week);
+    TornJournal when the pool or picks.jsonl is torn."""
     path = pool.pool_path(week)
-    if read_torn(path):
-        raise TornJournal(f"{path.name} has a torn line; no plan is read from it until it is repaired")
+    for source in (path, picks.PICKS_PATH):
+        if read_torn(source):
+            raise TornJournal(f"{source.name} has a torn line; no plan is read from it until it is repaired")
     if not path.exists():
         raise ValueError(f"refused: the week {week.isoformat()} has no pool")
+    is_pick = lambda row: (row["week"], row["arm"], row["product_id"]) == (week.isoformat(), "pick", product_id)
+    if not any(map(is_pick, read(picks.PICKS_PATH))):
+        raise ValueError(f"refused: not a recorded pick of {week.isoformat()}: {product_id}")
     row = next((row for row in read(path) if row["product_id"] == product_id), None)
     if row is None:
         raise ValueError(f"refused: not in the pool of {week.isoformat()}: {product_id}")

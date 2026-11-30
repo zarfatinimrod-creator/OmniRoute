@@ -1,7 +1,8 @@
 """The one command line of the shop bot: `python3 -m shopbot <command>`.
 
 Exit 0 when the command did its work, 2 when it was refused, 3 when data could not be read or a
-journal is torn. A refusal or a failed read is one Hebrew line on stderr."""
+journal is torn. A refusal or a failed read is one Hebrew line on stderr; a failed read names
+the source that failed (AliExpress, Zap, or the Bank of Israel's dollar rate)."""
 import argparse
 import sys
 from datetime import date, datetime, timezone
@@ -13,6 +14,7 @@ from shopbot.sources.aliexpress import Unreadable
 
 REFUSED, UNREADABLE = 2, 3
 REFUSAL = "refused: "  # how every module starts the message of a refusal
+SOURCES = {"pool": "מ-AliExpress ", "pick": "מזאפ "}  # the one source each command reads besides the dollar rate
 
 
 class _Parser(argparse.ArgumentParser):
@@ -38,7 +40,7 @@ def _parser() -> argparse.ArgumentParser:
     register.add_argument("--zap-reading", required=True, help=" or ".join(grade.ZAP_READINGS))
     register.add_argument("--n-per-group", required=True, type=int)
     register.add_argument("--by", required=True, help="who registers")
-    sheet = commands.add_parser("plan-sheet", help="print the plan numbers of one pool product")
+    sheet = commands.add_parser("plan-sheet", help="print the plan numbers of one recorded pick")
     sheet.add_argument("--week", required=True, **day)
     sheet.add_argument("--id", required=True)
     return parser
@@ -88,8 +90,11 @@ def main(argv: list[str] | None = None) -> int:
             raise  # not a refusal: a fault, shown as one
         print(f"הבקשה נדחתה: {str(error).removeprefix(REFUSAL)}", file=sys.stderr)
         return REFUSED
+    except pool.RateUnreadable as error:
+        print(f"שער הדולר של בנק ישראל לא נקרא ואין שער שמור, מנסים שוב בריצה הבאה: {error}", file=sys.stderr)
+        return UNREADABLE
     except Unreadable as error:
-        print(f"הנתונים אינם קריאים, מנסים שוב בריצה הבאה: {error}", file=sys.stderr)
+        print(f"הנתונים {SOURCES.get(args.command, '')}אינם קריאים, מנסים שוב בריצה הבאה: {error}", file=sys.stderr)
         return UNREADABLE
     except TornJournal as error:
         print(f"יומן קרוע, יש לתקן לפני שממשיכים: {error}", file=sys.stderr)

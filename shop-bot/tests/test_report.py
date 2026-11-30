@@ -49,8 +49,9 @@ def pool_row(pid: str, **changes) -> dict:
     return {**row, **changes}
 
 
-def pick_row(pid: str, arm: str, week: date, counted: bool, rank: int | None = None, model: str = MODEL) -> dict:
-    row = {"week": week.isoformat(), "arm": arm, "product_id": pid, "model": model, "counted": counted, "readings": pool_row(pid)}
+def pick_row(pid: str, arm: str, week: date, counted: bool, rank: int | None = None, model: str = MODEL, page: int = 1, **more) -> dict:
+    row = {"week": week.isoformat(), "arm": arm, "product_id": pid, "model": model, "counted": counted,
+           "readings": pool_row(pid, page=page), **more}
     return {**row, "rank": rank} if rank else row
 
 
@@ -178,7 +179,63 @@ class ReportTest(StateCase):
             journal.append(grade.GRADES_PATH, grade_row(pid, arm, True, a=True, kind=arm == "pick"))
         text = report.build(WEEK, CFG)
         self.assertIn("- בחירות: פגיעות 3 מתוך 3 (100.0%)", text)
-        self.assertIn("בלי שבועות על מודל אחר, פגיעות: בחירות 2/2, ביקורת 0/2, לא עבר.", text)
+        # Two a group is all that is left: read as it is, with its own verdict and p, never "not read".
+        self.assertIn("בלי שבועות על מודל אחר, פגיעות: בחירות 2/2, ביקורת 0/2, לא עבר (p = 0.167).", text)
+        self.assertNotIn("קטן מהגודל", text)
+
+    def test_report_states_the_pool_rows_left_out_as_already_recorded(self):
+        journal.append(picks.PICKS_PATH, pick_row("0700", "pick", WEEK - timedelta(days=7), counted=False, rank=1))
+        journal.append(picks.PICKS_PATH, pick_row("0701", "control", WEEK - timedelta(days=7), counted=False))
+        cards = [aliexpress.Product(pid, f"Phone Stand {pid}", 8.0, "sale", 0.0, 5000, 4.5, f"/item/{pid}.html") for pid in ("0700", "0701", "0702")]
+        pool.build_pool(WEEK, {**CFG, "queries": ["phone stand"]}, search=lambda query, page: cards if page == 1 else [], fx=lambda day: 3.7)
+        text = report.build(WEEK, CFG)
+        self.assertIn("מאגר: 1 מוצרים.", text)
+        self.assertIn("הושמטו מהמאגר, נרשמו כבר בשבוע קודם: 2.", text)
+        self.write_week(WEEK + timedelta(days=7), counted=False)  # a pool with no repeat says so
+        self.assertIn("הושמטו מהמאגר, נרשמו כבר בשבוע קודם: 0.", report.build(WEEK + timedelta(days=7), CFG))
+        self.assertNotIn("הושמטו", report.build(WEEK + timedelta(days=14), CFG))  # no pool, nothing to say
+
+    def test_report_shows_missing_products_per_page_per_arm(self):
+        rows = (("a", "pick", 1, "missing"), ("b", "pick", 1, "missing"), ("c", "control", 1, "graded"),
+                ("d", "pick", 3, "graded"), ("e", "control", 3, "missing"), ("f", "control", 2, "unreadable"))
+        for pid, arm, page, status in rows:
+            journal.append(picks.PICKS_PATH, pick_row(pid, arm, DAY0, counted=False, page=page))
+            journal.append(grade.GRADES_PATH, grade_row(pid, arm, False, status=status))
+        text = report.build(WEEK, CFG)
+        self.assertIn("חסרים עד כה: בחירות 2, ביקורת 1.", text)
+        self.assertIn("חסרים לפי דף: דף 1 - בחירות 2, ביקורת 0; דף 3 - בחירות 0, ביקורת 1.", text)
+
+    def test_report_without_a_missing_product_has_no_page_line(self):
+        journal.append(picks.PICKS_PATH, pick_row("a", "pick", DAY0, counted=False))
+        journal.append(grade.GRADES_PATH, grade_row("a", "pick", False, a=True, kind=True))
+        self.assertNotIn("חסרים לפי דף", report.build(WEEK, CFG))
+
+    def test_report_states_each_week_recorded_but_not_counted_and_why(self):
+        pilot, counted, changed = WEEK - timedelta(days=14), WEEK - timedelta(days=7), WEEK
+        registered_at = f"{pilot + timedelta(days=3)}T09:00:00+00:00"
+        journal.write_once(picks.REGISTRATION_PATH, [{"zap_reading": "same_type", "n_per_group": 60, "model": MODEL,
+                                                      "prompt_sha": "aaaaaaaaaaaa", "registered_at": registered_at}])
+        for week, is_counted, sha in ((pilot, False, "aaaaaaaaaaaa"), (counted, True, "aaaaaaaaaaaa"), (changed, False, "bbbbbbbbbbbb")):
+            for pid, arm in (("1", "pick"), ("2", "control")):
+                journal.append(picks.PICKS_PATH, pick_row(f"{week.day:02d}{pid}", arm, week, is_counted, rank=1 if arm == "pick" else None, prompt_sha=sha, t=f"{week}T08:00:00+00:00"))
+        lines = report.build(WEEK, CFG).splitlines()
+        start = lines.index("שבועות שנרשמו ולא נספרים:")
+        self.assertEqual(lines[start + 1 : start + 3], [
+            f"- {pilot}: נרשם לפני הרישום",
+            f"- {changed}: קובץ ההנחיות של הבוחר שונה מזה שנרשם",
+        ])
+        self.assertFalse(lines[start + 3].startswith("- 2026"))  # the counted week is not in the list
+        self.assertNotIn("!", "\n".join(lines))
+
+    def test_report_of_the_pilot_states_its_weeks_are_not_counted(self):
+        self.write_week(WEEK, counted=False)
+        lines = report.build(WEEK, CFG).splitlines()
+        self.assertEqual(lines[lines.index("שבועות שנרשמו ולא נספרים:") + 1], f"- {WEEK}: נרשם לפני הרישום")
+
+    def test_report_with_every_week_counted_has_no_such_list(self):
+        self.register(4)
+        journal.append(picks.PICKS_PATH, pick_row("a", "pick", WEEK, counted=True, rank=1))
+        self.assertNotIn("ולא נספרים", report.build(WEEK, CFG))
 
     def test_report_has_no_exclamation_and_states_cost_zero(self):
         self.write_week(WEEK, counted=False)
@@ -206,8 +263,14 @@ class ReportTest(StateCase):
 
 
 class PlanSheetTest(StateCase):
+    def pool_of_picks(self, *rows: dict):
+        """A pool of these rows, each of them recorded as a pick of the week."""
+        journal.write_once(pool.pool_path(WEEK), list(rows))
+        for rank, row in enumerate(rows, 1):
+            journal.append(picks.PICKS_PATH, pick_row(row["product_id"], "pick", WEEK, counted=False, rank=rank))
+
     def test_plan_sheet_prints_the_pool_numbers(self):
-        journal.write_once(pool.pool_path(WEEK), [pool_row("1"), pool_row("2", price_kind="sale", ship_usd=0.0, ship_assumed=False, landed_usd=12.0)])
+        self.pool_of_picks(pool_row("1"), pool_row("2", price_kind="sale", ship_usd=0.0, ship_assumed=False, landed_usd=12.0))
         sheet = report.plan_sheet(WEEK, "1", CFG)
         days = CFG["delivery_days"]
         for line in (
@@ -228,7 +291,7 @@ class PlanSheetTest(StateCase):
         self.assertNotIn("!", sheet + other)
 
     def test_plan_sheet_prints_the_supplier_link_and_the_rating_and_fetches_nothing(self):
-        journal.write_once(pool.pool_path(WEEK), [pool_row("1005001"), pool_row("1005002", rating=None)])
+        self.pool_of_picks(pool_row("1005001"), pool_row("1005002", rating=None))
         fetchers = [(aliexpress, "fetch_url"), (aliexpress, "_urlopen"), (aliexpress, "search"), (fx, "fetch_url"), (fx, "_urlopen"),
                     (zap, "post_json"), (zap, "_urlopen")]
         mocks = []
@@ -247,9 +310,28 @@ class PlanSheetTest(StateCase):
     def test_plan_sheet_refuses_a_week_without_a_pool_and_an_unknown_id(self):
         with self.assertRaisesRegex(ValueError, "refused: .*no pool"):
             report.plan_sheet(WEEK, "1", CFG)
-        journal.write_once(pool.pool_path(WEEK), [pool_row("1")])
-        with self.assertRaisesRegex(ValueError, "refused: .*not in the pool"):
+        self.pool_of_picks(pool_row("1"))
+        with self.assertRaisesRegex(ValueError, "refused: .*not a recorded pick"):
             report.plan_sheet(WEEK, "9", CFG)
+
+    def test_plan_sheet_refuses_a_product_that_is_not_a_recorded_pick_of_the_week(self):
+        journal.write_once(pool.pool_path(WEEK), [pool_row("1"), pool_row("2"), pool_row("3")])
+        with self.assertRaisesRegex(ValueError, "refused: not a recorded pick of 2026-11-29: 1"):
+            report.plan_sheet(WEEK, "1", CFG)  # in the pool, and no pick is recorded yet
+        journal.append(picks.PICKS_PATH, pick_row("1", "pick", WEEK, counted=False, rank=1))
+        journal.append(picks.PICKS_PATH, pick_row("2", "control", WEEK, counted=False))
+        journal.append(picks.PICKS_PATH, pick_row("3", "pick", WEEK + timedelta(days=7), counted=False, rank=1))
+        self.assertIn("Stand 1 (1)", report.plan_sheet(WEEK, "1", CFG))
+        for other in ("2", "3"):  # a control of the week, and a pick of another week
+            with self.assertRaisesRegex(ValueError, f"refused: not a recorded pick of 2026-11-29: {other}"):
+                report.plan_sheet(WEEK, other, CFG)
+
+    def test_plan_sheet_stops_on_a_torn_picks_journal(self):
+        self.pool_of_picks(pool_row("1"))
+        with open(picks.PICKS_PATH, "a", encoding="utf-8") as f:
+            f.write('{"week": "2026-11-2')
+        with self.assertRaises(TornJournal):
+            report.plan_sheet(WEEK, "1", CFG)
 
     def test_plan_sheet_stops_on_a_torn_pool(self):
         pool.POOL_DIR.mkdir()

@@ -42,7 +42,9 @@ def grade_due(today: date, cfg: dict, search=search, zap=zap_count, sleep=time.s
 
     The "sold" floor is read from the search page the pool found the product on (its row's `query`
     and `page`), one read per page whatever the number of products on it; no item page is asked
-    for. Zap is asked for both readings: same_item per product, same_type once per query, config
+    for. The pages of the due rows are read first, in sorted (query, page) order, whichever arm
+    sits on them: when the week's page budget runs out part way, the rows left for a later day
+    are those of the last pages, picks and controls alike. Zap is asked for both readings: same_item per product, same_type once per query, config
     `zap_min_seconds_between_calls` apart.
 
     A row's status is:
@@ -59,17 +61,19 @@ def grade_due(today: date, cfg: dict, search=search, zap=zap_count, sleep=time.s
         if read_torn(path):
             raise TornJournal(f"{path.name} has a torn line; nothing is graded until it is repaired")
     graded = {_key(row) for row in read(GRADES_PATH)}
+    due = []  # (the row, the days since it fell due)
+    for row in read(picks.PICKS_PATH):
+        days_due = (today - date.fromisoformat(row["week"])).days - cfg["grade_after_days"]
+        if days_due >= 0 and _key(row) not in graded:
+            due.append((row, days_due))
     pages: dict[tuple, dict] = {}  # (query, page) -> its products by id; none when it could not be read
+    for query, page in sorted({(row["readings"]["query"], row["readings"]["page"]) for row, _ in due}):
+        try:
+            found = search(query, page)
+        except Unreadable:
+            found = []
+        pages[(query, page)] = {product.product_id: product for product in found}
     counts: dict[str, dict | None] = {}  # Zap query -> its offers and stores; None when it could not be read
-
-    def cards(query: str, page: int) -> dict:
-        if (query, page) not in pages:
-            try:
-                found = search(query, page)
-            except Unreadable:
-                found = []
-            pages[(query, page)] = {product.product_id: product for product in found}
-        return pages[(query, page)]
 
     def count(query: str) -> dict | None:
         if query not in counts:
@@ -85,7 +89,7 @@ def grade_due(today: date, cfg: dict, search=search, zap=zap_count, sleep=time.s
     def outcome(row: dict) -> dict | None:
         """What day 28 shows for the row; None when it cannot be read today."""
         day0 = row["readings"]
-        on_page = cards(day0["query"], day0["page"])
+        on_page = pages[(day0["query"], day0["page"])]
         if not on_page:
             return None
         if day0["product_id"] not in on_page:
@@ -107,10 +111,7 @@ def grade_due(today: date, cfg: dict, search=search, zap=zap_count, sleep=time.s
         }
 
     written = []
-    for row in read(picks.PICKS_PATH):
-        days_due = (today - date.fromisoformat(row["week"])).days - cfg["grade_after_days"]
-        if days_due < 0 or _key(row) in graded:
-            continue
+    for row, days_due in due:
         result = outcome(row)
         if result is None:
             if days_due < cfg["grade_retry_days"]:

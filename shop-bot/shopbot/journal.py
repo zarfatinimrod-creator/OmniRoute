@@ -18,20 +18,27 @@ def _line(row: dict) -> str:
     return json.dumps(row, ensure_ascii=False) + "\n"
 
 
-def append(path: Path, row: dict) -> None:
-    """Adds one row as one line and syncs it to disk; a row without "t" gets the UTC time now."""
-    if "t" not in row:
-        row = {**row, "t": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+def append_many(path: Path, rows: list[dict]) -> None:
+    """Adds the rows, one line each, in one write synced to disk once; a row without "t" gets the
+    UTC time now, the same for all of them. A write that dies part way leaves a torn line
+    (read_torn), never a shorter run of whole rows that reads as all there was."""
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    data = "".join(_line(row if "t" in row else {**row, "t": now}) for row in rows).encode("utf-8")
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a+b") as f:
-        # A torn line left by a write that died is closed first, so the new row stays whole.
+        # A torn line left by a write that died is closed first, so the new rows stay whole.
         if f.tell() > 0:
             f.seek(-1, os.SEEK_END)
             if f.read(1) != b"\n":
-                f.write(b"\n")
-        f.write(_line(row).encode("utf-8"))
+                data = b"\n" + data
+        f.write(data)
         f.flush()
         os.fsync(f.fileno())
+
+
+def append(path: Path, row: dict) -> None:
+    """Adds one row as one line and syncs it to disk; a row without "t" gets the UTC time now."""
+    append_many(path, [row])
 
 
 def _parse(path: Path) -> tuple[list[dict], bool]:

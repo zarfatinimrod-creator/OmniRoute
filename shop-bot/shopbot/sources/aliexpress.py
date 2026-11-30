@@ -1,8 +1,9 @@
 """Reads AliExpress search pages: products with their "sold" floors, within robots.txt and the terms.
 
 Only `/w/` search pages and `/item/` pages are ever asked for, a few a week, slowly, and only after
-the site's robots.txt (read once per run) allows the path. A page that cannot be read (a login
-redirect, a captcha, a changed layout) raises Unreadable; it never reads as an empty result.
+the site's robots.txt (read once per run) allows the address, its query string included. A page
+that cannot be read (a login redirect, a captcha, a changed layout) raises Unreadable; it never
+reads as an empty result.
 
 The cost of a product is the price a returning buyer pays. A signed-out search page shows some
 cards at a "New shoppers" deal, several times below that price; for those cards the cost is the
@@ -16,7 +17,6 @@ import re
 import time
 import urllib.parse
 import urllib.request
-import urllib.robotparser
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
@@ -32,7 +32,7 @@ PAGES_PATH = ROOT / "state" / "aliexpress_pages.json"  # the pages asked for thi
 
 _sleep = time.sleep  # replaced in tests, with _now and _urlopen below, so no test reaches the network or waits
 _now = time.time
-_robots = None  # the site's robots.txt, asked for once per run: its parsed rules, or the Unreadable of a failed read
+_robots = None  # the site's robots.txt, asked for once per run: its rules for every agent, or the Unreadable of a failed read
 
 _SOLD = re.compile(r"\s*(\d[\d,]*(?:\.\d+)?)\s*([KM]?)\+?\s*sold\s*", re.IGNORECASE)
 _SOLD_UNITS = {"": 1, "K": 1_000, "M": 1_000_000}
@@ -40,7 +40,6 @@ _DATA_BLOCK = re.compile(r"_init_data_\s*=\s*\{\s*data:\s*")
 _TAG = re.compile(r"<[^>]+>")
 _BLOCKED_MARKERS = ("login.aliexpress.com", "/_____tmd_____/", "captcha")
 _ROBOTS_RULES = re.compile(r"^\s*user-agent\s*:", re.IGNORECASE | re.MULTILINE)
-_TRAILING_STAR = re.compile(r"\*+\s*$")
 _SLUG_WORD = re.compile(r"[^\W_]+")  # a run of letters and digits
 _NEW_SHOPPER_TAG = "welcomedeal"  # in the tag id or the source of a selling point ("welcomedeal_test", ...)
 _NEW_SHOPPER_TEXT = "new shoppers"  # how the text of such a selling point starts
@@ -213,12 +212,13 @@ def _take_a_page(cfg: dict, counted: bool = True) -> None:
 
 def _clear(url: str, cfg: dict) -> None:
     """What comes before every request, a redirect's next hop included: robots.txt must allow the
-    path, the gap is kept and the page is counted. Raises Unreadable otherwise."""
-    path = urllib.parse.urlsplit(url).path
-    if path == ROBOTS_PATH:
+    path with its query string, the gap is kept and the page is counted. Raises Unreadable
+    otherwise."""
+    parts = urllib.parse.urlsplit(url)
+    if parts.path == ROBOTS_PATH:
         _take_a_page(cfg, counted=False)
         return
-    if not robots_allows(path):
+    if not robots_allows(f"{parts.path}?{parts.query}" if parts.query else parts.path):
         raise Unreadable("robots.txt does not allow this page")
     _take_a_page(cfg)
 
@@ -265,10 +265,34 @@ def fetch_url(url: str) -> str:
     return body.decode("utf-8", errors="replace")
 
 
-def robots_allows(path: str, fetch=fetch_url) -> bool:
-    """Whether the site's robots.txt allows this path. The file is asked for once per run; a file
-    that cannot be had, or comes back as something other than rules, raises Unreadable (never
-    "allowed"), and so does every later call of the run, without asking for the file again."""
+def _robots_rules(text: str) -> list[tuple[bool, str, re.Pattern]]:
+    """The rules robots.txt gives every agent (the groups that name "User-agent: *"), each as
+    (allow or disallow, the rule as written, the rule as a pattern): "*" in a rule stands for
+    any run of characters and "$" at its end for the end of the address. An empty rule is no rule."""
+    rules, agents, group_has_rules = [], [], False
+    for line in text.splitlines():
+        field, colon, value = line.split("#", 1)[0].partition(":")
+        field, value = field.strip().lower(), value.strip()
+        if not colon:
+            continue
+        if field == "user-agent":
+            if group_has_rules:  # a user-agent line after rules starts the next group
+                agents, group_has_rules = [], False
+            agents.append(value)
+        elif field in ("allow", "disallow"):
+            group_has_rules = True
+            if "*" in agents and value:
+                to_end = value.endswith("$")
+                pattern = ".*".join(re.escape(part) for part in re.split(r"\*+", value.rstrip("$")))
+                rules.append((field == "allow", value, re.compile(pattern + ("$" if to_end else ""))))
+    return rules
+
+
+def robots_allows(target: str, fetch=fetch_url) -> bool:
+    """Whether the site's robots.txt allows this address: its path, with "?" and the query string
+    when it has one. The file is asked for once per run; a file that cannot be had, or comes back
+    as something other than rules, raises Unreadable (never "allowed"), and so does every later
+    call of the run, without asking for the file again."""
     global _robots
     if _robots is None:
         try:
@@ -278,15 +302,15 @@ def robots_allows(path: str, fetch=fetch_url) -> bool:
         except Unreadable as failed:
             _robots = failed  # remembered: a failed read is not retried per query and page
             raise
-        # ponytail: urllib.robotparser matches by prefix only. A trailing "*" (the site writes
-        # "/search/*") means the same as no star, so it is dropped; a star inside a rule never
-        # matches. Enough for /w/ and /item/; a wildcard-aware parser if the site ever needs one.
-        parser = urllib.robotparser.RobotFileParser()
-        parser.parse([_TRAILING_STAR.sub("", line) for line in text.splitlines()])
-        _robots = parser
+        _robots = _robots_rules(text)
     if isinstance(_robots, Unreadable):
         raise Unreadable(str(_robots))
-    return _robots.can_fetch("*", f"https://{HOST}{path}")
+    # The standard's order (RFC 9309): the longest rule that matches decides, and "allow" wins a tie.
+    # ponytail: the address is held against the rules as written, with no percent-decoding of
+    # either side. The addresses asked for are letters, digits, hyphens and "?page=N"; decode
+    # both sides before matching if a query ever carries anything else.
+    matching = [(len(rule), allow) for allow, rule, pattern in _robots if pattern.match(target)]
+    return max(matching)[1] if matching else True
 
 
 def search(query: str, page: int, fetch=fetch_url) -> list[Product]:

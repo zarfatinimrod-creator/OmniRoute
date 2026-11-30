@@ -6,9 +6,10 @@ from datetime import date
 from pathlib import Path
 from unittest import mock
 
-from shopbot import journal, pool
+from shopbot import journal, picks, pool
 from shopbot.config import load_config
-from shopbot.pool import build_pool, excluded
+from shopbot.journal import TornJournal
+from shopbot.pool import RateUnreadable, build_pool, excluded
 from shopbot.sources.aliexpress import Product, Unreadable
 
 WEEK = date(2026, 11, 30)
@@ -45,9 +46,14 @@ class PoolTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.dir = Path(tmp.name) / "pool"
-        patch = mock.patch.object(pool, "POOL_DIR", self.dir)
-        patch.start()
-        self.addCleanup(patch.stop)
+        self.picks_path = Path(tmp.name) / "picks.jsonl"
+        for target, name, value in ((pool, "POOL_DIR", self.dir), (picks, "PICKS_PATH", self.picks_path)):
+            patch = mock.patch.object(target, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def recorded(self, pid: str, week: str, arm: str = "pick"):
+        journal.append(self.picks_path, {"week": week, "arm": arm, "product_id": pid, "model": "a-model", "counted": False})
 
     def build(self, products, cfg=CFG):
         """The pool of a week whose first query's first page shows these products."""
@@ -163,12 +169,14 @@ class PoolTest(unittest.TestCase):
 
     def test_the_config_budget_leaves_pages_for_the_day_28_reads(self):
         cfg = load_config()
-        self.assertEqual(cfg["pool_pages_max"], 20)
-        self.assertLess(cfg["pool_pages_max"], cfg["max_pages_per_week"])
+        # A cohort sits on at most 12 pages: the week's pool and the day-28 read of an earlier cohort
+        # together leave 16 of the 40 pages for the retry days.
+        self.assertEqual(cfg["pool_pages_max"], 12)
+        self.assertLessEqual(2 * cfg["pool_pages_max"], cfg["max_pages_per_week"])
         self.assertEqual(cfg["zap_min_seconds_between_calls"], 2)
         search = FakeSearch({(q, p): [product(f"{q}-{p}")] for q in cfg["queries"] for p in range(1, 9)})
         build_pool(WEEK, cfg, search=search, fx=fake_fx)
-        self.assertEqual(len(search.asked), 20)
+        self.assertEqual(len(search.asked), 12)
 
     def test_a_query_that_ran_out_or_failed_is_not_asked_again(self):
         search = FakeSearch({("phone stand", 1): Unreadable("captcha"), ("desk organizer", 1): [product("1")]})
@@ -189,6 +197,53 @@ class PoolTest(unittest.TestCase):
             build_pool(WEEK, CFG, search=search, fx=fake_fx)
         self.assertEqual(search.asked, [("phone stand", 1), ("desk organizer", 1)])
         self.assertFalse(self.dir.exists())
+
+    def test_a_product_recorded_in_an_earlier_week_is_left_out(self):
+        self.recorded("1", "2026-11-23")  # a pick of last week
+        self.recorded("2", "2026-11-16", arm="control")  # a control of the week before
+        self.recorded("2", "2026-11-23", arm="control")
+        self.recorded("3", "2026-11-30")  # this week's own rows and a later week's are no earlier trial
+        self.recorded("4", "2026-12-07")
+        self.recorded("9", "2026-11-23")  # not on this week's pages
+        charger = product("5", "USB charger")
+        self.recorded("5", "2026-11-23")  # left out by the exclusion list: not a pool row, so not counted here
+        rows = self.build([product("1"), product("2"), product("3"), product("4"), charger, product("6")])
+        self.assertEqual([row["product_id"] for row in rows], ["3", "4", "6"])
+        self.assertEqual(journal.read(pool.pool_path(WEEK)), rows)
+        # What was left out, and the week of its first trial, is kept beside the pool for the report.
+        self.assertEqual(
+            journal.read(pool.repeats_path(WEEK)),
+            [{"product_id": "1", "recorded": "2026-11-23"}, {"product_id": "2", "recorded": "2026-11-16"}],
+        )
+        self.assertEqual(pool.left_out(WEEK), 2)
+
+    def test_a_pool_with_no_repeat_says_zero(self):
+        self.build([product("1")])
+        self.assertEqual(pool.left_out(WEEK), 0)
+        self.assertEqual(journal.read(pool.repeats_path(WEEK)), [])
+
+    def test_a_torn_picks_journal_stops_the_pool_before_any_page(self):
+        self.picks_path.write_bytes(b'{"week": "2026-11-23", "arm": "pi')  # it may hide a product already tried
+        search = FakeSearch({("phone stand", 1): [product("1")]})
+        asked_fx = []
+        with self.assertRaises(TornJournal):
+            build_pool(WEEK, CFG, search=search, fx=lambda day: asked_fx.append(day) or RATE)
+        self.assertEqual((search.asked, asked_fx), ([], []))
+        self.assertFalse(self.dir.exists())
+
+    def test_a_dollar_rate_that_cannot_be_read_is_told_apart_from_an_aliexpress_failure(self):
+        def no_rate(day):
+            raise Unreadable("the Bank of Israel did not answer: TimeoutError")
+
+        search = FakeSearch({("phone stand", 1): [product("1")]})
+        with self.assertRaisesRegex(RateUnreadable, "Bank of Israel"):
+            build_pool(WEEK, CFG, search=search, fx=no_rate)
+        self.assertTrue(issubclass(RateUnreadable, Unreadable))  # still data that could not be read: exit 3
+        self.assertEqual(search.asked, [])  # no page of the week's budget is spent without a rate
+        self.assertFalse(self.dir.exists())
+        with self.assertRaises(Unreadable) as failed:  # the AliExpress failure is the plain Unreadable
+            build_pool(WEEK, CFG, search=FakeSearch({}), fx=fake_fx)
+        self.assertNotIsInstance(failed.exception, RateUnreadable)
 
     def test_pool_written_once_per_week(self):
         first = self.build([product("1")])

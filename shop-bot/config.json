@@ -34,7 +34,7 @@
   },
   "pilot_weeks": 2,
   "max_pages_per_week": 40,
-  "pool_pages_max": 20,
+  "pool_pages_max": 12,
   "min_seconds_between_requests": 20,
   "fetch_timeout_seconds": 30,
   "zap": {

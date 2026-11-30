@@ -14,7 +14,7 @@ from shopbot import __main__ as cli
 from shopbot import gate, grade, journal, picks, pool, report
 from shopbot.config import ROOT, load_config
 from shopbot.journal import AlreadyWritten, TornJournal
-from shopbot.sources import aliexpress
+from shopbot.sources import aliexpress, fx
 from shopbot.sources.aliexpress import Unreadable
 
 CFG = load_config()
@@ -67,7 +67,30 @@ class CliTest(unittest.TestCase):
             code, out, err = run("pool", "--week", "2026-11-29")
         self.assertEqual((code, out), (3, ""))
         self.assert_one_hebrew_line(err)
-        self.assertIn("אינם קריאים", err)
+        self.assertIn("הנתונים מ-AliExpress אינם קריאים", err)
+        self.assertNotIn("שער הדולר", err)
+
+    def test_a_dollar_rate_that_cannot_be_read_is_named_apart_from_aliexpress(self):
+        def down(request, timeout):
+            raise OSError("no route")
+
+        asked = mock.Mock(side_effect=AssertionError("an AliExpress page was asked for without a rate"))
+        with mock.patch.object(fx, "CACHE_PATH", self.dir / "fx.json"), mock.patch.object(fx, "_urlopen", down), \
+                mock.patch.object(aliexpress, "_urlopen", asked):
+            code, out, err = run("pool", "--week", "2026-11-29")  # the bank does not answer and no rate is kept
+        self.assertEqual((code, out), (3, ""))
+        self.assert_one_hebrew_line(err)
+        self.assertIn("שער הדולר של בנק ישראל", err)
+        self.assertNotIn("AliExpress", err)
+        self.assertEqual(asked.call_count, 0)
+        self.assertFalse((self.dir / "pool").exists())
+
+    def test_unreadable_zap_names_zap(self):
+        with mock.patch.object(picks, "record", side_effect=Unreadable("Zap did not answer: TimeoutError")):
+            code, out, err = run("pick", "--week", "2026-11-29", "--ids", "1,2")
+        self.assertEqual((code, out), (3, ""))
+        self.assert_one_hebrew_line(err)
+        self.assertIn("הנתונים מזאפ אינם קריאים", err)
 
     def test_a_torn_journal_exits_3(self):
         picks.PICKS_PATH.write_text('{"week": "2026-11-2', encoding="utf-8")
@@ -147,13 +170,17 @@ class CliTest(unittest.TestCase):
     def test_plan_sheet_prints_a_pool_product_and_refuses_an_unknown_one(self):
         row = {"product_id": "1", "title": "Stand 1", "price_usd": 12.0, "price_kind": "sale", "ship_usd": 5.0, "ship_assumed": True,
                "landed_usd": 17.0, "usd_ils": 3.7, "planned_price_ils": 99.0, "margin": 0.3329}
-        journal.write_once(pool.pool_path(WEEK), [row])
+        journal.write_once(pool.pool_path(WEEK), [row, {**row, "product_id": "2"}])
+        journal.append(picks.PICKS_PATH, {"week": "2026-11-29", "arm": "pick", "product_id": "1", "rank": 1})
+        journal.append(picks.PICKS_PATH, {"week": "2026-11-29", "arm": "control", "product_id": "2"})
         code, out, err = run("plan-sheet", "--week", "2026-11-29", "--id", "1")
         self.assertEqual((code, err), (0, ""))
         self.assertIn("משלוח משוער: 5.00 דולר", out)
-        code, out, err = run("plan-sheet", "--week", "2026-11-29", "--id", "2")
-        self.assertEqual((code, out), (2, ""))
-        self.assert_one_hebrew_line(err)
+        for not_a_pick in ("2", "9"):  # a control of the week (in its pool), and an id the week never saw
+            code, out, err = run("plan-sheet", "--week", "2026-11-29", "--id", not_a_pick)
+            self.assertEqual((code, out), (2, ""))
+            self.assert_one_hebrew_line(err)
+            self.assertIn("not a recorded pick", err)
 
     def test_the_module_runs_as_a_command(self):
         done = subprocess.run([sys.executable, "-m", "shopbot", "pool", "--week", "next sunday"], cwd=ROOT, capture_output=True, encoding="utf-8")

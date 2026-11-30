@@ -1,4 +1,5 @@
 """The gate: the sample size, Fisher's exact test, a registration written once, a gate read once."""
+import math
 import tempfile
 import unittest
 from datetime import date, timedelta
@@ -7,7 +8,7 @@ from unittest import mock
 
 from shopbot import gate, grade, journal, picks
 from shopbot.config import ROOT, load_config
-from shopbot.gate import fisher_one_sided, gate_status, register, sample_size
+from shopbot.gate import fisher_one_sided, gate_power, gate_status, register, sample_size, size_for_power
 from shopbot.journal import TornJournal
 
 CFG = load_config()
@@ -40,6 +41,55 @@ class MathTest(unittest.TestCase):
         for p0, ratio in ((0.0, 2.0), (0.6, 2.0), (0.1, 1.0), (-0.1, 2.0)):
             with self.assertRaisesRegex(ValueError, "refused"):
                 sample_size(p0, ratio, 0.05, 0.8)
+
+    def test_sample_size_says_it_is_not_the_gates_power(self):
+        self.assertIn("not the gate's power", " ".join(sample_size.__doc__.split()))
+
+    def test_gate_power_of_the_full_rule(self):
+        # The z-test size "for 80% power at 2x" passes the real gate about half the time: the
+        # observed rate must itself be double, and a true 2x edge shows as double half the time.
+        self.assertTrue(0.50 <= gate_power(0.10, 2.0, 157, CFG) <= 0.56, gate_power(0.10, 2.0, 157, CFG))
+        self.assertTrue(0.79 <= gate_power(0.10, 3.0, 60, CFG) <= 0.85, gate_power(0.10, 3.0, 60, CFG))
+
+    def test_gate_power_matches_the_plain_enumeration_with_fisher(self):
+        ratio, alpha = CFG["gate"]["ratio"], CFG["gate"]["alpha"]
+        for n, p0, true_ratio in ((12, 0.2, 3.0), (9, 0.5, 2.0), (7, 0.3, 1.0), (1, 0.4, 2.0)):
+            p1 = min(1.0, true_ratio * p0)
+            term = lambda k, p: math.comb(n, k) * p**k * (1 - p) ** (n - k)
+            plain = sum(
+                term(a, p1) * term(b, p0)
+                for a in range(n + 1)
+                for b in range(n + 1)
+                if a / n >= ratio * (b / n) and fisher_one_sided(a, n, b, n) < alpha
+            )
+            with self.subTest(n=n, p0=p0, true_ratio=true_ratio):
+                self.assertAlmostEqual(gate_power(p0, true_ratio, n, CFG), plain, places=12)
+
+    def test_gate_power_at_the_edges(self):
+        self.assertLess(gate_power(0.10, 1.0, 157, CFG), CFG["gate"]["alpha"])  # no edge: under alpha
+        self.assertEqual(gate_power(0.0, 2.0, 60, CFG), 0.0)  # nothing ever hits
+        self.assertGreater(gate_power(0.10, 3.0, 60, CFG), gate_power(0.10, 3.0, 30, CFG))
+        # The pick rate stops at 1: every pick hits, and the gate passes when 10 or fewer of 20 controls do.
+        at_most_half = sum(math.comb(20, b) for b in range(11)) / 2**20
+        self.assertAlmostEqual(gate_power(0.5, 3.0, 20, CFG), at_most_half, places=12)
+        for p0, true_ratio, n in ((-0.1, 2.0, 60), (1.1, 2.0, 60), (0.1, -1.0, 60), (0.1, 2.0, 0)):
+            with self.assertRaisesRegex(ValueError, "refused"):
+                gate_power(p0, true_ratio, n, CFG)
+
+    def test_size_for_power_is_the_smallest_size_that_reaches_it(self):
+        power = CFG["gate"]["power"]
+        n = size_for_power(0.10, 3.0, CFG)
+        self.assertTrue(50 <= n <= 62, n)
+        self.assertGreaterEqual(gate_power(0.10, 3.0, n, CFG), power)
+        self.assertTrue(all(gate_power(0.10, 3.0, smaller, CFG) < power for smaller in range(1, n)))
+        self.assertEqual(size_for_power(0.10, 3.0, CFG, power=power), n)
+        self.assertLess(size_for_power(0.10, 3.0, CFG, power=0.5), n)
+        self.assertIsNone(size_for_power(0.10, 3.0, CFG, n_max=n - 1))
+        self.assertEqual(size_for_power(0.10, 3.0, CFG, n_max=n), n)
+
+    def test_no_size_under_the_cap_gives_80_percent_at_a_true_2x_edge(self):
+        self.assertEqual(CFG["gate"]["cap_weeks"] * CFG["picks_max"], 240)  # the default n_max
+        self.assertIsNone(size_for_power(0.10, 2.0, CFG))
 
 
 class StateTest(unittest.TestCase):
@@ -203,8 +253,69 @@ class GateTest(StateTest):
         self.assertEqual([status[key] for key in NUMBERS], [70, 70, 15, 1, 15 / 70, 1 / 70, fisher_one_sided(15, 70, 1, 70), True, True])
         without = status["without_fallback"]
         self.assertEqual(sorted(without), sorted(NUMBERS))
-        self.assertEqual([without[key] for key in NUMBERS], [50, 50, 6, 1, 6 / 50, 1 / 50, fisher_one_sided(6, 50, 1, 50), False, False])
+        # Read over the same weeks, short of the size as it is: ready as the main read, its own p (0.056).
+        self.assertEqual([without[key] for key in NUMBERS], [50, 50, 6, 1, 6 / 50, 1 / 50, fisher_one_sided(6, 50, 1, 50), True, False])
+        self.assertGreater(without["p"], CFG["gate"]["alpha"])
         self.assertEqual(journal.read(self.paths["gate"]), [status])
+
+    def test_the_read_without_a_fallback_week_carries_its_own_verdict(self):
+        on_model, fallback = self.weeks(2)
+        for hits, passes in ((12, True), (3, False)):
+            with self.subTest(hits=hits):
+                self.clear()
+                register("same_type", 62, "the controller")
+                self.both(30, hits, 0, week=on_model)
+                self.assertFalse(gate_status(CFG)["without_fallback"]["ready"])  # the main read is not ready, nor is this
+                self.both(32, 20, 0, week=fallback, model=FALLBACK)
+                status = gate_status(CFG)
+                self.assertEqual((status["counted_picks"], status["ready"], status["passed"]), (62, True, True))
+                without = status["without_fallback"]
+                # 30 a group, under the registered 62: read all the same, the verdict is of its own rows.
+                p = fisher_one_sided(hits, 30, 0, 30)
+                self.assertEqual([without[key] for key in NUMBERS], [30, 30, hits, 0, hits / 30, 0.0, p, True, passes])
+                self.assertEqual(passes, p < CFG["gate"]["alpha"])
+                self.assertEqual(journal.read(self.paths["gate"])[0]["without_fallback"], without)
+
+    def test_a_gate_first_read_late_gives_the_numbers_of_the_week_the_size_was_reached(self):
+        def journals(weeks: int):
+            self.clear()
+            register("same_type", 12, "the controller")
+            for week in self.weeks(3):
+                self.both(4, 2, 0, week=week)
+            for week in self.weeks(weeks)[3:]:
+                self.both(4, 0, 4, week=week, model=FALLBACK)  # later weeks that would turn the result over
+
+        journals(3)
+        on_time = gate_status(CFG)
+        self.assertEqual([on_time[key] for key in NUMBERS[:4]] + [on_time["passed"]], [12, 12, 6, 0, True])
+        for weeks in (4, 6):
+            with self.subTest(weeks=weeks):
+                journals(weeks)  # the same journals up to the size, and the gate not called until later
+                self.assertEqual(gate_status(CFG), on_time)
+                self.assertEqual(journal.read(self.paths["gate"]), [on_time])
+
+    def test_the_prefix_is_the_shortest_one_not_the_first_the_caller_sees(self):
+        register("same_type", 6, "the controller")
+        first, second, third = self.weeks(3)
+        self.both(3, 0, 3, week=third)  # written first: the weeks are walked by date, not by journal order
+        self.both(4, 4, 0, week=first)
+        self.both(4, 4, 0, week=second)
+        status = gate_status(CFG)
+        self.assertEqual([status[key] for key in NUMBERS[:4]], [8, 8, 8, 0])
+
+    def test_a_size_first_reached_after_the_cap_is_not_read(self):
+        register("same_type", 2 * CAP + 2, "the controller")
+        *capped, extra = self.weeks(CAP + 1)
+        for week in capped:
+            self.both(2, 1, 0, week=week)
+        at_the_cap = gate_status(CFG)
+        self.assertEqual((at_the_cap["counted_picks"], at_the_cap["ready"]), (2 * CAP, True))
+        self.clear()
+        register("same_type", 2 * CAP + 2, "the controller")
+        for week in capped:
+            self.both(2, 1, 0, week=week)
+        self.both(5, 0, 5, week=extra)  # with it both groups hold the size: too late, the cap was the read
+        self.assertEqual(gate_status(CFG), at_the_cap)
 
     def test_a_week_with_an_ungraded_counted_row_is_left_out(self):
         register("same_type", 10, "the controller")
@@ -272,7 +383,7 @@ class GateTest(StateTest):
         self.assertEqual([status["without_fallback"][key] for key in NUMBERS[:4]], [n, n, CAP, 0])
         self.assertTrue(status["ready"])
 
-    def test_the_cap_read_without_the_fallback_weeks_is_short_of_the_cap(self):
+    def test_the_cap_read_without_the_fallback_week_covers_the_same_weeks(self):
         register("same_type", 62, "the controller")
         fallback, *rest = self.weeks(CAP)
         self.both(2, 2, 0, week=fallback, model=FALLBACK)
@@ -281,7 +392,8 @@ class GateTest(StateTest):
         status = gate_status(CFG)
         self.assertEqual((status["counted_picks"], status["hits_picks"], status["ready"]), (2 * CAP, CAP + 1, True))
         without = status["without_fallback"]
-        self.assertEqual((without["counted_picks"], without["hits_picks"], without["ready"], without["passed"]), (2 * CAP - 2, CAP - 1, False, False))
+        # One week fewer than the cap is left; it is read with the main read, and 11 of 22 against 0 passes.
+        self.assertEqual((without["counted_picks"], without["hits_picks"], without["ready"], without["passed"]), (2 * CAP - 2, CAP - 1, True, True))
 
     def test_a_torn_journal_stops_the_gate(self):
         register("same_type", 62, "the controller")

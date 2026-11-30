@@ -98,7 +98,7 @@ class SlotsTest(unittest.TestCase):
 
     def test_half_the_pool_always_leaves_enough_controls(self):
         # The slot's rule: 35 rows and 20 ids leave 15 controls (refused), 17 ids leave 18 (recorded).
-        pool = [{"product_id": str(n), "sold_band": ("<10", "10-25", "75+")[n % 3], "price_band": ("<10", "10-25")[n % 2]} for n in range(35)]
+        pool = [{"product_id": str(n), "sold_band": ("<10", "10-25", "75+")[n % 3], "price_band": ("<10", "10-25")[n % 2], "page": 1 + n % 4} for n in range(35)]
         ids = [row["product_id"] for row in pool]
         self.assertEqual(len(picks.draw_controls(pool, set(ids[:20]), 20, "2026-11-29")), 15)
         for rows in range(30, 36):

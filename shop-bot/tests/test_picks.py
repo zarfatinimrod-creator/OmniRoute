@@ -6,7 +6,7 @@ from datetime import date
 from pathlib import Path
 from unittest import mock
 
-from shopbot import journal, picks, pool
+from shopbot import gate, grade, journal, picks, pool
 from shopbot.config import load_config
 from shopbot.journal import TornJournal
 from shopbot.picks import draw_controls, prompt_sha, record
@@ -20,14 +20,14 @@ PAUSE = CFG["zap_min_seconds_between_calls"]
 STRATA = [("<1000", "<10"), ("1000-10000", "10-25"), ("10000+", "25-75")]
 
 
-def pool_row(pid: str, stratum=STRATA[0], query: str = "phone stand") -> dict:
+def pool_row(pid: str, stratum=STRATA[0], query: str = "phone stand", page: int = 1) -> dict:
     return {
         "product_id": pid,
         "title": f"Stand {pid}",
         "sold_floor": 500,
         "queries": {"same_item": f"Stand {pid}", "same_type": query},
         "query": query,
-        "page": 1,
+        "page": page,
         "sold_band": stratum[0],
         "price_band": stratum[1],
     }
@@ -40,6 +40,32 @@ def week_pool(per_stratum: int = 20) -> list[dict]:
 
 def stratum(row: dict) -> tuple:
     return row["sold_band"], row["price_band"]
+
+
+class WatchedFile:
+    """Stands in for the file journal opens: keeps every write, and with `cut` set writes only the
+    start of the data (ending inside a row) and fails, as a write that died part way."""
+
+    def __init__(self, file, writes: list, cut: bool):
+        self.file, self.writes, self.cut = file, writes, cut
+
+    def write(self, data: bytes):
+        self.writes.append(data)
+        if self.cut:
+            self.file.write(data[: data.index(b"\n", len(data) // 2) + 20])
+            self.file.flush()
+            raise OSError("the write was cut")
+        return self.file.write(data)
+
+    def __getattr__(self, name):
+        return getattr(self.file, name)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.file.close()
+        return False
 
 
 class FakeZap:
@@ -86,6 +112,27 @@ class DrawTest(unittest.TestCase):
         rows = week_pool(per_stratum=2)
         self.assertEqual(len(draw_controls(rows, {"0", "1"}, 15, "2026-11-30")), 4)
 
+    def test_controls_match_the_picks_page_by_page(self):
+        # One sold band and one price band, three pages of 20: ids 0-19 on page 1, 20-39 on page 2, 40-59 on page 3.
+        rows = [pool_row(str(i), page=1 + i // 20) for i in range(60)]
+        chosen = {str(i) for i in range(9)} | {str(i) for i in range(20, 25)} | {"40"}  # 9, 5 and 1 a page
+        controls = draw_controls(rows, chosen, 15, "2026-11-30")
+        self.assertFalse({row["product_id"] for row in controls} & chosen)
+        self.assertEqual(Counter(row["page"] for row in controls), {1: 9, 2: 5, 3: 1})
+        # The page is one part of the stratum, beside the two bands.
+        rows = [pool_row(str(i), STRATA[i % 2], page=1 + i // 20) for i in range(60)]
+        chosen = {"0", "2", "4", "21", "23", "25", "41"}  # page 1 low band x3, page 2 middle band x3, page 3 middle band x1
+        controls = draw_controls(rows, chosen, 7, "2026-11-30")
+        cells = Counter((row["sold_band"], row["price_band"], row["page"]) for row in controls)
+        self.assertEqual(cells, {(*STRATA[0], 1): 3, (*STRATA[1], 2): 3, (*STRATA[1], 3): 1})
+
+    def test_a_short_page_is_filled_from_the_nearest_page(self):
+        # The picks take 5 of the 6 products of page 1, so page 1 has 1 control to give.
+        rows = [pool_row(str(i), page=1) for i in range(6)]
+        rows += [pool_row(str(i), page=2) for i in range(20, 30)] + [pool_row(str(i), page=3) for i in range(40, 50)]
+        controls = draw_controls(rows, {"0", "1", "2", "3", "4"}, 5, "2026-11-30")
+        self.assertEqual(Counter(row["page"] for row in controls), {1: 1, 2: 4})  # page 2, not page 3
+
 
 class RecordTest(unittest.TestCase):
     def setUp(self):
@@ -108,6 +155,12 @@ class RecordTest(unittest.TestCase):
         self.ids = [str(i) for i in range(15)]
         self.zap = FakeZap()
         self.slept = []
+
+    def recorded_earlier(self, ids, week=date(2026, 11, 23)):
+        """These products were recorded in an earlier week: the first half as picks, the rest as controls."""
+        for place, pid in enumerate(ids):
+            journal.append(self.picks_path, {"week": week.isoformat(), "arm": "pick" if place < len(ids) / 2 else "control",
+                                             "product_id": pid, "model": MODEL, "counted": False})
 
     def record(self, ids=None, week=WEEK, model=MODEL):
         return record(week, self.ids if ids is None else ids, model, self.prompt, CFG, zap=self.zap, sleep=self.slept.append)
@@ -192,6 +245,73 @@ class RecordTest(unittest.TestCase):
         self.assertFalse(self.picks_path.exists())
         self.assertEqual(self.zap.asked, [])
         self.assertFalse(issubclass(TornJournal, ValueError))  # the readers' stop (Task 7), not a refused input
+
+    def test_record_refuses_a_product_recorded_in_an_earlier_week(self):
+        self.recorded_earlier(["3", "55"])  # "3" as a pick, "55" as a control
+        written = self.picks_path.read_bytes()
+        for ids in (self.ids, self.ids[:14] + ["55"]):
+            with self.assertRaisesRegex(ValueError, r"refused: one product, one trial.*\b(3|55) \(2026-11-23\)") as refused:
+                self.record(ids)
+            # The slot reads "already recorded" as "this week's picks are written": these words are not that.
+            self.assertNotIn("already recorded", str(refused.exception))
+        self.assertEqual(self.picks_path.read_bytes(), written)
+        self.assertEqual(self.zap.asked, [])
+        self.assertEqual(self.record([str(i) for i in range(20, 35)]), (15, 15))  # other products of the pool are free
+
+    def test_controls_are_drawn_only_from_products_never_recorded(self):
+        # Picks 0-14; of the other 45, the 30 products 30-59 were recorded before: 15-29 are all that is left.
+        self.recorded_earlier([str(i) for i in range(30, 60)])
+        self.assertEqual(self.record(), (15, 15))
+        controls = [row["product_id"] for row in self.rows() if row["week"] == "2026-11-30" and row["arm"] == "control"]
+        self.assertEqual(sorted(controls, key=int), [str(i) for i in range(15, 30)])
+
+    def test_products_recorded_before_leave_too_few_controls(self):
+        self.recorded_earlier([str(i) for i in range(29, 60)])  # 14 products are left for 15 controls
+        written = self.picks_path.read_bytes()
+        with self.assertRaisesRegex(ValueError, "refused: the pool leaves 14 products for 15 controls"):
+            self.record()
+        self.assertEqual(self.picks_path.read_bytes(), written)
+
+    def test_a_product_of_this_week_or_a_later_one_is_not_an_earlier_trial(self):
+        self.recorded_earlier(["3", "20"], week=date(2026, 12, 7))  # a later week, recorded first
+        self.assertEqual(self.record(), (15, 15))
+
+    def watch_the_journal(self, cut: bool = False) -> tuple[list, mock.Mock]:
+        """Every write to a journal file from here on is kept; returns the writes and the fsync mock."""
+        writes = []
+        opened = mock.patch.object(journal, "open", lambda *args: WatchedFile(open(*args), writes, cut), create=True)
+        synced = mock.patch.object(journal.os, "fsync")
+        opened.start()
+        self.addCleanup(opened.stop)
+        self.addCleanup(synced.stop)
+        return writes, synced.start()
+
+    def test_the_week_is_written_in_one_write_with_one_fsync(self):
+        self.recorded_earlier(["55"])
+        before = self.picks_path.read_bytes()
+        writes, fsync = self.watch_the_journal()
+        self.assertEqual(self.record(), (15, 15))
+        self.assertEqual((len(writes), fsync.call_count), (1, 1))
+        self.assertEqual(writes[0].count(b"\n"), 30)  # the 15 picks and the 15 controls, one line each
+        self.assertEqual(self.picks_path.read_bytes(), before + writes[0])
+        self.assertEqual(len({row["t"] for row in self.rows() if row["week"] == "2026-11-30"}), 1)  # one moment for the week
+
+    def test_a_write_cut_part_way_leaves_a_torn_line_and_the_gate_refuses(self):
+        for target, name in ((grade, "GRADES_PATH"), (gate, "GATE_PATH")):
+            patch = mock.patch.object(target, name, self.dir / name)
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.register(prompt_sha(self.prompt))
+        self.watch_the_journal(cut=True)
+        with self.assertRaises(OSError):
+            self.record()
+        # Part of the week reached the disk. It is not a short week of whole rows: the last line is torn.
+        self.assertTrue(0 < len(self.rows()) < 30)
+        self.assertTrue(journal.read_torn(self.picks_path))
+        with self.assertRaises(TornJournal):
+            gate.gate_status(CFG)
+        with self.assertRaisesRegex(ValueError, "refused.*torn"):
+            self.record()
 
     def test_pilot_rows_are_not_counted(self):
         self.record()  # no registration.json: the pilot

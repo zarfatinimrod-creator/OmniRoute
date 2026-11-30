@@ -441,6 +441,47 @@ class FetchUrlTest(unittest.TestCase):
                     search("phone stand", 1)
         self.assertEqual(self.opened, [])
 
+    def test_a_rule_on_the_query_string_stops_the_search_before_any_page(self):
+        # The search address carries "?page=N": the rules are held against the path with its query.
+        for rule in ["/w/*?*", "/*?page=", "/w/*.html?", "*page=1$"]:
+            with self.subTest(rule=rule):
+                aliexpress._robots = None
+                self.robots_asked = 0
+                self.robots_txt = f"User-agent: *\nDisallow: {rule}\n"
+                with self.assertRaises(Unreadable):
+                    search("phone stand", 1)
+                self.assertEqual((self.opened, self.robots_asked), ([], 1))  # nothing is sent after robots.txt
+                self.assertTrue(robots_allows("/w/wholesale-phone-stand.html"))  # the same page without a query
+                self.assertTrue(robots_allows("/item/1005000000000001.html"))
+        self.assertEqual(json.loads(self.pages.read_text(encoding="utf-8"))["pages"], 0)
+
+    def test_robots_rules_are_matched_as_the_standard_says(self):
+        self.robots_txt = "\n".join([
+            "User-agent: Googlebot",
+            "Disallow: /item/",  # another agent's group is not ours
+            "",
+            "User-agent: somebot",
+            "User-agent: *",  # a group may name several agents
+            "Disallow: /w/*?*SortType=",
+            "Disallow: /w/wholesale-private",
+            "Allow: /w/wholesale-private-label",  # the longer rule wins
+            "Disallow: /item/*.htm$",  # "$" ends the address
+            "Disallow:",  # an empty rule disallows nothing
+            "Disallow: /search/* # a comment",
+            "",
+        ])
+        cases = {
+            "/w/wholesale-phone-stand.html?page=2": True,
+            "/w/wholesale-phone-stand.html?page=2&SortType=price_asc": False,
+            "/w/wholesale-private.html?page=1": False,
+            "/w/wholesale-private-label.html?page=1": True,
+            "/item/1.html": True,
+            "/item/1.htm": False,
+            "/search/x": False,
+        }
+        self.assertEqual({target: robots_allows(target) for target in cases}, cases)
+        self.assertEqual(self.robots_asked, 1)
+
     def test_robots_txt_that_is_not_rules_stops_the_fetch(self):
         self.robots_txt = FIX("login.html")  # a block page in place of the file must not read as "all allowed"
         with self.assertRaises(Unreadable):
@@ -494,9 +535,9 @@ class FakeSite(urllib.request.HTTPSHandler):
     """Stands in for the network under the real opener: answers each request from a table of
     redirects, else with a page, and records every request that would have been sent."""
 
-    def __init__(self, redirects: dict):
+    def __init__(self, redirects: dict, robots_txt: str = ROBOTS_OK):
         super().__init__()
-        self.redirects, self.sent = redirects, []
+        self.redirects, self.robots_txt, self.sent = redirects, robots_txt, []
 
     def https_open(self, req):
         self.sent.append(req.full_url)
@@ -504,7 +545,7 @@ class FakeSite(urllib.request.HTTPSHandler):
         if req.full_url in self.redirects:
             body, code, headers["Location"] = b"", 302, self.redirects[req.full_url]
         elif req.full_url == ROBOTS_URL:
-            body = ROBOTS_OK.encode()
+            body = self.robots_txt.encode()
         response = urllib.response.addinfourl(io.BytesIO(body), headers, req.full_url, code)
         response.msg = "Found" if code == 302 else "OK"
         return response
@@ -515,12 +556,12 @@ class FakeSite(urllib.request.HTTPSHandler):
 class RedirectTest(unittest.TestCase):
     """fetch_url through the module's own redirect rule, with only the socket replaced."""
 
-    def site(self, redirects: dict) -> FakeSite:
+    def site(self, redirects: dict, robots_txt: str = ROBOTS_OK) -> FakeSite:
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.pages = Path(tmp.name) / "state" / "aliexpress_pages.json"
         self.now, self.slept = 1_795_348_800.0, []
-        site = FakeSite(redirects)
+        site = FakeSite(redirects, robots_txt)
 
         def sleep(seconds):
             self.slept.append(seconds)
@@ -587,6 +628,14 @@ class RedirectTest(unittest.TestCase):
         self.assertEqual(site.sent, [ROBOTS_URL, SEARCH_URL, other])
         self.assertEqual(self.slept, [GAP, GAP])  # a gap before the page, and again before the second hop
         self.assertEqual(json.loads(self.pages.read_text(encoding="utf-8"))["pages"], 2)
+
+    def test_redirect_to_a_query_robots_txt_disallows_is_not_followed(self):
+        other = "https://www.aliexpress.com/w/wholesale-phone-stand.html?page=1&SortType=price_asc"
+        site = self.site({SEARCH_URL: other}, robots_txt="User-agent: *\nDisallow: /w/*?*SortType=\n")
+        with self.assertRaises(Unreadable):
+            fetch_url(SEARCH_URL)
+        self.assertEqual(site.sent, [ROBOTS_URL, SEARCH_URL])  # the hop's path is allowed; its query is not
+        self.assertEqual(json.loads(self.pages.read_text(encoding="utf-8"))["pages"], 1)
 
     def test_redirect_past_the_weekly_maximum_is_not_followed(self):
         other = "https://www.aliexpress.com/w/wholesale-phone-holder.html?page=1"
