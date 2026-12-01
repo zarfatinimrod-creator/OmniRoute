@@ -21232,3 +21232,4 @@
 {"key": "a295d1779b59acaa", "symbol": "KO", "published": "2026-12-01T14:48:54+00:00", "first_seen": "2026-12-01T14:53:14.393690+00:00", "outcome": "scored"}
 {"key": "c5c54c6c0764f71a", "symbol": "AMZN", "published": "2026-12-01T14:48:54+00:00", "first_seen": "2026-12-01T14:53:34.395746+00:00", "outcome": "scored"}
 {"key": "2f58df58c8a02059", "symbol": "CVX", "published": "2026-12-01T14:48:54+00:00", "first_seen": "2026-12-01T14:53:34.395969+00:00", "outcome": "scored"}
+{"key": "88b8f739a851ad60", "symbol": "GOOGL", "published": "2026-12-01T13:47:00+00:00", "first_seen": "2026-12-01T14:54:34.361804+00:00", "outcome": "stale"}
