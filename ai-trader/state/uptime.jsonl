@@ -3675,3 +3675,14 @@
 {"t": "2026-12-01T14:56:00+00:00", "ev": "mark", "sup": 26134, "hb": 5.7, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
 {"t": "2026-12-01T14:57:00+00:00", "ev": "mark", "sup": 26134, "hb": 5.8, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
 {"t": "2026-12-01T14:58:00+00:00", "ev": "mark", "sup": 26134, "hb": 5.6, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-01T14:59:00+00:00", "ev": "mark", "sup": 26134, "hb": 0.8, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-01T15:00:00+00:00", "ev": "mark", "sup": 26134, "hb": 5.6, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-01T15:01:00+00:00", "ev": "mark", "sup": 26134, "hb": 5.4, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-01T15:02:00+00:00", "ev": "mark", "sup": 26134, "hb": 5.9, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-01T15:03:00+00:00", "ev": "mark", "sup": 26134, "hb": 5.4, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-01T15:04:00+00:00", "ev": "mark", "sup": 26134, "hb": 5.6, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-01T15:05:00+00:00", "ev": "mark", "sup": 26134, "hb": 5.6, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-01T15:06:00+00:00", "ev": "mark", "sup": 26134, "hb": 0.6, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-01T15:07:00+00:00", "ev": "mark", "sup": 26134, "hb": 0.1, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-01T15:08:00+00:00", "ev": "mark", "sup": 26134, "hb": 0.7, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-01T15:09:00+00:00", "ev": "mark", "sup": 26134, "hb": 5.5, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
