@@ -21233,3 +21233,10 @@
 {"key": "c5c54c6c0764f71a", "symbol": "AMZN", "published": "2026-12-01T14:48:54+00:00", "first_seen": "2026-12-01T14:53:34.395746+00:00", "outcome": "scored"}
 {"key": "2f58df58c8a02059", "symbol": "CVX", "published": "2026-12-01T14:48:54+00:00", "first_seen": "2026-12-01T14:53:34.395969+00:00", "outcome": "scored"}
 {"key": "88b8f739a851ad60", "symbol": "GOOGL", "published": "2026-12-01T13:47:00+00:00", "first_seen": "2026-12-01T14:54:34.361804+00:00", "outcome": "stale"}
+{"key": "444339c173d0fa60", "symbol": "MSFT", "published": "2026-12-01T13:47:00+00:00", "first_seen": "2026-12-01T14:55:34.760232+00:00", "outcome": "stale"}
+{"key": "625d9f9e96ab0681", "symbol": "LMT", "published": "2026-12-01T13:41:00+00:00", "first_seen": "2026-12-01T14:55:34.760924+00:00", "outcome": "stale"}
+{"key": "7feb6f8ca14d9a0e", "symbol": "PANW", "published": "2026-12-01T14:46:00+00:00", "first_seen": "2026-12-01T14:55:34.760680+00:00", "outcome": "scored"}
+{"key": "90c47808d33b8e99", "symbol": "RTX", "published": "2026-12-01T13:41:00+00:00", "first_seen": "2026-12-01T14:55:54.402219+00:00", "outcome": "stale"}
+{"key": "1d1dee967832e6ff", "symbol": "META", "published": "2026-12-01T14:52:09+00:00", "first_seen": "2026-12-01T14:57:34.461625+00:00", "outcome": "scored"}
+{"key": "374e55b82bb71807", "symbol": "AVGO", "published": "2026-12-01T14:47:56+00:00", "first_seen": "2026-12-01T14:57:54.461637+00:00", "outcome": "scored"}
+{"key": "e731dfd8faf7ae03", "symbol": "INTC", "published": "2026-12-01T14:52:09+00:00", "first_seen": "2026-12-01T14:58:14.477420+00:00", "outcome": "scored"}
