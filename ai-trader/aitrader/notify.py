@@ -14,6 +14,37 @@ import requests
 
 from . import journal
 
+REASON_MAX_CHARS = 120  # a channel's error text is clipped to this before it is printed
+CODE_MAX = 10 ** 6  # a channel's numeric error code is printed only when it is positive and below this
+
+
+def _printable(text) -> str:
+    return "".join(c for c in str(text) if c.isprintable())
+
+
+def _failure(channel: str, r, text_key: str, secrets: tuple) -> str:
+    """The line printed for a reply that is not ok (backlog 88): the channel and the HTTP status, plus the numeric
+    "code" and the text under text_key when the reply is a JSON object carrying them. The text first loses its
+    non-printable characters, then has the secret values blanked, then is clipped (in that order, so a secret split by
+    an invisible character or cut by the clip is still blanked). Never raises; never carries the topic, the token, the
+    chat id or the URL."""
+    line = f"[notify] {channel} failed: HTTP {getattr(r, 'status_code', '?')}"
+    try:
+        err = r.json()
+        if isinstance(err, dict):
+            code = err.get("code")
+            if isinstance(code, int) and not isinstance(code, bool) and 0 < code < CODE_MAX:
+                line += f" code {code}"
+            if err.get(text_key):
+                text = _printable(err[text_key])
+                for s in secrets:
+                    if _printable(s):
+                        text = text.replace(_printable(s), "***")
+                line += " - " + text[:REASON_MAX_CHARS]
+    except Exception:  # noqa: BLE001 - a body that is not JSON prints only the status
+        pass
+    return line
+
 
 def in_quiet_hours(cfg: dict, now: str | None = None) -> bool:
     """True when market.quiet_hours (tz, from, to as HH:MM; may wrap midnight) covers now in its own tz (DST-aware)."""
@@ -54,6 +85,8 @@ def send(title: str, body: str, cfg: dict, priority: str = "default", force: boo
                               json={"topic": topic, "title": title, "message": body, "priority": prio, "tags": ["chart_with_upwards_trend"]})
             if r.ok:
                 sent.append("ntfy")
+            else:
+                print(_failure("ntfy", r, "error", (topic,)))
         except requests.RequestException as e:
             print(f"[notify] ntfy failed: {type(e).__name__}")
     token = os.environ.get(a.get("telegram_token_env", "AITRADER_TELEGRAM_TOKEN"))
@@ -64,6 +97,8 @@ def send(title: str, body: str, cfg: dict, priority: str = "default", force: boo
                               json={"chat_id": chat, "text": f"{title}\n\n{body}"})
             if r.ok:
                 sent.append("telegram")
+            else:
+                print(_failure("telegram", r, "description", (token, chat)))
         except requests.RequestException as e:
             print(f"[notify] telegram failed: {type(e).__name__}")
     print(f"ALERT: {title}\n{body}")
