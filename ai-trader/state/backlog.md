@@ -445,6 +445,14 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     Yahoo's daily row for 11-29 was still null at 06:04, so its R6 audit waits for that row (item 71 (a): lost if the
     row stays null past the next decision). xcheck-tally: rows 8, flags 2, caught 2, false_alarm 0, miss 0, clean 2,
     unaudited 3, awaiting 1.
+    2026-12-01 00:13: third code-written audit row: 11-29 decided 59,938.79 vs settled daily 59,959.48 = +3.45 bp, clean. The
+    11-30 decision (00:13:31, first run, rebuilt from 24 1h bars, Yahoo daily null) logged a FLAG: Coinbase 59,539.50 vs rebuilt
+    close 59,656.65 = +19.676 bp, would_decline BTC-USD (log mode; risk_off and in cash either way). 30 s later (00:14:01)
+    the 1h 23:00 bar read 59,563.29, already revised toward Coinbase: the outcome (caught or false_alarm) comes with the next
+    R6 audit. Note (h): `final_5m` wrote error KeyError because Yahoo had not yet published the 23:55 5m bar and answered with
+    meta + indicators.quote [{}] and no timestamp; `close_5m` reads ['close'] before it checks for bars, so 'no bar yet' is
+    recorded as an error instead of None. Log-only, no decision effect; fix with the next change to cycle.py (rule 4 gate).
+    xcheck-tally: rows 9, flags 3, caught 2, false_alarm 0, miss 0, clean 3, unaudited 3, awaiting 1.
 71. [crypto][follow-ups of 70] Non-blocking notes of the backlog 70 gate (quant-critic and live-path review,
     2026-11-13, commit d2e0c77e): (a) the R6 audit of a rebuilt close is lost when Yahoo's daily row stays null
     for more than 24 hours, because the next decision replaces pending.json first (log when a decision carrying
