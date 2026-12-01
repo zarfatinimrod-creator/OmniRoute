@@ -2,6 +2,7 @@
 
 import contextlib
 import io
+import json
 import os
 import unittest
 from unittest import mock
@@ -18,12 +19,20 @@ TELEGRAM = {"AITRADER_TELEGRAM_TOKEN": TOKEN, "AITRADER_TELEGRAM_CHAT": CHAT}
 
 
 class _Reply:
+    """Shaped like requests.Response: the url, the request and the body text all carry what a real reply carries."""
+
     def __init__(self, status, payload=None, ok=False):
         self.status_code, self.ok, self._payload = status, ok, payload
+        self.url = f"https://api.telegram.org/bot{TOKEN}/sendMessage?topic={TOPIC}&chat_id={CHAT}"
+        self.request = mock.Mock(url=self.url, body=f"{TOPIC} {CHAT} {TITLE} {BODY}")
+        self.reason = "Refused"
+        self.text = f"<html>{self.url}</html>" if payload is None else json.dumps(payload)
+        self.content = self.text.encode()
+        self.headers = {"Location": self.url}
 
     def json(self):
         if self._payload is None:
-            raise ValueError("not JSON")
+            raise ValueError(f"not JSON: {self.text}")
         return self._payload
 
 
@@ -78,6 +87,36 @@ class NotifyFailureReason(unittest.TestCase):
                 self.assertNotIn(secret, text)
             for private in (TITLE, BODY, "api.telegram.org", "ntfy.sh"):
                 self.assertNotIn(private, line)
+
+    def test_secret_split_by_an_invisible_character_is_still_blanked(self):
+        def split(secret, ch):
+            return secret[:6] + ch + secret[6:]
+
+        for ch in ("\n", "\u200b", "\ufeff", "\x00", "\u00a0"):
+            cases = ((NTFY, {"error": f"topic {split(TOPIC, ch)} refused"}, "topic *** refused"),
+                     (TELEGRAM, {"description": f"bad {split(TOKEN, ch)} chat {split(CHAT, ch)}"}, "bad *** chat ***"))
+            for env, payload, want in cases:
+                _, text = _send(env, _Reply(400, payload))
+                (line,) = _failures(text)
+                self.assertTrue(line.endswith(" - " + want), repr(line))
+                for secret in (TOPIC, TOKEN, CHAT):
+                    self.assertNotIn(secret, text)
+
+    def test_secret_cut_by_the_clip_leaves_no_prefix(self):
+        pad = "x" * (notify.REASON_MAX_CHARS - 10)  # the secret straddles the clip
+        cases = ((NTFY, {"error": f"{pad} {TOPIC} refused"}, TOPIC),
+                 (TELEGRAM, {"description": f"{pad} {TOKEN} refused"}, TOKEN),
+                 (TELEGRAM, {"description": f"{pad} {CHAT} refused"}, CHAT))
+        for env, payload, secret in cases:
+            _, text = _send(env, _Reply(400, payload))
+            (line,) = _failures(text)
+            self.assertNotIn(secret[:5], line)
+            self.assertIn(pad + " ***", line)
+
+    def test_code_prints_only_as_a_plain_number_in_range(self):
+        for code in (True, 0, -5, notify.CODE_MAX, 10 ** 4000, "42901", 429.5, None):
+            _, text = _send(NTFY, _Reply(429, {"code": code, "error": "limit reached"}))
+            self.assertEqual(_failures(text), ["[notify] ntfy failed: HTTP 429 - limit reached"], repr(code)[:20])
 
     def test_ok_reply_prints_no_failure_line(self):
         sent, text = _send(NTFY, _Reply(200, {"id": "abc"}, ok=True))

@@ -15,25 +15,32 @@ import requests
 from . import journal
 
 REASON_MAX_CHARS = 120  # a channel's error text is clipped to this before it is printed
+CODE_MAX = 10 ** 6  # a channel's numeric error code is printed only when it is positive and below this
+
+
+def _printable(text) -> str:
+    return "".join(c for c in str(text) if c.isprintable())
 
 
 def _failure(channel: str, r, text_key: str, secrets: tuple) -> str:
     """The line printed for a reply that is not ok (backlog 88): the channel and the HTTP status, plus the numeric
-    "code" and the text under text_key when the reply is a JSON object carrying them. The text loses its control
-    characters, has the secret values blanked and is clipped. Never raises; never carries the topic, the token, the
-    chat id, the URL or the message."""
+    "code" and the text under text_key when the reply is a JSON object carrying them. The text first loses its
+    non-printable characters, then has the secret values blanked, then is clipped (in that order, so a secret split by
+    an invisible character or cut by the clip is still blanked). Never raises; never carries the topic, the token, the
+    chat id or the URL."""
     line = f"[notify] {channel} failed: HTTP {getattr(r, 'status_code', '?')}"
     try:
         err = r.json()
         if isinstance(err, dict):
             code = err.get("code")
-            if isinstance(code, int) and not isinstance(code, bool):
+            if isinstance(code, int) and not isinstance(code, bool) and 0 < code < CODE_MAX:
                 line += f" code {code}"
             if err.get(text_key):
-                text = str(err[text_key])
+                text = _printable(err[text_key])
                 for s in secrets:
-                    text = text.replace(str(s), "***")
-                line += " - " + "".join(c for c in text if c.isprintable())[:REASON_MAX_CHARS]
+                    if _printable(s):
+                        text = text.replace(_printable(s), "***")
+                line += " - " + text[:REASON_MAX_CHARS]
     except Exception:  # noqa: BLE001 - a body that is not JSON prints only the status
         pass
     return line
