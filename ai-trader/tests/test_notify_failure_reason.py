@@ -102,6 +102,20 @@ class NotifyFailureReason(unittest.TestCase):
                 for secret in (TOPIC, TOKEN, CHAT):
                     self.assertNotIn(secret, text)
 
+    def test_secret_configured_with_an_invisible_character_is_still_blanked(self):
+        for ch in ("\r", "\n", "\u200b"):  # e.g. a topic pasted with its line ending; the reply text loses it first
+            _, text = _send({"AITRADER_NTFY_TOPIC": TOPIC + ch}, _Reply(400, {"error": f"topic {TOPIC} refused"}))
+            self.assertEqual(_failures(text), ["[notify] ntfy failed: HTTP 400 - topic *** refused"], repr(ch))
+            self.assertNotIn(TOPIC, text)
+
+    def test_secret_of_only_invisible_characters_blanks_nothing(self):
+        cases = (({"AITRADER_NTFY_TOPIC": "\u200b"}, {"error": "limit reached"}, "ntfy"),
+                 ({"AITRADER_TELEGRAM_TOKEN": "\u200b", "AITRADER_TELEGRAM_CHAT": "\r\n"},
+                  {"description": "limit reached"}, "telegram"))
+        for env, payload, channel in cases:
+            _, text = _send(env, _Reply(429, payload))
+            self.assertEqual(_failures(text), [f"[notify] {channel} failed: HTTP 429 - limit reached"])
+
     def test_secret_cut_by_the_clip_leaves_no_prefix(self):
         pad = "x" * (notify.REASON_MAX_CHARS - 10)  # the secret straddles the clip
         cases = ((NTFY, {"error": f"{pad} {TOPIC} refused"}, TOPIC),
