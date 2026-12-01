@@ -582,6 +582,12 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     PushNotification again. Moved to the top of the order: the morning summaries and any engine alert that goes only
     through ntfy reach Nimrod only via the session's relays while this lasts. Step 1 (log channel + status code, count
     failures) first, then the channel decision (an ntfy account token through request_credential, or Telegram) is his.
+    STEP 1 SHIPPED 2026-12-01 (merge 877fa3a5): on a non-ok reply `notify.send` prints '[notify] <channel> failed: HTTP <status>'
+    plus ntfy's numeric code and error text (Telegram: description), non-printables stripped, secrets blanked, clipped to
+    120 characters; tests/test_notify_failure_reason.py (11 tests); quant-critic (no rule 4 file touched), privacy and
+    test-adequacy PASS; 984 tests OK. Not yet counted per channel for the supervisor. The running news engine loads it at
+    its next start; `summary --send` uses it from the next morning. Next: read the printed status on the next failure,
+    then the channel decision with Nimrod.
 
 ## Done
 - 2026-11-28: backlog 72 step 2 shipped, log mode only (weekly review; merged 974b77c3): the forward record of the Coinbase close

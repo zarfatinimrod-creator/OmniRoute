@@ -21086,3 +21086,10 @@
 {"key": "6e291f5185d1a136", "symbol": "UBER", "published": "2026-12-01T14:01:00+00:00", "first_seen": "2026-12-01T14:08:41.035167+00:00", "outcome": "scored"}
 {"key": "275b8ed5cc426a17", "symbol": "DE", "published": "2026-12-01T14:00:00+00:00", "first_seen": "2026-12-01T14:08:41.035178+00:00", "outcome": "scored"}
 {"key": "b1871fc76ff8cfaf", "symbol": "JPM", "published": "2026-12-01T10:19:34+00:00", "first_seen": "2026-12-01T14:09:21.048704+00:00", "outcome": "stale"}
+{"key": "18b5b24f057c9c6e", "symbol": "PLTR", "published": "2026-12-01T13:00:04+00:00", "first_seen": "2026-12-01T14:10:21.047703+00:00", "outcome": "stale"}
+{"key": "c2128b14e01a96a1", "symbol": "NVDA", "published": "2026-12-01T14:05:20+00:00", "first_seen": "2026-12-01T14:10:21.047561+00:00", "outcome": "scored"}
+{"key": "ad546badbce0a8ef", "symbol": "AVGO", "published": "2026-12-01T14:05:20+00:00", "first_seen": "2026-12-01T14:10:21.047597+00:00", "outcome": "scored"}
+{"key": "6f4b6945f8d462f2", "symbol": "INTC", "published": "2026-12-01T14:05:20+00:00", "first_seen": "2026-12-01T14:10:21.047686+00:00", "outcome": "scored"}
+{"key": "92b067b8ba990df7", "symbol": "MU", "published": "2026-12-01T14:05:20+00:00", "first_seen": "2026-12-01T14:10:21.047691+00:00", "outcome": "scored"}
+{"key": "3644f5f8ead19135", "symbol": "NKE", "published": "2026-12-01T13:51:03+00:00", "first_seen": "2026-12-01T14:10:21.048025+00:00", "outcome": "scored"}
+{"key": "0d56b9f3a1736ca9", "symbol": "AMGN", "published": "2026-12-01T13:00:04+00:00", "first_seen": "2026-12-01T14:10:41.058890+00:00", "outcome": "stale"}

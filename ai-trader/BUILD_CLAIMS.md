@@ -5,12 +5,6 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
 
 ## Open
 
-- **2026-12-01 13:20 - trader session** - files: `aitrader/notify.py`, `tests/test_notify_failure_reason.py` (new).
-  Purpose: backlog 88 step 1 - when an alert channel answers with a non-ok HTTP reply, print the channel and the status
-  code (and ntfy's own error code/text, clipped; never the topic, token, chat id or body), so a failed morning summary
-  says why. Logging only: no change to what is sent, when, or to any trading rule; no file on the rule 4 list. The
-  main session's 2026-11-11 claim on `aitrader/notify.py` is older than 24 hours.
-
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
   `aitrader/notify.py`, `aitrader/supervise.py`, `aitrader/deadman.py`, `aitrader/ownerlines.py`,
   `aitrader/uptime.py`, `aitrader/slots.py`, `aitrader/watch.py`, `config.json`, `.gitignore`, `CLAUDE.md`,
@@ -52,6 +46,14 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
      exist; Nimrod was told by push, as the 08:00 slot asked.
 
 ## Done
+
+- **2026-12-01 13:20 - trader session** - files: `aitrader/notify.py`, `tests/test_notify_failure_reason.py` (new).
+  Purpose: backlog 88 step 1 - when an alert channel answers with a non-ok HTTP reply, print the channel and the status
+  code (and ntfy's own error code/text, clipped; never the topic, token, chat id or body), so a failed morning summary
+  says why. Logging only: no change to what is sent, when, or to any trading rule; no file on the rule 4 list. The
+  main session's 2026-11-11 claim on `aitrader/notify.py` is older than 24 hours.
+  Done 2026-12-01 15:55: merged 877fa3a5 (43ef7cce, fb8cf660, 78e2c24e); quant-critic, privacy and test-adequacy PASS
+  (one HOLD fixed: two tests added); 984 tests OK.
 
 - **2026-11-28 15:45 - trader session (weekly review: backlog 72 step 2, log mode only)** - files: `aitrader/cycle.py`
   (`_close_xcheck`, `_audit_revised_close` and a read-only tally helper), `aitrader/__main__.py` (one new read-only
