@@ -21330,3 +21330,6 @@
 {"key": "087c60e1b210e191", "symbol": "AAPL", "published": "2026-12-01T15:38:52+00:00", "first_seen": "2026-12-01T15:47:55.523134+00:00", "outcome": "scored"}
 {"key": "602f45144dd59d83", "symbol": "AMZN", "published": "2026-12-01T15:38:52+00:00", "first_seen": "2026-12-01T15:47:55.523382+00:00", "outcome": "scored"}
 {"key": "21023c2a25d7c5da", "symbol": "KO", "published": "2026-12-01T15:38:52+00:00", "first_seen": "2026-12-01T15:47:55.523488+00:00", "outcome": "scored"}
+{"key": "2b489adf3d31279f", "symbol": "NVDA", "published": "2026-12-01T15:46:00+00:00", "first_seen": "2026-12-01T15:48:15.894537+00:00", "outcome": "scored"}
+{"key": "7a549d2348ba2374", "symbol": "NVDA", "published": "2026-12-01T15:41:00+00:00", "first_seen": "2026-12-01T15:48:15.894551+00:00", "outcome": "scored"}
+{"key": "b37e998e6385ab7f", "symbol": "NVDA", "published": "2026-12-01T15:38:52+00:00", "first_seen": "2026-12-01T15:48:15.894558+00:00", "outcome": "scored"}
