@@ -11,7 +11,7 @@ written first) after defects; real-money gate = 6 months forward (CLAUDE.md hard
 First, from the MU loss review of 2026-11-10 (defects and owner decisions): 72 (crypto data defect, found 2026-11-14), 33, 44, 34, 35, 39, 40 - then the list below.
 2026-11-28 (weekly review): 84 moves up to right after 72. It is a live-path defect of the crypto book (an odd Coinbase
 reply can abort a decision, the same loss shape as the frozen exit of 2026-11-13, ops_defect -6,153.20), while the
-effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. Order now: 72, 84, 33, 44, 34, 35, 39, 40.
+effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. Order now: 88 (live alerting defect, 2026-12-01), 72, 84, 33, 44, 34, 35, 39, 40.
 1. [defect] Learning label credits the overnight gap: learn.forward_excess uses close(d)->close(d+h) but fills are
    at open(d+1). Use open(d+1)->open(d+1+h); mature at asof-h-1; rerun placebo; add a test that the label equals
    the return the backtest earns (qlib leak-gap 2; FinRL-Trading label assertion).
@@ -575,6 +575,13 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     (never the topic or the body) on a non-ok reply, and count failures per channel for the supervisor (basic law 2:
     nothing fails silently). Touches `aitrader/notify.py` only, not on the rule 4 list: quant-critic + unit suite.
     Watch: if the morning summary exits 3 again, the next fix is the channel itself, not the logging.
+    2026-12-01 06:05: SECOND morning in a row: `summary --book crypto --send` exit 3, `"channels": []`, topic set (15
+    characters), ntfy health 200. A probe POST of an empty JSON body to https://ntfy.sh/ got ntfy's own 400 'topic invalid'
+    (06:06), so POSTs reach ntfy and the proxy is not the block; the real publish fails at ntfy for a reason the code drops
+    (a 429 quota on the shared egress IP or a topic-level refusal are both possible, neither measured). Summary sent by
+    PushNotification again. Moved to the top of the order: the morning summaries and any engine alert that goes only
+    through ntfy reach Nimrod only via the session's relays while this lasts. Step 1 (log channel + status code, count
+    failures) first, then the channel decision (an ntfy account token through request_credential, or Telegram) is his.
 
 ## Done
 - 2026-11-28: backlog 72 step 2 shipped, log mode only (weekly review; merged 974b77c3): the forward record of the Coinbase close
