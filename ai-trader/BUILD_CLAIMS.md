@@ -5,6 +5,12 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
 
 ## Open
 
+- **2026-12-01 13:20 - trader session** - files: `aitrader/notify.py`, `tests/test_notify_failure_reason.py` (new).
+  Purpose: backlog 88 step 1 - when an alert channel answers with a non-ok HTTP reply, print the channel and the status
+  code (and ntfy's own error code/text, clipped; never the topic, token, chat id or body), so a failed morning summary
+  says why. Logging only: no change to what is sent, when, or to any trading rule; no file on the rule 4 list. The
+  main session's 2026-11-11 claim on `aitrader/notify.py` is older than 24 hours.
+
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
   `aitrader/notify.py`, `aitrader/supervise.py`, `aitrader/deadman.py`, `aitrader/ownerlines.py`,
   `aitrader/uptime.py`, `aitrader/slots.py`, `aitrader/watch.py`, `config.json`, `.gitignore`, `CLAUDE.md`,
