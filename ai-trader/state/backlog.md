@@ -588,6 +588,11 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     test-adequacy PASS; 984 tests OK. Not yet counted per channel for the supervisor. The running news engine loads it at
     its next start; `summary --send` uses it from the next morning. Next: read the printed status on the next failure,
     then the channel decision with Nimrod.
+    2026-12-01 21:36 UTC: FIRST READING with step 1 in place (close cycle): '[notify] ntfy failed: HTTP 429 code 42908 - limit
+    reached: daily message quota reached; increase your limits with a paid plan'. So the cause is measured: ntfy.sh's daily
+    message quota for this (shared, anonymous) sender is used up; the uptime report counts ntfy_failed 0 because the engine
+    had nothing to send. Question sent to Nimrod by push (21:37 UTC): (a) a free Telegram bot, token through the secure form
+    (recommended), (b) a paid ntfy plan, (c) PushNotification only. Waiting for his answer; no account is created by Claude.
 
 ## Done
 - 2026-11-28: backlog 72 step 2 shipped, log mode only (weekly review; merged 974b77c3): the forward record of the Coinbase close

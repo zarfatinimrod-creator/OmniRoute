@@ -1,27 +1,27 @@
 {
   "date": "2026-12-01",
-  "as_of_utc": "2026-12-01T17:53:50+00:00",
+  "as_of_utc": "2026-12-01T21:36:15+00:00",
   "market": {
-    "is_open": true,
+    "is_open": false,
     "regular_start_utc": "2026-12-01T14:30:00+00:00",
     "regular_end_utc": "2026-12-01T21:00:00+00:00",
-    "last_trade_utc": "2026-12-01T17:53:47+00:00",
-    "price": 739.03
+    "last_trade_utc": "2026-12-01T21:00:00+00:00",
+    "price": 739.05
   },
-  "equity": 97834.96,
-  "cash": 54337.85,
-  "gross": 0.4446,
-  "return_since_start": -0.0217,
-  "shadow_return_since_start": -0.0184,
+  "equity": 97684.39,
+  "cash": 54345.26,
+  "gross": 0.4437,
+  "return_since_start": -0.0232,
+  "shadow_return_since_start": -0.0201,
   "baselines": {
-    "spy_since_start": 0.0052,
-    "equal_weight_since_start": 0.0044
+    "spy_since_start": 0.0051,
+    "equal_weight_since_start": 0.0043
   },
   "started": "2026-11-06",
-  "regime": "risk_on+defensive",
+  "regime": "risk_on",
   "dd_state": "normal",
-  "drawdown": -0.038,
-  "decided_now": false,
+  "drawdown": -0.0395,
+  "decided_now": true,
   "weights": {
     "tsmom": 0.25,
     "xsmom": 0.25,
@@ -33,43 +33,239 @@
     "lowvol": 0.0
   },
   "pending": {
-    "decision_date": "2026-11-30",
-    "status": "executed",
-    "rebalance": false,
+    "decision_date": "2026-12-01",
+    "status": "pending",
+    "rebalance": true,
     "targets": {
-      "CVX": 0.01946009290699673,
-      "UNP": 0.02440255645791802,
-      "AMGN": 0.023791798601430603,
-      "LLY": 0.028443265137001218,
-      "KO": 0.06556341124378567,
-      "JNJ": 0.03869191450134374,
-      "ABBV": 0.041567821459594236,
-      "AAPL": 0.05054966845814383,
-      "COP": 0.029661516407255395,
-      "XLP": 0.058577643581730586,
-      "V": 0.021865587521619417,
-      "PG": 0.02116966342833975,
-      "COST": 0.022025824268366998
+      "CVX": 0.050766538783411586,
+      "UNP": 0.062067215168345374,
+      "AMGN": 0.04519981191231952,
+      "LLY": 0.04775178613889145,
+      "KO": 0.07752169233284871,
+      "ABBV": 0.06548787196212852,
+      "AAPL": 0.062241154830203975,
+      "COP": 0.046179308497258396,
+      "XLP": 0.0695251445061578,
+      "V": 0.06165246651705639,
+      "PG": 0.06016555781006655,
+      "COST": 0.06437214142708067,
+      "LIN": 0.04240368750799297,
+      "LMT": 0.019511596667699745,
+      "SBUX": 0.022167950410690196
     },
-    "overrides": [],
+    "overrides": [
+      {
+        "symbol": "LIN",
+        "action": "size x0.5",
+        "reason": "desk Hold p=0.51: Long-horizon trend intact (tsmom 0.90, 12m +29.38%, +10.71% vs SPY 3m) but the timing legs are fading over three runs (breakout 0.980->0.744, trend 0.766->0.687",
+        "logged_at": "2026-12-01T21:35:54+00:00"
+      },
+      {
+        "symbol": "SBUX",
+        "action": "size x0.5",
+        "reason": "desk Hold p=0.50: Trend strong (trend 0.843, breakout 0.885, +6.5% vs SPY 3m) but the ensemble is only 0.508 with weak xsmom 0.088, rsi2 -0.885 says short-term stretched, and 60d",
+        "logged_at": "2026-12-01T21:35:55+00:00"
+      },
+      {
+        "symbol": "LMT",
+        "action": "size x0.5",
+        "reason": "desk Hold p=0.50: Trend real (tsmom 0.89, 12m +34.26%, +12.82% vs SPY 3m) but the last leg faded (1m -5.92%, reversal -0.407) and risk is heavy (vol 33.81%, lowvol 0.039, 1y draw",
+        "logged_at": "2026-12-01T21:35:56+00:00"
+      }
+    ],
     "earnings_blackout": {},
-    "preview_at_close": []
+    "preview_at_close": [
+      {
+        "date": "2026-12-01",
+        "symbol": "JNJ",
+        "side": "SELL",
+        "qty": 14,
+        "price": 265.6771,
+        "value": 3719.48,
+        "realized_pnl": -174.47,
+        "reason": "stop"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "AMGN",
+        "side": "BUY",
+        "qty": 4,
+        "price": 466.8633,
+        "value": 1867.45,
+        "realized_pnl": 0.0,
+        "reason": "add"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "SBUX",
+        "side": "BUY",
+        "qty": 19,
+        "price": 109.5247,
+        "value": 2080.97,
+        "realized_pnl": 0.0,
+        "reason": "entry"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "ABBV",
+        "side": "BUY",
+        "qty": 8,
+        "price": 284.9724,
+        "value": 2279.78,
+        "realized_pnl": 0.0,
+        "reason": "add"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "CVX",
+        "side": "BUY",
+        "qty": 14,
+        "price": 213.7168,
+        "value": 2992.04,
+        "realized_pnl": 0.0,
+        "reason": "add"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "UNP",
+        "side": "BUY",
+        "qty": 12,
+        "price": 302.8213,
+        "value": 3633.86,
+        "realized_pnl": 0.0,
+        "reason": "add"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "PG",
+        "side": "BUY",
+        "qty": 22,
+        "price": 172.106,
+        "value": 3786.33,
+        "realized_pnl": 0.0,
+        "reason": "add"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "V",
+        "side": "BUY",
+        "qty": 9,
+        "price": 425.1825,
+        "value": 3826.64,
+        "realized_pnl": 0.0,
+        "reason": "add"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "COST",
+        "side": "BUY",
+        "qty": 3,
+        "price": 1077.5986,
+        "value": 3232.8,
+        "realized_pnl": 0.0,
+        "reason": "add"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "LIN",
+        "side": "BUY",
+        "qty": 7,
+        "price": 524.0119,
+        "value": 3668.08,
+        "realized_pnl": 0.0,
+        "reason": "entry"
+      }
+    ]
   },
   "executed": [],
-  "top_scores": null,
-  "bottom_scores": null,
-  "stopped": [],
+  "top_scores": {
+    "PANW": 0.71,
+    "AMGN": 0.668,
+    "TXN": 0.667,
+    "COP": 0.605,
+    "LIN": 0.599,
+    "ABBV": 0.597,
+    "LLY": 0.59,
+    "KO": 0.585,
+    "V": 0.576,
+    "UNP": 0.565
+  },
+  "bottom_scores": {
+    "NFLX": -0.759,
+    "NKE": -0.652,
+    "ORCL": -0.642,
+    "BKNG": -0.629,
+    "ADBE": -0.594
+  },
+  "stopped": [
+    "JNJ"
+  ],
   "scorecard": {
-    "open": 1588,
-    "evaluated": 234,
+    "open": 1683,
+    "evaluated": 255,
     "quant_h5": {
-      "n": 234,
-      "hit_rate": 0.611,
-      "avg_excess_up_calls": 0.0002
+      "n": 255,
+      "hit_rate": 0.588,
+      "avg_excess_up_calls": -0.0001
     }
   },
   "overlays": {
     "insider_cluster": [
+      {
+        "filing_date": "2026-12-01",
+        "trade_date": "2026-11-30",
+        "ticker": "BHR",
+        "company": "Braemar Hotels & Resorts Inc.",
+        "industry": "Real Estate Investment Trusts",
+        "insiders": 2,
+        "price": 3.62,
+        "value": 327789.0,
+        "delta_own": "+7%"
+      },
+      {
+        "filing_date": "2026-11-30",
+        "trade_date": "2026-11-25",
+        "ticker": "MOBI",
+        "company": "Mobia Medical, Inc.",
+        "industry": "Surgical & Medical Instruments & Apparatus",
+        "insiders": 2,
+        "price": 13.54,
+        "value": 182841.0,
+        "delta_own": "+454%"
+      },
+      {
+        "filing_date": "2026-11-30",
+        "trade_date": "2026-11-25",
+        "ticker": "CLW",
+        "company": "Clearwater Paper Corp",
+        "industry": "Paperboard Mills",
+        "insiders": 2,
+        "price": 16.56,
+        "value": 155688.0,
+        "delta_own": "+36%"
+      },
+      {
+        "filing_date": "2026-11-30",
+        "trade_date": "2026-11-25",
+        "ticker": "COHR",
+        "company": "Coherent Corp.",
+        "industry": "Optical Instruments & Lenses",
+        "insiders": 3,
+        "price": 198.0,
+        "value": 53293153.0,
+        "delta_own": "+137%"
+      },
+      {
+        "filing_date": "2026-11-30",
+        "trade_date": "2026-11-25",
+        "ticker": "INR",
+        "company": "Infinity Natural Resources, Inc.",
+        "industry": "Crude Petroleum & Natural Gas",
+        "insiders": 4,
+        "price": 12.32,
+        "value": 1027158.0,
+        "delta_own": "+39%"
+      },
       {
         "filing_date": "2026-11-30",
         "trade_date": "2026-11-25",
@@ -91,17 +287,6 @@
         "price": 9.21,
         "value": 700503.0,
         "delta_own": ">999%"
-      },
-      {
-        "filing_date": "2026-11-30",
-        "trade_date": "2026-09-24",
-        "ticker": "INR",
-        "company": "Infinity Natural Resources, Inc.",
-        "industry": "Crude Petroleum & Natural Gas",
-        "insiders": 3,
-        "price": 12.72,
-        "value": 791959.0,
-        "delta_own": "+57%"
       },
       {
         "filing_date": "2026-11-30",
@@ -179,17 +364,6 @@
         "price": 12.42,
         "value": 16327911.0,
         "delta_own": "+125%"
-      },
-      {
-        "filing_date": "2026-11-25",
-        "trade_date": "2026-11-23",
-        "ticker": "COHR",
-        "company": "Coherent Corp.",
-        "industry": "Optical Instruments & Lenses",
-        "insiders": 3,
-        "price": 198.1,
-        "value": 51091859.0,
-        "delta_own": "+132%"
       },
       {
         "filing_date": "2026-11-25",
@@ -311,39 +485,6 @@
         "price": 26.05,
         "value": 677258.0,
         "delta_own": "+7%"
-      },
-      {
-        "filing_date": "2026-11-24",
-        "trade_date": "2026-10-16",
-        "ticker": "GRF",
-        "company": "Eagle Capital Growth Fund, Inc.",
-        "industry": "Closed-End Funds",
-        "insiders": 2,
-        "price": 10.11,
-        "value": 157605.0,
-        "delta_own": "+3%"
-      },
-      {
-        "filing_date": "2026-11-24",
-        "trade_date": "2026-11-23",
-        "ticker": "GRNT",
-        "company": "Granite Ridge Resources, Inc.",
-        "industry": "Crude Petroleum & Natural Gas",
-        "insiders": 3,
-        "price": 5.13,
-        "value": 133250.0,
-        "delta_own": "+1%"
-      },
-      {
-        "filing_date": "2026-11-23",
-        "trade_date": "2026-11-19",
-        "ticker": "ENOV",
-        "company": "Enovis Corp",
-        "industry": "Orthopedic, Prosthetic & Surgical Appliances & Supplies",
-        "insiders": 5,
-        "price": 21.93,
-        "value": 747635.0,
-        "delta_own": "+9%"
       }
     ],
     "congress_buy": null,
@@ -353,109 +494,99 @@
     "CVX": {
       "qty": 9,
       "avg_cost": 211.88,
-      "last": 213.34,
-      "pnl_pct": 0.0069,
+      "last": 213.61,
+      "pnl_pct": 0.0081,
       "since": "2026-11-09"
     },
     "UNP": {
       "qty": 8,
       "avg_cost": 297.59,
-      "last": 302.79,
-      "pnl_pct": 0.0175,
+      "last": 302.67,
+      "pnl_pct": 0.0171,
       "since": "2026-11-09"
     },
     "AMGN": {
       "qty": 5,
       "avg_cost": 465.37,
-      "last": 471.88,
-      "pnl_pct": 0.014,
+      "last": 466.63,
+      "pnl_pct": 0.0027,
       "since": "2026-11-09"
     },
     "LLY": {
       "qty": 2,
       "avg_cost": 1366.08,
-      "last": 1404.68,
-      "pnl_pct": 0.0283,
+      "last": 1376.94,
+      "pnl_pct": 0.008,
       "since": "2026-11-09"
     },
     "KO": {
       "qty": 67,
       "avg_cost": 96.22,
-      "last": 94.48,
-      "pnl_pct": -0.0181,
+      "last": 93.98,
+      "pnl_pct": -0.0233,
       "since": "2026-11-09"
     },
     "JNJ": {
       "qty": 14,
       "avg_cost": 278.14,
-      "last": 268.83,
-      "pnl_pct": -0.0335,
+      "last": 265.81,
+      "pnl_pct": -0.0443,
       "since": "2026-11-09"
     },
     "ABBV": {
       "qty": 14,
       "avg_cost": 293.99,
-      "last": 286.46,
-      "pnl_pct": -0.0256,
+      "last": 284.83,
+      "pnl_pct": -0.0311,
       "since": "2026-11-09"
     },
     "AAPL": {
       "qty": 14,
       "avg_cost": 347.14,
-      "last": 350.5,
-      "pnl_pct": 0.0097,
+      "last": 351.19,
+      "pnl_pct": 0.0117,
       "since": "2026-11-09"
     },
     "COP": {
       "qty": 21,
       "avg_cost": 136.5,
-      "last": 140.73,
-      "pnl_pct": 0.031,
+      "last": 140.0,
+      "pnl_pct": 0.0257,
       "since": "2026-11-11"
     },
     "XLP": {
       "qty": 63,
       "avg_cost": 90.16,
-      "last": 90.41,
-      "pnl_pct": 0.0027,
+      "last": 90.52,
+      "pnl_pct": 0.0039,
       "since": "2026-11-23"
     },
     "V": {
       "qty": 5,
       "avg_cost": 409.2,
-      "last": 424.89,
-      "pnl_pct": 0.0383,
+      "last": 424.97,
+      "pnl_pct": 0.0385,
       "since": "2026-11-24"
     },
     "PG": {
       "qty": 12,
       "avg_cost": 170.99,
-      "last": 171.15,
-      "pnl_pct": 0.0009,
+      "last": 172.02,
+      "pnl_pct": 0.006,
       "since": "2026-11-24"
     },
     "COST": {
       "qty": 2,
       "avg_cost": 1071.92,
-      "last": 1072.67,
-      "pnl_pct": 0.0007,
+      "last": 1077.06,
+      "pnl_pct": 0.0048,
       "since": "2026-11-24"
     }
   },
-  "day_moves": {
-    "CVX": 0.0064,
-    "UNP": 0.0125,
-    "AMGN": 0.0115,
-    "LLY": 0.0074,
-    "KO": -0.0152,
-    "JNJ": -0.0079,
-    "ABBV": -0.0159,
-    "AAPL": -0.0099,
-    "COP": 0.0163,
-    "XLP": -0.0088,
-    "V": -0.009,
-    "PG": -0.0105,
-    "COST": -0.0065
-  },
-  "events": []
+  "alert_channels": [],
+  "events": [
+    "מתוכנן לפתיחה הבאה: SELL 14 JNJ, BUY 4 AMGN, BUY 19 SBUX, BUY 8 ABBV, BUY 14 CVX, BUY 12 UNP, BUY 22 PG, BUY 9 V, BUY 3 COST, BUY 7 LIN",
+    "סטופ-לוס (יבוצע בפתיחה): JNJ",
+    "שינוי משטר שוק: risk_on+defensive -> risk_on"
+  ]
 }
