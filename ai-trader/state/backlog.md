@@ -593,6 +593,9 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     message quota for this (shared, anonymous) sender is used up; the uptime report counts ntfy_failed 0 because the engine
     had nothing to send. Question sent to Nimrod by push (21:37 UTC): (a) a free Telegram bot, token through the secure form
     (recommended), (b) a paid ntfy plan, (c) PushNotification only. Waiting for his answer; no account is created by Claude.
+    2026-12-02 06:05 UTC: the crypto morning `summary --send` delivered through ntfy (exit 0). The daily quota had reset
+    overnight, which fits code 42908 (a daily limit, not a ban). The quota can still run out again later in the day, so the
+    question to Nimrod stays open.
 
 ## Done
 - 2026-11-28: backlog 72 step 2 shipped, log mode only (weekly review; merged 974b77c3): the forward record of the Coinbase close

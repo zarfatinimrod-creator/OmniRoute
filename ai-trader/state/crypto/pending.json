@@ -1,6 +1,6 @@
 {
   "decision_date": "2026-12-01",
-  "status": "pending",
+  "status": "executed",
   "rebalance": false,
   "exits_only": true,
   "targets": {},
@@ -31,5 +31,9 @@
         "volume": 5701324800.0
       }
     }
-  }
+  },
+  "executed_on": "2026-12-02",
+  "fills": [],
+  "fill_source": "none",
+  "fill_ts": "2026-12-02T02:00:00+00:00"
 }

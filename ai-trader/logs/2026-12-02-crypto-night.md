@@ -27,8 +27,22 @@
   - `xcheck-tally`: 10 שורות, 3 דגלים, 3 caught, 0 אזעקות שווא, 0 החמצות, 3 נקיים, 3 לא נבדקו, 1 ממתין (12-01: Coinbase ‎+0.8 bp, נר 5 דקות ‎+0.0 bp, ללא דגל).
 - ההתראה נכנסה לתור שעות השקט. אין push בלילה.
 
+### בוקר (06:04 UTC)
+- סנכרון: merge-tree יצא 0, וה-merge עבר. `verify --book crypto`: ALL CHAINS OK.
+- `cycle --book crypto` (06:04 UTC, rc=0):
+  - הפקודה של 12-01 בוצעה ב-exec_ts 02:00 UTC בלי שום עסקה (targets ריק, נשארים במזומן), ולכן fill_source=none.
+  - equity 93,819.73 (‎-6.18%), risk_off, dd_state normal.
+- `summary --book crypto --send`: exit 0. הסיכום נמסר דרך ntfy, ואין פריטים דחופים.
+  - המכסה היומית של ntfy התאפסה בלילה (backlog 88), ולכן לא נשלח PushNotification.
+  - DSR 0.2938, כלומר אין יתרון מוכח.
+- לוח הבקרה רוענן:
+  - blob חדש 98ab1f93223c99df5710d5ad067c70d5, dataset בגרסה 158.
+  - ה-blob הישן 3a52b017 נמחק.
+  - data/users/me ריק.
+- `postmortem`: אין מכירות מפסידות שממתינות לבדיקה (pending ריק).
+
 ## קבצים ששונו
-`state/crypto/*`, הלוג הזה.
+`state/crypto/*`, `reports/crypto/2026-12-02.md`, `state/backlog.md` (פריט 88), הלוג הזה. הלוג נסגר ב-06:06 UTC.
 
 ## החלטות
 אין התערבות של Claude. אין push בלילה. ההחלטה של 12-01 התקבלה בריצת המילוי (01:09).
