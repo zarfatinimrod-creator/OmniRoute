@@ -22714,3 +22714,11 @@
 {"key": "d7e07539feee9d19", "symbol": "JPM", "published": "2026-12-02T14:45:10+00:00", "first_seen": "2026-12-02T14:55:12.536003+00:00", "outcome": "scored"}
 {"key": "5396b3902556de1e", "symbol": "BRK-B", "published": "2026-12-02T14:45:10+00:00", "first_seen": "2026-12-02T14:55:52.566370+00:00", "outcome": "scored"}
 {"key": "763843241516e264", "symbol": "AMZN", "published": "2026-12-02T14:50:00+00:00", "first_seen": "2026-12-02T14:56:52.580938+00:00", "outcome": "scored"}
+{"key": "bdb6349e32e4797b", "symbol": "AMZN", "published": "2026-12-02T14:22:01+00:00", "first_seen": "2026-12-02T14:57:32.607286+00:00", "outcome": "stale"}
+{"key": "47461163bd7341ec", "symbol": "TSLA", "published": "2026-12-02T14:54:30+00:00", "first_seen": "2026-12-02T14:57:52.619133+00:00", "outcome": "scored"}
+{"key": "b050f1e676193080", "symbol": "INTC", "published": "2026-12-02T14:54:30+00:00", "first_seen": "2026-12-02T14:58:12.658810+00:00", "outcome": "scored"}
+{"key": "cb019352b49b65e1", "symbol": "GS", "published": "2026-12-02T14:46:59+00:00", "first_seen": "2026-12-02T14:58:52.675885+00:00", "outcome": "scored"}
+{"key": "edeee1385f98a221", "symbol": "KO", "published": "2026-12-02T14:46:59+00:00", "first_seen": "2026-12-02T14:59:12.709128+00:00", "outcome": "scored"}
+{"key": "6e3b77f73faf2066", "symbol": "PM", "published": "2026-12-02T14:47:05+00:00", "first_seen": "2026-12-02T14:59:32.644959+00:00", "outcome": "scored"}
+{"key": "73890837462b5fa5", "symbol": "BRK-B", "published": "2026-12-02T14:46:59+00:00", "first_seen": "2026-12-02T14:59:32.644980+00:00", "outcome": "scored"}
+{"key": "87c3f5f11993be5a", "symbol": "BRK-B", "published": "2026-12-02T14:58:19+00:00", "first_seen": "2026-12-02T14:59:32.644987+00:00", "outcome": "scored"}
