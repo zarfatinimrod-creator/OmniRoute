@@ -1,6 +1,6 @@
 {
   "decision_date": "2026-12-01",
-  "status": "pending",
+  "status": "executed",
   "rebalance": true,
   "exits_only": false,
   "targets": {
@@ -187,5 +187,131 @@
     "SBUX",
     "LIN"
   ],
-  "logged_at": "2026-12-01T21:36:10+00:00"
+  "logged_at": "2026-12-01T21:36:10+00:00",
+  "open_source": {
+    "one_minute": [
+      "AAPL",
+      "ABBV",
+      "AMGN",
+      "COP",
+      "COST",
+      "CVX",
+      "JNJ",
+      "KO",
+      "LIN",
+      "LLY",
+      "LMT",
+      "MA",
+      "PG",
+      "SBUX",
+      "TMO",
+      "UNP",
+      "V",
+      "XLP"
+    ],
+    "daily_fallback": []
+  },
+  "executed_on": "2026-12-02",
+  "fills": [
+    {
+      "date": "2026-12-02",
+      "symbol": "JNJ",
+      "side": "SELL",
+      "qty": 14,
+      "price": 267.0614,
+      "value": 3738.86,
+      "realized_pnl": -155.09,
+      "reason": "stop"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "AMGN",
+      "side": "BUY",
+      "qty": 4,
+      "price": 473.2965,
+      "value": 1893.19,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "SBUX",
+      "side": "BUY",
+      "qty": 19,
+      "price": 110.065,
+      "value": 2091.24,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "ABBV",
+      "side": "BUY",
+      "qty": 8,
+      "price": 287.0635,
+      "value": 2296.51,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "CVX",
+      "side": "BUY",
+      "qty": 13,
+      "price": 216.5382,
+      "value": 2815.0,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "UNP",
+      "side": "BUY",
+      "qty": 12,
+      "price": 302.8313,
+      "value": 3633.98,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "PG",
+      "side": "BUY",
+      "qty": 22,
+      "price": 172.6063,
+      "value": 3797.34,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "V",
+      "side": "BUY",
+      "qty": 9,
+      "price": 427.4136,
+      "value": 3846.72,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "COST",
+      "side": "BUY",
+      "qty": 3,
+      "price": 1081.5405,
+      "value": 3244.62,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "LIN",
+      "side": "BUY",
+      "qty": 7,
+      "price": 523.2215,
+      "value": 3662.55,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    }
+  ]
 }

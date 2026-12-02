@@ -1,29 +1,29 @@
 {
-  "cash": 54345.264236911564,
+  "cash": 30802.98991143778,
   "positions": {
     "CVX": {
-      "qty": 9,
-      "avg_cost": 211.88372603607178,
+      "qty": 22,
+      "avg_cost": 214.6341015482816,
       "entry_date": "2026-11-09",
       "peak_close": 218.0790252685547,
       "last_price": 213.61000061035156,
-      "ca_applied_through": "2026-12-01"
+      "ca_applied_through": "2026-12-02"
     },
     "UNP": {
-      "qty": 8,
-      "avg_cost": 297.5920505218506,
+      "qty": 20,
+      "avg_cost": 300.73561981201175,
       "entry_date": "2026-11-09",
       "peak_close": 304.20001220703125,
       "last_price": 302.6700134277344,
-      "ca_applied_through": "2026-12-01"
+      "ca_applied_through": "2026-12-02"
     },
     "AMGN": {
-      "qty": 5,
-      "avg_cost": 465.3675772705078,
+      "qty": 9,
+      "avg_cost": 468.8915551757812,
       "entry_date": "2026-11-09",
       "peak_close": 474.0799865722656,
       "last_price": 466.6300048828125,
-      "ca_applied_through": "2026-12-01"
+      "ca_applied_through": "2026-12-02"
     },
     "LLY": {
       "qty": 2,
@@ -31,7 +31,7 @@
       "entry_date": "2026-11-09",
       "peak_close": 1443.5,
       "last_price": 1376.93994140625,
-      "ca_applied_through": "2026-12-01"
+      "ca_applied_through": "2026-12-02"
     },
     "KO": {
       "qty": 67,
@@ -39,23 +39,15 @@
       "entry_date": "2026-11-09",
       "peak_close": 99.4800033569336,
       "last_price": 93.9800033569336,
-      "ca_applied_through": "2026-12-01"
-    },
-    "JNJ": {
-      "qty": 14,
-      "avg_cost": 278.139,
-      "entry_date": "2026-11-09",
-      "peak_close": 285.75,
-      "last_price": 265.80999755859375,
-      "ca_applied_through": "2026-12-01"
+      "ca_applied_through": "2026-12-02"
     },
     "ABBV": {
-      "qty": 14,
-      "avg_cost": 293.98691633605955,
+      "qty": 22,
+      "avg_cost": 291.4693007354736,
       "entry_date": "2026-11-09",
       "peak_close": 300.2799987792969,
       "last_price": 284.8299865722656,
-      "ca_applied_through": "2026-12-01"
+      "ca_applied_through": "2026-12-02"
     },
     "AAPL": {
       "qty": 14,
@@ -63,7 +55,7 @@
       "entry_date": "2026-11-09",
       "peak_close": 358.5400085449219,
       "last_price": 351.19000244140625,
-      "ca_applied_through": "2026-12-01"
+      "ca_applied_through": "2026-12-02"
     },
     "COP": {
       "qty": 21,
@@ -71,7 +63,7 @@
       "entry_date": "2026-11-11",
       "peak_close": 141.34999084472656,
       "last_price": 140.0,
-      "ca_applied_through": "2026-12-01"
+      "ca_applied_through": "2026-12-02"
     },
     "XLP": {
       "qty": 63,
@@ -79,31 +71,45 @@
       "entry_date": "2026-11-23",
       "peak_close": 92.68000030517578,
       "last_price": 90.5199966430664,
-      "ca_applied_through": "2026-12-01"
+      "ca_applied_through": "2026-12-02"
     },
     "V": {
-      "qty": 5,
-      "avg_cost": 409.2045,
+      "qty": 14,
+      "avg_cost": 420.91035785130094,
       "entry_date": "2026-11-24",
       "peak_close": 429.55999755859375,
       "last_price": 424.9700012207031,
-      "ca_applied_through": "2026-12-01"
+      "ca_applied_through": "2026-12-02"
     },
     "PG": {
-      "qty": 12,
-      "avg_cost": 170.99045127868652,
+      "qty": 34,
+      "avg_cost": 172.035977334864,
       "entry_date": "2026-11-24",
       "peak_close": 173.22999572753906,
       "last_price": 172.02000427246094,
-      "ca_applied_through": "2026-12-01"
+      "ca_applied_through": "2026-12-02"
     },
     "COST": {
-      "qty": 2,
-      "avg_cost": 1071.9156948852537,
+      "qty": 5,
+      "avg_cost": 1077.6905779541014,
       "entry_date": "2026-11-24",
       "peak_close": 1097.81005859375,
       "last_price": 1077.06005859375,
-      "ca_applied_through": "2026-12-01"
+      "ca_applied_through": "2026-12-02"
+    },
+    "SBUX": {
+      "qty": 19,
+      "avg_cost": 110.06500713729858,
+      "entry_date": "2026-12-02",
+      "peak_close": 110.01000213623047,
+      "last_price": 110.01000213623047
+    },
+    "LIN": {
+      "qty": 7,
+      "avg_cost": 523.2215019836425,
+      "entry_date": "2026-12-02",
+      "peak_close": 522.9600219726562,
+      "last_price": 522.9600219726562
     }
   },
   "peak_equity": 101696.69194607032,
@@ -112,7 +118,8 @@
     "DE": "2026-12-04",
     "TEVA": "2026-12-04",
     "MRK": "2026-12-04",
-    "XOM": "2026-12-08"
+    "XOM": "2026-12-08",
+    "JNJ": "2026-12-16"
   },
   "created": "2026-11-06",
   "last_mark": "2026-12-01",
@@ -213,5 +220,5 @@
   },
   "regime": "risk_on",
   "dd_state": "normal",
-  "last_rebalance": "2026-11-23"
+  "last_rebalance": "2026-12-01"
 }

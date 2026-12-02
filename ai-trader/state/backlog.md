@@ -11,7 +11,7 @@ written first) after defects; real-money gate = 6 months forward (CLAUDE.md hard
 First, from the MU loss review of 2026-11-10 (defects and owner decisions): 72 (crypto data defect, found 2026-11-14), 33, 44, 34, 35, 39, 40 - then the list below.
 2026-11-28 (weekly review): 84 moves up to right after 72. It is a live-path defect of the crypto book (an odd Coinbase
 reply can abort a decision, the same loss shape as the frozen exit of 2026-11-13, ops_defect -6,153.20), while the
-effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. Order now: 88 (live alerting defect, 2026-12-01), 72, 84, 33, 44, 34, 35, 39, 40.
+effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. Order now: 89 (stocks defect, a JNJ stop on an unscaled peak, 2026-12-02), 88 (live alerting defect, 2026-12-01), 72, 84, 33, 44, 34, 35, 39, 40.
 1. [defect] Learning label credits the overnight gap: learn.forward_excess uses close(d)->close(d+h) but fills are
    at open(d+1). Use open(d+1)->open(d+1+h); mature at asof-h-1; rerun placebo; add a test that the label equals
    the return the backtest earns (qlib leak-gap 2; FinRL-Trading label assertion).
@@ -596,6 +596,23 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     2026-12-02 06:05 UTC: the crypto morning `summary --send` delivered through ntfy (exit 0). The daily quota had reset
     overnight, which fits code 42908 (a daily limit, not a ban). The quota can still run out again later in the day, so the
     question to Nimrod stays open.
+    2026-12-02 14:53 UTC: the open cycle hit the quota again ('[notify] ntfy failed: HTTP 429 code 42908'), less than 9
+    hours after the morning delivery. The shared anonymous quota runs out during the trading day, so the stock-book alerts
+    are the ones lost. The question to Nimrod stays open.
+
+89. [stocks][defect][loss review stocks:97239ae27d38d435, 2026-12-02] A cash dividend that the feed lists late is
+    skipped for good, so its peak_close scaling (backlog 85) and its cash never happen. Evidence:
+    - JNJ ex-date 2026-11-24, 1.34/sh (`corporate_actions('JNJ')`).
+    - At the 11-24 open (commit 1acd3d60) JNJ `ca_applied_through` became 2026-11-24, but peak_close stayed 285.75 and
+      no cash was added (`state/portfolio.json` history 11-23..11-27).
+    - Hypothesis: the events cache did not list the dividend yet when that run applied corporate actions, and
+      `apply_corporate_actions` sets `ca_applied_through = max(since, upto)` anyway, then breaks on
+      `dv['date'] <= since` forever after.
+    - Effect: on 2026-12-01 the stop used 285.75 - 3 x 6.189 = 267.18 > close 265.81 and sold JNJ at the 12-02 open
+      (-155.09). With the scaled peak 284.33 the stop is 265.76 < 265.81: no stop.
+    - Also lost: 14.07 net cash in the main book (and the shadow's share).
+    Fix through rule 4 (broker.py is on the time-machine list: sweep before and after). Audit every held and past
+    position, main and shadow, for other skipped ex-dates. The one-off correction of state needs Nimrod's answer.
 
 ## Done
 - 2026-11-28: backlog 72 step 2 shipped, log mode only (weekly review; merged 974b77c3): the forward record of the Coinbase close

@@ -22708,3 +22708,9 @@
 {"key": "4049b096cefaa314", "symbol": "GOOGL", "published": "2026-12-02T14:21:15+00:00", "first_seen": "2026-12-02T14:53:12.522623+00:00", "outcome": "stale"}
 {"key": "493207c0bd617f22", "symbol": "COP", "published": "2026-12-02T13:46:00+00:00", "first_seen": "2026-12-02T14:53:32.531440+00:00", "outcome": "stale"}
 {"key": "c71a8c6dab3c6ebb", "symbol": "COP", "published": "2026-12-02T13:44:00+00:00", "first_seen": "2026-12-02T14:53:32.531715+00:00", "outcome": "stale"}
+{"key": "b3347ec2e5b77c69", "symbol": "MRK", "published": "2026-12-02T14:46:00+00:00", "first_seen": "2026-12-02T14:53:52.537551+00:00", "outcome": "scored"}
+{"key": "d3b44b0677a3b43e", "symbol": "MRK", "published": "2026-12-02T14:45:00+00:00", "first_seen": "2026-12-02T14:53:52.537572+00:00", "outcome": "scored"}
+{"key": "43411622b8853c58", "symbol": "TMO", "published": "2026-12-02T14:46:00+00:00", "first_seen": "2026-12-02T14:54:32.525481+00:00", "outcome": "scored"}
+{"key": "d7e07539feee9d19", "symbol": "JPM", "published": "2026-12-02T14:45:10+00:00", "first_seen": "2026-12-02T14:55:12.536003+00:00", "outcome": "scored"}
+{"key": "5396b3902556de1e", "symbol": "BRK-B", "published": "2026-12-02T14:45:10+00:00", "first_seen": "2026-12-02T14:55:52.566370+00:00", "outcome": "scored"}
+{"key": "763843241516e264", "symbol": "AMZN", "published": "2026-12-02T14:50:00+00:00", "first_seen": "2026-12-02T14:56:52.580938+00:00", "outcome": "scored"}
