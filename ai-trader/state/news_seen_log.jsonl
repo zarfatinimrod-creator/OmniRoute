@@ -23086,3 +23086,5 @@
 {"key": "435834fec6e09797", "symbol": "AMD", "published": "2026-12-02T17:11:36+00:00", "first_seen": "2026-12-02T17:26:13.324747+00:00", "outcome": "scored"}
 {"key": "a313b8185a9ee671", "symbol": "NVDA", "published": "2026-12-02T16:35:29+00:00", "first_seen": "2026-12-02T17:28:21.085045+00:00", "outcome": "stale"}
 {"key": "c511a0736247ee20", "symbol": "GOOGL", "published": "2026-12-02T16:35:29+00:00", "first_seen": "2026-12-02T17:28:21.085539+00:00", "outcome": "stale"}
+{"key": "f1855697a59c248b", "symbol": "PANW", "published": "2026-12-02T17:06:28+00:00", "first_seen": "2026-12-02T17:28:21.085512+00:00", "outcome": "scored"}
+{"key": "4b475f18f5d73431", "symbol": "ADBE", "published": "2026-12-02T16:50:42+00:00", "first_seen": "2026-12-02T17:28:40.394248+00:00", "outcome": "stale"}
