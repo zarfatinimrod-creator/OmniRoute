@@ -11,7 +11,7 @@ written first) after defects; real-money gate = 6 months forward (CLAUDE.md hard
 First, from the MU loss review of 2026-11-10 (defects and owner decisions): 72 (crypto data defect, found 2026-11-14), 33, 44, 34, 35, 39, 40 - then the list below.
 2026-11-28 (weekly review): 84 moves up to right after 72. It is a live-path defect of the crypto book (an odd Coinbase
 reply can abort a decision, the same loss shape as the frozen exit of 2026-11-13, ops_defect -6,153.20), while the
-effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. Order now: 92 (owner: missed dividend cash), 90 (stocks defect, late-listed split), 91, 88 (live alerting defect, 2026-12-01), 72, 84, 33, 44, 34, 35, 39, 40.
+effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. Order now: REPEATED CAUSE dividend_unadjusted_peak (2 losses: stocks:09c0dbc4 and stocks:97239ae2; the second fix 637f20a1 landed 2026-12-02, its live check is the next dividend in a held name: LIN ex 2026-12-03), 92 (owner: missed dividend cash), 90 (stocks defect, late-listed split, same class), 91, 88 (live alerting defect, 2026-12-01), 72, 84, 33, 44, 34, 35, 39, 40.
 1. [defect] Learning label credits the overnight gap: learn.forward_excess uses close(d)->close(d+h) but fills are
    at open(d+1). Use open(d+1)->open(d+1+h); mature at asof-h-1; rerun placebo; add a test that the label equals
    the return the backtest earns (qlib leak-gap 2; FinRL-Trading label assertion).
