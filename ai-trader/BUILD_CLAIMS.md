@@ -5,7 +5,7 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
 
 ## Open
 
-- **2026-12-02 15:05 UTC - trader session** - files: `aitrader/broker.py`, `aitrader/cycle.py` (the corporate-action
+- **2026-12-02 14:57 UTC - trader session** - files: `aitrader/broker.py`, `aitrader/cycle.py` (the corporate-action
   call only), new `tests/test_ca_late_dividend.py`. Purpose: backlog 89, a defect from the JNJ loss review
   (stocks:97239ae27d38d435): a dividend that the feed lists late must still be applied (cash and peak_close). Rule 4:
   time-machine sweep before and after, quant-critic, unit suite.

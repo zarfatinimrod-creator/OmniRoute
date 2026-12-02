@@ -613,7 +613,7 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     - Also lost: 14.07 net cash in the main book (and the shadow's share).
     Fix through rule 4 (broker.py is on the time-machine list: sweep before and after). Audit every held and past
     position, main and shadow, for other skipped ex-dates. The one-off correction of state needs Nimrod's answer.
-    2026-12-02 ~15:25 UTC: Nimrod answered א to the KO question: one-off KO peak_close correction in both books,
+    2026-12-02 15:02 UTC: Nimrod answered א to the KO question: one-off KO peak_close correction in both books,
     99.48 -> 98.9304 (factor 95.41 / (95.41 + 0.53)); stop now ~93.66. Missed dividend cash: not corrected yet.
 
 ## Done
