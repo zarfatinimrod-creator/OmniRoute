@@ -22722,3 +22722,6 @@
 {"key": "6e3b77f73faf2066", "symbol": "PM", "published": "2026-12-02T14:47:05+00:00", "first_seen": "2026-12-02T14:59:32.644959+00:00", "outcome": "scored"}
 {"key": "73890837462b5fa5", "symbol": "BRK-B", "published": "2026-12-02T14:46:59+00:00", "first_seen": "2026-12-02T14:59:32.644980+00:00", "outcome": "scored"}
 {"key": "87c3f5f11993be5a", "symbol": "BRK-B", "published": "2026-12-02T14:58:19+00:00", "first_seen": "2026-12-02T14:59:32.644987+00:00", "outcome": "scored"}
+{"key": "afc737bfcd756865", "symbol": "AMZN", "published": "2026-12-02T14:48:27+00:00", "first_seen": "2026-12-02T15:01:33.045659+00:00", "outcome": "scored"}
+{"key": "6b51fecb16e4d005", "symbol": "MSFT", "published": "2026-12-02T14:48:27+00:00", "first_seen": "2026-12-02T15:01:52.686488+00:00", "outcome": "scored"}
+{"key": "7efd97ec0c71a3b2", "symbol": "NVDA", "published": "2026-12-02T14:41:38+00:00", "first_seen": "2026-12-02T15:01:52.686516+00:00", "outcome": "scored"}
