@@ -51,7 +51,7 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
   call only), new `tests/test_ca_late_dividend.py`. Purpose: backlog 89, a defect from the JNJ loss review
   (stocks:97239ae27d38d435): a dividend that the feed lists late must still be applied (cash and peak_close). Rule 4:
   time-machine sweep before and after, quant-critic, unit suite.
-  Done 2026-12-02 16:40 UTC: merged 637f20a1 (16 new tests; suite 1000 OK in the worktree; registered sweep before
+  Done 2026-12-02 16:13 UTC: merged 637f20a1 (merge 1c57d699) (16 new tests; suite 1000 OK in the worktree; registered sweep before
   2026-12-02-226243ff3c53 and after 2026-12-02-8717b25c0f58 identical except the commit; quant-critic, live-path and
   suite+sweep gates PASS). Outside the claim, by necessity: tests/fixtures/golden_stock_cycle/{portfolio,shadow_portfolio}.json
   regenerated with GOLDEN_WRITE=1 (new keys only, 0 deletions).
