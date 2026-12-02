@@ -55,8 +55,9 @@ class PaperBroker:
         self.state["blocked"] = {s: d for s, d in self.state.get("blocked", {}).items() if d > date}
         return eq
 
-    def apply_corporate_actions(self, actions: dict, upto: str, withholding: float = 0.25, closes: dict | None = None) -> list[str]:
-        """Apply splits and cash dividends with ex-date in (last applied, upto] to held positions.
+    def apply_corporate_actions(self, actions: dict, upto: str, withholding: float = 0.25, closes: dict | None = None,
+                                opens: dict | None = None) -> list[str]:
+        """Apply splits and cash dividends with ex-date up to `upto` to held positions, each exactly once.
         Prices are split/dividend-adjusted by the data feed, so without this a 4:1 split would look like
         a 75% loss and trigger the stop. Dividends are credited net of US withholding (W-8BEN 25%).
 
@@ -70,11 +71,47 @@ class PaperBroker:
         finite or a factor outside (0, 1]. A dividend dated after upto is skipped whole: no cash, and it is not one
         of the "later" factors, because the feed as of upto has not adjusted for it. avg_cost is never touched (the
         dividend is credited as cash, so scaling the cost basis would count it twice in realized P&L), and neither
-        is last_price (the next mark overwrites it)."""
+        is last_price (the next mark overwrites it).
+
+        Dividends are tracked one by one, not by a date mark (backlog 89). The feed lists a dividend, and adjusts
+        its closes, hours or days AFTER the ex-date open run. A date mark moved past the ex-date by that run made
+        the dividend unreachable for good: no cash and no peak scaling (JNJ 2026-11-24: a false stop). So each
+        position keeps:
+        - ca_divs: the ex-dates already handled. A listed dividend that is not in it is applied whenever it shows
+          up, once. Splits keep the date mark ca_applied_through.
+        - ca_qty: [[date, qty]] = the shares held from the close of `date`, written when the count changes. A late
+          dividend pays the shares held at the close before its ex-date, not shares bought since. The count seen
+          here was set by the fills of the previous run, hence the date is the previous mark. ponytail: a fill made
+          while the feed's last bar was still the day before is dated one day early; ceiling = one add on an
+          ex-date under a lagging feed, upgrade = date the record from the fill itself.
+        - ca_div_since: no cash for an ex-date up to it. A new position: its entry date (bought on or after the
+          ex-date = not entitled). A position saved by the old code: its date mark, because nothing recorded which
+          dividends up to the mark were paid, and paying twice is worse than the known miss.
+
+        The peak on a late application. Decisions since the ex-date may have raised peak_close with closes that the
+        adjustment does not move (it rescales only bars BEFORE the ex-date). So the new peak is the larger of the
+        scaled peak and the feed's closes from the ex-date through the last marked decision (state["last_mark"]),
+        and never above the old peak. That equals the backtest's peak in the feed's basis in both cases: peak set
+        before the ex-date (scaled) and peak set by a later close (kept). Bars after last_mark are left out: the
+        bar being traded holds a live price, and peak_close is made of decision closes only. On time (no marked
+        bar on or after the ex-date) this is the plain scaling of backlog 85.
+
+        The peak of a position saved by the old code. For a dividend inside (entry, ca_div_since] the code cannot
+        know whether the peak was scaled, so it does not scale: it compares. The backtest's peak is
+        max(open of the entry bar, closes from the entry bar through the last marked decision) in the feed's basis
+        (opens: {symbol: {date: open}}, same shape as closes). A peak above that maximum is in an older basis and
+        is lowered to it; a peak at or below it is left alone, so a peak is never lowered below the backtest's and
+        never raised. It runs once per such dividend, the first time it is listed with the entry bar present."""
         notes = []
+        marked = self.state.get("last_mark") or ""  # the last bar a decision marked: peak_close knows no later close
         for sym, pos in list(self.positions.items()):
             ca = actions.get(sym) or {}
             since = pos.get("ca_applied_through") or pos.get("entry_date", "")
+            if "ca_divs" not in pos:
+                pos["ca_divs"], pos["ca_div_since"] = [], since
+            held = pos.setdefault("ca_qty", [])
+            if not held or held[-1][1] != pos["qty"]:
+                held.append([since, pos["qty"]])
             for sp in ca.get("splits", []):
                 if since < sp["date"] <= upto and sp["ratio"] > 0:
                     new_qty = pos["qty"] * sp["ratio"]
@@ -84,38 +121,63 @@ class PaperBroker:
                     pos["qty"] = whole
                     for k in ("avg_cost", "peak_close", "last_price"):
                         pos[k] = pos[k] / sp["ratio"]
+                    for rec in held:  # the feed restates older dividends per post-split share
+                        rec[1] = rec[1] * sp["ratio"]
                     notes.append(f"split {sym} {sp['ratio']:g}:1 on {sp['date']}")
-            px_by_date = (closes or {}).get(sym) or {}
-            later, div_notes = 1.0, []  # later: the feed's factors of the ex-dates after this one (None = unknown)
+            px_by_date = {d: v for d, v in ((closes or {}).get(sym) or {}).items() if self._usable(v)}
+            entry, done = pos.get("entry_date", ""), pos["ca_divs"]
+            later, div_notes, old_basis = 1.0, [], []  # later: the feed's factors of the ex-dates after this one (None = unknown)
             for dv in sorted(ca.get("dividends", []), key=lambda d: d["date"], reverse=True):  # newest first
-                if dv["date"] <= since:
+                if dv["date"] <= entry:
                     break
                 if dv["date"] > upto:  # not ex yet: no cash, and the feed as of upto has not adjusted for it either
+                    continue
+                if dv["date"] <= pos["ca_div_since"]:  # the old code's window: no cash, the peak is compared below
+                    if dv["date"] not in done:
+                        old_basis.append(dv["date"])
                     continue
                 before = [d for d in px_by_date if d < dv["date"]]
                 adj = px_by_date[max(before)] if before and later else None
                 factor = None
-                if isinstance(adj, (int, float)) and math.isfinite(adj) and adj > 0 and dv["amount"] > 0:
+                if adj and dv["amount"] > 0:
                     base = adj / later  # that close in the price basis right after this ex-date: raw - dividend
                     factor = base / (base + dv["amount"])  # = 1 - dividend / raw close before the ex-date
                     if not (math.isfinite(factor) and 0 < factor <= 1):  # an inf or absurd close: never a NaN peak,
                         factor = None  # which would switch the stop off for good ('px < nan' is always False)
                 later = later * factor if factor else None
-                cash = pos["qty"] * dv["amount"] * (1 - withholding)
+                if dv["date"] in done:  # applied before: only its factor is needed, for an older one listed late
+                    continue
+                done.append(dv["date"])
+                qty = ([q for d, q in held if d < dv["date"]] or [held[0][1]])[-1]  # held at the close before the ex-date
+                cash = qty * dv["amount"] * (1 - withholding)
                 self.state["cash"] += cash
                 note = f"dividend {sym} {dv['amount']}/sh -> ${cash:,.2f} net on {dv['date']}"
                 if factor and "peak_close" in pos:
                     old_peak = pos["peak_close"]
-                    pos["peak_close"] = old_peak * factor
+                    since_ex = [v for d, v in px_by_date.items() if dv["date"] <= d <= marked]
+                    pos["peak_close"] = min(old_peak, max([old_peak * factor] + since_ex))
                     note += f"; peak_close {old_peak:.2f} -> {pos['peak_close']:.2f}"
                 else:
                     note += "; peak_close unchanged (no close before the ex-date)"
                 div_notes.append(note)
             notes.extend(reversed(div_notes))
+            entry_open = ((opens or {}).get(sym) or {}).get(entry)
+            if old_basis and self._usable(entry_open) and entry in px_by_date:
+                done.extend(old_basis)
+                feed_peak = max([entry_open] + [v for d, v in px_by_date.items() if entry <= d <= marked])
+                if pos.get("peak_close", feed_peak) > feed_peak:
+                    notes.append(f"dividend {sym} on {', '.join(sorted(old_basis))} had not reached the peak: "
+                                 f"peak_close {pos['peak_close']:.2f} -> {feed_peak:.2f} (the feed's high since entry; no cash)")
+                    pos["peak_close"] = feed_peak
             pos["ca_applied_through"] = max(since, upto)
             if pos["qty"] <= 0:
                 del self.positions[sym]
         return notes
+
+    @staticmethod
+    def _usable(v) -> bool:
+        """A price that may enter peak arithmetic: a finite positive number (never a NaN peak: no stop for good)."""
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v > 0
 
     def _floor_qty(self, v: float) -> float:
         """Round a raw quantity down to the lot step. Whole units keep the legacy floor (int result)."""

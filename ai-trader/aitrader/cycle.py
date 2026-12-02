@@ -920,9 +920,11 @@ def run_cycle(execute: bool = True, force_rebalance: bool = False, max_age_hours
         acts = {sym: corporate_actions(sym) for sym in set(main.positions) | set(shadow.positions)}
         w_hold = cfg["account"].get("dividend_withholding", 0.25)
         # the feed's own closes, so a dividend moves the trailing-stop peak by the feed's adjustment (backlog 85)
-        ca_px = {s: {str(d.date()): float(v) for d, v in close[s].dropna().items()} for s in acts if s in close.columns}
-        ca_notes = main.apply_corporate_actions(acts, str(last.date()), w_hold, ca_px)
-        shadow.apply_corporate_actions(acts, str(last.date()), w_hold, ca_px)
+        # and its opens: the entry bar's open bounds the peak of a position saved before backlog 89 (see the broker)
+        ca_px, ca_op = ({s: {str(d.date()): float(v) for d, v in panel[f][s].dropna().items()} for s in acts if s in panel[f].columns}
+                        for f in ("close", "open"))
+        ca_notes = main.apply_corporate_actions(acts, str(last.date()), w_hold, ca_px, ca_op)
+        shadow.apply_corporate_actions(acts, str(last.date()), w_hold, ca_px, ca_op)
     if propose:  # what the next decision would be, for the trading desk; changes no state
         return _decide(panel, cfg, main, shadow, dec_bar, force_rebalance, False, events, frozen)
 
