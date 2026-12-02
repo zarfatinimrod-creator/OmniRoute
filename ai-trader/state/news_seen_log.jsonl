@@ -22840,3 +22840,4 @@
 {"key": "e8b50dc3d351795f", "symbol": "HD", "published": "2026-12-02T14:24:00+00:00", "first_seen": "2026-12-02T15:37:53.409788+00:00", "outcome": "stale"}
 {"key": "0dce95159df8f4e1", "symbol": "LOW", "published": "2026-12-02T14:24:00+00:00", "first_seen": "2026-12-02T15:37:53.410183+00:00", "outcome": "stale"}
 {"key": "b3f1105fa438b64f", "symbol": "LMT", "published": "2026-12-02T14:30:00+00:00", "first_seen": "2026-12-02T15:37:53.410684+00:00", "outcome": "stale"}
+{"key": "715bab0a6a70debd", "symbol": "MSFT", "published": "2026-12-02T14:32:00+00:00", "first_seen": "2026-12-02T15:38:13.798722+00:00", "outcome": "stale"}
