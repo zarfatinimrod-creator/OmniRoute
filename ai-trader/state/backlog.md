@@ -11,7 +11,7 @@ written first) after defects; real-money gate = 6 months forward (CLAUDE.md hard
 First, from the MU loss review of 2026-11-10 (defects and owner decisions): 72 (crypto data defect, found 2026-11-14), 33, 44, 34, 35, 39, 40 - then the list below.
 2026-11-28 (weekly review): 84 moves up to right after 72. It is a live-path defect of the crypto book (an odd Coinbase
 reply can abort a decision, the same loss shape as the frozen exit of 2026-11-13, ops_defect -6,153.20), while the
-effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. Order now: 89 (stocks defect, a JNJ stop on an unscaled peak, 2026-12-02), 88 (live alerting defect, 2026-12-01), 72, 84, 33, 44, 34, 35, 39, 40.
+effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. Order now: 92 (owner: missed dividend cash), 90 (stocks defect, late-listed split), 91, 88 (live alerting defect, 2026-12-01), 72, 84, 33, 44, 34, 35, 39, 40.
 1. [defect] Learning label credits the overnight gap: learn.forward_excess uses close(d)->close(d+h) but fills are
    at open(d+1). Use open(d+1)->open(d+1+h); mature at asof-h-1; rerun placebo; add a test that the label equals
    the return the backtest earns (qlib leak-gap 2; FinRL-Trading label assertion).
@@ -600,23 +600,51 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     hours after the morning delivery. The shared anonymous quota runs out during the trading day, so the stock-book alerts
     are the ones lost. The question to Nimrod stays open.
 
-89. [stocks][defect][loss review stocks:97239ae27d38d435, 2026-12-02] A cash dividend that the feed lists late is
-    skipped for good, so its peak_close scaling (backlog 85) and its cash never happen. Evidence:
-    - JNJ ex-date 2026-11-24, 1.34/sh (`corporate_actions('JNJ')`).
-    - At the 11-24 open (commit 1acd3d60) JNJ `ca_applied_through` became 2026-11-24, but peak_close stayed 285.75 and
-      no cash was added (`state/portfolio.json` history 11-23..11-27).
-    - Hypothesis: the events cache did not list the dividend yet when that run applied corporate actions, and
-      `apply_corporate_actions` sets `ca_applied_through = max(since, upto)` anyway, then breaks on
-      `dv['date'] <= since` forever after.
-    - Effect: on 2026-12-01 the stop used 285.75 - 3 x 6.189 = 267.18 > close 265.81 and sold JNJ at the 12-02 open
-      (-155.09). With the scaled peak 284.33 the stop is 265.76 < 265.81: no stop.
-    - Also lost: 14.07 net cash in the main book (and the shadow's share).
-    Fix through rule 4 (broker.py is on the time-machine list: sweep before and after). Audit every held and past
-    position, main and shadow, for other skipped ex-dates. The one-off correction of state needs Nimrod's answer.
-    2026-12-02 15:02 UTC: Nimrod answered א to the KO question: one-off KO peak_close correction in both books,
-    99.48 -> 98.9304 (factor 95.41 / (95.41 + 0.53)); stop now ~93.66. Missed dividend cash: not corrected yet.
+90. [stocks][defect, pre-existing, latent; same class as 89] A split that the feed lists after its ex-date run is still
+    skipped for good: splits keep the date mark `ca_applied_through` (broker.apply_corporate_actions). Reproduced by two
+    gate agents of 89 (a 4:1 split listed one run late leaves qty unchanged), so the adjusted prices would read as a 75%
+    loss and fire a false stop. Fix like 89: track applied splits one by one. Rule 4 (broker.py is on the list).
+91. [stocks][small, from the 89 gates] Three leftovers of the dividend path, none hit live yet:
+    (a) a dividend amount that is not a finite number still reaches the cash line, so cash becomes NaN (reproduced): guard
+        it with `_usable` before the cash line;
+    (b) `ca_divs` is keyed by ex-date, so a feed that moves an already-paid dividend's date pays it again and scales the
+        peak again (reproduced with a one-day shift); treat the same amount within a few days of a paid one as the same
+        dividend, and log it;
+    (c) an old-window dividend that the feed had not listed yet when a position moved to the new format (UNP: no Q4
+        dividend listed as of 2026-12-02, expected about 11-30) can never have been paid by the old code, so it could be
+        paid instead of only repairing the peak.
+92. [stocks][owner decision] Missed dividend cash since go-live (2026-11-09): the old code never credited a single
+    dividend in either book, 0 of 17 position-dividends (diagnosis of 89, from cash deltas in git history).
+    - Main 133.16: AAPL 4.05, LLY 2.60, XOM 21.67, COP 14.65, CVX 40.05, AMGN 9.45, JNJ 14.07, KO 26.63.
+    - Shadow 183.47: AAPL 4.05, LLY 2.60, XOM 21.67, COP 29.30, CVX 30.71, AMGN 9.45, JNJ 14.07, COST 45.00, KO 26.63.
+    - The 89 fix pays no cash for ex-dates inside the old mark (paying twice is worse than the known miss).
+    - A one-off credit needs Nimrod's answer (question sent 2026-12-02). Until then both books' returns understate
+      by these amounts: about 0.13% main, 0.18% shadow.
 
 ## Done
+- 2026-12-02: backlog 89 done (loss review stocks:97239ae27d38d435, verdict bad_data; merged 637f20a1): dividends are now tracked one by one
+  (`ca_divs`, `ca_qty`, `ca_div_since`), so a dividend the feed lists after its ex-date run is applied once (cash for the
+  shares held at the close before the ex-date, peak = min(old, max(old x factor, closes since the ex-date through last_mark)));
+  positions saved by the old code get no second cash, and an unscaled peak is lowered to the backtest's peak
+  max(entry open, closes since entry). Gates: 16 new tests, suite 1000 OK, sweep before/after identical, quant-critic PASS,
+  live-path PASS (3000-path property test vs the backtest's peak: 0 mismatches, parent code fails 2047). Owner's answer א:
+  one-off KO peak correction 8ed998f9. Diagnosis: the backlog 85 peak scaling never fired live (same date mark).
+  Original item text:
+  89. [stocks][defect][loss review stocks:97239ae27d38d435, 2026-12-02] A cash dividend that the feed lists late is
+      skipped for good, so its peak_close scaling (backlog 85) and its cash never happen. Evidence:
+      - JNJ ex-date 2026-11-24, 1.34/sh (`corporate_actions('JNJ')`).
+      - At the 11-24 open (commit 1acd3d60) JNJ `ca_applied_through` became 2026-11-24, but peak_close stayed 285.75 and
+        no cash was added (`state/portfolio.json` history 11-23..11-27).
+      - Hypothesis: the events cache did not list the dividend yet when that run applied corporate actions, and
+        `apply_corporate_actions` sets `ca_applied_through = max(since, upto)` anyway, then breaks on
+        `dv['date'] <= since` forever after.
+      - Effect: on 2026-12-01 the stop used 285.75 - 3 x 6.189 = 267.18 > close 265.81 and sold JNJ at the 12-02 open
+        (-155.09). With the scaled peak 284.33 the stop is 265.76 < 265.81: no stop.
+      - Also lost: 14.07 net cash in the main book (and the shadow's share).
+      Fix through rule 4 (broker.py is on the time-machine list: sweep before and after). Audit every held and past
+      position, main and shadow, for other skipped ex-dates. The one-off correction of state needs Nimrod's answer.
+      2026-12-02 15:02 UTC: Nimrod answered א to the KO question: one-off KO peak_close correction in both books,
+      99.48 -> 98.9304 (factor 95.41 / (95.41 + 0.53)); stop now ~93.66. Missed dividend cash: not corrected yet.
 - 2026-11-28: backlog 72 step 2 shipped, log mode only (weekly review; merged 974b77c3): the forward record of the Coinbase close
   cross-check is kept by the code (close_audits.jsonl, `xcheck-tally --book crypto`); item 72 stays open for the enforce decision.
 - 2026-11-24: backlog 85 done (loss review stocks:09c0dbc4, verdict bad_data): the live trailing-stop peak is now scaled on each cash-dividend ex-date by the feed's own factor (broker.apply_corporate_actions, merged 72968ef9 from c74ff3c8 + 623dee70; 952 tests OK; registered sweep identical before/after; quant-critic, live-path and re-review PASS). Owner's answer א (2026-11-24): one-off peak_close correction in portfolio.json and shadow_portfolio.json (CVX 219.89 -> 218.08, AMGN 468.11 -> 465.42, COP 142.28 -> 141.35; commit 48452a39). XOM was kept by the ranking without the defect (rank 24 of the keep limit 30). Leftover nonblocking: the shadow-book call has no test; a non-finite dividend amount could reach cash; a stale events file still advances ca_applied_through.

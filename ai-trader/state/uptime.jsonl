@@ -4266,3 +4266,5 @@
 {"t": "2026-12-02T16:09:00+00:00", "ev": "mark", "sup": 27954, "hb": 1.3, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
 {"t": "2026-12-02T16:10:00+00:00", "ev": "mark", "sup": 27954, "hb": 2.3, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
 {"t": "2026-12-02T16:11:00+00:00", "ev": "mark", "sup": 27954, "hb": 8.8, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-02T16:12:00+00:00", "ev": "mark", "sup": 27954, "hb": 8.9, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-02T16:13:00+00:00", "ev": "mark", "sup": 27954, "hb": 8.9, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}

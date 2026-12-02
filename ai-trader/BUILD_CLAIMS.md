@@ -5,11 +5,6 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
 
 ## Open
 
-- **2026-12-02 14:57 UTC - trader session** - files: `aitrader/broker.py`, `aitrader/cycle.py` (the corporate-action
-  call only), new `tests/test_ca_late_dividend.py`. Purpose: backlog 89, a defect from the JNJ loss review
-  (stocks:97239ae27d38d435): a dividend that the feed lists late must still be applied (cash and peak_close). Rule 4:
-  time-machine sweep before and after, quant-critic, unit suite.
-
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
   `aitrader/notify.py`, `aitrader/supervise.py`, `aitrader/deadman.py`, `aitrader/ownerlines.py`,
   `aitrader/uptime.py`, `aitrader/slots.py`, `aitrader/watch.py`, `config.json`, `.gitignore`, `CLAUDE.md`,
@@ -51,6 +46,15 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
      exist; Nimrod was told by push, as the 08:00 slot asked.
 
 ## Done
+
+- **2026-12-02 14:57 UTC - trader session** - files: `aitrader/broker.py`, `aitrader/cycle.py` (the corporate-action
+  call only), new `tests/test_ca_late_dividend.py`. Purpose: backlog 89, a defect from the JNJ loss review
+  (stocks:97239ae27d38d435): a dividend that the feed lists late must still be applied (cash and peak_close). Rule 4:
+  time-machine sweep before and after, quant-critic, unit suite.
+  Done 2026-12-02 16:40 UTC: merged 637f20a1 (16 new tests; suite 1000 OK in the worktree; registered sweep before
+  2026-12-02-226243ff3c53 and after 2026-12-02-8717b25c0f58 identical except the commit; quant-critic, live-path and
+  suite+sweep gates PASS). Outside the claim, by necessity: tests/fixtures/golden_stock_cycle/{portfolio,shadow_portfolio}.json
+  regenerated with GOLDEN_WRITE=1 (new keys only, 0 deletions).
 
 - **2026-12-01 13:20 - trader session** - files: `aitrader/notify.py`, `tests/test_notify_failure_reason.py` (new).
   Purpose: backlog 88 step 1 - when an alert channel answers with a non-ok HTTP reply, print the channel and the status
