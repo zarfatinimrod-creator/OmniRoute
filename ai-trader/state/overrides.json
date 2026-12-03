@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-01",
+  "vetoes": {},
+  "size_mult": {
+    "LIN": [
+      0.5,
+      "desk Hold p=0.51: Long-horizon trend intact (tsmom 0.90, 12m +29.38%, +10.71% vs SPY 3m) but the timing legs are fading over three runs (breakout 0.980->0.744, trend 0.766->0.687",
+      "2026-12-01T21:35:54+00:00"
+    ],
+    "SBUX": [
+      0.5,
+      "desk Hold p=0.50: Trend strong (trend 0.843, breakout 0.885, +6.5% vs SPY 3m) but the ensemble is only 0.508 with weak xsmom 0.088, rsi2 -0.885 says short-term stretched, and 60d",
+      "2026-12-01T21:35:55+00:00"
+    ],
+    "LMT": [
+      0.5,
+      "desk Hold p=0.50: Trend real (tsmom 0.89, 12m +34.26%, +12.82% vs SPY 3m) but the last leg faded (1m -5.92%, reversal -0.407) and risk is heavy (vol 33.81%, lowvol 0.039, 1y draw",
+      "2026-12-01T21:35:56+00:00"
+    ]
+  }
+}

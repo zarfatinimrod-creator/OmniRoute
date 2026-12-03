@@ -1,0 +1,695 @@
+{
+  "date": "2026-12-02",
+  "as_of_utc": "2026-12-02T14:53:59+00:00",
+  "market": {
+    "is_open": true,
+    "regular_start_utc": "2026-12-02T14:30:00+00:00",
+    "regular_end_utc": "2026-12-02T21:00:00+00:00",
+    "last_trade_utc": "2026-12-02T14:53:54+00:00",
+    "price": 740.73
+  },
+  "equity": 98135.03,
+  "cash": 30802.99,
+  "gross": 0.6861,
+  "return_since_start": -0.0186,
+  "shadow_return_since_start": -0.0154,
+  "baselines": {
+    "spy_since_start": 0.0075,
+    "equal_weight_since_start": 0.0087
+  },
+  "started": "2026-11-06",
+  "regime": "risk_on",
+  "dd_state": "normal",
+  "drawdown": -0.035,
+  "decided_now": false,
+  "weights": {
+    "tsmom": 0.25,
+    "xsmom": 0.25,
+    "trend": 0.2,
+    "breakout": 0.2,
+    "high52": 0.03,
+    "reversal": 0.02,
+    "rsi2": 0.05,
+    "lowvol": 0.0
+  },
+  "pending": {
+    "decision_date": "2026-12-01",
+    "status": "executed",
+    "rebalance": true,
+    "targets": {
+      "CVX": 0.050766538783411586,
+      "UNP": 0.062067215168345374,
+      "AMGN": 0.04519981191231952,
+      "LLY": 0.04775178613889145,
+      "KO": 0.07752169233284871,
+      "ABBV": 0.06548787196212852,
+      "AAPL": 0.062241154830203975,
+      "COP": 0.046179308497258396,
+      "XLP": 0.0695251445061578,
+      "V": 0.06165246651705639,
+      "PG": 0.06016555781006655,
+      "COST": 0.06437214142708067,
+      "LIN": 0.04240368750799297,
+      "LMT": 0.019511596667699745,
+      "SBUX": 0.022167950410690196
+    },
+    "overrides": [
+      {
+        "symbol": "LIN",
+        "action": "size x0.5",
+        "reason": "desk Hold p=0.51: Long-horizon trend intact (tsmom 0.90, 12m +29.38%, +10.71% vs SPY 3m) but the timing legs are fading over three runs (breakout 0.980->0.744, trend 0.766->0.687",
+        "logged_at": "2026-12-01T21:35:54+00:00"
+      },
+      {
+        "symbol": "SBUX",
+        "action": "size x0.5",
+        "reason": "desk Hold p=0.50: Trend strong (trend 0.843, breakout 0.885, +6.5% vs SPY 3m) but the ensemble is only 0.508 with weak xsmom 0.088, rsi2 -0.885 says short-term stretched, and 60d",
+        "logged_at": "2026-12-01T21:35:55+00:00"
+      },
+      {
+        "symbol": "LMT",
+        "action": "size x0.5",
+        "reason": "desk Hold p=0.50: Trend real (tsmom 0.89, 12m +34.26%, +12.82% vs SPY 3m) but the last leg faded (1m -5.92%, reversal -0.407) and risk is heavy (vol 33.81%, lowvol 0.039, 1y draw",
+        "logged_at": "2026-12-01T21:35:56+00:00"
+      }
+    ],
+    "earnings_blackout": {},
+    "preview_at_close": [
+      {
+        "date": "2026-12-01",
+        "symbol": "JNJ",
+        "side": "SELL",
+        "qty": 14,
+        "price": 265.6771,
+        "value": 3719.48,
+        "realized_pnl": -174.47,
+        "reason": "stop"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "AMGN",
+        "side": "BUY",
+        "qty": 4,
+        "price": 466.8633,
+        "value": 1867.45,
+        "realized_pnl": 0.0,
+        "reason": "add"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "SBUX",
+        "side": "BUY",
+        "qty": 19,
+        "price": 109.5247,
+        "value": 2080.97,
+        "realized_pnl": 0.0,
+        "reason": "entry"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "ABBV",
+        "side": "BUY",
+        "qty": 8,
+        "price": 284.9724,
+        "value": 2279.78,
+        "realized_pnl": 0.0,
+        "reason": "add"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "CVX",
+        "side": "BUY",
+        "qty": 14,
+        "price": 213.7168,
+        "value": 2992.04,
+        "realized_pnl": 0.0,
+        "reason": "add"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "UNP",
+        "side": "BUY",
+        "qty": 12,
+        "price": 302.8213,
+        "value": 3633.86,
+        "realized_pnl": 0.0,
+        "reason": "add"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "PG",
+        "side": "BUY",
+        "qty": 22,
+        "price": 172.106,
+        "value": 3786.33,
+        "realized_pnl": 0.0,
+        "reason": "add"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "V",
+        "side": "BUY",
+        "qty": 9,
+        "price": 425.1825,
+        "value": 3826.64,
+        "realized_pnl": 0.0,
+        "reason": "add"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "COST",
+        "side": "BUY",
+        "qty": 3,
+        "price": 1077.5986,
+        "value": 3232.8,
+        "realized_pnl": 0.0,
+        "reason": "add"
+      },
+      {
+        "date": "2026-12-01",
+        "symbol": "LIN",
+        "side": "BUY",
+        "qty": 7,
+        "price": 524.0119,
+        "value": 3668.08,
+        "realized_pnl": 0.0,
+        "reason": "entry"
+      }
+    ]
+  },
+  "executed": [
+    {
+      "date": "2026-12-02",
+      "symbol": "JNJ",
+      "side": "SELL",
+      "qty": 14,
+      "price": 267.0614,
+      "value": 3738.86,
+      "realized_pnl": -155.09,
+      "reason": "stop"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "AMGN",
+      "side": "BUY",
+      "qty": 4,
+      "price": 473.2965,
+      "value": 1893.19,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "SBUX",
+      "side": "BUY",
+      "qty": 19,
+      "price": 110.065,
+      "value": 2091.24,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "ABBV",
+      "side": "BUY",
+      "qty": 8,
+      "price": 287.0635,
+      "value": 2296.51,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "CVX",
+      "side": "BUY",
+      "qty": 13,
+      "price": 216.5382,
+      "value": 2815.0,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "UNP",
+      "side": "BUY",
+      "qty": 12,
+      "price": 302.8313,
+      "value": 3633.98,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "PG",
+      "side": "BUY",
+      "qty": 22,
+      "price": 172.6063,
+      "value": 3797.34,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "V",
+      "side": "BUY",
+      "qty": 9,
+      "price": 427.4136,
+      "value": 3846.72,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "COST",
+      "side": "BUY",
+      "qty": 3,
+      "price": 1081.5405,
+      "value": 3244.62,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "LIN",
+      "side": "BUY",
+      "qty": 7,
+      "price": 523.2215,
+      "value": 3662.55,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    }
+  ],
+  "top_scores": null,
+  "bottom_scores": null,
+  "stopped": [],
+  "scorecard": {
+    "open": 1683,
+    "evaluated": 255,
+    "quant_h5": {
+      "n": 255,
+      "hit_rate": 0.588,
+      "avg_excess_up_calls": -0.0001
+    }
+  },
+  "overlays": {
+    "insider_cluster": [
+      {
+        "filing_date": "2026-12-01",
+        "trade_date": "2026-11-30",
+        "ticker": "BHR",
+        "company": "Braemar Hotels & Resorts Inc.",
+        "industry": "Real Estate Investment Trusts",
+        "insiders": 2,
+        "price": 3.62,
+        "value": 327789.0,
+        "delta_own": "+7%"
+      },
+      {
+        "filing_date": "2026-11-30",
+        "trade_date": "2026-11-25",
+        "ticker": "MOBI",
+        "company": "Mobia Medical, Inc.",
+        "industry": "Surgical & Medical Instruments & Apparatus",
+        "insiders": 2,
+        "price": 13.54,
+        "value": 182841.0,
+        "delta_own": "+454%"
+      },
+      {
+        "filing_date": "2026-11-30",
+        "trade_date": "2026-11-25",
+        "ticker": "CLW",
+        "company": "Clearwater Paper Corp",
+        "industry": "Paperboard Mills",
+        "insiders": 2,
+        "price": 16.56,
+        "value": 155688.0,
+        "delta_own": "+36%"
+      },
+      {
+        "filing_date": "2026-11-30",
+        "trade_date": "2026-11-25",
+        "ticker": "COHR",
+        "company": "Coherent Corp.",
+        "industry": "Optical Instruments & Lenses",
+        "insiders": 3,
+        "price": 198.0,
+        "value": 53293153.0,
+        "delta_own": "+137%"
+      },
+      {
+        "filing_date": "2026-11-30",
+        "trade_date": "2026-11-25",
+        "ticker": "INR",
+        "company": "Infinity Natural Resources, Inc.",
+        "industry": "Crude Petroleum & Natural Gas",
+        "insiders": 4,
+        "price": 12.32,
+        "value": 1027158.0,
+        "delta_own": "+39%"
+      },
+      {
+        "filing_date": "2026-11-30",
+        "trade_date": "2026-11-25",
+        "ticker": "ETN",
+        "company": "Eaton Corp Plc",
+        "industry": "Misc Industrial & Commercial Machinery & Equipment",
+        "insiders": 4,
+        "price": 315.57,
+        "value": 820480.0,
+        "delta_own": "+6%"
+      },
+      {
+        "filing_date": "2026-11-30",
+        "trade_date": "2026-11-25",
+        "ticker": "OTF",
+        "company": "Blue Owl Technology Finance Corp.",
+        "industry": "Closed-End Funds",
+        "insiders": 2,
+        "price": 9.21,
+        "value": 700503.0,
+        "delta_own": ">999%"
+      },
+      {
+        "filing_date": "2026-11-30",
+        "trade_date": "2026-11-27",
+        "ticker": "BORR",
+        "company": "Borr Drilling Ltd",
+        "industry": "Drilling Oil & Gas Wells",
+        "insiders": 2,
+        "price": 3.99,
+        "value": 84014700.0,
+        "delta_own": "+68%"
+      },
+      {
+        "filing_date": "2026-11-30",
+        "trade_date": "2026-11-25",
+        "ticker": "LUMN",
+        "company": "Lumen Technologies, Inc.",
+        "industry": "Telephone Communications (No Radiotelephone)",
+        "insiders": 3,
+        "price": 3.87,
+        "value": 599605.0,
+        "delta_own": "+1%"
+      },
+      {
+        "filing_date": "2026-11-30",
+        "trade_date": "2026-11-27",
+        "ticker": "GNL",
+        "company": "Global Net Lease, Inc.",
+        "industry": "Real Estate Investment Trusts",
+        "insiders": 8,
+        "price": 6.08,
+        "value": 701270.0,
+        "delta_own": "+3%"
+      },
+      {
+        "filing_date": "2026-11-25",
+        "trade_date": "2026-11-23",
+        "ticker": "TMS",
+        "company": "Teamshares Inc",
+        "industry": "Miscellaneous Retail",
+        "insiders": 3,
+        "price": 4.32,
+        "value": 1180461.0,
+        "delta_own": "+73%"
+      },
+      {
+        "filing_date": "2026-11-25",
+        "trade_date": "2026-11-23",
+        "ticker": "HBCP",
+        "company": "Home Bancorp, Inc.",
+        "industry": "Savings Institutions, Not Federally Chartered",
+        "insiders": 2,
+        "price": 61.01,
+        "value": 345638.0,
+        "delta_own": "+18%"
+      },
+      {
+        "filing_date": "2026-11-25",
+        "trade_date": "2026-11-23",
+        "ticker": "SCM",
+        "company": "Stellus Capital Investment Corp",
+        "industry": "Closed-End Funds",
+        "insiders": 2,
+        "price": 6.4,
+        "value": 396932.0,
+        "delta_own": "+7%"
+      },
+      {
+        "filing_date": "2026-11-25",
+        "trade_date": "2026-11-25",
+        "ticker": "GLXY",
+        "company": "Galaxy Digital Inc.",
+        "industry": "Security Brokers, Dealers & Flotation Companies",
+        "insiders": 3,
+        "price": 12.42,
+        "value": 16327911.0,
+        "delta_own": "+125%"
+      },
+      {
+        "filing_date": "2026-11-25",
+        "trade_date": "2026-11-23",
+        "ticker": "AVEX",
+        "company": "Aevex Corp.",
+        "industry": "Aircraft",
+        "insiders": 2,
+        "price": 12.39,
+        "value": 227288.0,
+        "delta_own": "+15%"
+      },
+      {
+        "filing_date": "2026-11-25",
+        "trade_date": "2026-11-24",
+        "ticker": "BPRE",
+        "company": "Bluerock Private Real Estate Fund",
+        "industry": "Closed-End Funds",
+        "insiders": 3,
+        "price": 12.59,
+        "value": 41716652.0,
+        "delta_own": ">999%"
+      },
+      {
+        "filing_date": "2026-11-25",
+        "trade_date": "2026-11-23",
+        "ticker": "BBT",
+        "company": "Beacon Financial Corp",
+        "industry": "Savings Institutions, Not Federally Chartered",
+        "insiders": 4,
+        "price": 30.27,
+        "value": 282370.0,
+        "delta_own": "+12%"
+      },
+      {
+        "filing_date": "2026-11-25",
+        "trade_date": "2026-11-23",
+        "ticker": "PRE",
+        "company": "Prenetics Global Ltd",
+        "industry": "Pharmaceutical Preparations",
+        "insiders": 3,
+        "price": 9.92,
+        "value": 1264440.0,
+        "delta_own": "+18%"
+      },
+      {
+        "filing_date": "2026-11-25",
+        "trade_date": "2026-11-24",
+        "ticker": "VISN",
+        "company": "Vistance Networks, Inc.",
+        "industry": "Radio & Tv Broadcasting & Communications Equipment",
+        "insiders": 3,
+        "price": 4.09,
+        "value": 1226383.0,
+        "delta_own": "+15%"
+      },
+      {
+        "filing_date": "2026-11-25",
+        "trade_date": "2026-11-18",
+        "ticker": "DX",
+        "company": "Dynex Capital Inc",
+        "industry": "Real Estate Investment Trusts",
+        "insiders": 3,
+        "price": 11.15,
+        "value": 434808.0,
+        "delta_own": "+3%"
+      },
+      {
+        "filing_date": "2026-11-24",
+        "trade_date": "2026-11-20",
+        "ticker": "CTSO",
+        "company": "Cytosorbents Corp",
+        "industry": "Surgical & Medical Instruments & Apparatus",
+        "insiders": 4,
+        "price": 5.18,
+        "value": 469996.0,
+        "delta_own": "+60%"
+      },
+      {
+        "filing_date": "2026-11-24",
+        "trade_date": "2026-11-20",
+        "ticker": "RMIX",
+        "company": "Suncrete, Inc.",
+        "industry": "Concrete Products, Except Block & Brick",
+        "insiders": 5,
+        "price": 6.35,
+        "value": 1934887.0,
+        "delta_own": "+13%"
+      },
+      {
+        "filing_date": "2026-11-24",
+        "trade_date": "2026-11-24",
+        "ticker": "NPCE",
+        "company": "Neuropace Inc",
+        "industry": "Surgical & Medical Instruments & Apparatus",
+        "insiders": 4,
+        "price": 8.38,
+        "value": 399331.0,
+        "delta_own": "+21%"
+      },
+      {
+        "filing_date": "2026-11-24",
+        "trade_date": "2026-11-23",
+        "ticker": "SNEX",
+        "company": "Stonex Group Inc.",
+        "industry": "Security & Commodity Brokers, Dealers, Exchanges & Services",
+        "insiders": 2,
+        "price": 38.51,
+        "value": 497468.0,
+        "delta_own": "+3%"
+      },
+      {
+        "filing_date": "2026-11-24",
+        "trade_date": "2026-11-20",
+        "ticker": "KMT",
+        "company": "Kennametal Inc",
+        "industry": "Machine Tools, Metal Cutting Types",
+        "insiders": 4,
+        "price": 26.05,
+        "value": 677258.0,
+        "delta_own": "+7%"
+      }
+    ],
+    "congress_buy": null,
+    "logged": 50
+  },
+  "positions": {
+    "CVX": {
+      "qty": 22,
+      "avg_cost": 214.63,
+      "last": 215.18,
+      "pnl_pct": 0.0025,
+      "since": "2026-11-09"
+    },
+    "UNP": {
+      "qty": 20,
+      "avg_cost": 300.74,
+      "last": 303.46,
+      "pnl_pct": 0.0091,
+      "since": "2026-11-09"
+    },
+    "AMGN": {
+      "qty": 9,
+      "avg_cost": 468.89,
+      "last": 481.46,
+      "pnl_pct": 0.0268,
+      "since": "2026-11-09"
+    },
+    "LLY": {
+      "qty": 2,
+      "avg_cost": 1366.08,
+      "last": 1409.11,
+      "pnl_pct": 0.0315,
+      "since": "2026-11-09"
+    },
+    "KO": {
+      "qty": 67,
+      "avg_cost": 96.22,
+      "last": 94.93,
+      "pnl_pct": -0.0135,
+      "since": "2026-11-09"
+    },
+    "ABBV": {
+      "qty": 22,
+      "avg_cost": 291.47,
+      "last": 290.04,
+      "pnl_pct": -0.0049,
+      "since": "2026-11-09"
+    },
+    "AAPL": {
+      "qty": 14,
+      "avg_cost": 347.14,
+      "last": 350.98,
+      "pnl_pct": 0.0111,
+      "since": "2026-11-09"
+    },
+    "COP": {
+      "qty": 21,
+      "avg_cost": 136.5,
+      "last": 140.92,
+      "pnl_pct": 0.0324,
+      "since": "2026-11-11"
+    },
+    "XLP": {
+      "qty": 63,
+      "avg_cost": 90.16,
+      "last": 91.07,
+      "pnl_pct": 0.0101,
+      "since": "2026-11-23"
+    },
+    "V": {
+      "qty": 14,
+      "avg_cost": 420.91,
+      "last": 430.76,
+      "pnl_pct": 0.0234,
+      "since": "2026-11-24"
+    },
+    "PG": {
+      "qty": 34,
+      "avg_cost": 172.04,
+      "last": 172.09,
+      "pnl_pct": 0.0003,
+      "since": "2026-11-24"
+    },
+    "COST": {
+      "qty": 5,
+      "avg_cost": 1077.69,
+      "last": 1080.61,
+      "pnl_pct": 0.0027,
+      "since": "2026-11-24"
+    },
+    "SBUX": {
+      "qty": 19,
+      "avg_cost": 110.07,
+      "last": 110.79,
+      "pnl_pct": 0.0066,
+      "since": "2026-12-02"
+    },
+    "LIN": {
+      "qty": 7,
+      "avg_cost": 523.22,
+      "last": 519.42,
+      "pnl_pct": -0.0073,
+      "since": "2026-12-02"
+    }
+  },
+  "day_moves": {
+    "CVX": 0.0073,
+    "UNP": 0.0026,
+    "AMGN": 0.0318,
+    "LLY": 0.0234,
+    "KO": 0.0101,
+    "ABBV": 0.0183,
+    "AAPL": -0.0006,
+    "COP": 0.0066,
+    "XLP": 0.0061,
+    "V": 0.0136,
+    "PG": 0.0004,
+    "COST": 0.0033,
+    "SBUX": 0.0121,
+    "LIN": -0.0083
+  },
+  "alert_channels": [],
+  "events": [
+    "בוצע בפתיחה 2026-12-02: SELL 14 JNJ @ 267.0614, BUY 4 AMGN @ 473.2965, BUY 19 SBUX @ 110.065, BUY 8 ABBV @ 287.0635, BUY 13 CVX @ 216.5382, BUY 12 UNP @ 302.8313, BUY 22 PG @ 172.6063, BUY 9 V @ 427.4136, BUY 3 COST @ 1081.5405, BUY 7 LIN @ 523.2215"
+  ]
+}

@@ -1,0 +1,317 @@
+{
+  "decision_date": "2026-12-01",
+  "status": "executed",
+  "rebalance": true,
+  "exits_only": false,
+  "targets": {
+    "CVX": 0.050766538783411586,
+    "UNP": 0.062067215168345374,
+    "AMGN": 0.04519981191231952,
+    "LLY": 0.04775178613889145,
+    "KO": 0.07752169233284871,
+    "ABBV": 0.06548787196212852,
+    "AAPL": 0.062241154830203975,
+    "COP": 0.046179308497258396,
+    "XLP": 0.0695251445061578,
+    "V": 0.06165246651705639,
+    "PG": 0.06016555781006655,
+    "COST": 0.06437214142708067,
+    "LIN": 0.04240368750799297,
+    "LMT": 0.019511596667699745,
+    "SBUX": 0.022167950410690196
+  },
+  "targets_raw": {
+    "CVX": 0.050766538783411586,
+    "UNP": 0.062067215168345374,
+    "AMGN": 0.04519981191231952,
+    "LLY": 0.04775178613889145,
+    "KO": 0.07752169233284871,
+    "ABBV": 0.06548787196212852,
+    "AAPL": 0.062241154830203975,
+    "COP": 0.046179308497258396,
+    "XLP": 0.0695251445061578,
+    "V": 0.06165246651705639,
+    "PG": 0.06016555781006655,
+    "COST": 0.06437214142708067,
+    "LIN": 0.08480737501598594,
+    "LMT": 0.03902319333539949,
+    "SBUX": 0.04433590082138039
+  },
+  "stopped_shadow": [
+    "JNJ"
+  ],
+  "shadow_hold": {
+    "AMGN": 0.02381121265501039,
+    "LLY": 0.028105016321216342,
+    "JNJ": 0.03797853389646026,
+    "ABBV": 0.04069608140821932,
+    "CVX": 0.019620177814937564,
+    "UNP": 0.024711450112026308,
+    "AAPL": 0.050177500975593745,
+    "KO": 0.06426124083874074,
+    "COP": 0.020002990084420684,
+    "PG": 0.04388921479316377,
+    "V": 0.04337076898262229,
+    "COST": 0.04396820749464559,
+    "XLP": 0.05820012627727663,
+    "TMO": 0.02763515225932296,
+    "MA": 0.04050115518302924
+  },
+  "stopped": [
+    "JNJ"
+  ],
+  "overrides": [
+    {
+      "symbol": "LIN",
+      "action": "size x0.5",
+      "reason": "desk Hold p=0.51: Long-horizon trend intact (tsmom 0.90, 12m +29.38%, +10.71% vs SPY 3m) but the timing legs are fading over three runs (breakout 0.980->0.744, trend 0.766->0.687",
+      "logged_at": "2026-12-01T21:35:54+00:00"
+    },
+    {
+      "symbol": "SBUX",
+      "action": "size x0.5",
+      "reason": "desk Hold p=0.50: Trend strong (trend 0.843, breakout 0.885, +6.5% vs SPY 3m) but the ensemble is only 0.508 with weak xsmom 0.088, rsi2 -0.885 says short-term stretched, and 60d",
+      "logged_at": "2026-12-01T21:35:55+00:00"
+    },
+    {
+      "symbol": "LMT",
+      "action": "size x0.5",
+      "reason": "desk Hold p=0.50: Trend real (tsmom 0.89, 12m +34.26%, +12.82% vs SPY 3m) but the last leg faded (1m -5.92%, reversal -0.407) and risk is heavy (vol 33.81%, lowvol 0.039, 1y draw",
+      "logged_at": "2026-12-01T21:35:56+00:00"
+    }
+  ],
+  "earnings_blackout": {},
+  "preview_at_close": [
+    {
+      "date": "2026-12-01",
+      "symbol": "JNJ",
+      "side": "SELL",
+      "qty": 14,
+      "price": 265.6771,
+      "value": 3719.48,
+      "realized_pnl": -174.47,
+      "reason": "stop"
+    },
+    {
+      "date": "2026-12-01",
+      "symbol": "AMGN",
+      "side": "BUY",
+      "qty": 4,
+      "price": 466.8633,
+      "value": 1867.45,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-01",
+      "symbol": "SBUX",
+      "side": "BUY",
+      "qty": 19,
+      "price": 109.5247,
+      "value": 2080.97,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    },
+    {
+      "date": "2026-12-01",
+      "symbol": "ABBV",
+      "side": "BUY",
+      "qty": 8,
+      "price": 284.9724,
+      "value": 2279.78,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-01",
+      "symbol": "CVX",
+      "side": "BUY",
+      "qty": 14,
+      "price": 213.7168,
+      "value": 2992.04,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-01",
+      "symbol": "UNP",
+      "side": "BUY",
+      "qty": 12,
+      "price": 302.8213,
+      "value": 3633.86,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-01",
+      "symbol": "PG",
+      "side": "BUY",
+      "qty": 22,
+      "price": 172.106,
+      "value": 3786.33,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-01",
+      "symbol": "V",
+      "side": "BUY",
+      "qty": 9,
+      "price": 425.1825,
+      "value": 3826.64,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-01",
+      "symbol": "COST",
+      "side": "BUY",
+      "qty": 3,
+      "price": 1077.5986,
+      "value": 3232.8,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-01",
+      "symbol": "LIN",
+      "side": "BUY",
+      "qty": 7,
+      "price": 524.0119,
+      "value": 3668.08,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    }
+  ],
+  "new_entries": [
+    "SBUX",
+    "LIN"
+  ],
+  "logged_at": "2026-12-01T21:36:10+00:00",
+  "open_source": {
+    "one_minute": [
+      "AAPL",
+      "ABBV",
+      "AMGN",
+      "COP",
+      "COST",
+      "CVX",
+      "JNJ",
+      "KO",
+      "LIN",
+      "LLY",
+      "LMT",
+      "MA",
+      "PG",
+      "SBUX",
+      "TMO",
+      "UNP",
+      "V",
+      "XLP"
+    ],
+    "daily_fallback": []
+  },
+  "executed_on": "2026-12-02",
+  "fills": [
+    {
+      "date": "2026-12-02",
+      "symbol": "JNJ",
+      "side": "SELL",
+      "qty": 14,
+      "price": 267.0614,
+      "value": 3738.86,
+      "realized_pnl": -155.09,
+      "reason": "stop"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "AMGN",
+      "side": "BUY",
+      "qty": 4,
+      "price": 473.2965,
+      "value": 1893.19,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "SBUX",
+      "side": "BUY",
+      "qty": 19,
+      "price": 110.065,
+      "value": 2091.24,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "ABBV",
+      "side": "BUY",
+      "qty": 8,
+      "price": 287.0635,
+      "value": 2296.51,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "CVX",
+      "side": "BUY",
+      "qty": 13,
+      "price": 216.5382,
+      "value": 2815.0,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "UNP",
+      "side": "BUY",
+      "qty": 12,
+      "price": 302.8313,
+      "value": 3633.98,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "PG",
+      "side": "BUY",
+      "qty": 22,
+      "price": 172.6063,
+      "value": 3797.34,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "V",
+      "side": "BUY",
+      "qty": 9,
+      "price": 427.4136,
+      "value": 3846.72,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "COST",
+      "side": "BUY",
+      "qty": 3,
+      "price": 1081.5405,
+      "value": 3244.62,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-02",
+      "symbol": "LIN",
+      "side": "BUY",
+      "qty": 7,
+      "price": 523.2215,
+      "value": 3662.55,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    }
+  ]
+}
