@@ -44,7 +44,7 @@ def plan(script_path, cfg: dict, tts) -> dict:
     """Everything the page and the mixer need, with the puzzle verified first."""
     script = load_script(script_path)
     verification = verify(script)          # raises PuzzleError: the build stops here
-    end_card = cfg.get("end_card", "books")
+    end_card = cfg.get("end_card", timeline.DEFAULT_END_CARD)
     lines = timeline.narration(script, end_card)
     clips = [tts.synth(line["say"]) for line in lines]
     tl = timeline.build(script, lines, [len(c) / audio.SR for c in clips])
@@ -119,6 +119,17 @@ def frames_to_png(payload: dict, work: Path, frame_numbers: list[int], png_dir: 
     return json.loads(run.stdout)
 
 
+def _ask_page(payload: dict, work: Path, frame_numbers: list[int], mode: str) -> dict:
+    work.mkdir(parents=True, exist_ok=True)
+    payload_path = work / f"{payload['script']['id']}.payload.json"
+    payload_path.write_text(json.dumps(payload), encoding="utf-8")
+    run = subprocess.run(_node_cmd(payload_path, ["--frames", ",".join(map(str, frame_numbers)),
+                                                   mode]), capture_output=True, text=True)
+    if run.returncode != 0:
+        raise RenderError(f"page query {mode} failed: " + run.stderr[-800:])
+    return json.loads(run.stdout)
+
+
 def audit_text(payload: dict, work: Path, every: int = 15) -> dict:
     """Ask the page, for a sample of frames, which text leaves the safe area.
     Returns {frame: [{"text", "box"}]}; empty means every sampled frame is clean.
@@ -127,14 +138,12 @@ def audit_text(payload: dict, work: Path, every: int = 15) -> dict:
     end = tl["phases"]["end"]["t0"]
     numbers = [n for n in range(0, tl["frames"], every)
                if not end <= n / tl["fps"] < end + 0.6]
-    work.mkdir(parents=True, exist_ok=True)
-    payload_path = work / f"{payload['script']['id']}.payload.json"
-    payload_path.write_text(json.dumps(payload), encoding="utf-8")
-    run = subprocess.run(_node_cmd(payload_path, ["--frames", ",".join(map(str, numbers)),
-                                                   "--audit"]), capture_output=True, text=True)
-    if run.returncode != 0:
-        raise RenderError("safe-area audit failed: " + run.stderr[-800:])
-    return json.loads(run.stdout)
+    return _ask_page(payload, work, numbers, "--audit")
+
+
+def probe(payload: dict, work: Path, frame_numbers: list[int]) -> dict:
+    """Numbers a scene exposes for tests, per frame (the balance scene: the tilt of each beam)."""
+    return _ask_page(payload, work, frame_numbers, "--probe")
 
 
 def contact_sheet(video: Path, tl: dict, out_png: Path) -> list[float]:
@@ -151,6 +160,23 @@ def contact_sheet(video: Path, tl: dict, out_png: Path) -> list[float]:
             "-frames:v", "1", str(out_png)]
     subprocess.run(cmd, check=True)
     return times
+
+
+FOLDER_NOTE = "README.txt"
+FOLDER_NOTES = {
+    "no-books": "Upload these. books/ only after a book link is on the channel page.\n",
+    "books": "Do NOT upload these yet. Their end card says 'Puzzle books: link on our channel "
+             "page', so they wait until the channel page really has a book link.\n",
+}
+
+
+def write_folder_note(out_dir, end_card: str) -> Path:
+    """One line in the output folder that says whether its videos may be uploaded now."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    note = out_dir / FOLDER_NOTE
+    note.write_text(FOLDER_NOTES[end_card], encoding="utf-8")
+    return note
 
 
 def render(script_path, out_dir, cfg: dict, tts, work_dir=None, log=print) -> dict:
@@ -185,6 +211,9 @@ def render(script_path, out_dir, cfg: dict, tts, work_dir=None, log=print) -> di
         "-c:v", "libx264", "-profile:v", "high", "-preset", "medium", "-pix_fmt", "yuv420p",
         "-r", str(tl["fps"]), "-b:v", "8M", "-maxrate", "10M", "-bufsize", "16M",
         "-g", str(2 * tl["fps"]), "-bf", "0",
+        # one encoder thread: x264's bitrate control depends on thread timing, so with
+        # several threads the same frames give a slightly different file on every run
+        "-threads", "1",
         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
         "-color_range", "tv",
         "-c:a", "copy", "-frames:v", str(tl["frames"]),

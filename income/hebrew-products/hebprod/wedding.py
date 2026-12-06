@@ -3,7 +3,7 @@ import datetime
 import random
 
 from . import config as c
-from .kit import Kit, chart_ref, ref
+from .kit import Kit, as_rate, chart_ref, percent_how, ref
 
 S, GU, V, P, DB, L = "הגדרות", "מוזמנים", "ספקים", "תשלומים", "לוח בקרה", "רשימות"
 VENDORS = ["אולם וקייטרינג", "צילום (סטילס ווידאו)", "מגנטים", "DJ / להקה", "איפור ושיער",
@@ -19,6 +19,13 @@ GIFT_METHODS = ["צ'ק", "מזומן", "ביט", "פייבוקס", "העברה"]
 BY_PERCENT, BY_RSVP = "אחוז הגעה צפוי", "אישורי הגעה בפועל"
 PAID_MARK = "V"
 VENUE_NOTE = "בלי מחיר - מחושב לפי מנות × עלות לאורח."
+
+
+def confirmed(answers, arriving, invited):
+    """People who said yes. A yes with no number of arrivals counts everyone invited on
+    that row, so a buyer who only marks the RSVP is not counted as zero plates."""
+    return (f'SUMIFS({arriving},{answers},"{RSVP[0]}")'
+            f'+SUMIFS({invited},{answers},"{RSVP[0]}",{arriving},"")')
 
 # ---- layout (tests read these) ---------------------------------------------------
 S_DATE, S_BUDGET, S_INVITED, S_PERCENT, S_BASIS, S_MINIMUM, S_PLATE = 4, 6, 7, 8, 9, 10, 11
@@ -54,7 +61,7 @@ def _settings(kit, wb, data):
         (S_INVITED, "מספר המוזמנים", ("calc", f"=SUM({guests})", c.COUNT),
          "מחושב לבד מהגיליון 'מוזמנים'."),
         (S_PERCENT, "אחוז הגעה צפוי", ("inp", s.get("percent"), c.PCT),
-         "ההערכה שלכם, למשל לפי מה שהאולם אומר. אנחנו לא קובעים מספר."),
+         f"ההערכה שלכם, למשל לפי מה שהאולם אומר. אנחנו לא קובעים מספר. {percent_how(80)}"),
         (S_BASIS, "חישוב המנות לפי", ("inp", s.get("basis", BY_PERCENT), None),
          "בהתחלה לפי אחוז צפוי. כשהאישורים מגיעים אפשר לעבור לאישורי הגעה בפועל."),
         (S_MINIMUM, "מינימום מנות בחוזה עם האולם", ("inp", s.get("minimum"), c.COUNT),
@@ -66,6 +73,7 @@ def _settings(kit, wb, data):
         (kit.inp if kind == "inp" else kit.calc)(ws, row, 2, value, fmt)
         if note:
             kit.label(ws, row, 3, note, muted=True)
+    kit.percent_input(ws, f"B{S_PERCENT}", example=80)
     kit.dropdown(ws, f"B{S_BASIS}", ref(L, "$E$4:$E$5"))
     kit.head(ws, S_EXTRA - 1, ["תוספות לכל אורח (מעבר למנה)", "₪ לאורח"], height=24)
     extras = s.get("extras", [(name, None) for name in EXTRAS])
@@ -83,13 +91,15 @@ def _settings(kit, wb, data):
 def _guests(kit, wb, data):
     ws = kit.sheet(wb, GU, [26, 10, 12, 10, 12, 10, 9, 13, 12, 10], view_rows=34)
     kit.title(ws, "רשימת מוזמנים", 10)
-    kit.hint(ws, "שורה לכל הזמנה (משפחה, זוג או אדם). אחרי האירוע רושמים כאן גם את המתנה "
-                 "ומסמנים V כשנשלחה תודה.", 10)
+    kit.hint(ws, "שורה לכל הזמנה (משפחה, זוג או אדם). 'כן' בלי מספר ב'כמה מגיעים' נספר ככל "
+                 "מי שהוזמן בשורה. אחרי האירוע רושמים כאן גם את המתנה ומסמנים V כשנשלחה "
+                 "תודה.", 10)
     rng = lambda letter: f"{letter}{GU_FIRST}:{letter}{GU_LAST}"  # noqa: E731
     kit.label(ws, 3, 1, 'סה"כ', bold=True, span=3, tint=True)
     kit.calc(ws, 3, 4, f"=SUM({rng('D')})", c.COUNT, bold=True, tint=True)
     kit.label(ws, 3, 5, "מגיעים:", bold=True, tint=True)
-    kit.calc(ws, 3, 6, f'=SUMIF({rng("E")},"כן",{rng("F")})', c.COUNT, bold=True, tint=True)
+    kit.calc(ws, 3, 6, "=" + confirmed(rng("E"), rng("F"), rng("D")), c.COUNT, bold=True,
+             tint=True)
     kit.label(ws, 3, 7, "מתנות:", bold=True, tint=True)
     kit.calc(ws, 3, 8, f"=SUM({rng('H')})", c.MONEY, bold=True, tint=True)
     kit.label(ws, 3, 9, None, span=2, tint=True)
@@ -205,9 +215,11 @@ def _dashboard(kit, wb):
     kit.band(ws, 3, "אורחים ומנות", 2)
     _rows(kit, ws, [
         (DB_INVITED, "מוזמנים", f"={setting(S_INVITED)}", c.COUNT),
-        (DB_CONFIRMED, "אישרו הגעה", f'=SUMIF({guest("E")},"כן",{guest("F")})', c.COUNT),
+        (DB_CONFIRMED, "אישרו הגעה", "=" + confirmed(guest("E"), guest("F"), guest("D")),
+         c.COUNT),
         (DB_EXPECTED, "צפי מגיעים", f'=IF({setting(S_BASIS)}="{BY_RSVP}",B{DB_CONFIRMED},'
-                                    f"ROUND(B{DB_INVITED}*{setting(S_PERCENT)},0))", c.COUNT),
+                                    f"ROUND(B{DB_INVITED}*{as_rate(setting(S_PERCENT))},0))",
+         c.COUNT),
         (DB_MINIMUM, "מינימום מנות בחוזה", f"={setting(S_MINIMUM)}", c.COUNT),
         (DB_PLATES, "מנות לתשלום", f"=MAX(B{DB_MINIMUM},B{DB_EXPECTED})", c.COUNT),
         (DB_PER_GUEST, "עלות לאורח (מנה + תוספות)", f"={setting(S_PER_GUEST)}", c.MONEY),
@@ -260,8 +272,10 @@ def _dashboard_lite(kit, wb, data):
     for row, text, value, fmt in inputs:
         kit.label(ws, row, 1, text, bold=True)
         kit.inp(ws, row, 2, value, fmt)
+    kit.percent_input(ws, f"B{LT_PERCENT}", example=80)
     _rows(kit, ws, [
-        (LT_EXPECTED, "צפי מגיעים", f"=ROUND(B{LT_INVITED}*B{LT_PERCENT},0)", c.COUNT),
+        (LT_EXPECTED, "צפי מגיעים", f"=ROUND(B{LT_INVITED}*{as_rate(f'B{LT_PERCENT}')},0)",
+         c.COUNT),
         (LT_PLATES, "מנות לתשלום", f"=MAX(B{LT_MINIMUM},B{LT_EXPECTED})", c.COUNT),
         (LT_PER_GUEST, "עלות לאורח (מנה + תוספות)", f"=B{LT_PLATE}+B{LT_EXTRA}", c.MONEY),
         (LT_VENUE, "עלות האולם לפי החישוב", f"=B{LT_PLATES}*B{LT_PER_GUEST}", c.MONEY),

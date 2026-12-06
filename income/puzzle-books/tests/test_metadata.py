@@ -60,6 +60,15 @@ class Rules(unittest.TestCase):
         self.assertIn("120 pages", meta["description"])
         self.assertTrue(meta["subtitle"].startswith("90 "))
 
+    def test_bird_listing_says_the_puzzles_are_easy(self):
+        # long names fill whole lines of the grid: the listing must not promise a hard book
+        book, meta = birds_meta()
+        self.assertIn("the last 30 add backwards words. Bird names are long, so most puzzles "
+                      "are relaxing rather than hard; the last 30 are the real test.",
+                      meta["description"])
+        for word in ("challeng", "difficult", "expert", "tough"):
+            self.assertNotIn(word, meta["description"].lower())
+
     def test_money_comes_from_the_formulas(self):
         book, meta = sudoku_meta()
         price = meta["price"]
@@ -82,10 +91,45 @@ class Rules(unittest.TestCase):
         self.assertEqual(meta["print"]["isbn"], "Get a free KDP ISBN")
 
     def test_ai_answer_is_yes_for_text_and_no_for_images(self):
+        for book, meta in (birds_meta(), sudoku_meta()):
+            self.assertTrue(meta["ai_disclosure"]["text"].startswith("Yes. AI-generated: "))
+            self.assertTrue(meta["ai_disclosure"]["images"].startswith("No"))
+            self.assertTrue(meta["ai_disclosure"]["translations"].startswith("No"))
+
+    def test_ai_answer_names_only_the_text_each_book_holds(self):
+        book, meta = sudoku_meta()
+        text = meta["ai_disclosure"]["text"]
+        self.assertIn("the 8 lesson pages", text)
+        self.assertTrue(text.endswith(" were drafted with an AI assistant and then edited."))
+        for absent in ("word list", "bird", "About the names", "{"):
+            self.assertNotIn(absent, text)
         book, meta = birds_meta()
-        self.assertTrue(meta["ai_disclosure"]["text"].startswith("Yes"))
-        self.assertTrue(meta["ai_disclosure"]["images"].startswith("No"))
-        self.assertTrue(meta["ai_disclosure"]["translations"].startswith("No"))
+        text = meta["ai_disclosure"]["text"]
+        self.assertIn("'About the names' page", text)
+        self.assertIn("habitat grouping of the bird list", text)
+        # the bird book has no lessons, and the habitat blurbs of the word file are not printed
+        for absent in ("lesson", "blurb", "{"):
+            self.assertNotIn(absent, text)
+        self.assertIn("Text: " + text, metadata.to_markdown(meta))
+
+    def test_ai_explanation_names_the_code_that_makes_the_puzzles(self):
+        book, meta = birds_meta()
+        why = meta["ai_disclosure"]["why"]
+        self.assertIn("(a word-placement search and fairness checks)", why)
+        self.assertNotIn("grader", why)   # only the sudoku book has a grader
+        self.assertNotIn("{", why)
+        self.assertIn(why, metadata.to_markdown(meta))
+        book, meta = sudoku_meta()
+        self.assertIn("(a search and a rule-based grader)", meta["ai_disclosure"]["why"])
+
+    def test_a_book_must_say_which_text_was_ai_drafted(self):
+        book = books.load_book("birdwatcher")
+        del book["ai_text_parts"]
+        data = {"puzzles": [{}] * 90, "habitats": [{}] * 8,
+                "totals": {"puzzles": 90, "names_to_find": 1020, "different_birds": 415}}
+        interior = {"pages": 120, "gutter_in": 0.625, "min_reader_text_pt": 16}
+        with self.assertRaises(KeyError):
+            metadata.build(book, data, interior, COVER, "Test Author")
 
     def test_large_print_is_not_claimed_when_the_rule_fails(self):
         book = books.load_book("birdwatcher")
@@ -135,6 +179,19 @@ class Markdown(unittest.TestCase):
         self.assertIn("0.60 x 9.99 - 2.440 = 3.55", text)
         self.assertIn("Text: Yes", text)
         self.assertIn("Images: No", text)
+
+    def test_paste_sheet_says_what_to_do_if_kdp_wants_larger_print(self):
+        for slug, (book, meta) in (("birdwatcher", birds_meta()), ("sudoku-ladder", sudoku_meta())):
+            self.assertIn("Large-Print", meta["subtitle"])
+            text = metadata.to_markdown(meta)
+            self.assertIn("- Large print: Yes (tick the box only if KDP shows one)", text)
+            self.assertIn("asks for a size larger than 16 pt", text)
+            self.assertIn("untick Large print", text)
+            self.assertIn('remove "Large-Print" from the subtitle', text)
+            self.assertIn("books/%s.json" % slug, text)
+            # the advice is only for a book that claims large print
+            meta["print"]["large_print"] = "No"
+            self.assertNotIn("untick Large print", metadata.to_markdown(meta))
 
 
 if __name__ == "__main__":

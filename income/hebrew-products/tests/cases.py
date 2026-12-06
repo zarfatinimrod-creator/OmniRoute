@@ -30,6 +30,10 @@ def put(ws, row, column, values):
 LOG = [("סופר ומזון", 312), ("סופר ומזון", 188.5), ("דלק", 240), ("חיסכון", 1000),
        ("ארנונה", 420), ("סופר ומזון", 99.5), ("סעיף שלא קיים", 50)]
 DEBTS = [(10000, 0.12, 500), (5000, 0.24, 90), (12000, 0, 1000)]
+# The same three debts with the rate typed as whole percents (what Google Sheets stores when
+# a buyer types 12 into a percent cell), plus a mix of both ways of typing.
+DEBTS_WHOLE = [(10000, 12, 500), (5000, 24, 90), (12000, 0, 1000), (3000, 0.07, 100),
+               (3000, 8.5, 100)]
 GOALS = [(12000, day(310), 2000), (5000, day(-40), 1000), (3000, day(200), 4000)]
 
 
@@ -47,6 +51,24 @@ def budget_known():
         put(wb[budget.D], budget.DEBT_FIRST + i, 1, [f"חוב {i + 1}", *debt])
     for i, goal in enumerate(GOALS):
         put(wb[budget.G], budget.GOAL_FIRST + i, 1, [f"יעד {i + 1}", *goal])
+    return wb
+
+
+def budget_whole_percent():
+    wb = budget.build("full")
+    for i, debt in enumerate(DEBTS_WHOLE):
+        put(wb[budget.D], budget.DEBT_FIRST + i, 1, [f"חוב {i + 1}", *debt])
+    return wb
+
+
+def budget_fixed_plan():
+    """A fixed monthly plan typed once in the settings; March types over one category."""
+    wb = budget.build("full")
+    names = [name for _, name in budget.CATEGORIES]
+    settings = wb[budget.S]
+    settings.cell(budget.S_CAT + names.index("דלק"), budget.S_FIXED).value = 200
+    settings.cell(budget.S_INC + 2, budget.S_FIXED).value = 350
+    wb["מרץ"].cell(budget.M_CAT + names.index("דלק"), 3).value = 300
     return wb
 
 
@@ -100,10 +122,10 @@ def wedding_known():
     return wb
 
 
-def wedding_lite_known():
+def wedding_lite_known(percent=0.8):
     wb = wedding.build("lite")
     ws = wb[wedding.DB]
-    for row, value in ((wedding.LT_INVITED, 300), (wedding.LT_PERCENT, 0.8),
+    for row, value in ((wedding.LT_INVITED, 300), (wedding.LT_PERCENT, percent),
                        (wedding.LT_MINIMUM, 200), (wedding.LT_PLATE, 400),
                        (wedding.LT_EXTRA, 50), (wedding.LT_BUDGET, 150000)):
         ws.cell(row, 2).value = value
@@ -146,13 +168,21 @@ CASES = {
     **{f"{name}-{variant}-sample": (lambda m=MODULES[name], v=variant: m.build(v, sample=True))
        for name, variant in SOLD},
     "budget-known": budget_known,
+    "budget-whole-percent": budget_whole_percent,
+    "budget-fixed-plan": budget_fixed_plan,
     "budget-lite-known": budget_lite_known,
     "wedding-known": wedding_known,
     "wedding-lite-known": wedding_lite_known,
+    "wedding-lite-whole-percent": lambda: wedding_lite_known(80),
     "plates-1": lambda: _wedding([("א", 300, None, None, None)], 0.8, 200),
     "plates-2": lambda: _wedding([("א", 300, None, None, None)], 0.8, 250),
     "plates-3": lambda: _wedding([("א", 185, None, None, None)], 0.75, 100),
+    "plates-3-whole-percent": lambda: _wedding([("א", 185, None, None, None)], 75, 100),
     "plates-rsvp": lambda: _wedding([("א", 300, "כן", 150, None)], 0.8, 120, wedding.BY_RSVP),
+    # yes with a number, yes with no number (counts the 40 invited), yes with a typed zero
+    "plates-rsvp-blank": lambda: _wedding(
+        [("א", 300, "כן", 150, None), ("ב", 40, "כן", None, None), ("ג", 10, "כן", 0, None),
+         ("ד", 25, "לא", None, None)], 0.8, 120, wedding.BY_RSVP),
     "soldier-known": soldier_known,
     "soldier-female": lambda: _soldier("full", DISCHARGE, 0, 30, "אישה"),
     "soldier-short": lambda: _soldier("lite", DISCHARGE, 2, 8, "גבר"),

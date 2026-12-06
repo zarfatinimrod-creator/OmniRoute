@@ -1,10 +1,13 @@
 """Drawings made in code and used on covers and title pages: a ladder built from
-sudoku cells, a bird silhouette built from Bezier curves, and a letter grid.
+sudoku cells, a bird silhouette built from Bezier curves (and the rule that keeps
+a flock of them off the words of a cover), and a letter grid.
 Nothing here is traced or taken from any picture.
 
 All functions draw on a reportlab canvas in points. Colours are passed in, so the
 same drawing works in CMYK on a cover and in grey inside a book.
 """
+import math
+
 from reportlab.pdfbase import pdfmetrics
 
 # which column carries the numbered step on each rung, bottom to top
@@ -65,30 +68,40 @@ def ladder(c, x, y, cell, rows, line, fill, digit_on_fill, digit, font, tilt=0.0
     c.restoreState()
 
 
+# The upper half of the swallow, beak at (1, 0), seen from above and flying to the
+# right, in units of half the body length: five Bezier curves as (control,
+# control, end). The lower half is the mirror image.
+SWALLOW = [
+    ((0.86, 0.17), (0.60, 0.20), (0.38, 0.21)),     # crown and back, to the wing root
+    ((0.30, 0.62), (0.02, 1.02), (-0.62, 1.30)),    # leading edge out to the wing tip
+    ((-0.36, 0.86), (-0.24, 0.50), (-0.22, 0.19)),  # trailing edge back to the body
+    ((-0.52, 0.15), (-0.82, 0.20), (-1.20, 0.40)),  # flank out to the tail tip
+    ((-0.98, 0.17), (-0.92, 0.06), (-0.86, 0.0)),   # into the fork of the tail
+]
+BEAK = (1.0, 0.0)
+# how much of its wished size a bird keeps when there is no room for more
+FLOCK_SCALES = (1.0, 0.85, 0.7, 0.55)
+
+
+def swallow_curves():
+    """The whole outline, starting and ending at the beak: ten Bezier curves."""
+    points = [BEAK] + [p for curve in SWALLOW for p in curve]
+    # the lower half is the mirror image, walked backwards
+    mirrored = [(px, -py) for px, py in reversed(points)]
+    return SWALLOW + [tuple(mirrored[k:k + 3]) for k in range(1, len(mirrored), 3)]
+
+
 def bird(c, x, y, size, angle, colour, halo=None, halo_width=0.0):
     """A swallow seen from above, flying towards `angle` (degrees). `size` is half
-    the body length. Eleven Bezier curves, mirror-symmetric. `halo` draws a rim in
+    the body length. Ten Bezier curves, mirror-symmetric. `halo` draws a rim in
     the background colour so the bird stands clear of what lies under it."""
     c.saveState()
     c.translate(x, y)
     c.rotate(angle)
     c.scale(size, size)
-    upper = [
-        ((0.86, 0.17), (0.60, 0.20), (0.38, 0.21)),     # crown and back, to the wing root
-        ((0.30, 0.62), (0.02, 1.02), (-0.62, 1.30)),    # leading edge out to the wing tip
-        ((-0.36, 0.86), (-0.24, 0.50), (-0.22, 0.19)),  # trailing edge back to the body
-        ((-0.52, 0.15), (-0.82, 0.20), (-1.20, 0.40)),  # flank out to the tail tip
-        ((-0.98, 0.17), (-0.92, 0.06), (-0.86, 0.0)),   # into the fork of the tail
-    ]
     path = c.beginPath()
-    path.moveTo(1.0, 0.0)
-    for a, b, d in upper:
-        path.curveTo(a[0], a[1], b[0], b[1], d[0], d[1])
-    # the lower half is the mirror image, walked backwards
-    points = [(1.0, 0.0)] + [p for curve in upper for p in curve]
-    mirrored = [(px, -py) for px, py in reversed(points)]
-    for k in range(1, len(mirrored), 3):
-        a, b, d = mirrored[k], mirrored[k + 1], mirrored[k + 2]
+    path.moveTo(*BEAK)
+    for a, b, d in swallow_curves():
         path.curveTo(a[0], a[1], b[0], b[1], d[0], d[1])
     path.close()
     if halo is not None and halo_width:
@@ -99,6 +112,76 @@ def bird(c, x, y, size, angle, colour, halo=None, halo_width=0.0):
     c.setFillColor(colour)
     c.drawPath(path, stroke=0, fill=1)
     c.restoreState()
+
+
+def bird_box(x, y, size, angle, margin=0.0):
+    """The upright rectangle (x0, y0, x1, y1) round the swallow that bird() draws
+    with the same arguments, `margin` wider on every side."""
+    turn = math.radians(angle)
+    cos, sin = math.cos(turn), math.sin(turn)
+    xs, ys = [], []
+    start = BEAK
+    for a, b, d in swallow_curves():
+        for k in range(1, 13):  # twelve points along each curve
+            t = k / 12.0
+            u = 1.0 - t
+            w = (u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t)
+            px = w[0] * start[0] + w[1] * a[0] + w[2] * b[0] + w[3] * d[0]
+            py = w[0] * start[1] + w[1] * a[1] + w[2] * b[1] + w[3] * d[1]
+            xs.append(px * cos - py * sin)
+            ys.append(px * sin + py * cos)
+        start = d
+    return (x + size * min(xs) - margin, y + size * min(ys) - margin,
+            x + size * max(xs) + margin, y + size * max(ys) + margin)
+
+
+def boxes_touch(a, b):
+    return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+
+def place_flock(flock, limits, blocked, margin=0.0, reach=None, step=3.0):
+    """Where the swallows of `flock` can be drawn without covering anything that
+    must stay readable. Each entry of `flock` is a wish: (x, y, size, angle).
+
+    A bird's box (bird_box, `margin` wider all round) must lie inside the rectangle
+    `limits` and may touch neither a rectangle in `blocked` nor another bird. A
+    bird goes to the free spot nearest to its wish, at most `reach` away. If there
+    is none, it is drawn smaller; if even the smallest size finds no spot anywhere,
+    it is left out. The biggest birds choose first. Returns the birds that found a
+    place, as (x, y, size, angle), in the order of the wishes."""
+    far = math.hypot(limits[2] - limits[0], limits[3] - limits[1])
+
+    def offsets(radius):
+        n = int(radius // step)
+        spots = [(i * step, j * step) for i in range(-n, n + 1) for j in range(-n, n + 1)
+                 if (i * i + j * j) * step * step <= radius * radius]
+        # nearest first; ties in a fixed order, so the same wishes give the same flock
+        spots.sort(key=lambda s: (s[0] * s[0] + s[1] * s[1], abs(s[1]), s[1], s[0]))
+        return spots
+
+    near = offsets(min(reach, far) if reach else far)
+    taken = list(blocked)
+    found = {}
+
+    def settle(index, scale, spots):
+        x, y, size, angle = flock[index]
+        size *= scale
+        unit = bird_box(0.0, 0.0, size, angle, margin)
+        for dx, dy in spots:
+            box = (x + dx + unit[0], y + dy + unit[1], x + dx + unit[2], y + dy + unit[3])
+            if (box[0] >= limits[0] and box[1] >= limits[1] and box[2] <= limits[2]
+                    and box[3] <= limits[3] and not any(boxes_touch(box, b) for b in taken)):
+                found[index] = (x + dx, y + dy, size, angle)
+                taken.append(box)
+                return True
+        return False
+
+    for index in sorted(range(len(flock)), key=lambda k: -flock[k][2]):
+        if any(settle(index, scale, near) for scale in FLOCK_SCALES):
+            continue
+        if reach and reach < far:
+            settle(index, FLOCK_SCALES[-1], offsets(far))
+    return [found[k] for k in range(len(flock)) if k in found]
 
 
 def flock(c, birds, colour):

@@ -47,6 +47,36 @@ class Page(unittest.TestCase):
                 for png in (self.work / "a" / "png").glob(path.stem + "_f00000.png"):
                     self.assertGreater(png.stat().st_size, 60_000)   # frame 0 is not empty
 
+    def probe(self, script_path, times):
+        p = R.plan(script_path, self.cfg, FakeTTS())
+        tl = p["timeline"]
+        numbers = [min(tl["frames"] - 1, round(t * tl["fps"])) for t in times(tl)]
+        return p, list(R.probe(p["payload"], self.work / "probe", numbers).values())
+
+    def test_frame_zero_shows_the_whole_question(self):
+        """The feed and the thumbnail show frame 0: headline and hook caption are complete."""
+        for path in sorted(SCRIPTS.glob("*.json")):
+            with self.subTest(path.name):
+                p, (first,) = self.probe(path, lambda tl: [0.0])
+                script = p["script"]
+                headline = script["headline"].replace("*", "").replace("|", " ").split()
+                hook = script["hook"] if isinstance(script["hook"], str) else script["hook"]["text"]
+                for word in headline + hook.split():
+                    self.assertIn(word, first["text"])
+
+    def test_every_scale_stays_level_until_its_weights_change(self):
+        """The voice says "all three scales are balanced": no beam may lean, not even the
+        one with the unknown weight (0.01 rad is 4 px at the end of a beam)."""
+        def times(tl):
+            reveal = tl["phases"]["reveal"]
+            return [n / 6 for n in range(int(reveal["t0"] * 6) + 1)] + [reveal["t1"] - 0.05]
+        p, frames = self.probe(SCRIPTS / "006-balance.json", times)
+        self.assertGreater(len(frames), 40)
+        for frame in frames:
+            self.assertEqual(len(frame["scene"]["tilts"]), len(p["script"]["puzzle"]["scales"]))
+            for tilt in frame["scene"]["tilts"]:
+                self.assertLess(abs(tilt), 0.01)
+
     def test_all_text_stays_inside_the_safe_area(self):
         for name in ("Puzzle Ledger", "Chalkline Riddles", "Nine Second Mind"):
             for end_card in ("books", "no-books"):
@@ -64,11 +94,12 @@ class Page(unittest.TestCase):
 
     def test_end_card_variant_changes_only_the_end(self):
         path = SCRIPTS / "001-sequence.json"
+        self.cfg["end_card"] = "books"
         books = self.frames(path, self.key_times, "a")
         self.cfg["end_card"] = "no-books"
         plain = self.frames(path, self.key_times, "b")
         b, p = list(books.values()), list(plain.values())
-        self.assertEqual(b[:2], p[:2])
+        self.assertEqual(b[:3], p[:3])
         self.assertNotEqual(b[3], p[3])
 
 

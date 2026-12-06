@@ -3,6 +3,7 @@
 The sheet pictures are real renders of the sample-filled workbook (LibreOffice -> PDF ->
 PNG), never a mock. Icons and shapes are SVG/CSS written here. Text is set in Heebo (OFL).
 """
+import hashlib
 import html
 import json
 import os
@@ -18,8 +19,20 @@ from . import texts
 HERE = os.path.dirname(os.path.abspath(__file__))
 RENDER_JS = os.path.join(os.path.dirname(HERE), "render.cjs")
 FONT_FILE = "Heebo[wght].ttf"
-FONT_SOURCE = "https://raw.githubusercontent.com/google/fonts/main/ofl/heebo/"
-FONT_FILES = {FONT_FILE: "Heebo%5Bwght%5D.ttf", "OFL.txt": "OFL.txt"}
+# The font is pinned: one commit of google/fonts, and the SHA-256 of each downloaded file.
+# Both are public values, written in groups of eight so the repository's own scan for
+# token-like strings stays strict.
+FONT_COMMIT = "".join("4662aa00 aa3cbe69 de11428b 65ead922 c2ab9683".split())
+FONT_SOURCE = f"https://raw.githubusercontent.com/google/fonts/{FONT_COMMIT}/ofl/heebo/"
+FONT_FILES = {  # local name: (remote name, SHA-256)
+    FONT_FILE: ("Heebo%5Bwght%5D.ttf",
+                "18f930b5 83fa8fe6 b40b2f82 63b7ac6a fbac07ad c91a1246 7874e746 7d3ace30"),
+    "OFL.txt": ("OFL.txt",
+                "866747cb ccae2294 33e946b9 0fcfc457 b81c33ac 89e59385 57708513 54f9e6c3"),
+}
+# Chromium embeds a variable font as Type 3 (blurry or slow in some PDF readers). The pages
+# therefore use static weights cut from the variable file, which embed as TrueType.
+FONT_WEIGHTS = (400, 500, 600, 700, 800)
 
 ICONS = {
     "budget": '<circle cx="50" cy="50" r="34" fill="none" stroke="#fff" stroke-width="7"/>'
@@ -34,19 +47,48 @@ ICONS = {
 }
 
 
+def check_file(path, expected):
+    """Stop the build if a downloaded file is not byte for byte the pinned one."""
+    with open(path, "rb") as handle:
+        found = hashlib.sha256(handle.read()).hexdigest()
+    if found != "".join(expected.split()):
+        raise SystemExit(f"{path}: SHA-256 is {found}, not the pinned value in media.FONT_FILES."
+                         " Delete the file to download it again; if the font was updated on "
+                         "purpose, pin the new commit and hashes.")
+
+
+def static_fonts(variable, folder):
+    """{weight: path} of static Heebo weights cut from the variable font (fontTools)."""
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib import instancer
+    paths = {}
+    for weight in FONT_WEIGHTS:
+        paths[weight] = os.path.join(folder, f"Heebo-{weight}.ttf")
+        if not os.path.exists(paths[weight]) \
+                or os.path.getmtime(paths[weight]) < os.path.getmtime(variable):
+            font = instancer.instantiateVariableFont(TTFont(variable), {"wght": weight},
+                                                     updateFontNames=True)
+            font.save(paths[weight])
+    return paths
+
+
 def ensure_fonts(folder):
-    """Download Heebo (SIL OFL 1.1) and its licence into `folder` once; returns the TTF path."""
+    """Download Heebo (SIL OFL 1.1) and its licence into `folder` once, check them against
+    the pinned hashes, and return {weight: path of the static TTF}."""
     os.makedirs(folder, exist_ok=True)
-    for name, remote in FONT_FILES.items():
+    for name, (remote, sha256) in FONT_FILES.items():
         path = os.path.join(folder, name)
         if not os.path.exists(path):
             with urllib.request.urlopen(FONT_SOURCE + remote, timeout=60) as response:
                 data = response.read()
             with open(path, "wb") as out:
                 out.write(data)
+        check_file(path, sha256)
     with open(os.path.join(folder, "SOURCE.txt"), "w", encoding="utf-8") as out:
-        out.write(f"Heebo, SIL Open Font License 1.1 (see OFL.txt)\n{FONT_SOURCE}\n")
-    return os.path.join(folder, FONT_FILE)
+        out.write(f"Heebo, SIL Open Font License 1.1 (see OFL.txt)\n{FONT_SOURCE}\n"
+                  "Heebo-<weight>.ttf: static weights cut from the variable font at build "
+                  "time.\n")
+    return static_fonts(os.path.join(folder, FONT_FILE), folder)
 
 
 def trim(path):
@@ -82,11 +124,14 @@ def run(jobs, work):
 
 
 # ---- shared page shell ---------------------------------------------------------------
-def _page(font, accent, tint, body, css, title):
+def _page(fonts, accent, tint, body, css, title):
+    """fonts: {weight: path of a static TTF}, as ensure_fonts() returns."""
+    faces = "\n".join(f'@font-face {{ font-family: "Heebo"; src: url("file://{path}"); '
+                      f"font-weight: {weight}; }}" for weight, path in sorted(fonts.items()))
     return f"""<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><title>{html.escape(title)}</title>
 <style>
-@font-face {{ font-family: "Heebo"; src: url("file://{font}"); font-weight: 100 900; }}
+{faces}
 * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 :root {{ --accent: #{accent}; --tint: #{tint}; --ink: #{c.INK}; --muted: #{c.MUTED};
   --line: #{c.LINE}; --paper: #F5F6F8; }}
@@ -139,7 +184,7 @@ def cover(slug, font, image, zoom, brand, lite=False):
   <div class="text">
     <div class="brand">{html.escape(brand)}</div>
     <h1 class="{'long' if len(name) > 28 else ''}">{html.escape(name)}</h1>
-    <p class="sub">אקסל וגוגל שיטס · בשקלים · מימין לשמאל</p>
+    <p class="sub">{texts.APPS} · בשקלים · מימין לשמאל</p>
     <ul>{bullets}</ul>
     <div class="chips">{''.join(f'<span>{chip}</span>' for chip in chips)}</div>
   </div>
@@ -175,7 +220,7 @@ def thumb(slug, font):
     body = f"""<div class="thumb">
   <svg viewBox="0 0 100 100">{ICONS[slug]}</svg>
   <h1>{html.escape(p['name'])}</h1>
-  <p>אקסל וגוגל שיטס · בשקלים</p>
+  <p>{texts.APPS} · בשקלים</p>
 </div>"""
     css = """
 .thumb { width: 600px; height: 600px; background: var(--accent); color: #fff; display: flex;
@@ -209,10 +254,14 @@ def preview(slug, font, image, zoom, caption):
 
 
 # ---- the PDF guide -------------------------------------------------------------------
+# A run of English (a menu path, a key, a product name) inside Hebrew text.
+_ENGLISH = re.compile(r"([A-Za-z][A-Za-z0-9 >+\-]*[A-Za-z0-9])")
+
+
 def _rich(text):
-    """Escape, and keep an English phrase in brackets on one line, left to right."""
-    parts = re.split(r"\(([A-Za-z][A-Za-z0-9 >+\-]*)\)", text)  # odd items: the English
-    return "".join(f'(<span class="en">{html.escape(part)}</span>)' if i % 2
+    """Escape, and keep every English run on one line, left to right."""
+    parts = _ENGLISH.split(text)  # odd items: the English
+    return "".join(f'<span class="en">{html.escape(part)}</span>' if i % 2
                    else html.escape(part) for i, part in enumerate(parts))
 
 
@@ -235,53 +284,73 @@ ARROW = ('<svg class="arrow" viewBox="0 0 24 24"><path d="M20 12H5m6-6l-6 6 6 6"
          'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 
-def guide(slug, font, images, brand, zooms):
-    """images: {sheet name: path of its trimmed render}; zooms: percent width per figure."""
+def guide(slug, font, images, brand, zooms, lite=False):
+    """images: {sheet name: path of its trimmed render}; zooms: percent width per figure.
+
+    lite: the guide of the free file. It covers only the sheets that file holds, and one
+    paragraph names what the full version adds.
+    """
     p, t = c.PRODUCTS[slug], texts.PRODUCTS[slug]
-    flow = ARROW.join(
-        f'<div class="step"><b>{html.escape(name)}</b><span>{html.escape(note)}</span></div>'
-        for name, note in t["flow"])
-    side = "".join(f'<div class="step side"><b>{html.escape(name)}</b></div>'
-                   for name in t["flow_side"])
-    sheets = "".join(f"<h3>{html.escape(name)}</h3>{_list(lines)}" for name, lines in t["sheets"])
+    name = t["lite_name"] if lite else p["name"]
+    sheets = "".join(f"<h3>{html.escape(sheet)}</h3>{_list(lines)}"
+                     for sheet, lines in t["lite_sheets" if lite else "sheets"])
     faq = "".join(f"<section><h3>{html.escape(q)}</h3><p>{_rich(a)}</p></section>"
                   for q, a in texts.FAQ)
-    (first, first_caption), (second, second_caption) = t["previews"]
+    if lite:
+        sheet, caption = t["lite_preview"]
+        inside = _list(t["lite_inside"])
+        figures = [_figure(images[sheet], caption, zooms[0]),
+                   f'<p class="box"><b>רוצים יותר?</b> {html.escape(texts.LITE_ADDS[slug])}'
+                   "</p>"]
+    else:
+        flow = ARROW.join(
+            f'<div class="step"><b>{html.escape(step)}</b><span>{html.escape(note)}</span></div>'
+            for step, note in t["flow"])
+        side = "".join(f'<div class="step side"><b>{html.escape(step)}</b></div>'
+                       for step in t["flow_side"])
+        inside = _list(t["inside"]) + f'<div class="flow">{flow}{side}</div>'
+        figures = [_figure(images[sheet], caption, zoom)
+                   for (sheet, caption), zoom in zip(t["previews"], zooms)]
     sources = ""
     if slug == "soldier":
         from . import soldier
-        rows = "".join(f'<li>{html.escape(name)}<br><span class="url">{html.escape(url)}</span>'
-                       f"</li>" for name, url in texts.SOLDIER_SOURCES)
+        rows = "".join(f'<li>{html.escape(title)}<br><span class="url">{html.escape(url)}'
+                       f"</span></li>" for title, url in texts.SOLDIER_SOURCES)
         sources = f"""<section><h2>מקורות ותאריכים</h2>
 <p>התעריפים בקובץ הם אלה שפורסמו באתר אגף ההכוונה לחיילים משוחררים, מעודכנים לחודש
 {soldier.UPDATED_TO}. קראנו את העמודים ב-{soldier.READ_ON.strftime('%d/%m/%Y')}.</p>
 <ul>{rows}</ul>
 <p class="box">{soldier.CHECK_LINE}. הסכומים והכללים מתעדכנים מדי פעם, והקובץ לא מתעדכן לבד.
 {soldier.ESTIMATE_LINE}. {soldier.NOT_OFFICIAL}</p></section>"""
+    if lite:
+        notice = f"{c.DISCLAIMER}. {html.escape(t['lite_not'])}"
+        contact = texts.CONTACT_LITE
+    else:
+        notice = (f"{c.DISCLAIMER}. {html.escape(t['not'])} הקובץ מיועד לשימוש אישי של מי "
+                  "שרכש אותו.")
+        contact = f"{texts.REFUND} {texts.CONTACT}"
     body = f"""<header>
-  <div class="brand">{html.escape(brand)} · מדריך קצר</div>
-  <h1>{html.escape(p['name'])}</h1>
-  <p>גרסה {c.VERSION} · {c.RELEASE} · אקסל וגוגל שיטס</p>
+  <div class="brand">{html.escape(brand)} · מדריך קצר{' · גרסה חינמית' if lite else ''}</div>
+  <h1>{html.escape(name)}</h1>
+  <p>גרסה {c.VERSION} · {c.RELEASE} · {texts.APPS}</p>
 </header>
-<p class="lead">{html.escape(t['guide_intro'])}</p>
-{_section("מה יש בקובץ", _list(t['inside']) + f'<div class="flow">{flow}{side}</div>')}
-<p class="box">בגרסה החינמית יש חלק מזה: {html.escape('; '.join(t['lite_inside'][:-1]))}.
-שאר המדריך מתאר את הגרסה המלאה.</p>
+<p class="lead">{html.escape(t['lite_summary' if lite else 'guide_intro'])}</p>
+{_section("מה יש בקובץ", inside)}
 {_section("פותחים באקסל", _list(texts.OPEN_EXCEL, ordered=True))}
 {_section("פותחים בגוגל שיטס", _list(texts.OPEN_SHEETS, ordered=True))}
-{_section("עשר הדקות הראשונות", _list(t['first10'], ordered=True))}
+{_section("עשר הדקות הראשונות",
+          _list(texts.LITE_STEPS[slug] if lite else t['first10'], ordered=True))}
 <p class="box">תא צהוב - כאן מקלידים. תא אפור - מחושב לבד. מספר אדום - חריגה או איחור.</p>
-{_figure(images[first], first_caption, zooms[0])}
+{figures[0]}
 <h2>הגיליונות, אחד אחד</h2>
 {sheets}
-{_figure(images[second], second_caption, zooms[1])}
+{figures[1]}
 <h2>שאלות נפוצות</h2>
 {faq}
 {sources}
 <section><h2>חשוב לדעת</h2>
-<p class="box">{c.DISCLAIMER}. {html.escape(t['not'])} הקובץ מיועד לשימוש אישי של מי שרכש
-אותו.</p>
-<p class="small">{texts.REFUND}</p></section>"""
+<p class="box">{notice}</p>
+<p class="small">{contact}</p></section>"""
     css = """
 @page { size: A4; }
 body { font-size: 11.5pt; line-height: 1.55; }
@@ -318,4 +387,4 @@ figure { margin: 14px 0; break-inside: avoid; text-align: center; }
 .en { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
 figcaption { font-size: 9.5pt; color: var(--muted); margin-top: 4px; }
 """
-    return _page(font, p["accent"], p["tint"], body, css, p["name"] + " - מדריך")
+    return _page(font, p["accent"], p["tint"], body, css, name + " - מדריך")

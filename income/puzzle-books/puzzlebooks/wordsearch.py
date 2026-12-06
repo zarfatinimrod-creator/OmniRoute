@@ -29,13 +29,17 @@ AXIS = {"right": 0, "left": 0, "down": 1, "up": 1, "down-right": 2, "up-left": 2
         "up-right": 3, "down-left": 3}
 DIAGONAL = {"down-right", "up-right", "up-left", "down-left"}
 BACKWARD = {"left", "up", "up-left", "down-left"}
-# What a band asks for, best first: (diagonal words, backward words) at least.
-# Long names leave little room, so the builder tries the first rule, then eases.
+# What a band asks for, best first: at least this many (diagonal words, backward
+# words, words on the less used of the two straight axes). Bird names are long, so
+# the builder tries the first rule and eases down the list when a set of names
+# cannot be laid out that way.
 QUOTAS = {
-    1: [(0, 0)],
-    2: [(3, 0), (2, 0), (1, 0)],
-    3: [(3, 4), (2, 4), (2, 3), (1, 2)],
+    1: [(0, 0, 4), (0, 0, 3), (0, 0, 2), (0, 0, 1), (0, 0, 0)],
+    2: [(3, 0, 0), (2, 0, 0), (1, 0, 0)],
+    3: [(3, 4, 0), (2, 4, 0), (2, 3, 0), (1, 2, 0)],
 }
+STRAIGHT_AXIS = {"right": 0, "left": 0, "down": 1, "up": 1}
+MAX_TWINS = 2  # same letter side by side in two parallel words, at most this often
 MAX_SHARED = 3
 MIN_LEN, MAX_LEN = 4, 15
 
@@ -107,8 +111,13 @@ def word_cells(placement):
 
 
 def _spots(grid, axes, word, name, size):
+    """Every place `word` fits in direction `name`: a list of (shared letters, row,
+    column). Words may cross but never run along the same line, and a word may not
+    lie beside a parallel word with the same letters next to each other (COMMON
+    under COMMON would show at a glance)."""
     dr, dc = DIRECTIONS[name]
     axis = AXIS[name]
+    sides = ((dc, dr), (-dc, -dr)) if axis < 2 else ((0, 1), (1, 0), (0, -1), (-1, 0))
     spots = []
     for r in range(size):
         if not 0 <= r + dr * (len(word) - 1) < size:
@@ -116,18 +125,22 @@ def _spots(grid, axes, word, name, size):
         for c in range(size):
             if not 0 <= c + dc * (len(word) - 1) < size:
                 continue
-            shared = 0
+            shared = twins = 0
             for k, ch in enumerate(word):
                 rr, cc = r + k * dr, c + k * dc
                 cell = grid[rr][cc]
-                if cell is None:
-                    continue
-                # words may cross, but never run along the same line
-                if cell != ch or axis in axes[rr][cc]:
-                    shared = -1
-                    break
-                shared += 1
-            if 0 <= shared <= MAX_SHARED:
+                if cell is not None:
+                    if cell != ch or axis in axes[rr][cc]:
+                        shared = -1
+                        break
+                    shared += 1
+                for sr, sc in sides:
+                    nr, nc = rr + sr, cc + sc
+                    if 0 <= nr < size and 0 <= nc < size and grid[nr][nc] == ch \
+                            and axis in axes[nr][nc]:
+                        twins += 1
+                        break
+            if 0 <= shared <= MAX_SHARED and twins <= MAX_TWINS:
                 spots.append((shared, r, c))
     return spots
 
@@ -136,10 +149,13 @@ def _place_words(words, size, band, quota, rng, budget=300):
     """One search for a layout of the words. None when it runs out of budget.
 
     Diagonal words go in first, while the grid is empty: a long name only fits on
-    a diagonal near the middle, and later there is no room left. The straight
-    words follow, longest first. When a word has no place, the search steps back
-    and tries another place for the word before it."""
-    want_diagonal, want_backward = quota
+    a diagonal near the middle, and later there is no room left. In a band with
+    straight words only, a few of the shorter names are stood in one corner, on
+    the axis the long names do not use, in neighbouring lines like a staircase;
+    that leaves whole lines free for the long names. Then the rest follow, longest
+    first. When a word has no place, the search steps back and tries another place
+    for the word before it."""
+    want_diagonal, want_backward, want_minor = quota
     grid = [[None] * size for _ in range(size)]
     axes = [[set() for _ in range(size)] for _ in range(size)]
     used = {name: 0 for name in BANDS[band]}
@@ -152,29 +168,67 @@ def _place_words(words, size, band, quota, rng, budget=300):
     rest = sorted(
         (w for w in words if w not in diagonal_words), key=lambda w: (-len(w), rng.random())
     )
+    anchored = {}
+    major = None
+    if want_minor:
+        major = rng.randrange(2)                       # axis of the long names
+        far_side, far_end = rng.random() < 0.5, rng.random() < 0.5
+        pool = sorted(rest, key=lambda w: (len(w), rng.random()))[:want_minor + 2]
+        rng.shuffle(pool)
+        corner = sorted(pool[:want_minor], key=len, reverse=True)
+        for step, word in enumerate(corner):           # longest at the edge
+            line = size - 1 - step if far_side else step
+            anchored[word] = (line, far_end)
+        rest = corner + [w for w in rest if w not in corner]
     order = diagonal_words + rest
     placements = []
     left = [budget]
 
+    def options_for(index, word):
+        options = []
+        if word in anchored:
+            line, far_end = anchored[word]
+            name = "down" if major == 0 else "right"
+            room = size - len(word)
+            for shared, r, c in _spots(grid, axes, word, name, size):
+                across, along = (c, r) if name == "down" else (r, c)
+                if across == line and (along >= room - 2 if far_end else along <= 2):
+                    options.append((name, r, c))
+            rng.shuffle(options)
+            return options
+        if index < len(diagonal_words):
+            names = [slanted]
+        elif major is not None:
+            first = [n for n in straight if STRAIGHT_AXIS[n] == major]
+            names = [first, [n for n in straight if n not in first]]
+        else:
+            names = [straight]
+        for group in names:
+            # least-used direction first, so every allowed direction really shows up
+            for name in sorted(group, key=lambda n: (used[n], rng.random())):
+                spots = _spots(grid, axes, word, name, size)
+                if not spots:
+                    continue
+                # prefer crossings a little: they make the grid tighter
+                crossing = [s for s in spots if s[0]]
+                for pool in (crossing, spots):
+                    if pool:
+                        _, r, c = pool[rng.randrange(len(pool))]
+                        if (name, r, c) not in options:
+                            options.append((name, r, c))
+            if options:
+                break
+        return options
+
     def search(index):
         if index == len(order):
-            return sum(1 for p in placements if p["direction"] in BACKWARD) >= want_backward
+            if sum(1 for p in placements if p["direction"] in BACKWARD) < want_backward:
+                return False
+            lines = [STRAIGHT_AXIS[p["direction"]] for p in placements
+                     if p["direction"] in STRAIGHT_AXIS]
+            return min(lines.count(0), lines.count(1)) >= want_minor
         word = order[index]
-        names = slanted if index < len(diagonal_words) else straight
-        options = []
-        # least-used direction first, so every allowed direction really shows up
-        for name in sorted(names, key=lambda n: (used[n], rng.random())):
-            spots = _spots(grid, axes, word, name, size)
-            if not spots:
-                continue
-            # prefer crossings a little: they make the grid tighter
-            crossing = [s for s in spots if s[0]]
-            for pool in (crossing, spots):
-                if pool:
-                    _, r, c = pool[rng.randrange(len(pool))]
-                    if (name, r, c) not in options:
-                        options.append((name, r, c))
-        for name, r, c in options[:4]:
+        for name, r, c in options_for(index, word)[:4]:
             dr, dc = DIRECTIONS[name]
             axis = AXIS[name]
             fresh = []
@@ -269,6 +323,8 @@ def make(words, rng, size=15, band=1, other_words=(), blocklist=(), searches=40)
                         "placements": placements,
                         "diagonal": sum(1 for p in placements if p["direction"] in DIAGONAL),
                         "backward": sum(1 for p in placements if p["direction"] in BACKWARD),
+                        "across": sum(1 for p in placements if AXIS[p["direction"]] == 0),
+                        "down": sum(1 for p in placements if AXIS[p["direction"]] == 1),
                     }
                 loose = sorted(
                     {cell for _, _, cells in faults for cell in cells if cell not in fixed}

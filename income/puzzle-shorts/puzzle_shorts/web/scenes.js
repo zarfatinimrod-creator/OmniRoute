@@ -409,6 +409,10 @@ function drawItem(kind, x, y, s, alpha, t) {
   withT(x, y, s, 0, alpha, () => {
     if (typeof kind === 'number' || kind === '?') {
       const q = kind === '?', col = q ? C.amber : C.paper;
+      if (q) {   // the unknown is marked by a ping around the weight, never by a tilted beam
+        const u = (t * 0.8) % 1;
+        ring(0, -46, 62 + 34 * E.out3(u), hexA(C.amber, 0.8 * (1 - u)), 6);
+      }
       fillRR(-19, -100, 38, 22, 8, col);
       fillRR(-46, -84, 92, 84, 16, col);
       withT(0, -40, q ? 1 + 0.07 * Math.sin(t * 4.5) : 1, 0, 1, () => txt(String(kind), 0, 0, { w: 900, px: fitPx(String(kind), 900, 60, 76, true), num: true, color: C.ink, align: 'center', base: 'middle' }));
@@ -424,11 +428,11 @@ SCENES.balance = {
     const scales = S.puzzle.scales, n = scales.length, spacing = Math.min(200, 600 / n);
     this.scales = scales.map((sc, k) => ({
       py: STAGE_CY - ((n - 1) * spacing) / 2 + k * spacing + 58, ph: rng() * 6.28, unknown: (sc.left.concat(sc.right)).includes('?'),
-      states: [{ t: -Infinity, left: sc.left, right: sc.right }], glow: [], solvedT: Infinity,
+      states: [{ t: -Infinity, left: sc.left, right: sc.right }], glow: [],
     }));
     (S.puzzle.steps || []).forEach((st, i) => {
       const sc = this.scales[st.scale], t0 = stepT(i + 1);
-      if (st.left) { sc.states.push({ t: t0, left: st.left, right: st.right }); if (sc.unknown) sc.solvedT = Math.min(sc.solvedT, t0); }
+      if (st.left) sc.states.push({ t: t0, left: st.left, right: st.right });
       if (st.glow) sc.glow.push([t0, Math.min(...Object.values(T.steps).filter((s) => s > t0).concat([ph.reveal.t1]))]);
     });
   },
@@ -447,15 +451,23 @@ SCENES.balance = {
       else { const a = prev ? E.outBack(prog(q, 0.4, 0.6)) : 1; drawItem(item, xOf(i, cur.length), -22, a, clamp(a * 2), t); }
     });
   },
+  /** State index and beam angle of one scale at time t. */
+  pose(sc, t) {
+    let j = 0;
+    while (j + 1 < sc.states.length && t >= sc.states[j + 1].t) j++;
+    // Every scale is drawn level, the one with the unknown too: the voice says "all three
+    // scales are balanced", and a beam that leans would also hint at which side is heavier.
+    // A beam only swings, and settles, right after its weights change in the explanation.
+    let tilt = 0.003 * Math.sin(t * 1.4 + sc.ph);   // about one pixel at the beam ends
+    if (j > 0) { const since = t - sc.states[j].t; tilt += (sc.unknown ? 0.07 : 0.035) * Math.exp(-3.2 * since) * Math.cos(9 * since); }
+    return { j, tilt };
+  },
+  probe(t) { return { tilts: this.scales.map((sc) => this.pose(sc, t).tilt) }; },
   draw(t) {
     this.scales.forEach((sc, k) => {
       const p = E.outBack(introP(t, k, 0.09));
-      let j = 0;
-      while (j + 1 < sc.states.length && t >= sc.states[j + 1].t) j++;
-      const cur = sc.states[j], prev = j > 0 ? sc.states[j - 1] : null, since = t - cur.t;
-      let tilt = 0.005 * Math.sin(t * 1.4 + sc.ph);
-      if (sc.unknown && t < sc.solvedT) tilt = 0.04 * Math.sin(t * 1.9);
-      else if (prev) tilt += (sc.unknown ? 0.07 : 0.035) * Math.exp(-3.2 * since) * Math.cos(9 * since);
+      const { j, tilt } = this.pose(sc, t);
+      const cur = sc.states[j], prev = j > 0 ? sc.states[j - 1] : null;
       for (const [a, b] of sc.glow) {
         const gp = E.out3(prog(t, a, 0.3)) * (1 - prog(t, b - 0.1, 0.25));
         if (gp > 0.01) { g.save(); g.globalAlpha = gp * (0.7 + 0.3 * Math.sin((t - a) * 8)); strokeRR(SAFE.l + 4, sc.py - 132, 892, 208, 34, accent, 6); g.restore(); }

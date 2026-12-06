@@ -1,5 +1,6 @@
 """What every sold file must be, checked on the files as the builder writes them."""
 import datetime
+import re
 import unittest
 import zipfile
 
@@ -7,7 +8,7 @@ from openpyxl import load_workbook
 
 from hebprod import budget, checks, soldier, wedding
 from hebprod import config as c
-from hebprod.kit import START
+from hebprod.kit import START, ref
 from tests import cases
 
 LITE_SHEETS = {
@@ -73,6 +74,7 @@ class EveryFile(unittest.TestCase):
 
     def test_money_columns_use_the_shekel_sign(self):
         checks = [("budget-full", "מרץ", ["C20", "D20", "E20", "I5", "I3"]),
+                  ("budget-full", budget.S, ["C8", "C12", "C15", "C45"]),
                   ("budget-full", budget.Y, ["C4", "O64", "P40", "B12"]),
                   ("budget-full", budget.G, ["B5", "D5", "G5"]),
                   ("budget-full", budget.D, ["B5", "D5", "G5"]),
@@ -93,15 +95,35 @@ class EveryFile(unittest.TestCase):
                 self.assertIn("₪", ws[cell].number_format, (case, sheet, cell))
 
     def test_inputs_are_unlocked_yellow_and_formulas_locked(self):
-        for *_, case in self.each():
+        # The one formula a buyer may type over: a month's planned amount, which starts as a
+        # plain link to the fixed monthly amount in the settings.
+        default = re.compile(re.escape("=" + ref(budget.S, "$C$")) + r"\d+")
+        for name, variant, _, case in self.each():
             for ws in load(case).worksheets:
                 for row in ws.iter_rows():
                     for cell in row:
+                        where = (case, ws.title, cell.coordinate)
                         yellow = cell.fill.start_color.rgb == "00" + c.INPUT_FILL
-                        self.assertEqual(yellow, not cell.protection.locked,
-                                         (ws.title, cell.coordinate))
+                        self.assertEqual(yellow, not cell.protection.locked, where)
                         if isinstance(cell.value, str) and cell.value.startswith("="):
-                            self.assertTrue(cell.protection.locked, (ws.title, cell.coordinate))
+                            typed_over = (name, variant) == ("budget", "full") \
+                                and ws.title in budget.MONTHS and cell.column == 3 \
+                                and default.fullmatch(cell.value)
+                            self.assertEqual(cell.protection.locked, not typed_over, where)
+
+    def test_every_month_starts_from_the_fixed_plan_in_the_settings(self):
+        wb = load("budget-full")
+        rows = [(budget.M_INC + i, budget.S_INC + i) for i in range(len(budget.INCOME))] + \
+            [(budget.M_CAT + i, budget.S_CAT + i) for i in range(len(budget.CATEGORIES))]
+        for month in budget.MONTHS:
+            for month_row, settings_row in rows:
+                cell = wb[month].cell(month_row, 3)
+                self.assertEqual(cell.value, "=" + ref(budget.S, f"$C${settings_row}"), month)
+                self.assertFalse(cell.protection.locked)
+        for _, settings_row in rows:                                   # empty as sold
+            self.assertIsNone(wb[budget.S].cell(settings_row, budget.S_FIXED).value)
+        lite = load("budget-lite")[budget.LITE_MONTH]                  # lite: typed in place
+        self.assertIsNone(lite.cell(budget.M_CAT, 3).value)
 
     def test_first_sheet_and_notices(self):
         for _, variant, suffix, case in self.each():
@@ -187,6 +209,59 @@ class EveryFile(unittest.TestCase):
                             if dv.type == "list" and cell in dv.sqref]
                 self.assertTrue(covering, (case, sheet, cell))
 
+    def test_lists_refuse_a_value_that_is_not_on_them(self):
+        """A typed "כן " or a check mark instead of V would drop out of every total."""
+        strict = [("budget-full", "מאי", ["J5"]),                         # payment method
+                  ("budget-full", budget.S, ["A15"]),                     # group
+                  ("budget-lite", budget.LITE_MONTH, ["J5"]),
+                  ("wedding-full", wedding.GU, ["B6", "C6", "E6", "I6", "J6"]),
+                  ("wedding-full", wedding.P, ["A6", "E6", "E205"]),      # vendor, paid (V)
+                  ("wedding-full", wedding.S, ["B9"]),
+                  ("soldier-full", soldier.M, ["B6", "B8"]),
+                  ("soldier-full", soldier.U, ["B11"]),
+                  ("soldier-lite", soldier.M, ["B6", "B8"])]
+        warned = [("budget-full", "מאי", ["H5", "H304"]),                 # log category
+                  ("budget-lite", budget.LITE_MONTH, ["H5"])]
+        for wanted, style in ((strict, "stop"), (warned, "warning")):
+            for case, sheet, cells in wanted:
+                ws = load(case)[sheet]
+                for cell in cells:
+                    found = [dv for dv in ws.data_validations.dataValidation
+                             if dv.type == "list" and cell in dv.sqref]
+                    self.assertEqual(len(found), 1, (case, sheet, cell))
+                    self.assertTrue(found[0].showErrorMessage, (case, sheet, cell))
+                    self.assertEqual(found[0].errorStyle or "stop", style, (case, sheet, cell))
+                    self.assertTrue(found[0].error, (case, sheet, cell))
+        for *_, case in self.each():                                      # no silent list at all
+            for ws in load(case).worksheets:
+                for dv in ws.data_validations.dataValidation:
+                    self.assertTrue(dv.showErrorMessage, (case, ws.title, str(dv.sqref)))
+
+    def test_percent_inputs_take_12_or_12_percent(self):
+        wanted = [("budget-full", budget.D, ["C5", "C14"], "12% או 12"),
+                  ("wedding-full", wedding.S, [f"B{wedding.S_PERCENT}"], "80% או 80"),
+                  ("wedding-lite", wedding.DB, [f"B{wedding.LT_PERCENT}"], "80% או 80")]
+        for case, sheet, cells, example in wanted:
+            ws = load(case)[sheet]
+            for cell in cells:
+                found = [dv for dv in ws.data_validations.dataValidation if cell in dv.sqref]
+                self.assertEqual(len(found), 1, (case, sheet, cell))
+                dv = found[0]
+                self.assertEqual((dv.type, dv.operator, dv.formula1, dv.formula2),
+                                 ("decimal", "between", "0", "100"))
+                self.assertTrue(dv.showErrorMessage and dv.showInputMessage)
+                self.assertIn(example, dv.prompt)
+                self.assertIn("%", ws[cell].number_format)
+        # every formula that reads a percent input reads it through the same guard
+        debts = load("budget-full")[budget.D]
+        for column in (5, 7, 9):
+            self.assertIn("IF(C5>1,C5/100,C5)", debts.cell(5, column).value)
+        percent = ref(wedding.S, f"$B${wedding.S_PERCENT}")
+        self.assertIn(f"IF({percent}>1,{percent}/100,{percent})",
+                      load("wedding-full")[wedding.DB].cell(wedding.DB_EXPECTED, 2).value)
+        self.assertIn("IF(B5>1,B5/100,B5)",
+                      load("wedding-lite")[wedding.DB].cell(wedding.LT_EXPECTED, 2).value)
+
     def test_soldier_facts_carry_date_source_and_check_line(self):
         for case in ("soldier-full", "soldier-lite"):
             ws = load(case)[soldier.F]
@@ -207,6 +282,11 @@ class EveryFile(unittest.TestCase):
                              [687.61, 572.60, 457.58, 457.58, 343.80, 228.79])
             self.assertEqual([ws.cell(soldier.F_DEPOSIT + i, 2).value for i in range(6)],
                              [994.41, 828.67, 662.94, 662.94, 497.27, 331.51])
+            # the two civilian tracks carry the official page's own names
+            self.assertEqual([ws.cell(soldier.F_GRANT + i, 1).value for i in (4, 5)],
+                             ["מסלול אזרחי ביניים", "מסלול אזרחי מפוצל"])
+            self.assertNotIn("ודאו את שם המסלול", text)
+            self.assertIn("תקופות בלתי נמנות", ws.cell(soldier.F_PURPOSE + 7, 1).value)  # A36
 
 
 if __name__ == "__main__":

@@ -36,7 +36,7 @@ python3 build.py --book sudoku-ladder-printable --out OUT --author "PEN NAME"
   the same name that goes into KDP's author field.
 - `--year` sets the copyright year (default: this year). `--font-dir` points at the fonts if they
   are not in a system font folder. `--jobs` sets the worker processes for sudoku generation.
-- The sudoku book takes about a minute on four cores, the bird book about twenty seconds.
+- The sudoku book takes one to three minutes on four cores, the bird book about half a minute.
 
 What a build writes:
 
@@ -60,8 +60,8 @@ OUT/sudoku-ladder-printable/         sudoku-ladder-letter.pdf, sudoku-ladder-a4.
 cd income/puzzle-books && python3 -m unittest discover -s tests
 ```
 
-The tests use no network. They build small books in a temporary folder and take about ten
-seconds. The PDF tests are skipped when the Liberation fonts are missing.
+The tests use no network. They build small books in a temporary folder and take well under a
+minute. The PDF tests are skipped when the Liberation fonts are missing.
 
 ## How it works
 
@@ -74,8 +74,8 @@ seconds. The PDF tests are skipped when the Liberation fonts are missing.
 | `puzzlebooks/kdp.py` | KDP arithmetic: printing cost, royalty, minimum price, spine width, cover size, gutter |
 | `puzzlebooks/layout.py` | reportlab plumbing; every page records what is drawn and refuses anything outside the safe area |
 | `puzzlebooks/pdf_interior.py` | the interiors |
-| `puzzlebooks/pdf_cover.py` | the covers; refuses text near the trim or in the barcode zones |
-| `puzzlebooks/art.py` | the drawings (a ladder of sudoku cells, swallows from Bezier curves, letter grids) |
+| `puzzlebooks/pdf_cover.py` | the covers; refuses text near the trim or in the barcode zones; keeps the birds on the word-search cover off the circled sample words |
+| `puzzlebooks/art.py` | the drawings (a ladder of sudoku cells, swallows from Bezier curves, letter grids) and the rule that finds each bird of a flock a free spot |
 | `puzzlebooks/metadata.py` | the listing and its rule checks |
 | `puzzlebooks/pdfcheck.py` | reads the finished PDFs back: page count, page sizes, embedded fonts, no images, no RGB |
 | `puzzlebooks/registry.py` | refuses a puzzle that already belongs to another book |
@@ -105,10 +105,31 @@ seconds. The PDF tests are skipped when the Liberation fonts are missing.
   list appears unless it lies wholly inside a listed name (a real bird is called Dickcissel).
   The list is `puzzlebooks/blocklist.rot13.txt`, ROT13-encoded so the words are not shown in clear.
 - Puzzles 1-30 run across and down. Puzzles 31-60 add diagonals, 61-90 add backwards words. Bird
-  names are long (12 letters on average), so the builder asks for three diagonal names and eases
-  to two or one when a list cannot be laid out; `build-info.json` records the fewest per band.
+  names are long (12 letters on average) and fill two thirds of a 15 x 15 grid, so the builder
+  works to a wish list and eases it when a set of names cannot be laid out: four names on the
+  rarer of the two axes in puzzles 1-30 (a few short names stand in a corner so the long ones
+  keep whole lines), three diagonal names from puzzle 31, four backward names from puzzle 61.
+  `build-info.json` records the fewest of each that the book really has.
+- Two parallel names never show the same letters side by side (COMMON under COMMON).
 - Names are dealt like a shuffled deck per habitat: no bird returns before all the others have
   appeared, never twice in one puzzle or in two puzzles in a row.
+- The book says in print that every bird turns up in two or three puzzles. The definition
+  carries that as `"uses_per_bird": [2, 3]`, and the build refuses section sizes that break it.
+  This is why the habitat sections cannot all be the same size: the shore list has 94 birds and
+  the prairie list 33. With 10, 10, 14, 18, 8, 10, 10 and 10 puzzles every bird is used two or
+  three times; ten or twelve puzzles in every section would show 34 shore birds once and the
+  prairie birds four times.
+- The puzzles are easy for a practised solver, and the description says so: a 15-letter name
+  fills a whole line of a 15 x 15 grid. An idea for a later edition, not built: a 16 x 16 grid
+  with 0.30 in cells and 16 pt letters is as wide (4.8 in) and adds 31 filler cells.
+
+### The word-search cover
+
+The front shows a small solved grid with swallows on it. A bird may only take the place of
+filler letters: `art.place_flock` moves each bird to the nearest spot where its bounding box
+touches no cell and no loop of a circled word (and no other bird), draws it smaller when there
+is no such spot within four cells, and leaves it out if nothing fits. Filler letters under a
+bird are not drawn, so no letter is cut in two.
 
 ### The bird list
 
@@ -134,9 +155,13 @@ cost from 110.
 
 ## Honest limits
 
-- The text (instructions, lessons, word list, descriptions) was drafted with an AI assistant and
-  edited. `metadata.md` gives the answer for KDP's AI question: text yes, images no. The puzzles
-  and all drawings come from ordinary deterministic code.
+- The text (instructions, lessons, the grouping of the bird list, back covers, descriptions)
+  was drafted with an AI assistant and edited. `metadata.md` gives the answer for KDP's AI
+  question: text yes, images no. It names the AI-drafted parts of that one book, taken from
+  `"ai_text_parts"` in the book definition; a book without that entry does not build. The
+  puzzles and all drawings come from ordinary deterministic code.
+- "Large print" is our own rule (every text the reader needs is 16 pt or larger). KDP's rule
+  for its Large print box was not found; `metadata.md` says what to change if KDP asks for more.
 - No claim about memory, brain health or any medical benefit is made anywhere, and none should
   be added.
 - Puzzle counts on the cover and in the description are filled in from the real book, and the

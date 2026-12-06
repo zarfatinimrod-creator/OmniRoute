@@ -270,6 +270,10 @@ def explain(example):
                     books.cell_name(w2), pb, z, z, z, "s" if len(step["elim"]) > 1 else ""))
     else:
         raise ValueError(t)
+    if books.fits_band(step):
+        first = step["cells"][0] // 27 * 3 + 1
+        text += (" The diagram shows rows %d to %d only, with pencil marks in the cells that "
+                 "matter." % (first, first + 2))
     if example["index"] > 0:
         text += " Digits in lighter type have already been found."
     return text
@@ -752,9 +756,11 @@ def name_list(page, y, names, size=BODY, leading=21, ticked=False):
         if max(text_width(n, SANS, size) for n in names) > col_w - box - 10:
             raise layout.LayoutError("a name is too long for the list: %s" % max(names, key=len))
     page.doc.min_reader_text = min(getattr(page.doc, "min_reader_text", BODY), size)
+    right = max(text_width(n, SANS, size) for n in names[half:]) if names[half:] else 0
+    second = max(page.x0 + col_w, page.x1 - (box + 7 + right) - 4)
     for index, name in enumerate(names):
         col, row = divmod(index, half)
-        x = page.x0 + col * col_w
+        x = second if col else page.x0
         base = y - ascent(SANS, size) - row * leading
         page.rect(x, base - 0.5, box, box, stroke=0.9)
         if ticked:

@@ -112,6 +112,42 @@ class Recalculated(unittest.TestCase):
         self.assertEqual(ws.cell(total, 2).value, 27000)
         self.assertEqual(ws.cell(total, 4).value, 1590)
 
+    def test_a_rate_typed_as_12_or_as_12_percent_gives_the_same_debt_answers(self):
+        fraction = cases.values("budget-known")[budget.D]
+        whole = cases.values("budget-whole-percent")[budget.D]
+        r = budget.DEBT_FIRST
+        self.assertEqual(whole.cell(r, 3).value, 12)                      # as the buyer typed it
+        self.assertEqual(whole.cell(r, 5).value, 23)                      # 12 = 12%: 23 months
+        for i in range(3):                                                # months, interest
+            for column in (5, 7):
+                self.assertEqual(whole.cell(r + i, column).value,
+                                 fraction.cell(r + i, column).value, (i, column))
+        self.assertEqual(whole.cell(r + 1, 5).value, budget.NO_COVER)     # 24 = 24%
+        for i, (balance, rate) in ((3, (3000, 0.07)), (4, (3000, 0.085))):
+            months, interest = payoff_by_loop(balance, rate, 100)
+            self.assertEqual(whole.cell(r + i, 5).value, months)
+            self.assertAlmostEqual(whole.cell(r + i, 7).value, interest, delta=5)
+        # highest rate first, fractions and whole percents ranked together: 24, 12, 8.5, 7, 0
+        self.assertEqual([whole.cell(r + i, 9).value for i in range(5)], [2, 1, 5, 4, 3])
+
+    def test_fixed_monthly_plan_fills_every_month_and_can_be_typed_over(self):
+        wb = cases.values("budget-fixed-plan")
+        names = [name for _, name in budget.CATEGORIES]
+        fuel = budget.M_CAT + names.index("דלק")
+        self.assertEqual(wb["ינואר"].cell(fuel, 3).value, 200)            # from the settings
+        self.assertEqual(wb["דצמבר"].cell(fuel, 3).value, 200)
+        self.assertEqual(wb["מרץ"].cell(fuel, 3).value, 300)              # typed over
+        self.assertEqual(wb["ינואר"].cell(fuel + 1, 3).value, 0)          # nothing fixed
+        self.assertEqual(wb["יוני"].cell(budget.M_INC + 2, 3).value, 350)
+        self.assertEqual([wb["יוני"].cell(5, col).value for col in (3, 4, 5)], [350, 0, -350])
+        self.assertEqual([wb["יוני"].cell(6, col).value for col in (3, 4, 5)], [200, 0, 200])
+        year = wb[budget.Y]
+        inc, inc_total, exp, exp_total = budget.year_rows()
+        self.assertEqual(year.cell(exp + names.index("דלק"), 16).value, 2500)  # 11 x 200 + 300
+        self.assertEqual(year.cell(exp_total, 16).value, 2500)
+        self.assertEqual(year.cell(inc + 2, 16).value, 4200)              # 12 x 350
+        self.assertEqual(year.cell(inc_total, 16).value, 4200)
+
     def test_more_debt_cases_against_the_loop(self):
         ws = cases.values("budget-full-sample")[budget.D]
         for i in range(3):
@@ -151,12 +187,20 @@ class Recalculated(unittest.TestCase):
     # ---- wedding -------------------------------------------------------------------
     def test_plates_are_the_larger_of_minimum_and_expected(self):
         expected = {"plates-1": (240, 240), "plates-2": (240, 250), "plates-3": (139, 139),
-                    "plates-rsvp": (150, 150)}
+                    "plates-3-whole-percent": (139, 139),                 # 75 = 75%
+                    "plates-rsvp": (150, 150),
+                    "plates-rsvp-blank": (190, 190)}                      # 150 + 40 + 0
         for case, (coming, plates) in expected.items():
             ws = cases.values(case)[wedding.DB]
             self.assertEqual(ws.cell(wedding.DB_EXPECTED, 2).value, coming, case)
             self.assertEqual(ws.cell(wedding.DB_PLATES, 2).value, plates, case)
             self.assertEqual(ws.cell(wedding.DB_VENUE, 2).value, plates * 450, case)
+
+    def test_a_yes_without_a_number_counts_everyone_invited_on_the_row(self):
+        wb = cases.values("plates-rsvp-blank")
+        self.assertEqual(wb[wedding.DB].cell(wedding.DB_CONFIRMED, 2).value, 190)
+        self.assertEqual(wb[wedding.GU]["F3"].value, 190)
+        self.assertEqual(wb[wedding.DB].cell(wedding.DB_INVITED, 2).value, 375)
 
     def test_wedding_dashboard(self):
         ws = cases.values("wedding-known")[wedding.DB]
@@ -206,6 +250,9 @@ class Recalculated(unittest.TestCase):
         self.assertEqual(get(wedding.LT_DIFF), 150000 - 121000)
         self.assertEqual(get(wedding.LT_PAID), 24000)
         self.assertEqual(get(wedding.LT_LEFT), 97000)
+        whole = cases.values("wedding-lite-whole-percent")[wedding.DB]    # 80 = 80%
+        self.assertEqual(whole.cell(wedding.LT_EXPECTED, 2).value, 240)
+        self.assertEqual(whole.cell(wedding.LT_PLATES, 2).value, 240)
 
     # ---- soldier -------------------------------------------------------------------
     def test_soldier_combat_32_months(self):

@@ -13,15 +13,22 @@ MAX_DESCRIPTION = 4000
 KEYWORDS = 7
 MAX_KEYWORD = 50
 
+# The answer for text names the AI-drafted parts of the book in hand: each book
+# definition lists its own in "ai_text_parts" (a bird book has no lessons, a
+# sudoku book has no word list).
+AI_TEXT = "Yes. AI-generated: {ai_text_parts} were drafted with an AI assistant and then edited."
 AI_DISCLOSURE = {
-    "text": "Yes. AI-generated: the instructions, lessons, word lists and this description were "
-            "drafted with an AI assistant and then edited.",
     "images": "No. The cover and every drawing inside were made by ordinary program code.",
     "translations": "No.",
-    "why": "The puzzles come from ordinary deterministic code (search and a rule-based grader), "
+    "why": "The puzzles come from ordinary deterministic code ({puzzle_code}), "
            "not from an AI tool. KDP asks about text, images and translations created by an "
            "AI-based tool; only the text qualifies. If the form offers degrees, choose the one "
            "closest to 'some sections, with editing'.",
+}
+# what makes the puzzles, by kind of book
+PUZZLE_CODE = {
+    "sudoku": "a search and a rule-based grader",
+    "wordsearch": "a word-placement search and fairness checks",
 }
 
 
@@ -51,7 +58,9 @@ def build(book, data, interior, cover, author):
     values["birds"] = counts.get("different_birds", "")
     description = "\n\n".join(fill(p, values) for p in book["description"])
     large_print = bool(book.get("large_print")) and interior.get("min_reader_text_pt", 16) >= 16
+    ai_text = fill(AI_TEXT, {"ai_text_parts": fill(book["ai_text_parts"], values)})
     return {
+        "book": book.get("slug", ""),
         "title": book["title"],
         "subtitle": book["subtitle"],
         "author": author,
@@ -79,7 +88,9 @@ def build(book, data, interior, cover, author):
             "spine_in": cover["spine_in"],
         },
         "price": kdp.price_report(book["price_usd"], pages, tw, th),
-        "ai_disclosure": dict(AI_DISCLOSURE),
+        "ai_disclosure": dict(
+            AI_DISCLOSURE, text=ai_text,
+            why=fill(AI_DISCLOSURE["why"], {"puzzle_code": PUZZLE_CODE[book["kind"]]})),
         "files": {"interior": "interior.pdf", "cover": "cover.pdf"},
     }
 
@@ -140,6 +151,18 @@ def to_markdown(meta):
         "- Adult content: %s" % p["adult_content"],
         "- Low-content book: %s" % p["low_content"],
         "- Large print: %s (tick the box only if KDP shows one)" % p["large_print"],
+    ]
+    if p["large_print"] == "Yes":
+        # KDP's own size rule for the box was not found; ours is 16 pt for all reader text
+        lines.append(
+            "  - If KDP's large-print help page asks for a size larger than 16 pt, untick Large "
+            "print and remove \"Large-Print\" from the subtitle and the cover: in books/%s.json set "
+            "\"large_print\" to false, take the words \"large print\" out of the subtitle, the "
+            "description, the keywords and the back-cover text, and rebuild (the cover and the "
+            "title page print the subtitle). Our rule today: every text the reader needs is 16 pt "
+            "or larger; solution grids, page numbers and the copyright page are smaller."
+            % (meta.get("book") or "<book>"))
+    lines += [
         "",
         "### Description",
         "",

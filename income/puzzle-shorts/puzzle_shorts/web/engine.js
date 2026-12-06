@@ -10,12 +10,16 @@
  * Layout (1080 x 1920).  All text stays inside the safe area, which leaves
  * room for the apps' own buttons and caption bar:
  *   header 224-292 | headline 318-566 | stage 596-1246 | captions / countdown 1276-1536
+ * Formats with LOOK.head 'below' swap the two middle zones: stage 318-968, headline 998-1246.
+ * Below the safe area (y > 1540) there is no text, only the footer: a drawn band whose top
+ * edge is a progress rail, so the part the apps cover with their own controls looks finished.
  */
 const W = 1080, H = 1920;
 const SAFE = { l: 90, r: 990, t: 220, b: 1540 };
 const ZONE = { headTop: 318, headBot: 566, stageTop: 596, stageBot: 1246, botTop: 1276, botBot: 1536 };
 const STAGE_CY = (ZONE.stageTop + ZONE.stageBot) / 2;
 const BOT_CY = (ZONE.botTop + ZONE.botBot) / 2;
+const HEAD_H = ZONE.headBot - ZONE.headTop, FOOT_Y = 1578;
 
 const C = {
   bg0: '#090C12', bg1: '#131A27', panel: '#1B2436', panelHi: '#26324A',
@@ -26,6 +30,19 @@ const ACCENT = {
   sequence: C.amber, matchstick: C.coral, odd_one_out: C.sky,
   logic: C.violet, grid: C.mint, balance: C.amber,
 };
+/*
+ * What differs from format to format besides the scene itself, so that two videos side by
+ * side in a feed do not look like one template: the background colour and its texture, the
+ * colour of the cards, and where the headline sits (above the stage, or below it and centred).
+ */
+const LOOK = {
+  sequence: { bg: ['#090C12', '#131A27'], panel: '#1B2436', tex: 'rules', head: 'top' },
+  matchstick: { bg: ['#130A0B', '#26140F'], panel: '#35211B', tex: 'planks', head: 'below' },
+  odd_one_out: { bg: ['#06101D', '#0D2039'], panel: '#17294A', tex: 'dots', head: 'top' },
+  logic: { bg: ['#0D0919', '#1C1433'], panel: '#291E46', tex: 'bricks', head: 'below' },
+  grid: { bg: ['#06120F', '#0D2621'], panel: '#15332C', tex: 'squares', head: 'top' },
+  balance: { bg: ['#100E08', '#231D10'], panel: '#322A19', tex: 'hatch', head: 'below' },
+};
 const FORMAT_LABEL = {
   sequence: 'SEQUENCE', matchstick: 'MATCHSTICKS', odd_one_out: 'ODD ONE OUT',
   logic: 'LOGIC', grid: 'PATTERN', balance: 'BALANCE',
@@ -34,8 +51,9 @@ const SCENES = {};
 
 let cv, g;                 // canvas and its 2D context
 let P, T, S, V, ph;        // payload, timeline, script, verifier details, phases
-let accent, scene, bgLayer, glyphs, rng, headline;
+let accent, scene, look, bgLayer, glyphs, rng, headline;
 let audit = null;          // a list while window.auditFrame() runs, else null
+let shown = null;          // a list while window.probeFrame() runs, else null
 
 // ---------------------------------------------------------------- maths
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -70,8 +88,11 @@ function mixHex(h1, h2, t) {
 }
 const stepT = (k) => (T.steps[String(k)] === undefined ? Infinity : T.steps[String(k)]);
 const cue = (name) => T.cues[name] || null;
-/** Intro progress of element i: at frame 0 everything is already on screen and settling. */
-const introP = (t, i, gap = 0.045) => prog(t + 0.26 - i * gap, 0, 0.42);
+/**
+ * Intro progress of element i.  Frame 0 is what a feed shows before playback and what can
+ * become the thumbnail, so the stagger is capped: at t = 0 every element is at least 95% in.
+ */
+const introP = (t, i, gap = 0.045) => prog(t + 0.26 - Math.min(0.12, i * gap), 0, 0.42);
 
 // ---------------------------------------------------------------- drawing helpers
 const font = (weight, px, num) => `${weight} ${px}px ${num ? 'PSN' : 'PS'}`;
@@ -94,6 +115,7 @@ function txt(str, x, y, o = {}) {
   g.fillStyle = o.color || C.white;
   g.fillText(str, x, y);
   if (audit && g.globalAlpha > 0.05) noteText(str, x, y);
+  if (shown && g.globalAlpha > 0.95) shown.push(str);
   g.letterSpacing = '0px';
 }
 /** Safe-area audit: record any visible text whose box leaves the safe area. */
@@ -207,7 +229,13 @@ async function initPlayer(payload, fonts) {
   }
   accent = ACCENT[S.format];
   scene = SCENES[S.format];
-  if (!scene) throw new Error('no scene for format ' + S.format);
+  if (!scene || !LOOK[S.format]) throw new Error('no scene for format ' + S.format);
+  const below = LOOK[S.format].head === 'below';
+  look = Object.assign({}, LOOK[S.format], {
+    below, headTop: below ? ZONE.stageBot - HEAD_H : ZONE.headTop,
+    stageDy: below ? ZONE.headTop - ZONE.stageTop : 0,
+  });
+  C.bg0 = look.bg[0]; C.bg1 = look.bg[1]; C.panel = look.panel;
   rng = mulberry32(S.seed);
   buildBackground();
   headline = parseHeadline(S.headline);
@@ -227,8 +255,41 @@ window.auditFrame = function (ms) {
   audit = null;
   return found;
 };
+/**
+ * For tests: the text drawn at full opacity in this frame, and the numbers the scene
+ * exposes (the balance scene: how far each beam is tilted).
+ */
+window.probeFrame = function (ms) {
+  shown = [];
+  drawFrame(ms / 1000);
+  const text = shown;
+  shown = null;
+  return { text, scene: scene.probe ? scene.probe(ms / 1000) : null };
+};
 
 // ---------------------------------------------------------------- background
+/** The faint pattern behind everything: ledger rules, squared paper, dots, bricks, planks or hatching. */
+function drawTexture(b, kind, alpha) {
+  b.save();
+  b.strokeStyle = `rgba(255,255,255,${alpha})`; b.fillStyle = `rgba(255,255,255,${alpha * 1.6})`; b.lineWidth = 2;
+  const seg = (x0, y0, x1, y1) => { b.beginPath(); b.moveTo(x0, y0); b.lineTo(x1, y1); b.stroke(); };
+  if (kind === 'rules' || kind === 'squares') {
+    for (let y = 52; y < H; y += 68) seg(0, y, W, y);
+    if (kind === 'squares') for (let x = 128; x < W; x += 68) seg(x, 0, x, H);
+  } else if (kind === 'bricks') {
+    for (let y = 18, row = 0; y < H; y += 102, row++) {
+      seg(0, y, W, y);
+      for (let x = 60 + (row % 2 ? 102 : 0); x < W; x += 204) seg(x, y, x, y + 102);
+    }
+  } else if (kind === 'planks') {
+    for (let x = 230; x < W; x += 170) seg(x, 0, x, H);
+  } else if (kind === 'hatch') {
+    for (let k = -H; k < W; k += 96) seg(k, H, k + H, 0);
+  } else if (kind === 'dots') {
+    for (let y = 52; y < H; y += 68) for (let x = 128; x < W; x += 68) { b.beginPath(); b.arc(x, y, 3.5, 0, Math.PI * 2); b.fill(); }
+  }
+  b.restore();
+}
 function buildBackground() {
   bgLayer = document.createElement('canvas');
   bgLayer.width = W; bgLayer.height = H;
@@ -236,16 +297,24 @@ function buildBackground() {
   const grad = b.createLinearGradient(0, 0, 0, H);
   grad.addColorStop(0, C.bg0); grad.addColorStop(0.5, C.bg1); grad.addColorStop(1, C.bg0);
   b.fillStyle = grad; b.fillRect(0, 0, W, H);
-  const glow = b.createRadialGradient(540, STAGE_CY, 40, 540, STAGE_CY, 780);
+  const gy = STAGE_CY + look.stageDy;
+  const glow = b.createRadialGradient(540, gy, 40, 540, gy, 780);
   glow.addColorStop(0, hexA(accent, 0.16)); glow.addColorStop(1, hexA(accent, 0));
   b.fillStyle = glow; b.fillRect(0, 0, W, H);
-  b.strokeStyle = 'rgba(255,255,255,0.045)'; b.lineWidth = 2;      // ledger rules
-  for (let y = 120; y < H; y += 68) { b.beginPath(); b.moveTo(0, y); b.lineTo(W, y); b.stroke(); }
-  b.strokeStyle = hexA(C.coral, 0.2);                               // ledger margin
-  for (const x of [50, 60]) { b.beginPath(); b.moveTo(x, 0); b.lineTo(x, H); b.stroke(); }
+  drawTexture(b, look.tex, 0.045);
   const vig = b.createRadialGradient(540, 960, 640, 540, 960, 1220);
   vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,0.5)');
   b.fillStyle = vig; b.fillRect(0, 0, W, H);
+  // footer band: a lit floor under the safe area, with the same pattern a little stronger
+  const band = b.createLinearGradient(0, FOOT_Y, 0, H);
+  band.addColorStop(0, hexA(look.panel, 0.95)); band.addColorStop(1, hexA(look.panel, 0.6));
+  b.fillStyle = band; b.fillRect(0, FOOT_Y, W, H - FOOT_Y);
+  const floor = b.createRadialGradient(540, H + 140, 80, 540, H + 140, 820);
+  floor.addColorStop(0, hexA(accent, 0.34)); floor.addColorStop(1, hexA(accent, 0));
+  b.fillStyle = floor; b.fillRect(0, FOOT_Y, W, H - FOOT_Y);
+  b.save(); b.beginPath(); b.rect(0, FOOT_Y, W, H - FOOT_Y); b.clip(); drawTexture(b, look.tex, 0.07); b.restore();
+  b.strokeStyle = hexA(C.coral, 0.2); b.lineWidth = 2;               // ledger margin
+  for (const x of [50, 60]) { b.beginPath(); b.moveTo(x, 0); b.lineTo(x, H); b.stroke(); }
   glyphs = Array.from({ length: 11 }, () => ({
     x: 80 + rng() * 920, y: rng() * H, s: 46 + rng() * 80, ch: '+?=×'[Math.floor(rng() * 4)],
     v: 8 + rng() * 14, r: rng() * 6.28, a: 0.03 + rng() * 0.035,
@@ -261,6 +330,22 @@ function drawBackground(t) {
   }
   audit = keep;
 }
+/**
+ * Top edge of the footer band: how far the puzzle is, with a notch where the answer comes.
+ * It is full when the end card slides in, so it does not depend on which end card is used.
+ */
+function drawFooter(t) {
+  const done = clamp(t / ph.end.t0), mark = ph.reveal.t0 / ph.end.t0, h = 10;
+  g.fillStyle = 'rgba(255,255,255,0.14)'; g.fillRect(0, FOOT_Y, W, h);
+  g.fillStyle = accent; g.fillRect(0, FOOT_Y, W * Math.min(done, mark), h);
+  if (done > mark) { g.fillStyle = C.mint; g.fillRect(W * mark, FOOT_Y, W * (done - mark), h); }
+  const pop = bumpAt(t, ph.reveal.t0);
+  withT(W * mark, FOOT_Y + h / 2, pop, Math.PI / 4, 1, () => {
+    fillRR(-13, -13, 26, 26, 5, C.ink);
+    fillRR(-8, -8, 16, 16, 3, t >= ph.reveal.t0 ? C.mint : C.paper);
+  });
+}
+const bumpAt = (t, t0) => (t < t0 ? 1 : 1 + 0.5 * (1 - E.out3(prog(t, t0, 0.4))));
 
 // ---------------------------------------------------------------- header and headline
 function drawHeader() {
@@ -287,23 +372,25 @@ function parseHeadline(str) {
   }));
 }
 function drawHeadline(t) {
+  const top = look.headTop, mid = look.below;      // below the stage the headline is centred
   const out = prog(t, ph.reveal.t0 - 0.08, 0.24);
   if (out < 1) {
     let px = 112;
     for (const ln of headline) px = Math.min(px, fitPx(ln.map((w) => w.text).join(' '), 900, px, SAFE.r - SAFE.l));
     const lh = px * 1.06, total = lh * headline.length;
-    let y = ZONE.headTop + (ZONE.headBot - ZONE.headTop - total) / 2 + px * 0.86, i = 0;
+    let y = top + (HEAD_H - total) / 2 + px * 0.86, i = 0;
     const space = tw(' ', 900, px);
     g.save(); g.globalAlpha = 1 - out; g.translate(0, -36 * E.in3(out));
     for (const ln of headline) {
-      let x = SAFE.l;
+      const width = ln.reduce((sum, w) => sum + tw(w.text, 900, px), 0) + space * (ln.length - 1);
+      let x = mid ? 540 - width / 2 : SAFE.l;
       for (const word of ln) {
-        const p = E.out5(prog(t, -0.2 + i * 0.075, 0.45));
-        const w = tw(word.text, 900, px);
-        g.save(); g.globalAlpha *= clamp(p * 1.5);
-        txt(word.text, x, y + (1 - p) * 56, { w: 900, px, color: word.hot ? accent : C.white });
-        g.restore();
-        x += w + space; i++;
+        // The whole headline is drawn from frame 0 (the feed and the thumbnail show that
+        // frame); the only motion is one flash of the accented words.
+        const t0 = 0.12 + i * 0.075;
+        const flash = word.hot && t >= t0 ? 1 - E.out3(prog(t, t0, 0.5)) : 0;
+        txt(word.text, x, y, { w: 900, px, color: word.hot ? mixHex(accent, C.white, 0.8 * flash) : C.white });
+        x += tw(word.text, 900, px) + space; i++;
       }
       y += lh;
     }
@@ -312,13 +399,15 @@ function drawHeadline(t) {
   const p = prog(t, ph.reveal.t0 + 0.04, 0.5);
   if (p > 0) {
     const label = E.out3(prog(t, ph.reveal.t0 + 0.04, 0.3));
+    const lx = mid ? 540 - (28 + tw('ANSWER', 800, 36, false, 9)) / 2 : SAFE.l;
     g.save(); g.globalAlpha = label;
-    fillRR(SAFE.l, 334, 12, 40, 6, C.mint);
-    txt('ANSWER', SAFE.l + 28, 355, { w: 800, px: 36, color: C.mint, ls: 9, base: 'middle' });
+    fillRR(lx, top + 16, 12, 40, 6, C.mint);
+    txt('ANSWER', lx + 28, top + 37, { w: 800, px: 36, color: C.mint, ls: 9, base: 'middle' });
     g.restore();
     const val = S.answer_display;
     const px = fitPx(val, 900, 176, SAFE.r - SAFE.l, true);
-    withT(SAFE.l, 548, lerp(0.55, 1, E.outBack(p)), 0, clamp(p * 3), () => txt(val, 0, 0, { w: 900, px, color: C.mint, num: true }));
+    withT(mid ? 540 : SAFE.l, top + 230, lerp(0.55, 1, E.outBack(p)), 0, clamp(p * 3),
+      () => txt(val, 0, 0, { w: 900, px, color: C.mint, num: true, align: mid ? 'center' : 'left' }));
   }
 }
 
@@ -337,7 +426,7 @@ function drawCaption(t) {
   const space = tw(' ', 800, px, true), lh = px * 1.22;
   const widths = rows.map((row) => row.reduce((s, w) => s + tw(w.text, 800, px, true), 0) + space * (row.length - 1));
   const plateW = Math.max(...widths) + 92, plateH = rows.length * lh + 50;
-  const enter = E.out3(prog(t, ch.t0, 0.12));
+  const enter = ch.t0 <= 0 ? 1 : E.out3(prog(t, ch.t0, 0.12));   // the first caption is up in frame 0
   withT(540, BOT_CY, lerp(0.93, 1, enter), 0, enter, () => {
     fillRR(-plateW / 2, -plateH / 2 + 8, plateW, plateH, 36, 'rgba(0,0,0,0.35)');
     fillRR(-plateW / 2, -plateH / 2, plateW, plateH, 36, '#080A0F');
@@ -436,7 +525,8 @@ function drawEndCard(t, p) {
     txt(l2, -402, 46, { w: 800, px: fitPx(l2, 800, 62, 800), color: C.paper, base: 'middle' });
   });
   g.save(); g.globalAlpha = a(5);
-  const foot = P.config.end_card === 'books' ? 'New puzzle tomorrow' : 'Follow for the next one';
+  // no upload schedule is promised anywhere: the owner uploads by hand
+  const foot = P.config.end_card === 'books' ? 'More puzzles on the channel' : 'Follow for the next one';
   txt(foot, SAFE.l, by + bh + 100 + rise(5) * 0.4, { w: 800, px: 50, color: C.ink });
   const fw = tw(foot, 800, 50);
   const nudge = 8 * Math.sin(te * 5);
@@ -457,9 +547,10 @@ function drawFrame(t) {
   drawBackground(t);
   const endP = E.out5(prog(t, ph.end.t0, 0.5));
   if (endP < 1) {
+    drawFooter(t);
     drawHeader();
     drawHeadline(t);
-    scene.draw(t);
+    g.save(); g.translate(0, look.stageDy); scene.draw(t); g.restore();
     drawCountdown(t);
     drawCaption(t);
     drawRevealFlash(t);

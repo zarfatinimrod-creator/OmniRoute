@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 
+from .timeline import DEFAULT_END_CARD
+
 FORMAT_NAMES = {"sequence": "Number sequence", "matchstick": "Matchstick equation",
                 "odd_one_out": "Odd one out", "logic": "Logic riddle",
                 "grid": "Pattern grid", "balance": "Balance scale"}
@@ -13,6 +15,11 @@ FORMAT_TAGS = {"sequence": "#numbersequence", "matchstick": "#matchstickpuzzle",
 VOICE_LINE = "Narration: synthetic voice (Kokoro TTS). Puzzles written and checked by the channel."
 PINNED = "What did you get before the reveal? Reply with your answer and how long it took."
 _STAT = re.compile(r"\d+\s?%")
+# "New puzzle every day", "a riddle tomorrow", "daily puzzles": a promise one missed upload breaks.
+_SCHEDULE = re.compile(r"\b(?:puzzles?|riddles?|videos?|uploads?|shorts?) (?:every ?day|each day|daily|"
+                       r"tomorrow|every (?:morning|evening|night|week))\b"
+                       r"|\b(?:daily|nightly|weekly) (?:puzzles?|riddles?|videos?|uploads?|shorts?)\b",
+                       re.I)
 
 
 class MetadataError(ValueError):
@@ -23,17 +30,17 @@ def hashtags(script: dict) -> list[str]:
     return ["#puzzle", "#brainteaser", FORMAT_TAGS[script["format"]], "#shorts"]
 
 
-def build(script: dict, end_card: str = "books") -> str:
+def build(script: dict, end_card: str = DEFAULT_END_CARD) -> str:
     title = script["title"].strip()
     tags = " ".join(hashtags(script))
-    promise = ("New puzzle every day. Puzzle books: link on our channel page."
-               if end_card == "books" else "New puzzle every day.")
+    more = ("More puzzles on the channel. Puzzle books: link on our channel page."
+            if end_card == "books" else "More puzzles on the channel.")
     text = "\n".join([
         f"TITLE: {title}",
         "DESCRIPTION:",
         script["teaser"].strip(),
         "Answer and explanation are in the video after the countdown.",
-        promise,
+        more,
         VOICE_LINE,
         f"HASHTAGS: {tags}",
         f'PINNED COMMENT: "{PINNED}"',
@@ -64,4 +71,6 @@ def check(text: str) -> list[str]:
         problems.append("no URLs or 'link in the description': links in Shorts cannot be clicked")
     if _STAT.search(text):
         problems.append("no percentages: that would be an invented statistic")
+    if _SCHEDULE.search(text):
+        problems.append("no upload schedule ('every day', 'tomorrow'): a missed day makes it false")
     return problems

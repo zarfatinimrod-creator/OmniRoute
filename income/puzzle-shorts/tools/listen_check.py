@@ -74,7 +74,7 @@ def main() -> int:
     worst = 1.0
     for mp4 in sorted(Path(args.out).glob("*.mp4")):
         record = json.loads(mp4.with_suffix(".verify.json").read_text())
-        lines = timeline.narration(scripts[mp4.stem], record.get("end_card", "books"))
+        lines = timeline.narration(scripts[mp4.stem], record.get("end_card", timeline.DEFAULT_END_CARD))
         want = [w for line in lines for w in norm(line["say"])]
         segments, _ = model.transcribe(audio_16k(mp4), language="en", word_timestamps=True,
                                        beam_size=5, condition_on_previous_text=False)

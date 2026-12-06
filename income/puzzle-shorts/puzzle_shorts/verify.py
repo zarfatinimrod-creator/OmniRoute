@@ -427,7 +427,7 @@ def verify_balance(puzzle: dict, lo: int = 1, hi: int = 50) -> dict:
             if "left" in step and (_side_weight(step["left"], worlds[0])
                                    != _side_weight(step["right"], worlds[0])):
                 raise PuzzleError(f"balance: explanation step {n} does not balance")
-    return {"solutions": solutions if len(worlds) != 1 else solutions[:1], "details": details}
+    return {"solutions": solutions, "details": details}
 
 
 # --------------------------------------------------------------------------

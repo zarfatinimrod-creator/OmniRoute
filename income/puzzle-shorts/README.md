@@ -43,12 +43,12 @@ cd income/puzzle-shorts
 # 1. check every script and the batch rules (renders nothing)
 python3 -m puzzle_shorts verify
 
-# 2. render one video, or all of them
+# 2. render one video, or all of them (end card without books: the set that may be uploaded)
 python3 -m puzzle_shorts render --script scripts/001-sequence.json --out <OUT> --model-dir <MODELS>
 python3 -m puzzle_shorts render-all --out <OUT> --model-dir <MODELS> --jobs 3
 
-# 3. the same videos with the end card that does not mention books
-python3 -m puzzle_shorts render-all --out <OUT>/no-books --model-dir <MODELS> --end-card no-books
+# 3. the same videos with the books end card, kept apart until a book link exists
+python3 -m puzzle_shorts render-all --out <OUT>/books --model-dir <MODELS> --end-card books
 
 # 4. look at single frames before a long render
 python3 -m puzzle_shorts frames --script scripts/004-logic.json --out <OUT>/frames --at 0,5,12,30 --model-dir <MODELS>
@@ -73,6 +73,7 @@ For each script the output folder gets:
 | `<id>.txt` | title, description, hashtags, pinned comment, TikTok/Reels caption |
 | `<id>.verify.json` | proof record: the answer, the number of solutions (always 1), timings, loudness |
 | `<id>_sheet.png` | five frames side by side (0.5 s, question, countdown, reveal, end card) for a quick look |
+| `README.txt` | one line that says whether the videos in this folder may be uploaded now |
 
 ## Configuration
 
@@ -83,10 +84,14 @@ For each script the output folder gets:
   2026-12-06 found no channel with any of the three names, but whether a handle is free can only
   be seen inside YouTube while signed in; if the first is taken, change this value and render
   again.
-- `end_card`: `books` ("Puzzle books: link on our channel page") or `no-books` ("New puzzle
-  every day"). Links in Shorts descriptions and comments cannot be clicked, so the end card
-  points to the channel page, where links can be clicked. **Use `no-books` until the channel
-  page really has a book link.**
+- `end_card`: `no-books` ("More puzzles on the channel"; the default, here and in the code) or
+  `books` ("Puzzle books: link on our channel page"). Links in Shorts descriptions and
+  comments cannot be clicked, so the books card points to the channel page, where links can be
+  clicked. **Use `books` only once the channel page really has a book link**, and render that
+  set into its own `books/` folder so it cannot be uploaded by mistake.
+- No end card, description or spoken line promises an upload schedule ("every day",
+  "tomorrow"): uploads are done by hand, and one missed day would make the promise false. The
+  upload-text checker refuses such a line.
 - `voice`, `speed`: one Kokoro voice for the whole channel (`af_heart`, slightly slowed).
 
 ## Formats
@@ -139,11 +144,24 @@ stops if the stated answer is not the single solution.
 
 ## How the look is kept consistent
 
-One visual identity, in `puzzle_shorts/web/engine.js`: ink background with ledger rules and a
-margin line, cream "cut paper" cards with hard shadows, Inter Black headlines, one accent colour
-per format, mint for answers, coral for wrong, an amber countdown ring, the same end card. The
-page exposes `renderFrame(ms)`, a pure function of time: no clock, no animation callbacks, a
-seeded random generator. Rendering a script twice gives identical frames.
+One visual identity, in `puzzle_shorts/web/engine.js`: a dark background with a ledger margin
+line, cream "cut paper" cards with hard shadows, Inter Black headlines, mint for answers, coral
+for wrong, an amber countdown ring, the same end card.
+
+What changes with the format, so that two videos side by side in a feed do not look like one
+template (the `LOOK` table in `engine.js`): the scene itself, the accent colour, the background
+colour and its texture (ledger rules, planks, dots, bricks, squared paper, hatching), the colour
+of the cards, and where the headline sits (above the stage and left-aligned, or below the stage
+and centred). A new format needs a row in `LOOK`; keep neighbours in the upload order different.
+
+Frame 0 is what a feed shows before playback and what can become the thumbnail, so it is a
+complete picture: the whole headline, the whole scene and the first caption are drawn at t = 0,
+and only small motion follows. Under the safe area there is a footer band (no text) whose top
+edge is a progress rail with a notch where the answer comes.
+
+The page exposes `renderFrame(ms)`, a pure function of time: no clock, no animation callbacks, a
+seeded random generator. Rendering a script twice gives identical frames, and because the video
+encoder runs on one thread and the voice model is repeatable, an identical file.
 
 Layout rule: all text stays inside a safe area (90 px left and right, 220 px top, 380 px bottom)
 so the apps' own buttons never cover it. This is checked, not hoped for: before encoding, the page

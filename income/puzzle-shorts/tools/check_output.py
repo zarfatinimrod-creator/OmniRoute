@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from puzzle_shorts import metadata, mp4atoms  # noqa: E402
-from puzzle_shorts.render import measure_loudness  # noqa: E402
+from puzzle_shorts.render import FOLDER_NOTE, FOLDER_NOTES, measure_loudness  # noqa: E402
 
 RESULTS: list[bool] = []
 
@@ -85,6 +85,9 @@ def check_video(mp4: Path) -> dict:
     txt = mp4.with_suffix(".txt")
     problems = metadata.check(txt.read_text(encoding="utf-8")) if txt.is_file() else ["missing"]
     report(not problems, f"{name}: upload text follows the rules", "; ".join(problems))
+    if record.get("end_card") == "no-books":
+        mentions = txt.is_file() and "book" in txt.read_text(encoding="utf-8").lower()
+        report(not mentions, f"{name}: no-books upload text does not mention books")
     report((mp4.parent / f"{name}_sheet.png").is_file(), f"{name}: contact sheet exists")
     return record
 
@@ -117,7 +120,7 @@ def main() -> int:
     ap.add_argument("--repo-hygiene", action="store_true")
     args = ap.parse_args()
     videos = sorted(Path(args.out).glob("*.mp4"))
-    texts = sorted(p.stem for p in Path(args.out).glob("*.txt"))
+    texts = sorted(p.stem for p in Path(args.out).glob("*.txt") if p.name != FOLDER_NOTE)
     if args.expect is not None:
         report(len(videos) == args.expect, f"batch: {args.expect} videos", str(len(videos)))
     report([v.stem for v in videos] == texts, "batch: every video has its upload text")
@@ -128,6 +131,12 @@ def main() -> int:
            ", ".join(map(str, formats)))
     report(all(a != b for a, b in zip(formats, formats[1:])), "batch: no format twice in a row")
     report(len(set(marks)) == len(marks), "batch: no puzzle repeats")
+    cards = {r.get("end_card") for r in records}
+    note = Path(args.out) / FOLDER_NOTE
+    report(len(cards) == 1 and note.is_file()
+           and note.read_text(encoding="utf-8") == FOLDER_NOTES.get(next(iter(cards))),
+           f"batch: one end card in the folder, and {FOLDER_NOTE} says whether to upload it",
+           ", ".join(sorted(map(str, cards))))
     if args.repo_hygiene:
         repo_hygiene()
     print(f"\n{sum(RESULTS)} of {len(RESULTS)} checks passed")

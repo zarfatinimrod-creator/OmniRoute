@@ -189,6 +189,8 @@ def build_book(slug, args):
                 p["diagonal"] for p in data["puzzles"] if p["band"] > 1),
             "fewest_backward_words_in_band_3": min(
                 p["backward"] for p in data["puzzles"] if p["band"] == 3),
+            "fewest_words_on_the_rarer_axis_in_band_1": min(
+                min(p["across"], p["down"]) for p in data["puzzles"] if p["band"] == 1),
         }
     write_json(os.path.join(folder, "build-info.json"), info)
     say("%s: %d pages, cover %.4f x %.4f in, royalty %.2f USD per copy at %.2f USD" % (

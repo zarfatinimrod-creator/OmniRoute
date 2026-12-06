@@ -147,11 +147,15 @@ def main(out):
     report.check(8, "lite files hold only the lite sheets",
                  [(slug, books[f"{slug}-lite"].sheetnames) for slug in SLUGS
                   if books[f"{slug}-lite"].sheetnames != LITE_SHEETS[slug]])
-    report.check(9, "dropdowns on category, method, RSVP and service-type columns",
+    report.check(9, "dropdowns on category, method, RSVP and service-type columns; every "
+                    "validation shows its error message",
                  [(slug, sheet, cell) for slug, wanted in DROPDOWNS.items()
                   for sheet, cell in wanted
                   if not [dv for dv in books[slug][sheet].data_validations.dataValidation
-                          if dv.type == "list" and cell in dv.sqref]])
+                          if dv.type == "list" and cell in dv.sqref]]
+                 + [(name, ws.title, str(dv.sqref)) for name, wb in books.items()
+                    for ws in wb.worksheets for dv in ws.data_validations.dataValidation
+                    if not dv.showErrorMessage])
 
     image_problems = []
     for slug in SLUGS:
@@ -164,16 +168,19 @@ def main(out):
 
     pdf_problems = []
     for slug in SLUGS:
-        path = os.path.join(out, slug, f"{slug}-guide.pdf")
-        pages = int(re.search(r"Pages:\s+(\d+)", run(["pdfinfo", path])).group(1))
-        fonts = [line for line in run(["pdffonts", path]).splitlines()[2:] if line.strip()]
-        embedded = fonts and all("Heebo" in line and " yes " in line for line in fonts)
-        text = " ".join(run(["pdftotext", path, "-"]).split())
-        text = re.sub(r"[‎‏‪-‮]", "", text)
-        if not 4 <= pages <= 8 or not embedded or c.DISCLAIMER not in text:
-            pdf_problems.append((slug, pages, bool(embedded), c.DISCLAIMER in text))
-    report.check(11, "guide PDFs: 4-8 pages, Heebo embedded, disclaimer in the text",
-                 pdf_problems)
+        for name, fewest in ((f"{slug}-guide.pdf", 4), (f"{slug}-guide-lite.pdf", 2)):
+            path = os.path.join(out, slug, name)
+            pages = int(re.search(r"Pages:\s+(\d+)", run(["pdfinfo", path])).group(1))
+            fonts = [line for line in run(["pdffonts", path]).splitlines()[2:] if line.strip()]
+            # embedded Heebo as TrueType outlines; a Type 3 font is blurry in some readers
+            embedded = fonts and all("Heebo" in line and "TrueType" in line and " yes " in line
+                                     for line in fonts)
+            text = " ".join(run(["pdftotext", path, "-"]).split())
+            text = re.sub(r"[‎‏‪-‮]", "", text)
+            if not fewest <= pages <= 8 or not embedded or c.DISCLAIMER not in text:
+                pdf_problems.append((name, pages, bool(embedded), c.DISCLAIMER in text))
+    report.check(11, "guide PDFs: 4-8 pages (lite: 2-8), Heebo embedded as TrueType (no "
+                     "Type 3), disclaimer in the text", pdf_problems)
 
     listing_problems = []
     for slug in SLUGS:
@@ -181,13 +188,17 @@ def main(out):
         text = open(os.path.join(folder, "listing.md"), encoding="utf-8").read()
         listing_problems += [(slug, p) for p in checks.listing_problems(
             text, texts.PRODUCTS[slug]["title"], c.PRODUCTS[slug]["price"])]
+        if texts.CONTACT not in text:
+            listing_problems.append((slug, "listing.md does not say how to reach the seller"))
         for name in ("listing-lite.md", "post.md"):
             other = open(os.path.join(folder, name), encoding="utf-8").read()
             listing_problems += [(slug, name, word) for word in texts.BANNED if word in other]
+            if name == "listing-lite.md" and f"`{slug}-guide-lite.pdf`" not in other:
+                listing_problems.append((slug, "the free listing does not attach its own guide"))
         if checks.word_count(texts.post_text(slug)) >= 90:
             listing_problems.append((slug, "post is 90 words or longer"))
-    report.check(12, "listings: title, price, inside, for whom, refund; no banned words",
-                 listing_problems)
+    report.check(12, "listings: title, price, inside, for whom, refund, contact; no banned "
+                     "words", listing_problems)
     report.check(13, "code folder: no secrets, no scratch paths, no built files",
                  checks.repo_problems(CODE))
 

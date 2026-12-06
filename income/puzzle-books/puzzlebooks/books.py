@@ -3,6 +3,7 @@
 Everything here is decided by the seed: the same seed gives the same puzzles in
 the same order, whatever the number of worker processes.
 """
+import collections
 import json
 import multiprocessing
 import os
@@ -321,43 +322,71 @@ def load_words(book):
     return habitats
 
 
+def name_lists(book, seed, habitats=None):
+    """The bird names of every puzzle, before any grid is made: a list of
+    (habitat, puzzle number, names), in book order."""
+    out = []
+    for habitat in habitats or load_words(book):
+        first = len(out) + 1
+        numbers = list(range(first, first + habitat["puzzles"]))
+        counts = [book["names_per_puzzle"][band_of(n, book["bands"]) - 1] for n in numbers]
+        lists = ws.deal(habitat["birds"], counts, random.Random("%s:deal:%s" % (seed, habitat["id"])))
+        out += [(habitat, number, sorted(names)) for number, names in zip(numbers, lists)]
+    return out
+
+
+def check_uses(book, lists):
+    """The book may say in print how often a bird turns up ("Each one turns up in
+    two or three puzzles"); its definition then carries "uses_per_bird": [fewest,
+    most]. `lists` holds the names of every puzzle. Raises when a bird of the word
+    file is used more or less often: the habitat sizes in the book file are wrong."""
+    if "uses_per_bird" not in book:
+        return
+    fewest, most = book["uses_per_bird"]
+    uses = collections.Counter(name for names in lists for name in names)
+    for habitat in load_words(book):
+        for name in habitat["birds"]:
+            if not fewest <= uses[name] <= most:
+                raise AssertionError(
+                    "%s (%s) is in %d puzzles, but the book says %d to %d: change the number "
+                    "of puzzles of that habitat" % (name, habitat["id"], uses[name], fewest, most))
+
+
 def generate_wordsearch(book, seed, log=None):
     """All puzzles of a habitat word-search book."""
     habitats = load_words(book)
     all_hidden = sorted({ws.hidden_form(n) for h in habitats for n in h["birds"]})
     blocklist = ws.load_blocklist()
     puzzles = []
-    for habitat in habitats:
-        first = len(puzzles) + 1
-        numbers = list(range(first, first + habitat["puzzles"]))
-        counts = [book["names_per_puzzle"][band_of(n, book["bands"]) - 1] for n in numbers]
-        lists = ws.deal(habitat["birds"], counts, random.Random("%s:deal:%s" % (seed, habitat["id"])))
-        for number, names in zip(numbers, lists):
-            names = sorted(names)
-            hidden = [ws.hidden_form(n) for n in names]
-            band = band_of(number, book["bands"])
-            made = ws.make(
-                hidden,
-                random.Random("%s:grid:%d" % (seed, number)),
-                size=book["grid_size"],
-                band=band,
-                other_words=all_hidden,
-                blocklist=blocklist,
-            )
-            by_word = dict(zip(hidden, names))
-            puzzles.append({
-                "number": number,
-                "habitat": habitat["id"],
-                "habitat_title": habitat["title"],
-                "band": band,
-                "names": names,
-                "grid": made["grid"],
-                "placements": [dict(p, name=by_word[p["word"]]) for p in made["placements"]],
-                "diagonal": made["diagonal"],
-                "backward": made["backward"],
-            })
-        if log:
-            log("%s: puzzles %d-%d" % (habitat["id"], first, len(puzzles)))
+    lists = name_lists(book, seed, habitats)
+    check_uses(book, [names for _, _, names in lists])  # before the slow part
+    for index, (habitat, number, names) in enumerate(lists):
+        hidden = [ws.hidden_form(n) for n in names]
+        band = band_of(number, book["bands"])
+        made = ws.make(
+            hidden,
+            random.Random("%s:grid:%d" % (seed, number)),
+            size=book["grid_size"],
+            band=band,
+            other_words=all_hidden,
+            blocklist=blocklist,
+        )
+        by_word = dict(zip(hidden, names))
+        puzzles.append({
+            "number": number,
+            "habitat": habitat["id"],
+            "habitat_title": habitat["title"],
+            "band": band,
+            "names": names,
+            "grid": made["grid"],
+            "placements": [dict(p, name=by_word[p["word"]]) for p in made["placements"]],
+            "diagonal": made["diagonal"],
+            "backward": made["backward"],
+            "across": made["across"],
+            "down": made["down"],
+        })
+        if log and (index + 1 == len(lists) or lists[index + 1][0] is not habitat):
+            log("%s: puzzles %d-%d" % (habitat["id"], number - habitat["puzzles"] + 1, number))
     demo_names = book["demo_names"]
     demo = ws.make(
         [ws.hidden_form(n) for n in demo_names],
@@ -391,6 +420,7 @@ def check_wordsearch(data, book):
     all_hidden = sorted({ws.hidden_form(n) for h in habitats for n in h["birds"]})
     allowed = {h["id"]: set(h["birds"]) for h in habitats}
     blocklist = ws.load_blocklist()
+    check_uses(book, [p["names"] for p in data["puzzles"]])
     marks = set()
     for p in data["puzzles"]:
         grid = p["grid"]

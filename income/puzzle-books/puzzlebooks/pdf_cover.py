@@ -3,11 +3,13 @@
 Sizes come from kdp.cover_size for the real page count. Everything is vector and
 CMYK. The module also checks its own work: every text stays at least 0.25 in
 inside the trim and the folds, nothing is drawn in the two barcode zones at the
-foot of the back cover, and spine text keeps KDP's clearance.
+foot of the back cover, and spine text keeps KDP's clearance. On the word-search
+cover the birds never cover a letter or the loop of a circled sample word.
 """
 from reportlab.lib.colors import CMYKColor
 
 from . import art, kdp, layout
+from . import wordsearch as ws
 from .layout import INCH, ascent, descent, text_width, typeset, wrap
 
 SERIF, BOLD, SANS, SANSB = "Serif", "Serif-Bold", "Sans", "Sans-Bold"
@@ -234,12 +236,46 @@ def ladder_back(panel, book, data, pal, values):
 
 # ------------------------------------------------------------------ the bird book
 
-# the flock on the front: (x, y) as fractions of the letter grid from its bottom-left
-# corner, size in inches, heading in degrees
+# the flock on the front, as wishes: (x, y) as fractions of the letter grid from its
+# bottom-left corner, size in inches, heading in degrees. Where each bird really
+# lands depends on the sample words: see flock_on_grid.
 FLOCK = [
-    (0.08, 0.20, 0.16, 20), (0.27, 0.36, 0.23, 25), (0.49, 0.53, 0.33, 22),
-    (0.60, 0.27, 0.14, 17), (0.73, 0.70, 0.26, 28), (0.95, 0.88, 0.36, 24),
+    (0.07, 0.19, 0.15, 20), (0.25, 0.35, 0.21, 25), (0.46, 0.52, 0.28, 22),
+    (0.60, 0.26, 0.13, 17), (0.70, 0.71, 0.24, 28), (0.88, 0.90, 0.31, 24),
 ]
+LOOP_RADIUS = 0.40       # of a cell: the loop round a found word
+LOOP_WIDTH = 1.3
+BIRD_HALO = 3.0          # rim in the ground colour round each bird on the grid
+LETTER_HALF = (0.28, 0.24)  # of a cell: half the width and height a grid letter may fill
+BIRD_REACH = 4.0         # cells a bird may move from its wish before it is drawn smaller
+
+
+def word_boxes(placements, gx, gtop, cell):
+    """Every rectangle a bird must keep off so that the circled sample words stay
+    readable: the cells of each word, and for a word on a diagonal the corners
+    its loop cuts off the neighbouring cells."""
+    boxes = []
+    # a loop on a diagonal reaches this far along the cell edges from a shared corner
+    corner = cell * LOOP_RADIUS * 2 ** 0.5 + LOOP_WIDTH / 2.0
+    for placement in placements:
+        cells = ws.word_cells(placement)
+        for r, k in cells:
+            boxes.append((gx + k * cell, gtop - (r + 1) * cell, gx + (k + 1) * cell, gtop - r * cell))
+        if placement["direction"] in ws.DIAGONAL:
+            for (r0, k0), (r1, k1) in zip(cells, cells[1:]):
+                x, y = gx + max(k0, k1) * cell, gtop - max(r0, r1) * cell
+                boxes.append((x - corner, y - corner, x + corner, y + corner))
+    return boxes
+
+
+def flock_on_grid(placements, gx, gtop, cell, count, limits):
+    """The birds of FLOCK, moved (or drawn smaller) so that none covers a letter or
+    the loop of a circled word; only filler letters may lie under a bird."""
+    size = cell * count
+    wishes = [(gx + fx * size, gtop - size + fy * size, inches * INCH, heading)
+              for fx, fy, inches, heading in FLOCK]
+    return art.place_flock(wishes, limits, word_boxes(placements, gx, gtop, cell),
+                           margin=BIRD_HALO + 1.0, reach=BIRD_REACH * cell, step=cell / 10.0)
 
 
 def birds_front(panel, book, data, author, pal):
@@ -267,7 +303,8 @@ def birds_front(panel, book, data, author, pal):
     y -= 12
     y = panel.paragraph(panel.x + inset + 30, y, panel.w - 2 * inset - 60, book["subtitle"], SANS,
                         11.5, 16, pal["paper"], "center")
-    # a letter grid with the birds flying out of it
+    # a letter grid with the birds flying out of it: they take the place of filler
+    # letters and never touch a circled word
     demo = data["demo"]
     count = demo["size"]
     foot = panel.y + inset + 0.62 * INCH
@@ -276,24 +313,42 @@ def birds_front(panel, book, data, author, pal):
     size = cell * count
     gx = mid - size / 2.0
     gtop = foot + size
-    from . import wordsearch as ws
     found = set()
     for p in demo["placements"]:
         cells = ws.word_cells(p)
         found |= set(cells)
         (r0, c0), (r1, c1) = cells[0], cells[-1]
         art.capsule(c, gx + (c0 + 0.5) * cell, gtop - (r0 + 0.5) * cell, gx + (c1 + 0.5) * cell,
-                    gtop - (r1 + 0.5) * cell, cell * 0.40, pal["accent"], 1.3)
+                    gtop - (r1 + 0.5) * cell, cell * LOOP_RADIUS, pal["accent"], LOOP_WIDTH)
+    # the birds stay inside the frame, under the subtitle and above the author's name
+    edge = inset + 5 + 6
+    floor = panel.y + (inset + 0.24 * INCH + ascent(SANSB, 12) + 4 if author else edge)
+    limits = (panel.x + edge, floor, panel.x + panel.w - edge, y - 3)
+    flock = flock_on_grid(demo["placements"], gx, gtop, cell, count, limits)
+    boxes = [art.bird_box(bx, by, half, heading, BIRD_HALO) for bx, by, half, heading in flock]
+
+    def under_a_bird(r, k):
+        """A filler letter a bird would cut in two is not drawn at all."""
+        cx, cy = gx + (k + 0.5) * cell, gtop - (r + 0.5) * cell
+        letter = (cx - LETTER_HALF[0] * cell, cy - LETTER_HALF[1] * cell,
+                  cx + LETTER_HALF[0] * cell, cy + LETTER_HALF[1] * cell)
+        return any(art.boxes_touch(letter, box) for box in boxes)
+
+    hidden = {(r, k) for r in range(count) for k in range(count)
+              if (r, k) not in found and under_a_bird(r, k)}
     art.letter_grid(c, gx, gtop, cell, demo["grid"], SANSB, cell * 0.60, pal["ground2"],
-                    only=lambda r, k: (r, k) not in found)
+                    only=lambda r, k: (r, k) not in found and (r, k) not in hidden)
     art.letter_grid(c, gx, gtop, cell, demo["grid"], SANSB, cell * 0.60, pal["paper"],
                     only=lambda r, k: (r, k) in found)
     panel.note("letter grid", gx, foot, gx + size, gtop)
-    for fx, fy, inches, heading in FLOCK:
-        art.bird(c, gx + fx * size, foot + fy * size, inches * INCH, heading, pal["paper"],
-                 halo=pal["ground"], halo_width=3.0)
+    for (bx, by, half, heading), box in zip(flock, boxes):
+        art.bird(c, bx, by, half, heading, pal["paper"], halo=pal["ground"], halo_width=BIRD_HALO)
+        panel.note("bird", *box)
     if author:
         panel.text(mid, panel.y + inset + 0.24 * INCH, author, SANSB, 12, pal["paper"], "center")
+    return {"front_grid_pt": [round(v, 2) for v in (gx, foot, gx + size, gtop)],
+            "front_birds_pt": [[round(v, 1) for v in box] for box in boxes],
+            "front_letters_not_drawn": [list(cell_at) for cell_at in sorted(hidden)]}
 
 
 def birds_back(panel, book, data, pal, values):
@@ -342,6 +397,7 @@ def build(book, data, author, pages, path, font_dir=None):
     c.rect(0, 0, g["width"], g["height"], stroke=0, fill=1)
     back = Panel(c, g["back_x"], g["y"], g["trim_w"], g["trim_h"], "back cover")
     front = Panel(c, g["front_x"], g["y"], g["trim_w"], g["trim_h"], "front cover")
+    front_art = {}
     values = {"puzzles": len(data["puzzles"]), "pages": pages}
     totals = data.get("totals", {})
     values.update({"names": "{:,}".format(totals.get("names_to_find", 0)),
@@ -354,7 +410,7 @@ def build(book, data, author, pages, path, font_dir=None):
         ladder_front(front, book, author, pal)
         ladder_back(back, book, data, pal, values)
     else:
-        birds_front(front, book, data, author, pal)
+        front_art = birds_front(front, book, data, author, pal)
         birds_back(back, book, data, pal, values)
     spine = spine_text(c, g, pages, book["title"], author, pal["paper"], pal["accent"])
     safe = SAFE_IN * INCH
@@ -362,7 +418,7 @@ def build(book, data, author, pages, path, font_dir=None):
     back.check(safe, g["barcode_zones"])
     c.showPage()
     c.save()
-    return {
+    return dict(front_art, **{
         "width_in": round(g["width"] / INCH, 4),
         "height_in": round(g["height"] / INCH, 4),
         "width_pt": round(g["width"], 2),
@@ -371,7 +427,7 @@ def build(book, data, author, pages, path, font_dir=None):
         "spine_text": spine,
         "barcode_zones_pt": [[round(v, 1) for v in zone] for zone in g["barcode_zones"]],
         "text_inset_in": SAFE_IN,
-    }
+    })
 
 
 def printable_cover_page(doc, book, data, author):

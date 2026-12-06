@@ -15,7 +15,7 @@
     "distractors": [{"name": "is_even"}, {"name": "is_prime"}, {"name": "multiple_of", "arg": 3}],
     "spotlight": 91
   },
-  "countdown_s": 6,
+  "countdown_s": 7,
   "answer": 57,
   "answer_display": "57",
   "answer_say": "The odd one is 57.",

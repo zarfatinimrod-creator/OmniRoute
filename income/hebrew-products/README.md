@@ -27,12 +27,18 @@ python3 verify.py /path/to/out                 # acceptance checks on the real o
   own `__pycache__` folders, which are git-ignored; `PYTHONDONTWRITEBYTECODE=1` avoids them.)
 - `--brand "name"` (or `HEBPROD_BRAND`) sets the neutral brand name written into the files.
   It is the only author metadata in them.
-- The first build downloads the Heebo font into `OUT/.fonts` (the only network access).
+- `HEBPROD_SHEETS_CHECKED=1` is set only after the owner has opened the paid files in Google
+  Sheets and the screenshots were checked. Without it no title, cover, tag or post names
+  Google Sheets, and each paid `listing.md` opens with a stop note for the owner.
+- The first build downloads the Heebo font into `OUT/.fonts` (the only network access). The
+  download is pinned to one commit of google/fonts and each file is checked against a
+  SHA-256 (`media.FONT_FILES`); a mismatch stops the build. Static weights are then cut from
+  the variable font with fontTools, so the PDF guides embed TrueType outlines, not Type 3.
 
 Output per product, in `OUT/<slug>/`:
-`<slug>.xlsx`, `<slug>-lite.xlsx`, `<slug>-guide.pdf`, `cover.png` and `cover-lite.png`
-(1280x720), `thumb.png` (600x600), `preview-1.png`, `preview-2.png`, `listing.md`,
-`listing-lite.md`, `post.md`.
+`<slug>.xlsx`, `<slug>-lite.xlsx`, `<slug>-guide.pdf`, `<slug>-guide-lite.pdf` (the free
+file's own, shorter guide), `cover.png` and `cover-lite.png` (1280x720), `thumb.png`
+(600x600), `preview-1.png`, `preview-2.png`, `listing.md`, `listing-lite.md`, `post.md`.
 Working files (sample-filled copies, sheet renders, HTML) are in `OUT/.work`.
 
 ## How it is put together
@@ -52,7 +58,12 @@ Rules the code keeps (and the tests enforce):
 
 - Only functions that exist in Excel 2016+ and in Google Sheets (`config.ALLOWED_FUNCS`).
 - Every sheet is right-to-left and protected without a password; input cells are light
-  yellow and unlocked, formula cells are locked.
+  yellow and unlocked, formula cells are locked. The one exception: a month's "planned"
+  cell in the budget starts as a link to the fixed monthly amount in the settings and stays
+  unlocked, so the buyer can type over it for that month.
+- Every dropdown refuses a value that is not on its list (the budget's log category only
+  warns). A percent input takes `12%` or `12`: every formula reads it through
+  `kit.as_rate()`, because Google Sheets stores a typed 12 in a percent cell as 1200%.
 - Money cells use `#,##0 "₪"`, dates `dd/mm/yyyy`.
 - Every chart reads from a visible table. There are no hidden sheets.
 - The soldier figures sit on a visible, editable sheet, each with its "updated to" date,
@@ -72,6 +83,7 @@ renders of the sample-filled workbook, never a mock.
 | ---- | ------- | ---- |
 | Python 3 standard library | PSF | everything else |
 | openpyxl | MIT | writes the `.xlsx` files |
+| fontTools | MIT | cuts static weights from the variable Heebo font at build time |
 | Pillow | MIT-CMU (HPND) | trims page margins from sheet renders, reads PNG sizes |
 | Playwright + Chromium | Apache-2.0 / BSD | renders HTML to PNG and PDF (`render.cjs`) |
 | LibreOffice | MPL-2.0 | checker and renderer only; never part of a sold file |

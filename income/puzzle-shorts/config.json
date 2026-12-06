@@ -1,7 +1,7 @@
 {
   "channel_name": "Puzzle Ledger",
   "channel_name_alternatives": ["Chalkline Riddles", "Nine Second Mind"],
-  "end_card": "books",
+  "end_card": "no-books",
   "voice": "af_heart",
   "speed": 0.95
 }

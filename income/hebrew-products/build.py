@@ -3,8 +3,9 @@
 
     python3 build.py --out /path/to/out [--brand "שם המותג"] [--only budget]
 
-Per product: <slug>.xlsx, <slug>-lite.xlsx, <slug>-guide.pdf, cover.png, cover-lite.png,
-thumb.png, preview-1.png, preview-2.png, listing.md, listing-lite.md, post.md.
+Per product: <slug>.xlsx, <slug>-lite.xlsx, <slug>-guide.pdf, <slug>-guide-lite.pdf,
+cover.png, cover-lite.png, thumb.png, preview-1.png, preview-2.png, listing.md,
+listing-lite.md, post.md.
 Working files (sample-filled copies, sheet renders, fonts) go to OUT_DIR/.work and .fonts.
 """
 import argparse
@@ -18,12 +19,13 @@ from hebprod import config as c  # noqa: E402
 
 MODULES = {"budget": budget, "wedding": wedding, "soldier": soldier}
 # Which sheet each picture shows, and how wide (px) the render is drawn inside its frame.
+# "lite_guide": how wide the lite file's sheet is drawn in its own guide.
 SHOTS = {
-    "budget": {"cover": ("ינואר", 1180), "lite": ("חודש", 1180),
+    "budget": {"cover": ("ינואר", 1180), "lite": ("חודש", 1180), "lite_guide": 1560,
                "previews": [("ינואר", 1560), ("שנתי", 1310)]},
-    "wedding": {"cover": ("לוח בקרה", 1180), "lite": ("לוח בקרה", 1000),
+    "wedding": {"cover": ("לוח בקרה", 1180), "lite": ("לוח בקרה", 1000), "lite_guide": 1192,
                 "previews": [("לוח בקרה", 1192), ("מוזמנים", 1192)]},
-    "soldier": {"cover": ("הנתונים שלי", 900), "lite": ("הנתונים שלי", 900),
+    "soldier": {"cover": ("הנתונים שלי", 900), "lite": ("הנתונים שלי", 900), "lite_guide": 930,
                 "previews": [("הנתונים שלי", 930), ("שנה ראשונה", 1500)]},
 }
 
@@ -82,6 +84,9 @@ def build_product(slug, out, brand, font):
     zooms = [round(zoom / 1192 * 100) for _, zoom in shots["previews"]]
     jobs.append(("guide", media.guide(slug, font, images, brand, zooms),
                  os.path.join(folder, f"{slug}-guide.pdf"), None))
+    lite_zoom = [round(shots["lite_guide"] / 1192 * 100)]
+    jobs.append(("guide-lite", media.guide(slug, font, lite_images, brand, lite_zoom, lite=True),
+                 os.path.join(folder, f"{slug}-guide-lite.pdf"), None))
     media.run([(f"{slug}-{name}", page, target, size) for name, page, target, size in jobs],
               os.path.join(work, "html"))
 

@@ -18,13 +18,14 @@
   "habitats": [
     {"id": "backyard", "puzzles": 10},
     {"id": "woodland", "puzzles": 10},
-    {"id": "wetland", "puzzles": 16},
-    {"id": "coast", "puzzles": 20},
-    {"id": "grassland", "puzzles": 7},
-    {"id": "mountain", "puzzles": 8},
-    {"id": "desert", "puzzles": 8},
-    {"id": "raptors", "puzzles": 11}
+    {"id": "wetland", "puzzles": 14},
+    {"id": "coast", "puzzles": 18},
+    {"id": "grassland", "puzzles": 8},
+    {"id": "mountain", "puzzles": 10},
+    {"id": "desert", "puzzles": 10},
+    {"id": "raptors", "puzzles": 10}
   ],
+  "uses_per_bird": [2, 3],
   "demo_names": ["Osprey", "Merlin", "Dunlin", "Sora", "Brant", "Veery", "Mallard"],
   "demo_size": 10,
   "how_to_play": [
@@ -62,10 +63,11 @@
   "description": [
     "A word search book for people who know a nuthatch from a wren. {puzzles} puzzles hide {names} bird names, drawn from {birds} different birds of the United States and Canada and grouped by where you find them: backyards and feeders, woods and forests, marshes, lakes and rivers, shores and open sea, prairies and farms, mountains and the far north, deserts and borderlands, and raptors and night birds.",
     "Large, bold letters on a 15 x 15 grid, one puzzle per page. The word list shows each bird's proper name; in the grid it runs without spaces, hyphens or apostrophes.",
-    "The puzzles get harder as you go: the first 30 run only across and down, the next 30 add diagonals, the last 30 add backwards words.",
+    "The puzzles get harder as you go: the first 30 run only across and down, the next 30 add diagonals, the last 30 add backwards words. Bird names are long, so most puzzles are relaxing rather than hard; the last 30 are the real test.",
     "The names follow the current American Ornithological Society checklist, so the book uses today's names, such as American Goshawk and Short-billed Gull.",
     "The 6 x 9 inch size fits a day bag or a glove box. Full solutions at the back, with every name outlined. {pages} pages."
   ],
+  "ai_text_parts": "the instructions, the 'About the names' page, the habitat grouping of the bird list, the back-cover text and the description",
   "keywords": [
     "bird word search",
     "birdwatching gifts for adults",

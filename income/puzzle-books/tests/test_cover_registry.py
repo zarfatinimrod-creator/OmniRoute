@@ -1,5 +1,6 @@
 import importlib.util
 import os
+import random
 import sys
 import tempfile
 import unittest
@@ -8,7 +9,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import helpers  # noqa: E402
-from puzzlebooks import books, kdp, layout, pdf_cover, pdfcheck, registry  # noqa: E402
+from puzzlebooks import art, books, kdp, layout, pdf_cover, pdfcheck, registry  # noqa: E402
+from puzzlebooks import wordsearch as ws  # noqa: E402
 
 FONTS = layout.fonts_available()
 INCH = layout.INCH
@@ -39,6 +41,71 @@ class Geometry(unittest.TestCase):
             self.assertGreaterEqual(zone[3] - zone[1], kdp.BARCODE_BOX_IN[1] * INCH)
 
 
+def overlap(a, b):
+    return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+
+class Flock(unittest.TestCase):
+    LIMITS = (0.0, 0.0, 300.0, 300.0)
+    # a word across the middle of the field, ten cells of 30 pt
+    WORD = [(k * 30.0, 135.0, k * 30.0 + 30.0, 165.0) for k in range(10)]
+
+    def test_box_holds_the_whole_bird(self):
+        # flying to the right: nose at +1, tail tips at -1.2, wing tips at +-1.3 body halves
+        x0, y0, x1, y1 = art.bird_box(100.0, 50.0, 10.0, 0.0)
+        for got, want in zip((x0, y0, x1, y1), (88.0, 37.0, 110.0, 63.0)):
+            self.assertAlmostEqual(got, want, delta=0.15)
+        # turned a quarter: length and span change places
+        x0, y0, x1, y1 = art.bird_box(100.0, 50.0, 10.0, 90.0)
+        for got, want in zip((x0, y0, x1, y1), (87.0, 38.0, 113.0, 60.0)):
+            self.assertAlmostEqual(got, want, delta=0.15)
+        wide = art.bird_box(100.0, 50.0, 10.0, 0.0, margin=4.0)
+        self.assertAlmostEqual(wide[0], 84.0, delta=0.15)
+        self.assertAlmostEqual(wide[3], 67.0, delta=0.15)
+
+    def test_birds_keep_off_the_blocked_boxes_and_off_each_other(self):
+        wanted = [(150.0, 150.0, 20.0, 20.0), (60.0, 155.0, 12.0, 25.0), (240.0, 145.0, 16.0, 30.0)]
+        for x, y, size, angle in wanted:  # every one is wanted right on the word
+            self.assertTrue(any(overlap(art.bird_box(x, y, size, angle, 4.0), b) for b in self.WORD))
+        placed = art.place_flock(wanted, self.LIMITS, self.WORD, margin=4.0)
+        self.assertEqual(len(placed), 3)
+        boxes = [art.bird_box(x, y, size, angle, 4.0) for x, y, size, angle in placed]
+        for box in boxes:
+            self.assertTrue(box[0] >= 0 and box[1] >= 0 and box[2] <= 300 and box[3] <= 300, box)
+            for blocked in self.WORD:
+                self.assertFalse(overlap(box, blocked), (box, blocked))
+        for i, a in enumerate(boxes):
+            for b in boxes[i + 1:]:
+                self.assertFalse(overlap(a, b))
+        # there is room on both sides of the word: nobody shrinks, nobody turns, nobody goes far
+        for (wx, wy, wsize, wangle), (x, y, size, angle) in zip(wanted, placed):
+            self.assertEqual((size, angle), (wsize, wangle))
+            self.assertLess(abs(x - wx) + abs(y - wy), 70)
+
+    def test_a_free_spot_is_left_alone(self):
+        wanted = [(60.0, 60.0, 14.0, 20.0)]
+        self.assertEqual(art.place_flock(wanted, self.LIMITS, self.WORD, margin=4.0), wanted)
+
+    def test_a_bird_with_too_little_room_is_drawn_smaller(self):
+        # two words leave a strip 40 pt high; a bird 20 pt in the half body needs about 62 pt
+        walls = [(0.0, 0.0, 300.0, 130.0), (0.0, 170.0, 300.0, 300.0)]
+        placed = art.place_flock([(150.0, 150.0, 20.0, 20.0)], self.LIMITS, walls, margin=2.0)
+        self.assertEqual(len(placed), 1)
+        x, y, size, angle = placed[0]
+        self.assertLess(size, 20.0)
+        box = art.bird_box(x, y, size, angle, 2.0)
+        self.assertTrue(box[1] >= 130.0 and box[3] <= 170.0, box)
+
+    def test_a_bird_with_no_room_at_all_is_left_out(self):
+        everything = [(0.0, 0.0, 300.0, 300.0)]
+        self.assertEqual(art.place_flock([(150.0, 150.0, 20.0, 20.0)], self.LIMITS, everything), [])
+
+    def test_same_wishes_same_flock(self):
+        wanted = [(150.0, 150.0, 20.0, 20.0), (60.0, 155.0, 12.0, 25.0)]
+        self.assertEqual(art.place_flock(wanted, self.LIMITS, self.WORD, margin=4.0),
+                         art.place_flock(list(wanted), self.LIMITS, list(self.WORD), margin=4.0))
+
+
 @unittest.skipUnless(FONTS, "Liberation fonts are not installed")
 class CoverFiles(unittest.TestCase):
     def build(self, book, data, pages):
@@ -63,6 +130,44 @@ class CoverFiles(unittest.TestCase):
         self.assertEqual(pdfcheck.problems(path, pages=1, size=(901.46, 666.0)), [])
         self.assertGreaterEqual(info["spine_text"]["clearance_in"], 0.0625 + 0.009)
         self.assertLessEqual(info["spine_text"]["font_size"], 9.0)
+
+    def test_birds_on_the_front_never_sit_on_a_circled_word(self):
+        # the circled sample words must stay readable: a bird may cover filler letters only
+        book, data = helpers.small_birds(per_habitat=1)
+        words = [ws.hidden_form(name) for name in book["demo_names"]]
+        g = pdf_cover.geometry(book, 120)
+        for seed in range(8):
+            demo = ws.make(words, random.Random("cover-test:%d" % seed), size=book["demo_size"],
+                           band=3)
+            data["demo"] = dict(demo, names=book["demo_names"])
+            path, info = self.build(book, data, 120)
+            x0, y0, x1, y1 = info["front_grid_pt"]
+            cell = (x1 - x0) / book["demo_size"]
+            birds = info["front_birds_pt"]
+            self.assertGreaterEqual(len(birds), 5, seed)
+            for placement in demo["placements"]:
+                for r, k in ws.word_cells(placement):
+                    box = (x0 + k * cell, y1 - (r + 1) * cell, x0 + (k + 1) * cell, y1 - r * cell)
+                    for bird in birds:
+                        self.assertFalse(overlap(bird, box), (seed, placement["word"], r, k))
+            # a filler letter is either whole or not drawn: no bird cuts one in two
+            words_at = {c for placement in demo["placements"] for c in ws.word_cells(placement)}
+            gone = {tuple(c) for c in info["front_letters_not_drawn"]}
+            self.assertFalse(gone & words_at)
+            self.assertTrue(1 <= len(gone) <= 30, len(gone))
+            for r in range(book["demo_size"]):
+                for k in range(book["demo_size"]):
+                    cx, cy = x0 + (k + 0.5) * cell, y1 - (r + 0.5) * cell
+                    letter = (cx - 0.28 * cell, cy - 0.24 * cell, cx + 0.28 * cell, cy + 0.24 * cell)
+                    under = any(overlap(bird, letter) for bird in birds)
+                    self.assertEqual(under, (r, k) in gone, (seed, r, k))
+            for i, a in enumerate(birds):
+                for b in birds[i + 1:]:
+                    self.assertFalse(overlap(a, b), seed)
+                # inside the frame on the front panel, clear of the trim
+                self.assertGreater(a[0], g["front_x"] + 0.36 * INCH)
+                self.assertLess(a[2], g["front_x"] + g["trim_w"] - 0.36 * INCH)
+                self.assertGreater(a[1], g["y"] + 0.36 * INCH)
 
     def test_thin_book_gets_no_spine_text(self):
         book, data = helpers.small_ladder(2, 1)

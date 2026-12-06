@@ -6,6 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from puzzlebooks import books
 from puzzlebooks import wordsearch as ws
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -62,6 +63,39 @@ class Grids(unittest.TestCase):
                 if band == 3:
                     self.assertGreaterEqual(puzzle["diagonal"], 1)
                     self.assertGreaterEqual(puzzle["backward"], 2)
+
+    def test_across_and_down_are_mixed(self):
+        for seed in range(6):
+            puzzle = self.build(1, seed)
+            self.assertGreaterEqual(min(puzzle["across"], puzzle["down"]), 2)
+            self.assertEqual(puzzle["across"] + puzzle["down"], len(NAMES))
+
+    def test_parallel_words_do_not_show_the_same_letters_side_by_side(self):
+        names = ["Common Black Hawk", "Common Nighthawk", "Common Poorwill", "Common Pauraque",
+                 "Cooper's Hawk", "Swainson's Hawk", "Harris's Hawk", "Gray Hawk",
+                 "Snail Kite", "Elf Owl", "Merlin"]
+        words = [ws.hidden_form(n) for n in names]
+        for seed in range(4):
+            for band in (1, 3):
+                puzzle = ws.make(words, random.Random(seed), band=band)
+                where = {}
+                for placement in puzzle["placements"]:
+                    for cell in ws.word_cells(placement):
+                        where.setdefault(cell, []).append(placement)
+                for placement in puzzle["placements"]:
+                    axis = ws.AXIS[placement["direction"]]
+                    if axis > 1:
+                        continue
+                    dr, dc = ws.DIRECTIONS[placement["direction"]]
+                    for side in (1, -1):
+                        twins = 0
+                        for (r, c), ch in zip(ws.word_cells(placement), placement["word"]):
+                            beside = (r + side * dc, c + side * dr)
+                            for other in where.get(beside, []):
+                                if other is not placement and ws.AXIS[other["direction"]] == axis \
+                                        and puzzle["grid"][beside[0]][beside[1]] == ch:
+                                    twins += 1
+                        self.assertLessEqual(twins, ws.MAX_TWINS)
 
     def test_same_seed_same_grid(self):
         self.assertEqual(self.build(3, 5)["grid"], self.build(3, 5)["grid"])
@@ -142,6 +176,31 @@ class Deal(unittest.TestCase):
         lists = ws.deal(names, [11] * 8, random.Random(3))
         long_counts = [sum(1 for n in chosen if len(ws.hidden_form(n)) >= 14) for chosen in lists]
         self.assertLessEqual(max(long_counts) - min(long_counts), 3)
+
+
+class Sections(unittest.TestCase):
+    """How many puzzles each habitat gets in books/birdwatcher.json."""
+
+    def setUp(self):
+        self.book = books.load_book("birdwatcher")
+
+    def test_every_bird_is_in_two_or_three_puzzles_as_the_book_says(self):
+        self.assertIn("Each one turns up in two or three puzzles.", self.book["about_names"][-1])
+        self.assertEqual(self.book["uses_per_bird"], [2, 3])
+        self.assertEqual(sum(h["puzzles"] for h in self.book["habitats"]), 90)
+        for seed in ("one", "two", "three", "four"):
+            lists = books.name_lists(self.book, seed)
+            self.assertEqual([number for _, number, _ in lists], list(range(1, 91)))
+            self.assertEqual(sum(len(names) for _, _, names in lists), 1020)
+            books.check_uses(self.book, [names for _, _, names in lists])
+
+    def test_a_split_that_breaks_the_sentence_is_refused(self):
+        # nearly equal sections: 34 shore birds would turn up once, prairie birds four times
+        for habitat, puzzles in zip(self.book["habitats"], (12, 11, 13, 14, 10, 10, 10, 10)):
+            habitat["puzzles"] = puzzles
+        lists = books.name_lists(self.book, "one")
+        with self.assertRaises(AssertionError):
+            books.check_uses(self.book, [names for _, _, names in lists])
 
 
 class BirdList(unittest.TestCase):

@@ -43,6 +43,7 @@ def small_ladder(extra_rung1=8, extra_rung2=4):
 def small_birds(seed="helper", per_habitat=2):
     """A word-search book with two puzzles per habitat: (book, data)."""
     book = copy.deepcopy(books.load_book("birdwatcher"))
+    del book["uses_per_bird"]  # a few puzzles cannot show every bird two or three times
     for habitat in book["habitats"]:
         habitat["puzzles"] = per_habitat
     total = per_habitat * len(book["habitats"])

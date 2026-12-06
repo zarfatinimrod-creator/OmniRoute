@@ -18,18 +18,22 @@ END_TAIL = 0.45
 END_MIN, END_MAX = 2.5, 3.5
 HARD_MIN, HARD_MAX = 20.0, 45.0
 
+# No end card promises an upload schedule ("every day", "tomorrow"): the owner uploads by
+# hand, and one missed day would make the promise false.  "books" may only be published once
+# the channel page really carries a book link, so "no-books" is the default everywhere.
 END_CARDS = {
     "books": {"say": "Puzzle books: link on our channel page.",
               "lines": ["Puzzle books:", "link on our channel page"]},
-    "no-books": {"say": "New puzzle every day.", "lines": ["New puzzle", "every day"]},
+    "no-books": {"say": "More puzzles on the channel.", "lines": ["More puzzles", "on the channel"]},
 }
+DEFAULT_END_CARD = "no-books"
 
 
 class TimelineError(ValueError):
     pass
 
 
-def narration(script: dict, end_card: str = "books") -> list[dict]:
+def narration(script: dict, end_card: str = DEFAULT_END_CARD) -> list[dict]:
     """The spoken lines in order, each with its display text and its TTS text."""
     if end_card not in END_CARDS:
         raise TimelineError(f"unknown end card {end_card!r}; use one of {sorted(END_CARDS)}")
@@ -102,6 +106,8 @@ def build(script: dict, lines: list[dict], durations: list[float], fps: int = FP
         nxt = flat[i + 1][1]["t0"] if i + 1 < len(flat) else None
         c["t1"] = round(nxt if nxt is not None and nxt - last_word < 0.45 else last_word + 0.3, 4)
         c["t0"] = round(max(0.0, c["t0"] - 0.04), 4)
+    if flat:
+        flat[0][1]["t0"] = 0.0   # the hook's caption is already up in frame 0 (feed, thumbnail)
 
     steps, cues = {}, {}
     for entry in timed:

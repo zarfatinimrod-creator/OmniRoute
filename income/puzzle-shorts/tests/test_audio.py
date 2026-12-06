@@ -118,7 +118,9 @@ class Mix(unittest.TestCase):
             with wave.open(str(path)) as f:
                 self.assertEqual((f.getnchannels(), f.getsampwidth(), f.getframerate()),
                                  (2, 2, 48000))
-                self.assertEqual(f.getnframes(), round(self.tl["duration"] * 48000))
+                # frames / fps is the exact length; tl["duration"] is rounded to 0.1 ms
+                self.assertEqual(f.getnframes(),
+                                 round(self.tl["frames"] / self.tl["fps"] * 48000))
 
 
 if __name__ == "__main__":

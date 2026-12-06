@@ -6,6 +6,7 @@ from pathlib import Path
 from helpers import all_scripts
 
 from puzzle_shorts import mp4atoms
+from puzzle_shorts import render as R
 from puzzle_shorts.__main__ import check_batch
 
 
@@ -27,6 +28,21 @@ class BatchRules(unittest.TestCase):
         problems = check_batch(scripts)
         self.assertTrue(any("in a row" in p for p in problems))
         self.assertTrue(any("repeats the puzzle" in p for p in problems))
+
+
+class OutputFolder(unittest.TestCase):
+    def test_config_default_is_the_end_card_that_may_be_published_today(self):
+        self.assertEqual(R.load_config()["end_card"], "no-books")
+
+    def test_folder_note_says_whether_to_upload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            note = R.write_folder_note(Path(tmp) / "out", "no-books")
+            self.assertEqual(note.name, "README.txt")
+            self.assertTrue(note.read_text().startswith("Upload these."))
+            self.assertEqual(len(note.read_text().splitlines()), 1)
+            held = R.write_folder_note(Path(tmp) / "out" / "books", "books").read_text()
+            self.assertIn("Do NOT upload these yet", held)
+            self.assertIn("book link", held)
 
 
 class Mp4Atoms(unittest.TestCase):

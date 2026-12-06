@@ -2,6 +2,9 @@
 import os
 
 BRAND = os.environ.get("HEBPROD_BRAND", "קובץ מסודר")
+# "1" only after the owner opened the paid files in Google Sheets and his screenshots were
+# checked. Until then no title, cover, tag or post names Google Sheets (see texts.py).
+SHEETS_CHECKED = os.environ.get("HEBPROD_SHEETS_CHECKED") == "1"
 VERSION = "1.0"
 RELEASE = "12/2026"
 

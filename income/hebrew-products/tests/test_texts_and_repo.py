@@ -1,9 +1,12 @@
 """Listing and post texts say what the spec asks and nothing banned; the code folder is clean."""
 import os
+import subprocess
+import sys
 import unittest
 
-from hebprod import checks, soldier, texts
+from hebprod import budget, checks, soldier, texts, wedding
 from hebprod import config as c
+from hebprod.kit import START
 
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SLUGS = ("budget", "wedding", "soldier")
@@ -19,6 +22,63 @@ class Texts(unittest.TestCase):
                 self.assertIn(line, text)
             self.assertIn(texts.PRODUCTS[slug]["not"], text)
 
+    def test_no_text_claims_what_the_file_does_not_do(self):
+        """The log is typed by hand; a late payment turns red, nobody is notified."""
+        everything = " ".join(
+            [texts.listing(slug) + texts.listing_lite(slug) + texts.post_text(slug)
+             + str(texts.PRODUCTS[slug]) for slug in SLUGS]
+            + budget.STEPS + budget.LITE_STEPS + wedding.STEPS + wedding.LITE_STEPS)
+        for overclaim in ("יומן הוצאות שמתעדכן לבד", "התראה", "מתמלא לבד", "אוטומטי מהבנק"):
+            self.assertNotIn(overclaim, everything)
+        self.assertIn('מקלידים כל הוצאה, והעמודה "בפועל" מתעדכנת לבד',
+                      texts.PRODUCTS["budget"]["inside"][1])
+        self.assertIn("לוח תשלומים שמסמן באדום תשלום באיחור", texts.PRODUCTS["wedding"]["inside"])
+
+    def test_every_listing_says_how_to_reach_the_seller(self):
+        for slug in SLUGS:
+            paid, free = texts.listing(slug), texts.listing_lite(slug)
+            self.assertEqual(paid.count(texts.CONTACT), 2, slug)     # description + refund policy
+            self.assertIn(f"{texts.REFUND} {texts.CONTACT}", paid)
+            self.assertIn(texts.CONTACT_LITE, free)
+            self.assertNotIn("החזר", free)                            # nothing to refund
+            self.assertIn("עוסק פטור", paid.split("## שם המוצר")[0])  # the owner's checklist
+        self.assertIn("מייל הקבלה", texts.CONTACT)
+
+    def test_google_sheets_is_named_only_after_the_owner_checked_it(self):
+        named = "גוגל שיטס"
+        for slug in SLUGS:
+            p = texts.PRODUCTS[slug]
+            gate, pasted = texts.listing(slug).split("## שם המוצר")
+            pasted = pasted.split("## הגדרות בעמוד")[0]
+            self.assertEqual(named in p["title"] + p["tags"] + texts.post_text(slug),
+                             c.SHEETS_CHECKED, slug)
+            self.assertEqual("עצירה" in gate, not c.SHEETS_CHECKED)
+            if not c.SHEETS_CHECKED:
+                self.assertIn("HEBPROD_SHEETS_CHECKED=1", gate)
+                self.assertIn(f"`{slug}.xlsx`", gate)
+                self.assertIn(texts.SCREENSHOTS[slug], gate)
+                self.assertNotIn("עובד באקסל ובגוגל שיטס", pasted)
+                self.assertNotIn(named, texts.listing_lite(slug).split("## תיאור")[0])
+        self.assertEqual(texts.APPS, "אקסל וגוגל שיטס" if c.SHEETS_CHECKED else "אקסל")
+
+    def test_the_owner_check_switch_brings_the_full_claim_back(self):
+        code = ("from hebprod import texts; p = texts.PRODUCTS['budget']; "
+                "print(p['title']); print(p['inside'][-1]); print(p['tags']); "
+                "print(texts.post_text('budget')); print(texts.listing('budget'))")
+        env = {**os.environ, "HEBPROD_SHEETS_CHECKED": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+        out = subprocess.run([sys.executable, "-c", code], cwd=CODE, env=env, check=True,
+                             capture_output=True, text=True, encoding="utf-8").stdout
+        for needle in ("תקציב הבית בעברית - אקסל וגוגל שיטס בשקלים",
+                       "עובד באקסל ובגוגל שיטס, מימין לשמאל, בלי מאקרו", "אקסל, גוגל שיטס,",
+                       "לאקסל ולגוגל שיטס"):
+            self.assertIn(needle, out)
+        self.assertNotIn("עצירה", out)
+
+    def test_start_sheet_names_the_english_menu_path(self):
+        for module in (budget, wedding, soldier):
+            text = " ".join(str(cell.value) for cell in module.build("lite")[START]["B"])
+            self.assertIn("Review\u00a0>\u00a0Unprotect\u00a0Sheet (בעברית, בערך:", text)
+
     def test_prices_follow_the_spec(self):
         self.assertEqual([c.PRODUCTS[slug]["price"] for slug in SLUGS], [39, 49, 29])
 
@@ -30,6 +90,8 @@ class Texts(unittest.TestCase):
             self.assertIn(texts.PRODUCTS[slug]["lite_adds"], text)
             self.assertIn(texts.PRODUCTS[slug]["lite_not"], text)
             self.assertIn("cover-lite.png", text)
+            self.assertIn(f"`{slug}-guide-lite.pdf`", text)          # its own, shorter guide
+            self.assertNotIn(f"`{slug}-guide.pdf`", text)
             self.assertFalse([word for word in texts.BANNED if word in text])
 
     def test_post_is_short_honest_and_says_who_made_it(self):

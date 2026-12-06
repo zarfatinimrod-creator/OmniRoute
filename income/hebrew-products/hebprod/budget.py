@@ -3,7 +3,7 @@ import datetime
 import random
 
 from . import config as c
-from .kit import Kit, chart_ref, col, ref
+from .kit import Kit, as_rate, chart_ref, col, percent_how, ref
 
 S, Y, G, D, L = "הגדרות", "שנתי", "יעדי חיסכון", "חובות", "רשימות"
 LITE_MONTH = "חודש"
@@ -41,6 +41,7 @@ NO_COVER = "התשלום לא מכסה את הריבית"
 
 # ---- layout (tests read these) ---------------------------------------------------
 S_YEAR, S_DAY, S_INC, S_CAT = "$B$4", "$B$5", 8, 15
+S_FIXED = 3  # column C: the fixed monthly amount that every month sheet starts from
 M_INC, M_INC_TOTAL, M_CAT = 10, 15, 18
 LOG_FIRST, LOG_LAST = 5, 304
 LOG_DATE, LOG_CAT, LOG_AMOUNT, LOG_METHOD, LOG_NOTE = 7, 8, 9, 10, 11
@@ -60,25 +61,30 @@ def year_rows():
 
 
 # ---- sheets ----------------------------------------------------------------------
-def _settings(kit, wb, year):
-    ws = kit.sheet(wb, S, [22, 46, 60], tab="E0A526", view_rows=46)
-    kit.title(ws, "הגדרות", 3)
-    kit.hint(ws, "משנים כאן פעם אחת, וכל הגיליונות מתעדכנים לבד.", 3)
+def _settings(kit, wb, year, data):
+    ws = kit.sheet(wb, S, [22, 46, 18, 64], tab="E0A526", view_rows=46)
+    kit.title(ws, "הגדרות", 4)
+    kit.hint(ws, "משנים כאן פעם אחת, וכל הגיליונות מתעדכנים לבד.", 4)
     kit.label(ws, 4, 1, "שנה", bold=True)
     kit.inp(ws, 4, 2, year, "0")
     kit.label(ws, 5, 1, "יום תחילת החודש", bold=True)
     kit.inp(ws, 5, 2, 1, "0")
-    kit.label(ws, 5, 3, "1 = חודש קלנדרי. מי שמקבל משכורת ב-10 יכול להקליד 10.", muted=True)
-    kit.head(ws, 7, ["סוג", "שם מקור ההכנסה"])
+    kit.label(ws, 5, 4, "1 = חודש קלנדרי. מי שמקבל משכורת ב-10 יכול להקליד 10.", muted=True)
+    kit.head(ws, 7, ["סוג", "שם מקור ההכנסה", "הכנסה חודשית קבועה"])
+    kit.label(ws, 7, 4, "הסכום הקבוע מופיע לבד בעמודה 'מתוכנן' של כל 12 החודשים. בחודש מסוים "
+                        "אפשר להקליד מעליו סכום אחר.", muted=True)
     for i, name in enumerate(INCOME):
+        fixed = data["fixed_income"][i] if i < len(data["fixed_income"]) else None
         kit.label(ws, S_INC + i, 1, "הכנסה")
         kit.inp(ws, S_INC + i, 2, name, text=True)
-    kit.head(ws, 14, ["קבוצה", "שם הסעיף"])
-    kit.label(ws, 14, 3, "אפשר לשנות כל שם וכל קבוצה. הקבוצה קובעת את הפילוח בגרף השנתי.",
+        kit.inp(ws, S_INC + i, S_FIXED, fixed, c.MONEY)
+    kit.head(ws, 14, ["קבוצה", "שם הסעיף", "תקציב חודשי קבוע"])
+    kit.label(ws, 14, 4, "אפשר לשנות כל שם וכל קבוצה. הקבוצה קובעת את הפילוח בגרף השנתי.",
               muted=True)
     for i, (group, name) in enumerate(CATEGORIES):
         kit.inp(ws, S_CAT + i, 1, group, text=True)
         kit.inp(ws, S_CAT + i, 2, name, text=True)
+        kit.inp(ws, S_CAT + i, S_FIXED, data["fixed"][i] if data["fixed"] else None, c.MONEY)
     last = S_CAT + len(CATEGORIES) - 1
     kit.dropdown(ws, f"A{S_CAT}:A{last}", ref(L, f"$B$4:$B${3 + len(GROUPS)}"))
     ws.freeze_panes = "A3"
@@ -102,6 +108,14 @@ def _month(kit, wb, name, number, data, lite=False):
     kit.hint(ws, "יומן הוצאות: כל קנייה או תשלום בשורה נפרדת. בוחרים סעיף מהרשימה, "
                  "והטבלה מימין מתעדכנת לבד.", 5, column=7)
     ws.row_dimensions[2].height = 30
+    if not lite:
+        kit.hint(ws, "'מתוכנן' מגיע מהגיליון 'הגדרות'. לשינוי בחודש הזה בלבד - מקלידים "
+                     "מעליו.", 5, row=3, height=20)
+
+    def plan_cell(typed, settings_row):
+        """Lite: typed here. Full: starts from the fixed amount in the settings, in an
+        unlocked cell, so the buyer can type over it for this month only."""
+        return typed if lite else f"={ref(S, f'${col(S_FIXED)}${settings_row}')}"
 
     # month summary
     kit.head(ws, 4, ["סיכום החודש", None, "מתוכנן", "בפועל", "הפרש"])
@@ -126,8 +140,8 @@ def _month(kit, wb, name, number, data, lite=False):
         else:
             source = ref(S, f"$B${S_INC + i}")
             kit.calc(ws, r, 2, f'=IF({source}="","",{source})', text=True)
-        planned, actual = data["income"][i] if i < len(data["income"]) else (None, None)
-        kit.inp(ws, r, 3, planned, c.MONEY)
+        typed, actual = data["income"][i] if i < len(data["income"]) else (None, None)
+        kit.inp(ws, r, 3, plan_cell(typed, S_INC + i), c.MONEY)
         kit.inp(ws, r, 4, actual, c.MONEY)
         kit.calc(ws, r, 5, f"=D{r}-C{r}", c.MONEY)
     _total_row(kit, ws, M_INC_TOTAL, 'סה"כ הכנסות', M_INC, M_INC_TOTAL - 1, "=D{r}-C{r}")
@@ -146,7 +160,8 @@ def _month(kit, wb, name, number, data, lite=False):
             for column in (1, 2):
                 source = ref(S, f"${col(column)}${S_CAT + i}")
                 kit.calc(ws, r, column, f'=IF({source}="","",{source})', text=True)
-        kit.inp(ws, r, 3, data["planned"][i] if data["planned"] else None, c.MONEY)
+        kit.inp(ws, r, 3, plan_cell(data["planned"][i] if data["planned"] else None,
+                                    S_CAT + i), c.MONEY)
         kit.calc(ws, r, 4, f'=IF(B{r}="",0,SUMIFS({log_amount},{log_cat},B{r}))', c.MONEY)
         kit.calc(ws, r, 5, f"=C{r}-D{r}", c.MONEY)
     _total_row(kit, ws, total, 'סה"כ הוצאות', first, last, "=C{r}-D{r}")
@@ -168,7 +183,8 @@ def _month(kit, wb, name, number, data, lite=False):
         kit.inp(ws, r, LOG_METHOD, e[3])
         kit.inp(ws, r, LOG_NOTE, e[4], text=True)
     source = f"$B${first}:$B${last}" if lite else ref(S, f"$B${S_CAT}:$B${S_CAT + len(cats) - 1}")
-    kit.dropdown(ws, f"H{LOG_FIRST}:H{LOG_LAST}", source)
+    # A warning, not a refusal: an unknown category still shows in "בלי סעיף מוכר" (K3).
+    kit.dropdown(ws, f"H{LOG_FIRST}:H{LOG_LAST}", source, strict=False)
     kit.dropdown(ws, f"J{LOG_FIRST}:J{LOG_LAST}", METHODS if lite else ref(L, "$A$4:$A$9"))
     ws.freeze_panes = "A5"
     return ws
@@ -295,10 +311,12 @@ def _debts(kit, wb, data):
     ws = kit.sheet(wb, D, [28, 14, 12, 14, 24, 14, 14, 12, 12], view_rows=20)
     kit.title(ws, "מעקב חובות", 9)
     kit.hint(ws, "לכל חוב: יתרה, ריבית שנתית והחזר חודשי. הקובץ מחשב בכמה חודשים החוב "
-                 "נגמר וכמה ריבית תשלמו עד אז.", 9)
+                 f"נגמר וכמה ריבית תשלמו עד אז. ריבית: {percent_how()}", 9)
     kit.head(ws, first - 1, ["החוב", "יתרה היום", "ריבית שנתית", "החזר חודשי",
                              "חודשים עד הסיום", "חודש הסיום", "ריבית עד הסיום (הערכה)",
                              "סדר לפי יתרה", "סדר לפי ריבית"], height=48)
+    rates = f"$C${first}:$C${last}"
+    kit.percent_input(ws, f"C{first}:C{last}")
     for i, r in enumerate(range(first, last + 1)):
         e = data["debts"][i] if i < len(data["debts"]) else (None,) * 4
         kit.inp(ws, r, 1, e[0], text=True)
@@ -306,16 +324,19 @@ def _debts(kit, wb, data):
         kit.inp(ws, r, 3, e[2], "0.0%")
         kit.inp(ws, r, 4, e[3], c.MONEY)
         empty = f'OR(B{r}="",D{r}="")'
-        nper = f"NPER(C{r}/12,-D{r},B{r})"
-        kit.calc(ws, r, 5, f'=IF({empty},"",IF(D{r}<=B{r}*C{r}/12,"{NO_COVER}",'
+        rate = as_rate(f"C{r}")  # 12% and 12 are the same rate
+        nper = f"NPER({rate}/12,-D{r},B{r})"
+        kit.calc(ws, r, 5, f'=IF({empty},"",IF(D{r}<=B{r}*{rate}/12,"{NO_COVER}",'
                            f'IF(C{r}=0,ROUND(B{r}/D{r}+0.4999,0),ROUND({nper}+0.4999,0))))',
                  c.COUNT)
         kit.calc(ws, r, 6, f'=IF({empty},"",IFERROR(EDATE(TODAY(),E{r}),""))', c.DATE)
-        kit.calc(ws, r, 7, f'=IF({empty},"",IF(D{r}<=B{r}*C{r}/12,"",'
+        kit.calc(ws, r, 7, f'=IF({empty},"",IF(D{r}<=B{r}*{rate}/12,"",'
                            f'IF(C{r}=0,0,ROUND({nper}*D{r}-B{r},0))))', c.MONEY)
         kit.calc(ws, r, 8, f'=IF(B{r}="","",1+COUNTIF($B${first}:$B${last},"<"&B{r}))', c.COUNT)
+        # Higher rates first; rates typed as fractions and as whole percents are compared alike.
         kit.calc(ws, r, 9, f'=IF(OR(B{r}="",C{r}=""),"",'
-                           f'1+COUNTIF($C${first}:$C${last},">"&C{r}))', c.COUNT)
+                           f'1+COUNTIFS({rates},"<=1",{rates},">"&{rate})'
+                           f'+COUNTIFS({rates},">1",{rates},">"&{rate}*100))', c.COUNT)
     kit.label(ws, last + 1, 1, 'סה"כ', bold=True, tint=True)
     for column in range(2, 10):
         if column in (2, 4, 7):
@@ -345,6 +366,7 @@ def _lists(kit, wb):
 def _example(year):
     return {
         "month_label": None, "planned": None, "income": [], "year": [],
+        "fixed": None, "fixed_income": [],
         "log": {1: [(datetime.date(year, 1, 1), "סופר ומזון", 250, "אשראי", c.EXAMPLE_TAG)]},
         "goals": [(c.EXAMPLE_TAG, 6000, datetime.date(year, 12, 31), 1500)],
         "debts": [(c.EXAMPLE_TAG, 10000, 0.12, 500)],
@@ -381,6 +403,7 @@ def _sample(year, lite):
     spent = [sum(e[2] for e in log[m]) for m in range(1, 13)]
     return {
         "month_label": f"ינואר {year}", "planned": planned, "income": income, "log": log,
+        "fixed": planned, "fixed_income": [typed for typed, _ in income],
         "year": [(15300, spent[m]) for m in range(12)],
         "goals": [("קרן חירום", 30000, datetime.date(year + 1, 6, 30), 12000),
                   ("חופשה משפחתית", 9000, datetime.date(year, 8, 1), 3500),
@@ -392,8 +415,10 @@ def _sample(year, lite):
 
 # ---- entry point -------------------------------------------------------------------
 STEPS = [
-    "בגיליון 'הגדרות' מקלידים את השנה ועוברים על שמות הסעיפים. אפשר לשנות כל שם.",
-    "בגיליון של החודש ממלאים בעמודה 'מתוכנן' כמה מתכננים להכניס ולהוציא בכל סעיף.",
+    "בגיליון 'הגדרות' מקלידים את השנה, עוברים על שמות הסעיפים, וממלאים פעם אחת כמה "
+    "מתכננים להכניס ולהוציא בכל חודש.",
+    "התכנון מופיע לבד בעמודה 'מתוכנן' של כל 12 החודשים. בחודש מסוים אפשר להקליד מעליו "
+    "סכום אחר.",
     "כל קנייה או תשלום נרשמים ביומן ההוצאות שבאותו גיליון: תאריך, סעיף מהרשימה וסכום.",
     "העמודות 'בפועל' ו'נשאר' מתעדכנות לבד. מספר אדום = חריגה מהתכנון.",
     "בגיליון 'שנתי' רואים את כל השנה בגרפים. 'יעדי חיסכון' ו'חובות' ממלאים פעם אחת "
@@ -422,7 +447,7 @@ def build(variant="full", brand=None, sample=False, preview=False, year=2027):
         _yearly_lite(kit, wb, data)
         return wb
     kit.start_sheet(wb, kit.name, STEPS)
-    _settings(kit, wb, year)
+    _settings(kit, wb, year, data)
     for number, name in enumerate(MONTHS, start=1):
         _month(kit, wb, name, number, data)
     _yearly(kit, wb)

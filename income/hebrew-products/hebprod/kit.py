@@ -21,6 +21,9 @@ from openpyxl.worksheet.properties import PageSetupProperties
 from . import config as c
 
 START = "התחלה כאן"
+# The English menu path is the one we are sure of; the Hebrew label is approximate.
+UNPROTECT_PATH = "Review > Unprotect Sheet"
+UNPROTECT = UNPROTECT_PATH + " (בעברית, בערך: סקירה > ביטול הגנת גיליון)"
 _THIN = Side(style="thin", color=c.LINE)
 BORDER = Border(left=_THIN, right=_THIN, top=_THIN, bottom=_THIN)
 RIGHT = Alignment(horizontal="right", vertical="center", wrap_text=True, readingOrder=2)
@@ -158,11 +161,27 @@ class Kit:
 
     # ---- rules ---------------------------------------------------------------
     @staticmethod
-    def dropdown(ws, cells, source):
-        """List validation. source: a range formula or a list of literal strings."""
+    def dropdown(ws, cells, source, strict=True):
+        """List validation. source: a range formula or a list of literal strings.
+
+        strict: a value outside the list is refused, because a formula matches the exact
+        text (a typed "כן " or a check mark instead of V would silently drop out of every
+        total). Not strict: the buyer is warned and may keep the value.
+        """
         formula = source if isinstance(source, str) else '"' + ",".join(source) + '"'
-        dv = DataValidation(type="list", formula1=formula, allow_blank=True)
-        dv.errorTitle, dv.error = "ערך לא מהרשימה", "בחרו ערך מהרשימה הנפתחת."
+        dv = DataValidation(type="list", formula1=formula, allow_blank=True,
+                            showErrorMessage=True, errorStyle="stop" if strict else "warning")
+        dv.errorTitle, dv.error = "ערך לא מהרשימה", "בחרו מהרשימה הנפתחת."
+        ws.add_data_validation(dv)
+        dv.add(cells)
+
+    @staticmethod
+    def percent_input(ws, cells, example=12):
+        """Percent cells take 12% or 12. Formulas read them through as_rate()."""
+        dv = DataValidation(type="decimal", operator="between", formula1="0", formula2="100",
+                            allow_blank=True, showErrorMessage=True, showInputMessage=True)
+        dv.promptTitle, dv.prompt = "אחוזים", percent_how(example)
+        dv.errorTitle, dv.error = "אחוז לא תקין", "אחוז בין 0 ל-100. " + percent_how(example)
         ws.add_data_validation(dv)
         dv.add(cells)
 
@@ -255,8 +274,10 @@ class Kit:
         self.inp(ws, row, 1)
         self.label(ws, row, 2, "תא צהוב - כאן מקלידים.")
         self.calc(ws, row + 1, 1, None)
+        # no-break spaces keep the English path on one line when the cell wraps
+        unprotect = UNPROTECT.replace(UNPROTECT_PATH, UNPROTECT_PATH.replace(" ", "\u00a0"))
         self.label(ws, row + 1, 2, "תא אפור - מחושב לבד. הגיליונות מוגנים בלי סיסמה, רק נגד "
-                   "מחיקה בטעות: סקירה > בטל הגנה על גיליון.")
+                   f"מחיקה בטעות. לביטול ההגנה: {unprotect}.")
         lines = [f"גרסה {c.VERSION} - {c.RELEASE} - {self.brand}", c.DISCLAIMER + "."]
         lines.append(lite_adds if lite_adds else c.PERSONAL_USE + ".")
         for i, line in enumerate(lines):
@@ -293,6 +314,20 @@ class Kit:
             self.label(ws, last + 1, column, None, tint=True)
         self.data_bar(ws, f"H{first}:H{last}")
         return last
+
+
+def percent_how(example=12):
+    """What a buyer may type into a percent cell, in the words every sheet and guide uses."""
+    return f"מקלידים {example}% או {example}."
+
+
+def as_rate(cell):
+    """A percent input read as a fraction, whether the buyer typed 12% (0.12) or 12.
+
+    Google Sheets turns a typed 12 in a percent cell into 1200%; Excel does so too when
+    automatic percent entry is off. Anything above 1 is therefore read as whole percents.
+    """
+    return f"IF({cell}>1,{cell}/100,{cell})"
 
 
 def _align(text, fmt):

@@ -21,7 +21,19 @@ class Narration(unittest.TestCase):
         self.assertEqual(lines[1]["say"], "three, five, nine, seventeen, thirty-three.")
         self.assertEqual(lines[1]["cue"], "terms")
         self.assertEqual(lines[3]["say"], "The answer is sixty-five.")
-        self.assertEqual(lines[-1]["say"], "Puzzle books: link on our channel page.")
+        self.assertEqual(lines[-1]["say"], "More puzzles on the channel.")
+        self.assertEqual(TL.narration(script("001"), "books")[-1]["say"],
+                         "Puzzle books: link on our channel page.")
+
+    def test_the_default_end_card_is_the_one_that_may_be_published_today(self):
+        self.assertEqual(TL.DEFAULT_END_CARD, "no-books")
+        self.assertEqual(TL.narration(script("001")), TL.narration(script("001"), "no-books"))
+
+    def test_no_end_card_promises_an_upload_schedule(self):
+        for name, card in TL.END_CARDS.items():
+            for text in [card["say"]] + card["lines"]:
+                self.assertNotRegex(text.lower(), r"every ?day|daily|tomorrow|each day|weekly",
+                                    f"{name}: {text}")
 
     def test_no_books_end_card_never_mentions_books(self):
         lines = TL.narration(script("001"), "no-books")
@@ -80,6 +92,13 @@ class Timeline(unittest.TestCase):
             cd = tl["phases"]["countdown"]
             for c in chunks:   # the countdown owns the caption area
                 self.assertFalse(c["t0"] < cd["t1"] - 0.05 and c["t1"] > cd["t0"] + 0.5)
+
+    def test_first_caption_is_up_in_frame_zero(self):
+        for s in all_scripts():
+            _, tl = plan(s)
+            first = tl["lines"][0]["chunks"][0]
+            self.assertEqual(first["t0"], 0.0)       # frame 0 is the feed and thumbnail frame
+            self.assertGreater(tl["lines"][0]["t0"], 0.0)   # the voice still starts a moment later
 
     def test_ticks_once_a_second_and_never_under_the_voice(self):
         _, tl = plan(script("004"))

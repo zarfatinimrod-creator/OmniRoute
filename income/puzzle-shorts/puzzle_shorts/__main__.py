@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import render as R
 from .schema import ScriptError, load_script
-from .timeline import END_CARDS, TimelineError
+from .timeline import DEFAULT_END_CARD, END_CARDS, TimelineError
 from .tts import KokoroTTS, TTSError
 from .verify import PuzzleError, verify
 
@@ -72,6 +72,7 @@ def cmd_render(args) -> int:
     cfg = _config(args)
     work = Path(args.work_dir) if args.work_dir else Path(args.out) / ".work"
     tts = _tts(args, cfg, work)
+    R.write_folder_note(args.out, cfg.get("end_card", DEFAULT_END_CARD))
     if args.command == "render":
         R.render(args.script, args.out, cfg, tts, work)
         return 0

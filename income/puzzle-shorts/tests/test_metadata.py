@@ -27,6 +27,19 @@ class Metadata(unittest.TestCase):
         self.assertIn("Puzzle books: link on our channel page.", M.build(script("001"), "books"))
         self.assertNotIn("book", M.build(script("001"), "no-books").lower())
 
+    def test_no_upload_schedule_is_promised(self):
+        for s in all_scripts():
+            for end_card in ("books", "no-books"):
+                text = M.build(s, end_card)
+                self.assertIn("More puzzles on the channel.", text)
+                self.assertNotRegex(text.lower(), r"every day|daily|tomorrow")
+        good = M.build(script("001"))
+        for promise in ("New puzzle every day.", "New puzzle tomorrow", "A riddle each day",
+                        "Daily puzzles", "new videos every week"):
+            self.assertTrue(M.check(good + promise), promise)
+        # a puzzle may still talk about days
+        self.assertEqual(M.check(good.replace("What comes next?", "What day is tomorrow?")), [])
+
     def test_the_answer_is_not_given_away(self):
         for s in all_scripts():
             text = M.build(s)
