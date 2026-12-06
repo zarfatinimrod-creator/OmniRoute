@@ -123,19 +123,36 @@ bdi { unicode-bidi: isolate; }
   font-size: calc(var(--u) * 150); white-space: nowrap; color: rgba(196, 22, 36, .42);
 }
 
-/* Video motion: everything starts paused at t=0 and the driver steps time frame by frame. */
+/* Video motion (18 s). The driver pauses every animation and steps it to an exact time per frame.
+   0 s      the names are already on screen, because WhatsApp builds a video's preview from its first
+            frames; the paper and a faint frame show, and the frame lines start drawing.
+   0-7 s    the other lines rise in one after another.
+   4-16 s   ambient loops: the names breathe slightly;
+            stars twinkle, balloons sway, confetti drifts, mandalas turn, the gold shine repeats.
+   16-18 s  hold: the driver repeats the frame at 16 s (invite/media.py capture_times). */
 @keyframes inv-rise { from { opacity: 0; transform: translateY(calc(var(--u) * 34)); } to { opacity: 1; transform: none; } }
-@keyframes inv-hero { from { opacity: 0; transform: scale(.94); letter-spacing: .06em; } to { opacity: 1; transform: none; } }
-@keyframes inv-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes inv-hero { from { opacity: .9; transform: scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes inv-fade { from { opacity: .3; } to { opacity: 1; } }
 @keyframes inv-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes inv-bg { from { transform: scale(1.07); } to { transform: scale(1); } }
+@keyframes inv-bg { from { transform: scale(1.06); } to { transform: scale(1); } }
 @keyframes inv-twinkle { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
-@keyframes inv-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--u) * -14)); } }
-@keyframes inv-shine { from { background-position: 120% 0; } to { background-position: -20% 0; } }
-body.anim .bg { animation: inv-bg 18s cubic-bezier(.3, .1, .3, 1) both; }
-body.anim .deco > *, body.anim .over > * { animation: inv-fade 1.8s ease both; animation-delay: .2s; }
-body.anim .draw { stroke-dasharray: 1; animation: inv-draw 2.8s cubic-bezier(.5, 0, .3, 1) both; animation-delay: var(--dd, .4s); }
-body.anim .col > .blk { animation: inv-rise 1.3s cubic-bezier(.2, .75, .25, 1) both; animation-delay: calc(1.1s + var(--i) * .34s); }
-body.anim .col > .b-names { animation: inv-hero 2s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(1.1s + var(--i) * .34s); }
+@keyframes inv-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--u) * var(--fl-a, -14))); } }
+@keyframes inv-drift {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(calc(var(--u) * 7), calc(var(--u) * -20)) rotate(16deg); }
+}
+@keyframes inv-sway { 0%, 100% { transform: rotate(calc(var(--sw-a, 3) * -1deg)); } 50% { transform: rotate(calc(var(--sw-a, 3) * 1deg)); } }
+@keyframes inv-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes inv-breathe { 0%, 100% { transform: none; } 50% { transform: scale(1.018); } }
+@keyframes inv-shine { 0% { background-position: 120% 0; } 50%, 100% { background-position: -20% 0; } }
+body.anim .bg { animation: inv-bg 16s cubic-bezier(.3, .1, .3, 1) both; }
+body.anim .deco > *, body.anim .over > * { animation: inv-fade 1.4s ease both; }
+body.anim .draw { stroke-dasharray: 1; animation: inv-draw 2.8s cubic-bezier(.5, 0, .3, 1) both; animation-delay: calc(var(--dd, .4s) - .4s); }
+body.anim .col > .blk { animation: inv-rise 1.4s cubic-bezier(.2, .75, .25, 1) both; animation-delay: calc(.3s + var(--i) * .55s); }
+body.anim .col > .b-sample { animation: none; } /* the sample label shows from the first frame */
+body.anim .col > .b-names { animation: inv-hero 1.6s cubic-bezier(.2, .7, .2, 1) both, inv-breathe 6s ease-in-out 4s infinite; }
 body.anim .twinkle { animation: inv-twinkle var(--tw-d, 3.2s) ease-in-out infinite both; animation-delay: var(--tw-o, 0s); }
 body.anim .float { animation: inv-float var(--fl-d, 6s) ease-in-out infinite both; animation-delay: var(--fl-o, 0s); }
+body.anim .drift { transform-box: fill-box; transform-origin: center; animation: inv-drift var(--fl-d, 6s) ease-in-out infinite both; animation-delay: var(--fl-o, 0s); }
+body.anim .sway { transform-box: view-box; animation: inv-sway var(--fl-d, 6s) ease-in-out infinite both; animation-delay: var(--fl-o, 0s); }
+body.anim .spin { transform-box: view-box; animation: inv-spin var(--sp-d, 120s) linear infinite both; }

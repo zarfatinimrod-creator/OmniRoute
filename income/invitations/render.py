@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Render one invitation order into all five outputs.
+"""Render one invitation order into the outputs its package pays for.
 
-    python3 render.py --order order.json --out DIR [--proof] [--music FILE] [--template ID]
+    python3 render.py --order order.json --out DIR [--proof] [--music FILE] [--template ID] [--only LIST]
 
+The order's "package" picks the outputs: still -> status, chat, confirm; video -> video, confirm;
+both -> all five. --only overrides that with an explicit list.
 Outputs in DIR (prefix 'proof' with --proof, else 'final'):
     <prefix>_status_1080x1920.png      WhatsApp Status image
     <prefix>_chat_1080x1350.png        image for a chat message
@@ -39,6 +41,11 @@ def out_names(prefix):
     }
 
 
+def _write(path, text):
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+
+
 def run_driver(job, work):
     job_path = os.path.join(work, "job.json")
     with open(job_path, "w", encoding="utf-8") as fh:
@@ -51,11 +58,13 @@ def run_driver(job, work):
     return json.loads(proc.stdout)
 
 
-def render(order, out_dir, proof=False, music=None, template=None, only=OUTPUTS, sample=False,
+def render(order, out_dir, proof=False, music=None, template=None, only=None, sample=False,
            seconds=media.VIDEO_SECONDS, fps=media.VIDEO_FPS, prefix=None, today=None, stills=None):
-    """Render an order dict. Returns the report dict (also written to out_dir/report.json)."""
+    """Render an order dict. Returns the report dict (also written to out_dir/report.json).
+    only=None renders what the order's package pays for (order.outputs_for)."""
     t0 = time.time()
     view, warnings = order_mod.build_view(order, today=today, template_override=template)
+    only = tuple(only) if only else order_mod.outputs_for(view["package"])
     prefix = prefix or ("proof" if proof else "final")
     names = out_names(prefix)
     os.makedirs(out_dir, exist_ok=True)
@@ -63,13 +72,14 @@ def render(order, out_dir, proof=False, music=None, template=None, only=OUTPUTS,
     os.makedirs(work, exist_ok=True)
     report = {"template": view["template"], "event": view["event"], "proof": proof, "warnings": warnings}
     report["hebrew_date"] = view["hebrew_date"]
+    report["package"] = view["package"]
     report["date"] = view["date_num"]
 
     job = {"fitScript": os.path.join(JS_DIR, "fit.js"), "pages": []}
     if "status" in only or "video" in only:
         html, cfg = page.build(view, "status", proof=proof, sample=sample)
         p = os.path.join(work, f"{prefix}_status.html")
-        open(p, "w", encoding="utf-8").write(html)
+        _write(p, html)
         entry = {"id": "status", "html": p, "width": 1080, "height": 1920}
         if "status" in only:
             entry["png"] = os.path.join(out_dir, names["status"])
@@ -80,6 +90,7 @@ def render(order, out_dir, proof=False, music=None, template=None, only=OUTPUTS,
                 "fps": fps,
                 "seconds": seconds,
                 "ffmpeg": media.ffmpeg_args(vpath, fps=fps, seconds=seconds, music=music),
+                "times": media.capture_times(seconds, fps),
                 "stills": stills or [],
             }
         report["font_changes"] = cfg["fontChanges"]
@@ -87,12 +98,12 @@ def render(order, out_dir, proof=False, music=None, template=None, only=OUTPUTS,
     if "chat" in only:
         html, _ = page.build(view, "chat", proof=proof, sample=sample)
         p = os.path.join(work, f"{prefix}_chat.html")
-        open(p, "w", encoding="utf-8").write(html)
+        _write(p, html)
         job["pages"].append({"id": "chat", "html": p, "width": 1080, "height": 1350, "png": os.path.join(out_dir, names["chat"])})
     if "print" in only:
         html, _ = page.build(view, "print", proof=proof, sample=sample)
         p = os.path.join(work, f"{prefix}_print.html")
-        open(p, "w", encoding="utf-8").write(html)
+        _write(p, html)
         g = page.geometry("print")
         job["pages"].append(
             {
@@ -155,6 +166,7 @@ def render(order, out_dir, proof=False, music=None, template=None, only=OUTPUTS,
 def summary_lines(report):
     lines = [f"template {report['template']}  event {report['event']}  {'PROOF' if report['proof'] else 'FINAL'}"]
     lines.append(f"date {report['date']}  hebrew {report['hebrew_date']}")
+    lines.append(f"package {report['package']}  outputs {', '.join(report['files'])}")
     for w in report["warnings"]:
         lines.append(f"warning: {w}")
     for c in report.get("font_changes", []):
@@ -189,7 +201,7 @@ def main(argv=None):
     ap.add_argument("--proof", action="store_true", help="watermark every output with 'טיוטה לאישור'")
     ap.add_argument("--music", help="optional audio file for the video (only music you may use)")
     ap.add_argument("--template", help="override the template in the order")
-    ap.add_argument("--only", default=",".join(OUTPUTS), help="comma list of: " + ",".join(OUTPUTS))
+    ap.add_argument("--only", help="comma list of: " + ",".join(OUTPUTS) + " (default: what the order's package pays for)")
     ap.add_argument("--sample", action="store_true", help="add the 'דוגמה' label (sales samples)")
     ap.add_argument("--prefix", help="file name prefix (default proof/final)")
     args = ap.parse_args(argv)
@@ -200,8 +212,8 @@ def main(argv=None):
     if args.music and not os.path.isfile(args.music):
         print(f"music file not found: {args.music}", file=sys.stderr)
         return 2
-    only = tuple(x.strip() for x in args.only.split(",") if x.strip())
-    bad = [x for x in only if x not in OUTPUTS]
+    only = tuple(x.strip() for x in (args.only or "").split(",") if x.strip()) or None
+    bad = [x for x in only or () if x not in OUTPUTS]
     if bad:
         print(f"unknown output(s): {', '.join(bad)}", file=sys.stderr)
         return 2

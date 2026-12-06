@@ -1,6 +1,7 @@
 """ffmpeg command for the Status video, plus ffprobe and PDF checks of the finished files."""
 
 import json
+import math
 import os
 import re
 import shutil
@@ -11,6 +12,32 @@ from .page import PRINT_PAGE_MM
 PT_PER_MM = 72 / 25.4
 VIDEO_FPS = 30
 VIDEO_SECONDS = 18
+REVEAL_SECONDS = 8  # the lines rise in during this part (css/base.css): captured at the full rate
+MID_FPS = 15  # the slow ambient loops after it: each capture is written twice
+HOLD_SECONDS = 2  # the end: one capture repeated
+
+
+def capture_times(seconds=VIDEO_SECONDS, fps=VIDEO_FPS):
+    """Animation time in ms to capture for each output frame (repeats are captured once).
+
+    Screenshots are nearly all of the render time, so only the reveal gets every frame. Videos
+    shorter than 12 s (tests, previews) are captured frame by frame.
+    ponytail: fixed segment lengths that match the 18 s timeline in css/base.css; a new timeline
+    needs new numbers here.
+    """
+    total = round(fps * seconds)
+    staged = seconds >= 12 and fps > MID_FPS
+    hold = seconds - HOLD_SECONDS if staged else seconds
+    step = 1.0 / MID_FPS
+    out = []
+    for i in range(total):
+        t = i / fps
+        if staged and t >= hold:
+            t = hold
+        elif staged and t >= REVEAL_SECONDS:
+            t = REVEAL_SECONDS + math.floor((t - REVEAL_SECONDS) / step + 1e-9) * step
+        out.append(round(t * 1000, 3))
+    return out
 
 
 def ffmpeg_args(out_path, fps=VIDEO_FPS, seconds=VIDEO_SECONDS, music=None):

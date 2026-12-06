@@ -4,7 +4,7 @@
     python3 check_templates.py --out DIR [--templates a,b] [--formats status,chat,print] [--sheet]
 
 Writes DIR/<template>_<format>.png (print as a 150 dpi preview of the real PDF), DIR/templates-report.json,
-and with --sheet a contact sheet DIR/contact-sheet.png (needs Pillow). Exit 1 if any fit check fails.
+and with --sheet contact sheets DIR/contact-sheet-N.png, three designs each (needs Pillow). Exit 1 if any fit check fails.
 """
 
 import argparse

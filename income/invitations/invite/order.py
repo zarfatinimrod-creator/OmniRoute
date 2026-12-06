@@ -25,11 +25,24 @@ LIMITS = {  # soft limits in characters (niqqud not counted); the fit check has 
 }
 MAX_NAMES, MAX_SCHEDULE, MAX_HOSTS = 2, 4, 4
 PACKAGES = {"still": 59, "video": 99, "both": 119}
+PACKAGE_OUTPUTS = {  # the files each package pays for; render.py makes only these unless --only says otherwise
+    "still": ("status", "chat", "confirm"),
+    "video": ("video", "confirm"),
+    "both": ("status", "chat", "print", "video", "confirm"),
+}
 RUSH_EXTRA = 20
 
 
 class OrderError(ValueError):
     """The order cannot be rendered as given."""
+
+
+def outputs_for(package):
+    """'still' -> ('status', 'chat', 'confirm'): the outputs the package pays for (None -> 'both')."""
+    package = package or "both"
+    if package not in PACKAGE_OUTPUTS:
+        raise OrderError(f"package must be one of {', '.join(PACKAGES)}")
+    return PACKAGE_OUTPUTS[package]
 
 
 def visible_len(text):
@@ -147,6 +160,7 @@ def build_view(order, today=None, template_override=None):
     view["schedule"] = items
     first_time = items[0]["time"] if items and items[0]["time"] else None
 
+    warnings.extend(hebdate.calendar_warnings(day, first_time, event))
     view["weekday"] = _pick(order, "weekday", hebdate.weekday_text(day, first_time))
     style = order.get("hebrew_date_style", "day")
     if style not in ("day", "evening"):

@@ -2,6 +2,8 @@
 
 import re
 
+from . import hebdate
+
 NIQQUD = re.compile("[֑-ׇ]")
 PACKAGE_HE = {
     "still": "תמונה להזמנה",
@@ -21,15 +23,42 @@ def spell(name):
     return " (רווח) ".join(out)
 
 
+FILES_HE = {
+    "still": "תמונה לסטטוס ותמונה לצ׳אט",
+    "video": "סרטון לסטטוס",
+    "both": "תמונה לסטטוס, תמונה לצ׳אט, סרטון וקובץ PDF להדפסה",
+}
+CLIENT_EVENT_LABEL = {"kids_birthday": "יום הולדת"}  # the form's option wording reads oddly back to a client
+
+
+def after_sunset(view):
+    """True when some time on the invitation is at or after sunset that day (central Israel)."""
+    day = hebdate.parse_iso(view["date_iso"])
+    sunset = hebdate.sunset_minutes(day)
+    times = [hebdate.to_minutes(i["time"]) for i in view["schedule"] if i["time"]]
+    return any(t is not None and t >= sunset for t in times)
+
+
+def delivery_text(view):
+    """The short note that goes with the final files."""
+    hello = f"שלום {view['client_name']}," if view.get("client_name") else "שלום,"
+    L = [hello, f"הקבצים הסופיים מצורפים: {FILES_HE[view['package']]}.", "אין עליהם סימן טיוטה."]
+    if view["package"] == "both":
+        L.append("את קובץ ה-PDF שולחים לדפוס כמו שהוא: 5x7 אינץ׳, עם שוליים של 3 מ״מ לחיתוך.")
+    L.append("תודה, ומזל טוב.")
+    return "\n".join(L) + "\n"
+
+
 def text(view, proof=True):
-    L = []
-    if proof:
-        L.append("טיוטה לאישור")
+    """Proof: the full spell-back for approval. Final (proof=False): the short delivery note."""
+    if not proof:
+        return delivery_text(view)
+    L = ["טיוטה לאישור"]
     hello = f"שלום {view['client_name']}," if view.get("client_name") else "שלום,"
     L.append(hello)
     L.append("זו טיוטת ההזמנה. בדקו כל פרט, ובמיוחד שמות, תאריך, שעה ומקום.")
     L.append("")
-    L.append(f"סוג האירוע: {view['event_label']}")
+    L.append(f"סוג האירוע: {CLIENT_EVENT_LABEL.get(view['event'], view['event_label'])}")
     if view["names"]:
         joined = " ו".join(view["names"]) if view["name_joiner"] == "ו" else " & ".join(view["names"])
         L.append(f"שמות: {joined}")
@@ -68,6 +97,8 @@ def text(view, proof=True):
     pkg = PACKAGE_HE[view["package"]]
     price = f"{view['price']} ₪" + (" (כולל תוספת דחוף)" if view["rush"] else "")
     L.append(f"החבילה: {pkg}. מחיר: {price}.")
-    L.append("התאריך העברי חושב אוטומטית לפי היום הלועזי. אם האירוע אחרי השקיעה ותרצו נוסח של ערב (אור ל...), כתבו.")
+    if after_sunset(view) and view["hebrew_date"] == view["hebrew_date_computed"] and not view["hebrew_date"].startswith("אור ל"):
+        L.append("התאריך העברי חושב לפי היום הלועזי. האירוע אחרי השקיעה, ויש שכותבים אז את התאריך של הערב "
+                 "(אור ל...). אם תרצו את זה, כתבו.")
     L.append('אם הכול נכון, כתבו "מאושר". אם צריך שינוי, כתבו מה לשנות. סבב תיקונים אחד כלול במחיר.')
     return "\n".join(L) + "\n"

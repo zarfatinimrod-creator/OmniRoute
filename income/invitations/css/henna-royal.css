@@ -19,4 +19,4 @@ body.tpl-henna-royal {
 .tpl-henna-royal .venue { font-family: var(--f-display); color: var(--hero); }
 .tpl-henna-royal .host .hk { font-weight: 300; }
 .tpl-henna-royal .closing { font-family: var(--f-display); }
-body.anim.tpl-henna-royal .title { animation: inv-shine 3.4s ease-in-out 4.6s both; background-position: 120% 0; }
+body.anim.tpl-henna-royal .title { animation: inv-shine 6s ease-in-out 4s infinite both; background-position: 120% 0; }

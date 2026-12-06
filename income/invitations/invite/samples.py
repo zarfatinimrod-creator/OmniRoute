@@ -9,7 +9,7 @@ SAMPLES = {
     "classic-gold": {
         "event": "wedding",
         "names": ["נועה", "איתי"],
-        "date": "2027-05-20",
+        "date": "2027-06-17",
         "venue": "גני הדוגמה",
         "address": "רחוב הדוגמה 1, תל אביב",
         "hosts": HOSTS_WEDDING,
@@ -34,7 +34,7 @@ SAMPLES = {
     "henna-royal": {
         "event": "henna",
         "names": ["אור", "דניאל"],
-        "date": "2027-04-29",
+        "date": "2027-06-15",
         "venue": "אולם הדוגמה",
         "address": "רחוב הדוגמה 8, אשדוד",
         "hosts": ["משפחות פלוני ואלמוני"],
@@ -42,7 +42,7 @@ SAMPLES = {
     "tallit": {
         "event": "bar_mitzvah",
         "names": ["יונתן"],
-        "date": "2027-06-10",
+        "date": "2027-06-21",
         "schedule": [
             {"time": "08:00", "label": "תפילת שחרית ועלייה לתורה", "place": "בבית הכנסת הדוגמה"},
             {"time": "19:30", "label": "קבלת פנים"},
@@ -137,7 +137,7 @@ SAMPLES = {
         "names": ["אורי"],
         "age": "5",
         "gender": "m",
-        "date": "2027-03-12",
+        "date": "2027-03-11",
         "venue": "גינת הדוגמה",
         "address": "רחוב הדוגמה 6, הרצליה",
         "note": "מביאים כובע ובקבוק מים",
@@ -169,3 +169,5 @@ SALES = [
     "blush-arch",
 ]
 REEL = "classic-gold"
+# catalog numbering the client sees: the eight sales samples first, then every other design
+CATALOG = SALES + sorted(t for t in SAMPLES if t not in SALES)

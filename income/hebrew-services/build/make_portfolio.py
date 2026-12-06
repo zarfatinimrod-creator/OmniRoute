@@ -43,6 +43,10 @@ NASA_PAGE = f"https://images.nasa.gov/details/{NASA_ID}"
 EXCERPT_START_MS, EXCERPT_END_MS = 34_000, 107_073   # 0:34.000 - 1:47.073 of the original
 VIDEO_START_S, VIDEO_END_S = 34.0, 108.0
 FRAMES = [(26.4, "frame-1-question.png"), (38.0, "frame-2-units.png"), (59.8, "frame-3-countdown.png")]
+# Cues that NASA's own on-screen text (the date/place caption at 0:00-0:03) would collide with:
+# in the burned-in preview only they move to the top of the frame ({\an8}, read by libass).
+# excerpt-he.srt itself stays plain.
+TOP_CUES = {1}
 
 
 def fetch(url: str, dest: str) -> str:
@@ -84,7 +88,9 @@ def build_srt(out: str, work: str, fonts_dir: str) -> dict:
         he_rows = list(csv.DictReader(f))
     if [r["source"] for r in he_rows] != [c.text for c in english]:
         raise SystemExit("samples/artemis1_he.csv no longer matches the English cues; re-check the translation")
-    targets = [r["target"] for r in he_rows]
+    # " / " in a target cell is a line break chosen by the translator, as in every sheet
+    # (srt.targets_from_rows); wrap_text keeps it when both lines fit.
+    targets = [r["target"].replace(" / ", "\n") for r in he_rows]
     sheet.write_rows(os.path.join(dst, "translation-sheet.csv"), srt.to_rows(english, targets), extra=["start", "end"])
 
     # 3. merge: every timecode kept, lines wrapped, RLM marks added
@@ -94,8 +100,11 @@ def build_srt(out: str, work: str, fonts_dir: str) -> dict:
     srt.write_srt(he_path, hebrew)
     issues = srt.validate(hebrew)
     issues_en = srt.validate(english)
+    burn = [srt.Cue(c.index, c.start, c.end, ("{\\an8}" if c.index in TOP_CUES else "") + c.text) for c in hebrew]
+    burn_path = os.path.join(work, "excerpt-he-burn.srt")
+    srt.write_srt(burn_path, burn)
     no_fix_path = os.path.join(work, "excerpt-he-no-rlm.srt")
-    srt.write_srt(no_fix_path, [srt.Cue(c.index, c.start, c.end, bidi.unmark_text(c.text)) for c in hebrew])
+    srt.write_srt(no_fix_path, [srt.Cue(c.index, c.start, c.end, bidi.unmark_text(c.text)) for c in burn])
 
     # 4. video excerpt, preview frames and a burned-in preview MP4
     clip = os.path.join(work, "excerpt.mp4")
@@ -104,9 +113,9 @@ def build_srt(out: str, work: str, fonts_dir: str) -> dict:
              "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "128k", clip])
     for t, name in FRAMES:
         run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", f"{t:.2f}", "-copyts", "-i", clip,
-             "-vf", subtitles_filter(he_path, fonts_dir), "-frames:v", "1", os.path.join(dst, name)])
+             "-vf", subtitles_filter(burn_path, fonts_dir), "-frames:v", "1", os.path.join(dst, name)])
     t = FRAMES[0][0]
-    for srt_file, name in ((no_fix_path, "punct-without-rlm.png"), (he_path, "punct-with-rlm.png")):
+    for srt_file, name in ((no_fix_path, "punct-without-rlm.png"), (burn_path, "punct-with-rlm.png")):
         run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", f"{t:.2f}", "-copyts", "-i", clip,
              "-vf", subtitles_filter(srt_file, fonts_dir) + ",crop=1280:220:0:500", "-frames:v", "1",
              os.path.join(work, name)])
@@ -114,7 +123,7 @@ def build_srt(out: str, work: str, fonts_dir: str) -> dict:
                    (os.path.join(work, "punct-with-rlm.png"), "With RLM marks (excerpt-he.srt): correct", (30, 120, 80))],
                   os.path.join(dst, "punctuation-before-after.png"))
     preview = os.path.join(dst, "preview-he-subtitles.mp4")
-    run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", clip, "-vf", "scale=960:540," + subtitles_filter(he_path, fonts_dir),
+    run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", clip, "-vf", "scale=960:540," + subtitles_filter(burn_path, fonts_dir),
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-c:a", "aac", "-b:a", "96k",
          "-movflags", "+faststart", preview])
 
@@ -149,6 +158,7 @@ Files
   with `hebsvc.srt.cut` and `hebsvc.srt.regroup` (no timing invented: each cue runs from its first
   fragment to its last).
 - translation-sheet.csv: the sheet the translator fills (key, start, end, source, target).
+  " / " in a cell marks the line break inside the subtitle.
 - excerpt-he.srt: the Hebrew SRT, merged with `hebsvc.srt.merge_translation`: every index and
   timecode equal to the English file, lines wrapped to at most 42 characters and 2 lines, and an
   RLM mark at both ends of every Hebrew line so players that lay lines out left to right still
@@ -158,7 +168,10 @@ Files
   Frame 3 has a faint NASA watermark in the video's background grid; it is part of the original.
 - punctuation-before-after.png: the same line without the RLM marks (top: the question mark jumps
   to the wrong end) and with them (bottom).
-- preview-he-subtitles.mp4: the excerpt with the Hebrew burned in.
+- preview-he-subtitles.mp4: the excerpt with the Hebrew burned in. In the preview, cue 1 sits at
+  the top of the frame so it does not cover NASA's own date and place caption (0:00-0:03); the
+  SRT file itself has no position tags (they can be added on request, but not every player reads
+  them).
 
 Localization choices
 - US units changed to metric for Israeli viewers: 322 feet = 98 m; 5.75 million pounds = about
@@ -196,7 +209,8 @@ def build_strings(out: str, fonts_dir: str, work: str) -> dict:
             r = he.get((name, e.key))
             if r is None:
                 raise SystemExit(f"no Hebrew for {name} {e.key}")
-            rows.append({"file": name, "key": e.key, "source": e.source, "target": r["target"], "allow": r["allow"]})
+            rows.append({"file": name, "key": e.key, "source": e.source, "target": r["target"], "allow": r["allow"],
+                         "translator_note": r.get("translator_note", "")})
         res = strings.check_rows(rows)
         bad = [x for x in res if not x.ok]
         if bad:
@@ -226,6 +240,11 @@ def build_strings(out: str, fonts_dir: str, work: str) -> dict:
             for x in res:
                 if x.warnings:
                     f.write(f"  note {x}\n")
+        notes = [r for r in all_rows if r.get("translator_note")]
+        if notes:
+            f.write("\nTranslator notes for the developer (also in the sheet's translator_note column):\n")
+            for r in notes:
+                f.write(f"  {r['file']} {r['key']}: {r['translator_note']}\n")
         f.write("\nQA demo: the same sheet with three typical slips put in on purpose.\n")
         f.write("The check stops the insert and names each one:\n")
         for x in caught:
@@ -245,7 +264,7 @@ STRINGS_MD = """# Sample 2: app strings, English to Hebrew
 - after-hebrew/: the same files in Hebrew: `he.json`, `values-iw/strings.xml`,
   `he.lproj/Localizable.strings`. Structure, order, comments, keys and untranslatable entries
   (`translatable="false"`) are kept; only values change.
-- translation-sheet.csv: all strings in one sheet (file, key, source, target, allow).
+- translation-sheet.csv: all strings in one sheet (key,file,source,target,allow,translator_note).
 - check-report.txt: every placeholder ({{name}}, %1$s, %2$d, %@, %ld), tag (<b>, <a href>) and
   escape is present in the Hebrew exactly as in the English; plus a QA demo where three slips are
   caught before any file is written.
@@ -256,6 +275,12 @@ Localization choices
   that are spelled the same for both genders), so one string fits every user.
 - Hebrew dual form in the Android plural: "יומיים ברצף" for two days. The number placeholder is
   left out there on purpose and recorded in the sheet's allow column.
+- Two source strings have no plural form: `home.streak` (en.json) and `history.badge`
+  (Localizable.strings). A Hebrew sentence there would read "1 ימים" or "1 חדשים" for one, and
+  would miss the dual for two. The Hebrew uses a label and a number instead ("ימים ברצף: 12",
+  "חדשים: 3"), which reads correctly for any number, and the sheet's translator_note column asks
+  the developer for plural keys (i18next `_one`, `_two`, `_other`, or an iOS `.stringsdict`) if a
+  full sentence is wanted.
 - The app name stays in English, as its `translatable="false"` flag asks.
 """
 
@@ -295,7 +320,7 @@ def render_phones(dst: str, fonts_dir: str, work: str) -> None:
             "h1": "Drink a glass of water", "h2": "Walk 10 minutes", "h3": "Read 5 pages",
             "progress": fill(en["home"]["progress"]), "tip": tip_en, "new": en["habit"]["new"]}
     s_he = {"greeting": fill_he(he["home"]["greeting"]), "streak": fill_he(he["home"]["streak"]),
-            "h1": "לשתות כוס מים", "h2": "הליכה של 10 דקות", "h3": "לקרוא 5 עמודים",
+            "h1": "לשתות כוס מים", "h2": "ללכת 10 דקות", "h3": "לקרוא 5 עמודים",
             "progress": fill_he(he["home"]["progress"]), "tip": tip_he, "new": he["habit"]["new"]}
     page = f"""<!doctype html><html><head><meta charset="utf-8"><style>
     {font_face_css(fonts_dir)}
@@ -332,6 +357,22 @@ def render_phones(dst: str, fonts_dir: str, work: str) -> None:
 
 
 # ------------------------------------------------------------------ (c) office RTL
+
+def clean_core(cp) -> None:
+    """The python-docx / python-pptx templates carry their author's name and a 'generated
+    by' comment in docProps/core.xml; a client who opens File > Info on a sample would see
+    them. Blank them and date the file today."""
+    import datetime
+
+    cp.author = ""
+    cp.last_modified_by = ""
+    cp.comments = ""
+    cp.title = ""
+    now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0, tzinfo=None)
+    cp.created = now
+    cp.modified = now
+    cp.revision = 1
+
 
 def broken_docx(path: str) -> None:
     """A Hebrew meeting summary saved the way an English template leaves it: every paragraph
@@ -380,6 +421,7 @@ def broken_docx(path: str) -> None:
     d.add_paragraph("")
     d.add_paragraph("הפגישה הבאה: יום חמישי, 11 בדצמבר, בשעה 10:00.")
     d.add_paragraph("Sample document made for a portfolio. Names and numbers are fictional.")
+    clean_core(d.core_properties)
     d.save(path)
 
 
@@ -417,6 +459,7 @@ def broken_pptx(path: str) -> None:
     note = s3.shapes.add_textbox(Inches(1), Inches(5.6), Inches(8), Inches(0.6)).text_frame
     note.text = "Sample deck made for a portfolio. Numbers are fictional."
     note.paragraphs[0].runs[0].font.size = Pt(12)
+    clean_core(prs.core_properties)
     prs.save(path)
 
 

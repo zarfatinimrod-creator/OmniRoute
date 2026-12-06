@@ -98,9 +98,8 @@ def defaults(event, gender=None, age=None):
         d.update(
             bsd="ב״ה",
             opening="בשבח והודיה לבורא עולם",
-            invite="אנו שמחים להזמינכם לברית המילה של בננו",
+            invite="אנו שמחים להזמינכם לשמחת ברית המילה של בננו",
             title="ברית מילה",
-            date_intro="ברית המילה תתקיים בעזרת השם",
             schedule=_sched(("07:30", "תפילת שחרית"), ("08:15", "ברית המילה וסעודת מצווה")),
         )
     elif event == "kids_birthday":

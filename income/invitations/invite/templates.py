@@ -68,6 +68,8 @@ _add(
     ["henna"],
     {"display": "suezone", "text": "assistant", "label": "assistant"},
     pad=(250, 125, 200),
+    # chat is 1350 high: the bottom medallions sit in the corners, so the centred column may run lower
+    pad_fmt={"chat": (250, 125, 120)},
 )
 _add(
     "tallit",
@@ -181,7 +183,7 @@ _add(
     ["kids_birthday"],
     {"display": "secularone", "text": "varelaround", "label": "varelaround"},
     pad=(400, 120, 140),
-    pad_fmt={"chat": (300, 120, 110)},
+    pad_fmt={"chat": (300, 120, 110), "print": (430, 120, 140)},
     big_number="flow",
 )
 

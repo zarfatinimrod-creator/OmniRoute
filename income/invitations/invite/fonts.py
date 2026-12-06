@@ -39,6 +39,8 @@ FONTS = {
 
 # Full niqqud coverage (18/18 marks) - used when a field's niqqud is missing from its font.
 NIQQUD_FALLBACK = "frankruhllibre"
+# tried in order when a design font cannot draw a mark (Noto Serif Hebrew covers every point)
+NIQQUD_FALLBACKS = (NIQQUD_FALLBACK, "notoserifhebrew")
 GERSH_ASCII = {"״": '"', "׳": "'"}
 
 

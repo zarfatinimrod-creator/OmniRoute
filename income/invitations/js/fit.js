@@ -229,7 +229,16 @@
       watermark: !!document.querySelector(".wm .wm-main"),
       sampleBadge: !!document.querySelector(".sample-badge"),
       safe: { left: safeBox.left, top: safeBox.top, right: safeBox.right, bottom: safeBox.bottom },
+      hero: heroBox(),
     };
+  }
+
+  // The names (or the big title) block, so a caller can check that it shows in a video's first frame.
+  function heroBox() {
+    const el = document.querySelector(".b-names");
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
   }
 
   window.invFit = invFit;

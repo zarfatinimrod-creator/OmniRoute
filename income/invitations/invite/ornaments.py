@@ -329,9 +329,12 @@ def _henna_royal(g, v):
     u, tw, th = g["u"], g["tw"], g["th"]
     c = "#d8b46a"
     body = frame(g, 30 * u, c, 1.6 * u) + frame(g, 42 * u, c, 0.8 * u, dd=0.5)
-    body += f'<g class="fade">{mandala(tw / 2, 0, 215 * u, c, 1.1 * u, rings=5)}</g>'
-    body += f'<g class="fade">{mandala(42 * u, th - 42 * u, 150 * u, c, 1.0 * u, rings=4)}</g>'
-    body += f'<g class="fade">{mandala(tw - 42 * u, th - 42 * u, 150 * u, c, 1.0 * u, rings=4)}</g>'
+    # in the video the medallions turn slowly about their centres (class "spin", css/base.css)
+    for mx, my, mr, rings, turn in ((tw / 2, 0, 215, 5, "120s"), (42 * u, th - 42 * u, 150, 4, "90s"),
+                                    (tw - 42 * u, th - 42 * u, 150, 4, "-90s")):
+        rev = ";animation-direction:reverse" if turn.startswith("-") else ""
+        body += (f'<g class="fade spin" style="transform-origin:{f(mx)}px {f(my)}px;--sp-d:{turn.lstrip("-")}{rev}">'
+                 f'{mandala(mx, my, mr * u, c, (1.1 if rings == 5 else 1.0) * u, rings=rings)}</g>')
     dots = ""
     n = int((th - 120 * u) / (34 * u))
     for k in range(n):
@@ -578,7 +581,9 @@ def _grad_night(g, v):
         if r > 0.5:
             body += f'<path class="twinkle" style="--tw-d:{2.4 + r * 2:.2f}s;--tw-o:{-r * 3:.2f}s" d="{sparkle(x, y, (6 + 8 * r) * u)}" fill="{col}"/>'
         else:
-            body += f'<rect class="float" style="--fl-d:{5 + r * 4:.2f}s;--fl-o:{-r * 5:.2f}s" x="{f(x)}" y="{f(y)}" width="{f(16 * u)}" height="{f(7 * u)}" rx="{f(2 * u)}" fill="{col}" transform="rotate({int(r * 180)} {f(x)} {f(y)})" opacity=".8"/>'
+            body += (f'<g class="float" style="--fl-d:{5 + r * 4:.2f}s;--fl-o:{-r * 5:.2f}s"><rect x="{f(x)}" y="{f(y)}" '
+                     f'width="{f(16 * u)}" height="{f(7 * u)}" rx="{f(2 * u)}" fill="{col}" '
+                     f'transform="rotate({int(r * 180)} {f(x)} {f(y)})" opacity=".8"/></g>')
     ko = div(cx - 190 * u, cy - 80 * u, 380 * u, 230 * u, extra='data-keepout="cap"')
     return {"bg": '<div class="glow" style="inset:0"></div>' + grain(g, 0.2, "screen"), "deco": full(g, body) + ko}
 
@@ -595,7 +600,7 @@ def _confetti(g, v):
         kind = rnd.randint(0, 4)
         rot = rnd.randint(0, 180)
         s = (14 + 16 * r) * u
-        anim = f'class="float" style="--fl-d:{4 + r * 4:.2f}s;--fl-o:{-r * 6:.2f}s"'
+        anim = f'class="drift" style="--fl-d:{4 + r * 4:.2f}s;--fl-o:{-r * 6:.2f}s"'
         if kind == 0:
             shape = f'<circle cx="{f(x)}" cy="{f(y)}" r="{f(s * 0.45)}" fill="{col}"/>'
         elif kind == 1:
@@ -618,8 +623,10 @@ def _balloons(g, v):
     cols = ["#ff6b5b", "#ffc145", "#2ec4b6", "#7b61ff", "#ff8fab"]
     sc = 0.74 if g["fmt"] == "chat" else 1.0
     specs = [(-170, 150, 92, 0), (-40, 105, 104, 1), (95, 140, 96, 2), (215, 195, 84, 3), (-275, 225, 78, 4)]
-    specs = [(dx * sc, 20 + (cy - 20) * sc, r * sc, ci) for dx, cy, r, ci in specs]
-    knot_x, knot_y = tw / 2, (20 + 350 * sc) * u
+    # print: the bunch moves down so the top balloon sits 3 mm inside the trim, not on the cut line
+    oy = 30 if g["fmt"] == "print" else 0
+    specs = [(dx * sc, oy + 20 + (cy - 20) * sc, r * sc, ci) for dx, cy, r, ci in specs]
+    knot_x, knot_y = tw / 2, (oy + 20 + 350 * sc) * u
     body = ""
     for i, (dx, cy, r, ci) in enumerate(specs):
         cx = tw / 2 + dx * u
@@ -633,7 +640,9 @@ def _balloons(g, v):
             f'<path d="M{f(cx - 9 * u)},{f(cyy + rr + 12 * u)} L{f(cx)},{f(cyy + rr - 1 * u)} L{f(cx + 9 * u)},{f(cyy + rr + 12 * u)}Z" fill="{col}"/>'
             f'<ellipse cx="{f(cx - rr * 0.32)}" cy="{f(cyy - rr * 0.42)}" rx="{f(rr * 0.17)}" ry="{f(rr * 0.3)}" fill="#fff" opacity=".45" transform="rotate(-25 {f(cx - rr * 0.32)} {f(cyy - rr * 0.42)})"/>'
         )
-        body += f'<g class="float" style="--fl-d:{5 + i * 0.7:.1f}s;--fl-o:{-i * 1.3:.1f}s">{b}</g>'
+        # in the video each balloon sways on its string about the knot (class "sway")
+        body += (f'<g class="sway" style="transform-origin:{f(knot_x)}px {f(knot_y)}px;--sw-a:{2.2 + 0.5 * (i % 3):.1f};'
+                 f'--fl-d:{5 + i * 0.7:.1f}s;--fl-o:{-i * 1.3:.1f}s">{b}</g>')
     body += f'<path d="M{f(knot_x - 14 * u)},{f(knot_y + 4 * u)} q{f(14 * u)},{f(-10 * u)} {f(28 * u)},0" fill="none" stroke="#ff6b5b" stroke-width="{f(3 * u)}" stroke-linecap="round"/>'
     clouds = ""
     for cx, cy, s in ((0.18, 0.93, 1.0), (0.82, 0.96, 1.3), (0.55, 1.0, 0.9)):
@@ -642,7 +651,7 @@ def _balloons(g, v):
             f'<g fill="#fff" opacity=".9"><circle cx="{f(x)}" cy="{f(y)}" r="{f(r)}"/><circle cx="{f(x - r * 1.1)}" cy="{f(y + r * 0.3)}" r="{f(r * 0.7)}"/>'
             f'<circle cx="{f(x + r * 1.1)}" cy="{f(y + r * 0.25)}" r="{f(r * 0.8)}"/></g>'
         )
-    ko = div(tw / 2 - 360 * sc * u, 40 * u, 720 * sc * u, (330 * sc + 15) * u, extra='data-keepout="balloons"')
+    ko = div(tw / 2 - 360 * sc * u, (oy + 40) * u, 720 * sc * u, (330 * sc + 15) * u, extra='data-keepout="balloons"')
     return {"bg": full(g, clouds), "deco": full(g, body) + ko}
 
 

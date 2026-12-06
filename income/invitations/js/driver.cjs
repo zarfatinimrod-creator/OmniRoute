@@ -1,7 +1,8 @@
 /* Headless Chromium driver (Playwright, Apache-2.0).
  * Usage: node driver.cjs job.json  -> prints a JSON report on stdout.
  * Per page: load the HTML, run the fit checker, then write the PNG, the PDF and/or the MP4
- * (frames are produced by stepping every CSS animation to an exact time and piped into ffmpeg).
+ * (frames are produced by stepping every CSS animation to an exact time and piped into ffmpeg;
+ * a frame whose time repeats the previous one reuses that capture).
  */
 "use strict";
 const fs = require("fs");
@@ -54,14 +55,25 @@ async function renderVideo(page, v) {
     return a.length;
   });
   const total = Math.round(v.fps * v.seconds);
+  // v.times: the animation time to show in each output frame; a time equal to the previous one
+  // reuses the previous capture (see capture_times in invite/media.py).
+  const times = v.times && v.times.length === total ? v.times : null;
   const { ff, done } = runFfmpeg(v.ffmpeg);
   const t0 = Date.now();
+  let buf = null;
+  let shownAt = null;
+  let captures = 0;
   for (let i = 0; i < total; i++) {
     const ms = (i * 1000) / v.fps;
-    await page.evaluate((t) => {
-      for (const a of document.getAnimations()) a.currentTime = t;
-    }, ms);
-    const buf = await shot(page, { type: "jpeg", quality: v.quality || 92 });
+    const at = times ? times[i] : ms;
+    if (at !== shownAt) {
+      await page.evaluate((t) => {
+        for (const a of document.getAnimations()) a.currentTime = t;
+      }, at);
+      buf = await shot(page, { type: "jpeg", quality: v.quality || 92 });
+      shownAt = at;
+      captures++;
+    }
     await writeFrame(ff.stdin, buf);
     if (v.stills && v.stills.length) {
       for (const s of v.stills) if (Math.abs(s.t * 1000 - ms) < 500 / v.fps) fs.writeFileSync(s.path, buf);
@@ -69,7 +81,7 @@ async function renderVideo(page, v) {
   }
   ff.stdin.end();
   const res = await done;
-  return { frames: total, animations: nAnims, ms: Date.now() - t0, ffmpegCode: res.code, ffmpegTail: res.code ? res.err.slice(-1500) : "" };
+  return { frames: total, captures, animations: nAnims, ms: Date.now() - t0, ffmpegCode: res.code, ffmpegTail: res.code ? res.err.slice(-1500) : "" };
 }
 
 async function main() {

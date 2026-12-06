@@ -19,4 +19,4 @@ body.tpl-midnight-botanical {
 .tpl-midnight-botanical .venue { font-family: var(--f-display); color: var(--hero); letter-spacing: .01em; }
 .tpl-midnight-botanical .closing { font-family: var(--f-display); }
 .tpl-midnight-botanical .host .hk { font-family: var(--f-label); font-weight: 300; font-size: .86em; }
-body.anim.tpl-midnight-botanical .name { animation: inv-shine 3.6s ease-in-out 5s both; background-position: 120% 0; }
+body.anim.tpl-midnight-botanical .name { animation: inv-shine 6s ease-in-out 4s infinite both; background-position: 120% 0; }

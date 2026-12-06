@@ -7,7 +7,8 @@ Reads samples/gigs/*.json, checks every text against hebsvc.fiverr (title, descr
 tags, packages, prices, FAQ, contact details, claim words), renders each image with
 headless Chromium at exactly 1280x769 (Fiverr's recommended size), fails on clipped text,
 counts the words actually visible on each image (max 10), strips PNG metadata, and makes
-a silent 1280x720 MP4 slideshow per gig in case the chosen category asks for a video.
+a silent 1280x720 MP4 slideshow per gig (H.264 High, yuv420p, AAC 128 kbps, constant
+30 fps, fast start, no bars) in case the chosen category asks for a video.
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ from common import ROOT, check_out_dir, font_face_css, render_html, run, strip_p
 
 from hebsvc import fiverr
 
-GIGS = ["subtitles-rtl.json", "translation.json"]
+GIGS = ["subtitles.json", "translation.json"]
 RANGES = [(10, 15), (20, 25), (40, 50)]
 W, H = fiverr.IMAGE_SIZE
 
@@ -102,44 +103,37 @@ def g1_punct(f):
     {frame(84, 'ltr', False)}{frame(656, 'rtl', True)}""", f)
 
 
-def doc_mock(x, y, rtl, label, ok):
-    side = "right" if rtl else "left"
+def srt_card(x: int, label: str, rtl: bool) -> str:
+    """One SRT block as it looks in a text editor: the timecode line in amber and the
+    subtitle text drawn as bars (real words would push the image past 10 words)."""
     jc = "flex-end" if rtl else "flex-start"
-    bars = ""
-    for wdt in (78, 64, 72):
-        bars += f"""<div style="display:flex;justify-content:{jc};align-items:center;gap:10px;margin:14px 0;flex-direction:{'row-reverse' if rtl else 'row'}">
-          <div style="width:12px;height:12px;border-radius:50%;background:var(--amber);flex:none"></div>
-          <div style="height:12px;border-radius:6px;background:var(--bar);width:{wdt}%"></div></div>"""
-    cols = "".join(f"<div style='flex:{w};border-{'left' if rtl else 'right'}:2px solid #9aa6bd;padding:8px'><div style='height:10px;border-radius:5px;background:{c};width:{p}%;margin-{side}:0;{'margin-left:auto' if rtl else ''}'></div></div>"
-                   for w, c, p in ((3, '#1d2c4f', 70), (2, '#1d2c4f', 60), (2, '#1d2c4f', 55)))
-    rows = "".join(f"<div style='display:flex;border-top:2px solid #9aa6bd;flex-direction:{'row-reverse' if rtl else 'row'}'>" + "".join(
-        f"<div style='flex:{w};padding:8px'><div style='height:9px;border-radius:5px;background:var(--bar);width:{p}%;{'margin-left:auto' if rtl else ''}'></div></div>"
-        for w, p in ((3, 80), (2, 50), (2, 64))) + "</div>" for _ in range(2))
-    colour = "var(--green)" if ok else "var(--red)"
-    icon = ('<path d="M12 25 L21 34 L38 15" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-            if ok else '<path d="M15 15 L35 35 M35 15 L15 35" stroke="#fff" stroke-width="6" stroke-linecap="round"/>')
+    bars = "".join(f"<div style='display:flex;justify-content:{jc};margin-top:{22 if i == 0 else 16}px'>"
+                   f"<div style='height:18px;border-radius:9px;background:var(--bar);width:{w}%'></div></div>"
+                   for i, w in enumerate((88, 58)))
+    ghost = "".join(f"<div style='display:flex;justify-content:{jc};margin-top:14px'>"
+                    f"<div style='height:12px;border-radius:6px;background:#26355a;width:{w}%'></div></div>"
+                    for w in (34, 70, 46))
     return f"""
-    <div style="position:absolute;left:{x + 150}px;top:{y - 18}px;width:350px;height:230px;border-radius:12px;background:#e3e8f1;transform:rotate({'5' if rtl else '-5'}deg);box-shadow:0 18px 40px rgba(0,0,0,.35);overflow:hidden">
-      <div style="height:46px;background:#2b3d68"></div>
-      <div style="display:flex;justify-content:{jc};padding:0 26px"><div style="margin-top:20px;height:14px;border-radius:7px;background:#9aa6bd;width:60%"></div></div></div>
-    <div style="position:absolute;left:{x}px;top:{y}px;width:440px;height:390px;border-radius:12px;background:var(--paper);padding:34px 36px;box-shadow:0 22px 50px rgba(0,0,0,.45);color:#1d2c4f">
-      <div style="display:flex;justify-content:{jc}"><div style="height:20px;border-radius:10px;background:#1d2c4f;width:58%"></div></div>
-      {bars}
-      <div style="margin-top:22px;border:2px solid #9aa6bd;border-radius:6px;overflow:hidden">
-        <div style="display:flex;background:#eef1f7;flex-direction:{'row-reverse' if rtl else 'row'}">{cols}</div>{rows}</div>
-      {''.join(f"<div style='display:flex;justify-content:{jc};margin-top:{18 if i == 0 else 12}px'><div style='height:11px;border-radius:6px;background:var(--bar);width:{wd}%'></div></div>" for i, wd in enumerate((92, 84, 60)))}
-    </div>
-    <div style="position:absolute;left:{x}px;top:{y - 70}px;display:flex;align-items:center;gap:14px">
-      <svg width="46" height="46" viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="{colour}"/>{icon}</svg>
-      <div style="font-size:32px;font-weight:700">{label}</div></div>"""
+    <div style="position:absolute;left:{x}px;top:250px;width:530px;height:360px;border-radius:16px;background:#0b1222;border:2px solid #2b3b62;box-shadow:0 22px 50px rgba(0,0,0,.4)">
+      <div style="height:46px;display:flex;gap:9px;align-items:center;padding:0 18px;border-bottom:2px solid #1f2b48">
+        <span style="width:12px;height:12px;border-radius:50%;background:#46557a"></span><span style="width:12px;height:12px;border-radius:50%;background:#46557a"></span><span style="width:12px;height:12px;border-radius:50%;background:#46557a"></span>
+        <span class="pill" style="margin-left:auto;background:var(--amber);color:var(--ink);font-size:22px;padding:2px 16px">{label}</span></div>
+      <div style="padding:34px 30px 0">
+        {ghost}
+        <div class="fit" dir="ltr" style="margin-top:30px;font-size:29px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--amber);background:rgba(242,165,65,.14);border-radius:8px;padding:4px 12px;white-space:nowrap;overflow:hidden">00:01:12,400 --&gt; 00:01:15,000</div>
+        {bars}
+      </div>
+    </div>"""
 
 
-def g1_office(f):
-    arrow = """<svg style="position:absolute;left:584px;top:410px" width="112" height="60" viewBox="0 0 112 60">
-      <path d="M6 30 H92" stroke="#f2a541" stroke-width="10" stroke-linecap="round"/><path d="M78 10 L102 30 L78 50" stroke="#f2a541" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
+def g1_timecodes(f):
+    equals = """<svg style="position:absolute;left:620px;top:404px" width="40" height="52" viewBox="0 0 40 52">
+      <path d="M6 16 H34 M6 36 H34" stroke="#f2a541" stroke-width="8" stroke-linecap="round"/></svg>"""
+    tick = """<svg style="position:absolute;left:608px;top:636px" width="64" height="64" viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#35b07a"/>
+      <path d="M12 25 L21 34 L38 15" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
     return page(f"""
-    <div class="h1 fit" style="position:absolute;left:84px;top:52px;width:1112px;font-size:60px;white-space:nowrap;overflow:hidden">Word and PowerPoint RTL fix</div>
-    {doc_mock(100, 262, False, 'Before', False)}{arrow}{doc_mock(740, 262, True, 'After', True)}""", f)
+    <div class="h1 fit" style="position:absolute;left:84px;top:100px;width:1112px;font-size:64px;white-space:nowrap;overflow:hidden">Timecodes kept</div>
+    {srt_card(84, 'EN', False)}{equals}{srt_card(666, 'HE', True)}{tick}""", f)
 
 
 # ---------------------------------------------------------------- gig 2 images
@@ -207,20 +201,24 @@ def end_card(f, line1, line2):
                 f, 1280, 720)
 
 
-IMAGES = {"gig-1-hebrew-subtitles-rtl": [g1_hero, g1_punct, g1_office],
+IMAGES = {"gig-1-hebrew-subtitles": [g1_hero, g1_punct, g1_timecodes],
           "gig-2-english-hebrew-translation": [g2_hero, g2_placeholders, g2_steps]}
-END = {"gig-1-hebrew-subtitles-rtl": ("Hebrew subtitles and RTL fixes", fiverr.AI_LINE),
+END = {"gig-1-hebrew-subtitles": ("Hebrew SRT subtitles", fiverr.AI_LINE),
        "gig-2-english-hebrew-translation": ("English to Hebrew translation", fiverr.AI_LINE)}
 
 
 # ---------------------------------------------------------------- text page
 
+EXTRAS_NOTE_HE = ("אם אין בטופס אפשרות להוסיף תוספת, מדלגים. אחרי הפרסום נכנסים ל-Gigs, לוחצים Edit, "
+                  "עוברים ללשונית Pricing ומוסיפים אותה שם.")
+
 def gig_markdown(g: dict) -> str:
     L = [f"# {g['slug']}", "",
          "Copy each field into Fiverr's Create a Gig form (desktop browser). English only: Fiverr requires the gig in English.", "",
-         f"## Title ({len(g['title'])} characters, limit {fiverr.TITLE_MAX}; first {fiverr.TITLE_CARD} show on the card)", "",
+         f"## Title ({len(g['title'])} characters with 'I will'; at most {fiverr.TITLE_CARD}, so the card shows all of it)", "",
          "Fiverr types the words 'I will' for you; paste the rest:", "", "```", g["title"][len("I will "):], "```", "",
          "## Category (UNVERIFIED: the category tree was not readable on an official page)", "", g["category"], "",
+         "The category is locked after publishing (Fiverr, 'Creating a Gig'): confirm with a screenshot first.", "",
          "Service type: " + g["service_type"], "",
          f"## Search tags ({len(g['tags'])} of {fiverr.TAGS_MAX})", ""]
     L += [f"- {t}" for t in g["tags"]]
@@ -233,7 +231,11 @@ def gig_markdown(g: dict) -> str:
     L.append("| Price | " + " | ".join(f"${p['price']}" for p in pk) + " |")
     if g.get("extras"):
         L += ["", "Extras (optional, Pricing tab):", ""]
-        L += [f"- {e['name']}: ${e['price']}, +{e['days']} day" for e in g["extras"]]
+        for e in g["extras"]:
+            L += [f"- Title: {e['name']}", f"  Description: {e['description']}",
+                  f"  Price: ${e['price']}, extra delivery time: {e['days']} day"]
+        L += ["", EXTRAS_NOTE_HE, "",
+              "(Fiverr: you need at least one active gig to add extras; 'Managing Gig extras', article 360014487758.)"]
     L += ["", "Delivery days leave time for the native-speaker check of every line.", "",
           f"## Description ({len(g['description'])} characters, limit {fiverr.DESCRIPTION_MAX})", "", "```", g["description"], "```", "",
           f"## FAQ ({len(g['faq'])} of {fiverr.FAQ_MAX})", ""]
@@ -245,7 +247,15 @@ def gig_markdown(g: dict) -> str:
     L += ["", "## Gallery", "", "Upload in this order (each 1280x769 PNG, at most 10 words of text, no metadata):", ""]
     L += [f"{i}. images/{im['file']}" for i, im in enumerate(g["images"], 1)]
     L += ["", f"Video (only if the category asks for one, or if you want one): video/{g['slug']}-gallery.mp4 "
-          "(1280x720, silent, about 25 seconds).", ""]
+          "(1280x720, silent, about 25 seconds, H.264 + AAC).", "",
+          "### Gallery tags", "",
+          "Fiverr lets you tag each gallery item in some categories only (Video & Animation is one; "
+          "Writing & Translation is not on its list). After publishing: Manage Gigs, Edit, Gallery tab, "
+          "'Add tags to this sample'. Use the free-text tags below; if the option does not appear, skip this.", ""]
+    L += [f"- images/{im['file']}: " + ", ".join(im.get("gallery_tags", [])) for im in g["images"]]
+    if g.get("video_gallery_tags"):
+        L.append(f"- video/{g['slug']}-gallery.mp4: " + ", ".join(g["video_gallery_tags"]))
+    L.append("")
     return "\n".join(L)
 
 
@@ -270,27 +280,61 @@ I am a native Hebrew speaker. I make Hebrew subtitles (SRT), translate English t
 ## Skills to add
 
 Hebrew, Translation, Subtitling, Localization, Microsoft Word, Microsoft PowerPoint
+
+## Headline (ready text)
+
+```
+Native Hebrew speaker
+```
+
+Then add your true number of years (see below).
+
+## Headline years and skill levels (only true figures)
+
+Fiverr's profile article ("Creating & editing your freelancer profile", 360010558598, edited
+2026-12-03) asks for a headline with "what you do best and for how many years" and says "You must
+add at least 1 year". It says the headline "is generated from your About section but you can edit
+it". It also asks for each skill "with your experience level", described honestly. The exact
+field layout was not seen: UNVERIFIED.
+
+- Replace the generated text first: delete what Fiverr filled in, type "Native Hebrew speaker",
+  and only then set the years. If the text cannot be changed, stop and send Claude a screenshot.
+- Years field: use Hebrew (native) with your true years. Never enter years of translation or
+  subtitling you do not have.
+- Skill levels: Hebrew = native or expert; Translation, Subtitling, Localization = Beginner;
+  Microsoft Word and PowerPoint = your true level.
+- If the form forces years for another skill, stop and send Claude a screenshot.
+- The article says the headline is not required right away; Fiverr asks for it later on the dashboard.
 """
 
 
-def make_video(slug: str, images: list[str], end_png: str, out_mp4: str, work: str) -> None:
-    """Silent slideshow: each still 7 s, 1 s cross-fades, 1280x720, H.264 + AAC."""
+def make_video(slug: str, images: list[str], end_png: str, out_mp4: str, work: str, hold: int = 7) -> None:
+    """Silent slideshow: each still `hold` s, 1 s cross-fades, 1280x720 with no bars.
+
+    Fiverr asks for MP4 H.264 + AAC, 16:9, at least 1280x720, and for a stuck upload says to
+    re-encode with AAC 128 kbps, constant frame rate, no black bars and fast start ("Creating
+    a Gig", 360010451397). The 1280x769 stills are scaled to 1280 wide and the 24-25 px of
+    empty background above and below are cropped (every title sits lower than that). The
+    pixel format is forced to yuv420p after the cross-fades: without it libx264 keeps the
+    4:4:4 that xfade hands it and writes 'High 4:4:4 Predictive', which Safari, iOS, Firefox
+    and most hardware decoders cannot play."""
     inputs, filters = [], []
     stills = images + [end_png]
     for i, p in enumerate(stills):
-        inputs += ["-loop", "1", "-t", "7", "-i", p]
-        filters.append(f"[{i}:v]scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=0x14203a,"
-                       f"setsar=1,fps=30,format=yuv420p[v{i}]")
+        inputs += ["-loop", "1", "-t", str(hold), "-i", p]
+        filters.append(f"[{i}:v]scale=1280:-2,crop=1280:720,setsar=1,fps=30,format=yuv420p[v{i}]")
     chain, last, t = [], "v0", 0
     for i in range(1, len(stills)):
-        t += 6
+        t += hold - 1
         chain.append(f"[{last}][v{i}]xfade=transition=fade:duration=1:offset={t}[x{i}]")
         last = f"x{i}"
-    total = 7 * len(stills) - (len(stills) - 1)
+    chain.append(f"[{last}]format=yuv420p[vout]")
+    total = hold * len(stills) - (len(stills) - 1)
     run(["ffmpeg", "-nostdin", "-v", "error", "-y", *inputs, "-f", "lavfi", "-t", str(total), "-i",
          "anullsrc=channel_layout=stereo:sample_rate=48000", "-filter_complex", ";".join(filters + chain),
-         "-map", f"[{last}]", "-map", f"{len(stills)}:a", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
-         "-c:a", "aac", "-b:a", "96k", "-shortest", "-movflags", "+faststart", out_mp4])
+         "-map", "[vout]", "-map", f"{len(stills)}:a", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+         "-pix_fmt", "yuv420p", "-profile:v", "high", "-r", "30",
+         "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", out_mp4])
 
 
 def main() -> None:
@@ -314,6 +358,7 @@ def main() -> None:
         if problems:
             raise SystemExit(f"{name}: " + "; ".join(problems))
         gdir = os.path.join(out, g["slug"])
+        shutil.rmtree(gdir, ignore_errors=True)  # no stale images or videos from an earlier layout
         idir = os.path.join(gdir, "images")
         os.makedirs(idir, exist_ok=True)
         jobs = []

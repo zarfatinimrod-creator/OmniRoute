@@ -64,6 +64,15 @@ def _t(cls, text, role, extra=""):
     return f'<div class="t r-{role} {cls}"{extra}>{_rich(text)}</div>'
 
 
+LEAD_IN = {"של", "עם", "את", "בננו", "בתנו", "לכבוד"}
+
+
+def leads_in(invite):
+    """True when the invite line ends mid-sentence and the names complete it ('...יום ההולדת של')."""
+    words = re.sub(r"[^\w\s]", "", invite or "").split()  # drops niqqud and punctuation too
+    return bool(words) and words[-1] in LEAD_IN
+
+
 def build_blocks(view, tpl, sample):
     """List of (block name, html, spacer weight after)."""
     roles = dict(templates.DEFAULT_ROLES, **tpl.get("roles", {}))
@@ -75,16 +84,18 @@ def build_blocks(view, tpl, sample):
     if view["bsd"]:
         add("bsd", _t("bsd", view["bsd"], roles["bsd"]), 1)
     if tpl.get("big_number") and view["big_number"] and tpl.get("big_number") == "flow":
-        add("age", f'<div class="t r-{roles["age"]} age">{_num(view["big_number"])}</div>', 0)
+        add("age", f'<div class="t r-{roles["age"]} age">{_num(view["big_number"])}</div>', 1)
     head = ""
     if view["opening"]:
         head += _t("opening", view["opening"], roles["opening"])
     if view["invite"]:
         head += _t("invite", view["invite"], roles["invite"])
-    if head:
-        add("head", head, 1)
+    # The small title label ('בר מצווה', 'חינה') sits above the wording, so an invite line that ends
+    # mid-sentence ('...את טקס החינה של') runs straight into the names with no gap.
     if view["hero"] == "names" and view["title"]:
-        add("title", _t("title", view["title"], roles["title"]), 0)
+        add("title", _t("title", view["title"], roles["title"]), 1 if head else 0)
+    if head:
+        add("head", head, 0 if view["hero"] == "names" and leads_in(view["invite"]) else 1)
     names = view["names"]
     fit_attr = ' data-fit="1" data-lines="%d" data-min="%s"'
     if view["hero"] == "title":
@@ -235,11 +246,15 @@ def font_plan(view, tpl):
             ascii_fix[role] = sorted(missing)
             changes.append(f"{role}: {fonts.FONTS[key][2]} lacks {''.join(sorted(missing))}; using ASCII marks")
             continue
-        fb = fonts.NIQQUD_FALLBACK
-        still = set()
-        for t in texts:
-            still |= set(fonts.missing_chars(fb, t))
-        if still:
+        fb, still = None, set()
+        for cand in fonts.NIQQUD_FALLBACKS:
+            still = set()
+            for t in texts:
+                still |= set(fonts.missing_chars(cand, t))
+            if not still:
+                fb = cand
+                break
+        if fb is None:
             raise ValueError(
                 f"no vendored font can draw {''.join(sorted(still))!r} for role {role}; remove those characters"
             )

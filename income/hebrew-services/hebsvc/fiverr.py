@@ -11,8 +11,10 @@ Sources (help.fiverr.com, read 2026-12-06):
       contact details; the description must be in English.
   "Creating Gig images" (15863342952977, edited 2026-10-11): 1280x769 px recommended,
       at most 10 words of text on an image.
-Limits not stated on those pages (tag length, package name and description length) use
-cautious values and are marked ASSUMED.
+  "Managing Gig extras" (360014487758, edited 2026-07-06): extras need at least one active
+      gig, and are added on the Pricing tab when editing a gig.
+Limits not stated on those pages (tag length, package and extra name and description length)
+use cautious values and are marked ASSUMED.
 """
 
 from __future__ import annotations
@@ -30,6 +32,8 @@ FAQ_MAX = 10
 PACKAGES = 3
 PACKAGE_NAME_MAX = 35       # ASSUMED
 PACKAGE_DESC_MAX = 100      # ASSUMED
+EXTRA_NAME_MAX = 35         # ASSUMED, same as a package name
+EXTRA_DESC_MAX = 100        # ASSUMED
 MIN_PRICE = 5
 IMAGE_SIZE = (1280, 769)
 IMAGE_WORDS_MAX = 10
@@ -49,6 +53,8 @@ def check_gig(g: dict, price_ranges=None) -> list[str]:
         out.append(f"title must start with '{TITLE_PREFIX} '")
     if len(t) > TITLE_MAX:
         out.append(f"title is {len(t)} characters (max {TITLE_MAX})")
+    elif len(t) > TITLE_CARD:
+        out.append(f"title is {len(t)} characters; the card cuts it after {TITLE_CARD}")
     bad = [c for c in TITLE_AVOID if c in t]
     if bad:
         out.append(f"title has characters Fiverr asks to avoid: {''.join(bad)}")
@@ -85,10 +91,15 @@ def check_gig(g: dict, price_ranges=None) -> list[str]:
             lo, hi = price_ranges[i]
             if not lo <= p.get("price", 0) <= hi:
                 out.append(f"package {i + 1} price ${p.get('price')} outside ${lo}-{hi}")
+    for e in g.get("extras", []):
+        if len(e.get("name", "")) > EXTRA_NAME_MAX:
+            out.append(f"extra name '{e.get('name')}' longer than {EXTRA_NAME_MAX}")
+        if not e.get("description") or len(e["description"]) > EXTRA_DESC_MAX:
+            out.append(f"extra '{e.get('name')}' needs a description of 1 to {EXTRA_DESC_MAX} characters")
     if [p.get("price", 0) for p in pk] != sorted(p.get("price", 0) for p in pk):
         out.append("package prices must rise from Basic to Premium")
     texts = [t, d] + tags + [x for q in faq for x in (q.get("q", ""), q.get("a", ""))]
-    texts += [x for p in pk for x in (p.get("name", ""), p.get("description", ""))]
+    texts += [x for p in pk + g.get("extras", []) for x in (p.get("name", ""), p.get("description", ""))]
     texts += [r.get("question", "") for r in g.get("requirements", [])]
     for s in texts:
         if _CONTACT.search(s):
