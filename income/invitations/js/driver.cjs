@@ -31,6 +31,18 @@ async function writeFrame(stream, buf) {
   if (!stream.write(buf)) await new Promise((r) => stream.once("drain", r));
 }
 
+// Chromium occasionally refuses a capture when the machine is busy; try again before giving up.
+async function shot(page, opts, tries = 4) {
+  for (let i = 1; ; i++) {
+    try {
+      return await page.screenshot(opts);
+    } catch (e) {
+      if (i >= tries) throw e;
+      await new Promise((r) => setTimeout(r, 400 * i));
+    }
+  }
+}
+
 async function renderVideo(page, v) {
   await page.evaluate(() => {
     document.body.classList.add("anim");
@@ -49,7 +61,7 @@ async function renderVideo(page, v) {
     await page.evaluate((t) => {
       for (const a of document.getAnimations()) a.currentTime = t;
     }, ms);
-    const buf = await page.screenshot({ type: "jpeg", quality: v.quality || 92 });
+    const buf = await shot(page, { type: "jpeg", quality: v.quality || 92 });
     await writeFrame(ff.stdin, buf);
     if (v.stills && v.stills.length) {
       for (const s of v.stills) if (Math.abs(s.t * 1000 - ms) < 500 / v.fps) fs.writeFileSync(s.path, buf);
@@ -83,7 +95,7 @@ async function main() {
       const fit = await page.evaluate(() => window.invFit());
       const out = { id: p.id, fit, consoleErrors, outputs: [] };
       if (p.png) {
-        await page.screenshot({ path: p.png, type: "png" });
+        await shot(page, { path: p.png, type: "png" });
         out.outputs.push(p.png);
       }
       if (p.pdf) {

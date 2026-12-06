@@ -117,11 +117,18 @@ def render(order, out_dir, proof=False, music=None, template=None, only=OUTPUTS,
                 ok = False
             if pg["consoleErrors"]:
                 ok = False
+            if pg["fit"].get("watermark") != proof:
+                pg["fit"]["fails"].append("watermark " + ("missing on a proof" if proof else "present on a final"))
+                pg["fit"]["ok"] = ok = False
             if pg.get("video") and pg["video"]["ffmpegCode"] != 0:
                 ok = False
     if "print" in only:
         pdf = os.path.join(out_dir, names["print"])
         info = media.finish_pdf(pdf)
+        has_wm = media.pdf_has_text(pdf, page.WATERMARK_TEXT.split()[0])
+        if has_wm != proof:
+            info["problems"].append("PDF watermark " + ("missing on a proof" if proof else "present on a final"))
+        info["watermark"] = has_wm
         report["pdf"] = {k: v for k, v in info.items() if k != "pdffonts"}
         if info["problems"]:
             ok = False

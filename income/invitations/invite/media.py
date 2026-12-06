@@ -174,3 +174,11 @@ def pdf_preview(path, png_path, dpi=150):
     base = png_path[:-4] if png_path.endswith(".png") else png_path
     subprocess.run(["pdftoppm", "-png", "-r", str(dpi), "-singlefile", path, base], check=True)
     return os.path.exists(base + ".png")
+
+
+def pdf_has_text(path, needle):
+    """True when the PDF's text layer contains needle (used to prove the watermark is there or not)."""
+    from pypdf import PdfReader
+
+    text = "".join((pg.extract_text() or "") for pg in PdfReader(path).pages)
+    return needle in text

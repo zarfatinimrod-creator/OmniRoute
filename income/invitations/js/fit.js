@@ -226,6 +226,8 @@
       fails: Array.from(new Set(fails)),
       fitted: fitted,
       textBoxes: texts.length,
+      watermark: !!document.querySelector(".wm .wm-main"),
+      sampleBadge: !!document.querySelector(".sample-badge"),
       safe: { left: safeBox.left, top: safeBox.top, right: safeBox.right, bottom: safeBox.bottom },
     };
   }
