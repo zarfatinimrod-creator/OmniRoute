@@ -8,6 +8,7 @@ book with text in the margins cannot be produced by accident.
 """
 import os
 
+from reportlab import rl_config
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
@@ -66,8 +67,13 @@ def register_fonts(font_dir=None):
     _registered[key] = True
 
 
+def typeset(text):
+    """Printed text gets a real apostrophe; the data keeps the keyboard one."""
+    return text.replace("'", "\u2019")
+
+
 def text_width(text, font, size):
-    return pdfmetrics.stringWidth(text, font, size)
+    return pdfmetrics.stringWidth(typeset(text), font, size)
 
 
 def ascent(font, size):
@@ -93,6 +99,17 @@ def wrap(text, font, size, width):
                 line = word
         lines.append(line)
     return lines
+
+
+def new_canvas(path, width, height):
+    """A reportlab canvas set up for print: fixed dates and ids (invariant=1), so
+    the same input gives the same bytes, and one of our embedded fonts as the
+    initial font. reportlab's default initial font is Helvetica, which it does not
+    embed; a printer rejects a file that names a font it cannot find. Call
+    register_fonts() first."""
+    rl_config.useA85 = 0  # plain Flate streams: smaller files, nothing a printer misses
+    return canvas.Canvas(path, pagesize=(width, height), invariant=1, pageCompression=1,
+                         initialFontName="Serif")
 
 
 class Page:
@@ -134,6 +151,7 @@ class Page:
         """Draw one line with its baseline at y. flip=True prints it upside down
         (rotated half a turn round the point x, y)."""
         c = self.c
+        text = typeset(text)
         width = text_width(text, font, size)
         if align == "center":
             start = -width / 2.0
@@ -265,7 +283,7 @@ class Document:
         self.height = height
         self.margins = margins
         # invariant=1: fixed dates and ids, so the same input gives the same bytes
-        self.c = canvas.Canvas(path, pagesize=(width, height), invariant=1, pageCompression=1)
+        self.c = new_canvas(path, width, height)
         self.c.setTitle(title)
         self.c.setAuthor(author)
         self.c.setSubject(subject)

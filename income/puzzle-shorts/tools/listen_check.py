@@ -46,6 +46,21 @@ def audio_16k(media: Path) -> np.ndarray:
     return np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768.0
 
 
+def onsets(media: Path, spoken: list[dict]) -> list[float]:
+    """Seconds between the planned start of each spoken line and the moment the
+    sound really rises there (measured on the encoded audio, not recognised)."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(media), "-vn", "-ac", "1", "-ar",
+                          "48000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+    level = np.abs(np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768.0)
+    level = np.convolve(level, np.ones(240) / 240, mode="same")   # 5 ms envelope
+    out = []
+    for line in spoken:
+        a, b = max(0, int((line["t0"] - 0.14) * 48000)), int((line["t0"] + 0.25) * 48000)
+        loud = 0.25 * level[int(line["t0"] * 48000): int(line["t1"] * 48000)].max()
+        out.append((a + int(np.argmax(level[a:b] > loud))) / 48000 - line["t0"])
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", required=True)
@@ -69,21 +84,12 @@ def main() -> int:
         same = sum(block.size for block in match.get_matching_blocks())
         ratio = same / max(1, len(want))
         worst = min(worst, ratio)
-        # where each spoken line starts, as heard, against where its caption starts
-        heard_at = [start for word, start in heard_words for _ in norm(word)]
-        to_heard = {block.a + k: block.b + k for block in match.get_matching_blocks()
-                    for k in range(block.size)}
-        offsets, pos = [], 0
-        for line in record.get("spoken", []):
-            if pos in to_heard:
-                offsets.append(heard_at[to_heard[pos]] - line["t0"])
-            pos += len(norm(line["say"]))
-        drift = max((abs(o) for o in offsets), default=0.0)
+        drift = max((abs(o) for o in onsets(mp4, record.get("spoken", []))), default=0.0)
         missed = [" ".join(want[i1:i2]) + " -> " + (" ".join(heard[j1:j2]) or "(nothing)")
                   for tag, i1, i2, j1, j2 in match.get_opcodes() if tag in ("replace", "delete")]
         print(f"{'PASS' if ratio >= args.min_heard else 'FAIL'}  {mp4.stem}: heard {same} of "
-              f"{len(want)} script words ({ratio:.0%}); line starts within {drift:.2f} s of the "
-              f"captions ({len(offsets)} lines)" + (f"; differences: {missed}" if missed else ""))
+              f"{len(want)} script words ({ratio:.0%}); every line starts within {drift:.2f} s "
+              f"of its caption" + (f"; differences: {missed}" if missed else ""))
     return 0 if worst >= args.min_heard else 1
 
 

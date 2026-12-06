@@ -3,30 +3,44 @@
 
     python3 build.py --out /path/to/out [--brand "שם המותג"] [--only budget]
 
-Per product: <slug>.xlsx, <slug>-lite.xlsx, <slug>-guide.pdf, cover.png, thumb.png,
-preview-1.png, preview-2.png, listing.md, listing-lite.md, post.md.
+Per product: <slug>.xlsx, <slug>-lite.xlsx, <slug>-guide.pdf, cover.png, cover-lite.png,
+thumb.png, preview-1.png, preview-2.png, listing.md, listing-lite.md, post.md.
 Working files (sample-filled copies, sheet renders, fonts) go to OUT_DIR/.work and .fonts.
 """
 import argparse
 import os
 import sys
 
-from hebprod import budget, media, office, soldier, texts, wedding
-from hebprod import config as c
+sys.dont_write_bytecode = True  # a build writes nothing inside the code folder
+
+from hebprod import budget, media, office, soldier, texts, wedding  # noqa: E402
+from hebprod import config as c  # noqa: E402
 
 MODULES = {"budget": budget, "wedding": wedding, "soldier": soldier}
 # Which sheet each picture shows, and how wide (px) the render is drawn inside its frame.
 SHOTS = {
-    "budget": {"cover": ("ינואר", 1180), "previews": [("ינואר", 1560), ("שנתי", 1310)]},
-    "wedding": {"cover": ("לוח בקרה", 1180), "previews": [("לוח בקרה", 1192), ("מוזמנים", 1192)]},
-    "soldier": {"cover": ("הנתונים שלי", 900), "previews": [("הנתונים שלי", 930),
-                                                            ("שנה ראשונה", 1500)]},
+    "budget": {"cover": ("ינואר", 1180), "lite": ("חודש", 1180),
+               "previews": [("ינואר", 1560), ("שנתי", 1310)]},
+    "wedding": {"cover": ("לוח בקרה", 1180), "lite": ("לוח בקרה", 1000),
+                "previews": [("לוח בקרה", 1192), ("מוזמנים", 1192)]},
+    "soldier": {"cover": ("הנתונים שלי", 900), "lite": ("הנתונים שלי", 900),
+                "previews": [("הנתונים שלי", 930), ("שנה ראשונה", 1500)]},
 }
 
 
 def write(path, text):
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(text)
+
+
+def sheet_images(sheet_names, workbook_path, work):
+    """{sheet name: trimmed PNG render}; the workbook prints exactly one page per sheet."""
+    pages = office.render_pages(workbook_path, os.path.join(work, "render"), dpi=200)
+    if len(pages) != len(sheet_names):
+        raise SystemExit(f"{workbook_path}: {len(pages)} pages for {len(sheet_names)} sheets")
+    for page in pages:
+        media.trim(page)
+    return dict(zip(sheet_names, pages))
 
 
 def build_product(slug, out, brand, font):
@@ -49,20 +63,17 @@ def build_product(slug, out, brand, font):
     if any(found for _, found in errors):
         raise SystemExit(f"formula errors in {slug}: {[e for e in errors if e[1]]}")
 
-    # Real renders of the sample-filled workbook: one page per sheet.
-    sample_wb = module.build("full", brand, sample=True)
-    pages = office.render_pages(samples["full"], os.path.join(work, "render"), dpi=200)
-    if len(pages) != len(sample_wb.sheetnames):
-        raise SystemExit(f"{slug}: {len(pages)} rendered pages for "
-                         f"{len(sample_wb.sheetnames)} sheets")
-    for page in pages:
-        media.trim(page)
-    images = dict(zip(sample_wb.sheetnames, pages))
+    # Real renders of the sample-filled workbooks: one page per sheet.
+    images = sheet_images(module.build("full", sample=True).sheetnames, samples["full"], work)
+    lite_images = sheet_images(module.build("lite", sample=True).sheetnames, samples["lite"], work)
 
     shots, text = SHOTS[slug], texts.PRODUCTS[slug]
-    cover_sheet, cover_zoom = shots["cover"]
+    (cover_sheet, cover_zoom), (lite_sheet, lite_zoom) = shots["cover"], shots["lite"]
     jobs = [("cover", media.cover(slug, font, images[cover_sheet], cover_zoom, brand),
              os.path.join(folder, "cover.png"), (1280, 720)),
+            ("cover-lite", media.cover(slug, font, lite_images[lite_sheet], lite_zoom, brand,
+                                       lite=True),
+             os.path.join(folder, "cover-lite.png"), (1280, 720)),
             ("thumb", media.thumb(slug, font), os.path.join(folder, "thumb.png"), (600, 600))]
     for i, ((sheet, zoom), (_, caption)) in enumerate(zip(shots["previews"], text["previews"]),
                                                       start=1):

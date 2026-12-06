@@ -6,10 +6,9 @@ inside the trim and the folds, nothing is drawn in the two barcode zones at the
 foot of the back cover, and spine text keeps KDP's clearance.
 """
 from reportlab.lib.colors import CMYKColor
-from reportlab.pdfgen import canvas
 
 from . import art, kdp, layout
-from .layout import INCH, ascent, descent, text_width, wrap
+from .layout import INCH, ascent, descent, text_width, typeset, wrap
 
 SERIF, BOLD, SANS, SANSB = "Serif", "Serif-Bold", "Sans", "Sans-Bold"
 
@@ -22,7 +21,7 @@ PALETTES = {
     },
     "birds": {
         "ground": CMYKColor(0.80, 0.30, 0.90, 0.40),   # forest green
-        "ground2": CMYKColor(0.74, 0.24, 0.84, 0.26),
+        "ground2": CMYKColor(0.52, 0.12, 0.62, 0.10),  # sage, for the letters nobody found
         "paper": CMYKColor(0.03, 0.04, 0.16, 0.00),
         "accent": CMYKColor(0.00, 0.28, 0.85, 0.02),
     },
@@ -30,6 +29,7 @@ PALETTES = {
 SAFE_IN = 0.25           # our rule for text; KDP asks for 0.125
 BARCODE_ZONE_IN = (2.5, 1.6)
 BARCODE_OFFSET_IN = 0.25
+SPINE_EXTRA_IN = 0.01    # on top of KDP's 0.0625 in on each side of the spine text
 
 
 class CoverError(Exception):
@@ -44,6 +44,7 @@ class Panel:
         self.boxes = []
 
     def text(self, x, y, text, font, size, colour, align="left"):
+        text = typeset(text)
         width = text_width(text, font, size)
         start = x - (width / 2.0 if align == "center" else width if align == "right" else 0)
         self.c.setFillColor(colour)
@@ -101,13 +102,13 @@ def spine_text(c, g, pages, title, author, colour, accent):
     """Title and author down the spine, reading from top to bottom."""
     if not kdp.spine_text_allowed(pages):
         return None
-    room = g["spine"] - 2 * kdp.SPINE_TEXT_CLEARANCE_IN * INCH
-    size = 12.0
-    while (ascent(BOLD, size) + descent(BOLD, size)) > room and size > 5:
-        size -= 0.25
+    room = g["spine"] - 2 * (kdp.SPINE_TEXT_CLEARANCE_IN + SPINE_EXTRA_IN) * INCH
+    # the whole em square of the font must fit in the room: a careful measure,
+    # letters are shorter than their em square
+    size = min(12.0, int(room * 4) / 4.0)
     if size < 6:
         return None
-    extent = ascent(BOLD, size) + descent(BOLD, size)
+    extent = size
     cx = g["spine_x"] + g["spine"] / 2.0
     top = g["y"] + g["trim_h"] - 0.6 * INCH
     foot = g["y"] + 0.6 * INCH
@@ -118,7 +119,7 @@ def spine_text(c, g, pages, title, author, colour, accent):
     shift = -(ascent(BOLD, size) - descent(BOLD, size)) / 2.0
     c.setFillColor(colour)
     c.setFont(BOLD, size)
-    c.drawString(-top, shift, title)
+    c.drawString(-top, shift, typeset(title))
     if author:
         c.setFillColor(accent)
         c.setFont(SANSB, size * 0.78)
@@ -168,7 +169,7 @@ def ladder_front(panel, book, author, pal, tag=None):
     size2 = art.fit_size(last, BOLD, panel.w * 0.78, 112 * k)
     y = top - 0.78 * INCH * k - size1 * 0.70
     panel.text(mid, y, first, BOLD, size1, pal["paper"], "center")
-    y -= size2 * 0.80
+    y -= size2 * 0.86
     panel.text(mid, y, last, BOLD, size2, pal["accent"], "center")
     y -= 26 * k
     c.setStrokeColor(pal["paper"])
@@ -198,7 +199,7 @@ def sample_grid(c, x, top, size, givens, pal):
     s = size / 9.0
     c.setStrokeColor(pal["ground"])
     for n in range(10):
-        c.setLineWidth(1.6 if n % 3 == 0 else 0.6)
+        c.setLineWidth(1.6 if n % 3 == 0 else 0.75)
         c.line(x + n * s, top, x + n * s, top - size)
         c.line(x, top - n * s, x + size, top - n * s)
     c.setFillColor(pal["ground"])
@@ -212,31 +213,32 @@ def sample_grid(c, x, top, size, givens, pal):
 
 def ladder_back(panel, book, data, pal, values):
     c = panel.c
-    left = panel.x + 0.8 * INCH
-    width = panel.w - 1.6 * INCH
-    y = panel.y + panel.h - 0.9 * INCH
-    y = panel.paragraph(left, y, width, book["back_cover"]["headline"], BOLD, 30, 34, pal["accent"])
-    y -= 16
+    left = panel.x + 0.85 * INCH
+    width = panel.w - 1.7 * INCH
+    y = panel.y + panel.h - 1.05 * INCH
+    y = panel.paragraph(left, y, width, book["back_cover"]["headline"], BOLD, 34, 38, pal["accent"])
+    y -= 18
     for paragraph in book["back_cover"]["paragraphs"]:
         text = paragraph
         for key, value in values.items():
             text = text.replace("{%s}" % key, str(value))
-        y = panel.paragraph(left, y, width, text, SANS, 14, 20.5, pal["paper"]) - 13
-    size = 2.7 * INCH
+        y = panel.paragraph(left, y, width, text, SANS, 15.5, 22.5, pal["paper"]) - 15
+    size = 3.0 * INCH
     x = panel.x + (panel.w - size) / 2.0
-    top = y - 14
+    top = y - 22
     sample_grid(c, x, top, size, data["puzzles"][0]["givens"], pal)
-    panel.note("sample grid", x - 9, top - size - 9, x + size + 9, top + 9)
-    panel.text(panel.x + panel.w / 2.0, top - size - 30, "Puzzle 1. Rung 1. Only %d to go." % (
-        values["puzzles"] - 1), SANSB, 11.5, pal["accent"], "center")
+    panel.note("sample grid", x - 10, top - size - 10, x + size + 10, top + 10)
+    panel.text(panel.x + panel.w / 2.0, top - size - 34, "Puzzle 1. Rung 1. Only %d to go." % (
+        values["puzzles"] - 1), SANSB, 12.5, pal["accent"], "center")
 
 
 # ------------------------------------------------------------------ the bird book
 
-FLOCK = [  # (x, y) as fractions of the front panel, size in inches, heading in degrees
-    (0.20, 0.335, 0.30, 24), (0.385, 0.42, 0.40, 20), (0.60, 0.455, 0.33, 27),
-    (0.50, 0.305, 0.24, 16), (0.775, 0.535, 0.27, 31), (0.73, 0.385, 0.19, 22),
-    (0.30, 0.225, 0.17, 20),
+# the flock on the front: (x, y) as fractions of the letter grid from its bottom-left
+# corner, size in inches, heading in degrees
+FLOCK = [
+    (0.08, 0.20, 0.16, 20), (0.27, 0.36, 0.23, 25), (0.49, 0.53, 0.33, 22),
+    (0.60, 0.27, 0.14, 17), (0.73, 0.70, 0.26, 28), (0.95, 0.88, 0.36, 24),
 ]
 
 
@@ -248,7 +250,7 @@ def birds_front(panel, book, data, author, pal):
     c.setStrokeColor(pal["paper"])
     c.setLineWidth(1.5)
     c.rect(panel.x + inset, panel.y + inset, panel.w - 2 * inset, panel.h - 2 * inset, stroke=1, fill=0)
-    c.setLineWidth(0.6)
+    c.setLineWidth(0.75)
     c.rect(panel.x + inset + 5, panel.y + inset + 5, panel.w - 2 * inset - 10,
            panel.h - 2 * inset - 10, stroke=1, fill=0)
     words = book["title"].split()
@@ -275,16 +277,21 @@ def birds_front(panel, book, data, author, pal):
     gx = mid - size / 2.0
     gtop = foot + size
     from . import wordsearch as ws
+    found = set()
     for p in demo["placements"]:
         cells = ws.word_cells(p)
+        found |= set(cells)
         (r0, c0), (r1, c1) = cells[0], cells[-1]
         art.capsule(c, gx + (c0 + 0.5) * cell, gtop - (r0 + 0.5) * cell, gx + (c1 + 0.5) * cell,
                     gtop - (r1 + 0.5) * cell, cell * 0.40, pal["accent"], 1.3)
-    art.letter_grid(c, gx, gtop, cell, demo["grid"], SANSB, cell * 0.60, pal["paper"])
+    art.letter_grid(c, gx, gtop, cell, demo["grid"], SANSB, cell * 0.60, pal["ground2"],
+                    only=lambda r, k: (r, k) not in found)
+    art.letter_grid(c, gx, gtop, cell, demo["grid"], SANSB, cell * 0.60, pal["paper"],
+                    only=lambda r, k: (r, k) in found)
     panel.note("letter grid", gx, foot, gx + size, gtop)
     for fx, fy, inches, heading in FLOCK:
-        art.bird(c, panel.x + fx * panel.w, panel.y + fy * panel.h, inches * INCH, heading,
-                 pal["paper"])
+        art.bird(c, gx + fx * size, foot + fy * size, inches * INCH, heading, pal["paper"],
+                 halo=pal["ground"], halo_width=3.0)
     if author:
         panel.text(mid, panel.y + inset + 0.24 * INCH, author, SANSB, 12, pal["paper"], "center")
 
@@ -293,30 +300,30 @@ def birds_back(panel, book, data, pal, values):
     c = panel.c
     left = panel.x + 0.62 * INCH
     width = panel.w - 1.24 * INCH
-    y = panel.y + panel.h - 0.72 * INCH
-    y = panel.paragraph(left, y, width, book["back_cover"]["headline"], BOLD, 21, 25, pal["accent"])
-    y -= 12
+    y = panel.y + panel.h - 0.78 * INCH
+    y = panel.paragraph(left, y, width, book["back_cover"]["headline"], BOLD, 23, 27, pal["accent"])
+    y -= 14
     for paragraph in book["back_cover"]["paragraphs"]:
         text = paragraph
         for key, value in values.items():
             text = text.replace("{%s}" % key, str(value))
-        y = panel.paragraph(left, y, width, text, SANS, 11.5, 16.5, pal["paper"]) - 10
-    y -= 6
+        y = panel.paragraph(left, y, width, text, SANS, 12.5, 18, pal["paper"]) - 11
+    y -= 8
     c.setStrokeColor(pal["accent"])
     c.setLineWidth(0.9)
     c.line(left, y, left + width, y)
-    y -= 12
-    titles = [h["title"] for h in data["habitats"]]
-    for title in titles:
-        y -= 15.5
-        panel.text(left, y, title.upper(), SANSB, 9.5, pal["accent"])
-    for fx, fy, inches, heading in ((0.66, 0.36, 0.30, 24), (0.80, 0.43, 0.22, 30),
-                                    (0.83, 0.325, 0.16, 18)):
-        art.bird(c, panel.x + fx * panel.w, panel.y + fy * panel.h, inches * INCH, heading,
-                 pal["paper"])
+    y -= 14
+    top_of_list = y
+    for habitat in data["habitats"]:
+        y -= 17
+        panel.text(left, y, habitat["title"].upper(), SANSB, 10, pal["accent"])
+    middle = (top_of_list + y) / 2.0
+    for dx, dy, inches, heading in ((0.70, 0.02, 0.30, 24), (0.85, 0.50, 0.21, 30),
+                                    (0.88, -0.52, 0.15, 18)):
+        bx, by = panel.x + dx * panel.w, middle + dy * inches * 4 * INCH
+        art.bird(c, bx, by, inches * INCH, heading, pal["paper"])
         r = inches * INCH * 1.35
-        panel.note("bird", panel.x + fx * panel.w - r, panel.y + fy * panel.h - r,
-                   panel.x + fx * panel.w + r, panel.y + fy * panel.h + r)
+        panel.note("bird", bx - r, by - r, bx + r, by + r)
 
 
 # ------------------------------------------------------------------ assembly
@@ -327,7 +334,7 @@ def build(book, data, author, pages, path, font_dir=None):
     layout.register_fonts(font_dir)
     g = geometry(book, pages)
     pal = PALETTES[book["cover"]]
-    c = canvas.Canvas(path, pagesize=(g["width"], g["height"]), invariant=1, pageCompression=1)
+    c = layout.new_canvas(path, g["width"], g["height"])
     c.setTitle(book["title"] + " (cover)")
     c.setAuthor(author)
     c.setCreator("puzzlebooks")
@@ -336,12 +343,14 @@ def build(book, data, author, pages, path, font_dir=None):
     back = Panel(c, g["back_x"], g["y"], g["trim_w"], g["trim_h"], "back cover")
     front = Panel(c, g["front_x"], g["y"], g["trim_w"], g["trim_h"], "front cover")
     values = {"puzzles": len(data["puzzles"]), "pages": pages}
-    values.update({"names": data.get("totals", {}).get("names_to_find", ""),
-                   "birds": data.get("totals", {}).get("different_birds", "")})
+    totals = data.get("totals", {})
+    values.update({"names": "{:,}".format(totals.get("names_to_find", 0)),
+                   "birds": totals.get("different_birds", "")})
     if book["cover"] == "ladder":
         # the lattice runs into the bleed on the three outer sides of the front
-        lattice(c, g["front_x"], 0, g["width"], g["height"], g["front_x"], g["y"],
-                g["trim_w"] / 9.0, pal["ground2"])
+        step = g["trim_w"] / 9.0  # half a step off, so no line falls on a trim edge or the fold
+        lattice(c, g["front_x"], 0, g["width"], g["height"], g["front_x"] + step / 2.0,
+                g["y"] - step / 2.0, step, pal["ground2"])
         ladder_front(front, book, author, pal)
         ladder_back(back, book, data, pal, values)
     else:
@@ -375,7 +384,8 @@ def printable_cover_page(doc, book, data, author):
     c.setFillColor(pal["ground"])
     c.rect(0, 0, doc.width, doc.height, stroke=0, fill=1)
     panel = Panel(c, 0, 0, doc.width, doc.height, "printable cover")
-    lattice(c, 0, 0, doc.width, doc.height, 0, 0, doc.width / 9.0, pal["ground2"],
+    step = doc.width / 9.0
+    lattice(c, 0, 0, doc.width, doc.height, step / 2.0, -step / 2.0, step, pal["ground2"],
             doc.height / (11 * INCH))
     ladder_front(panel, book, author, pal, tag="PRINTABLE EDITION")
     panel.check(SAFE_IN * INCH)

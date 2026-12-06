@@ -14,9 +14,11 @@ import warnings
 
 from openpyxl import load_workbook
 
-from hebprod import budget, checks, media, office, soldier, texts, wedding
-from hebprod import config as c
-from hebprod.kit import START
+sys.dont_write_bytecode = True  # a check writes nothing inside the code folder
+
+from hebprod import budget, checks, media, office, soldier, texts, wedding  # noqa: E402
+from hebprod import config as c  # noqa: E402
+from hebprod.kit import START  # noqa: E402
 
 CODE = os.path.dirname(os.path.abspath(__file__))
 SLUGS = ("budget", "wedding", "soldier")
@@ -27,8 +29,8 @@ MIN_CHARTS = {"budget": 2, "wedding": 2, "soldier": 1}
 DROPDOWNS = {"budget": [("מאי", "H5"), ("מאי", "J5")],
              "wedding": [(wedding.GU, "E6"), (wedding.GU, "I6"), (wedding.P, "A6")],
              "soldier": [(soldier.M, "B6"), (soldier.U, "B11")]}
-IMAGES = {"cover.png": (1280, 720), "thumb.png": (600, 600), "preview-1.png": (1280, 720),
-          "preview-2.png": (1280, 720)}
+IMAGES = {"cover.png": (1280, 720), "cover-lite.png": (1280, 720), "thumb.png": (600, 600),
+          "preview-1.png": (1280, 720), "preview-2.png": (1280, 720)}
 
 
 class Report:
@@ -158,7 +160,7 @@ def main(out):
             if not re.fullmatch(r"[a-z0-9-]+\.png", name) or not os.path.exists(path) \
                     or media.png_size(path) != size:
                 image_problems.append((slug, name))
-    report.check(10, "PNG sizes: cover and previews 1280x720, thumb 600x600", image_problems)
+    report.check(10, "PNG sizes: covers and previews 1280x720, thumb 600x600", image_problems)
 
     pdf_problems = []
     for slug in SLUGS:

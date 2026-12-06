@@ -5,7 +5,7 @@ import unittest
 
 from hebprod import budget, office, soldier, wedding
 from tests import cases
-from tests.cases import TODAY, day
+from tests.cases import TODAY
 
 
 def months_between(target):

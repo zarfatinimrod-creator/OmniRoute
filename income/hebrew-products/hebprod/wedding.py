@@ -109,6 +109,7 @@ def _guests(kit, wb, data):
         kit.dropdown(ws, rng(letter), ref(L, source))
     kit.color_if(ws, rng("E"), f'$E{GU_FIRST}="כן"', good=True)
     kit.color_if(ws, rng("E"), f'$E{GU_FIRST}="לא"')
+    ws.auto_filter.ref = f"A{GU_FIRST - 1}:J{GU_LAST}"  # filter and sort by side, table, RSVP
     ws.freeze_panes = f"B{GU_FIRST}"
 
 
@@ -185,6 +186,7 @@ def _payments(kit, wb, data):
     kit.dropdown(ws, f"E{P_FIRST}:E{P_LAST}", ref(L, "$F$4:$F$4"))
     kit.color_if(ws, f"F{P_FIRST}:F{P_LAST}", f'$F{P_FIRST}="באיחור"')
     kit.color_if(ws, f"F{P_FIRST}:F{P_LAST}", f'$F{P_FIRST}="שולם"', good=True)
+    ws.auto_filter.ref = f"A{P_FIRST - 1}:G{P_LAST}"
     ws.freeze_panes = f"B{P_FIRST}"
 
 

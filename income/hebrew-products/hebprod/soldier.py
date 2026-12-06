@@ -133,8 +133,8 @@ def _mine(kit, wb, data):
     kit.label(ws, M_GRANT_RATE, 3, "מהגיליון 'נתונים רשמיים'.", muted=True)
     kit.label(ws, M_DEPOSIT_RATE, 3, "מהגיליון 'נתונים רשמיים'.", muted=True)
     kit.label(ws, 17, 1, ESTIMATE_LINE + ".", bold=True, span=3, tint=True)
-    kit.label(ws, 18, 1, f'=IF(B{M_MONTHS}="","",IF(B{M_MONTHS}<{fact(F_MIN)},'
-                         f'"שירות קצר מהמינימום למענק: הזכאות תלויה בנסיבות השחרור - {CHECK}.",""))',
+    short = f"שירות קצר מהמינימום למענק: הזכאות תלויה בנסיבות השחרור - {CHECK}."
+    kit.label(ws, 18, 1, f'=IF(B{M_MONTHS}="","",IF(B{M_MONTHS}<{fact(F_MIN)},"{short}",""))',
               span=3, muted=True)
 
     kit.band(ws, 20, "תאריכים", 3)
