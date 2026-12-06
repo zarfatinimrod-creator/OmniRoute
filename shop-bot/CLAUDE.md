@@ -92,5 +92,5 @@ never record a miss, a zero or an empty pool in place of data that could not be 
 
 ## 8. Models
 
-Every model is named by its full id, never by an alias: builders on `claude-fable-5-2`, reviewers and checkers on
-`claude-opus-5-5`, the picker on `claude-opus-5-5`.
+Every model is named by its full id, never by an alias. Since the owner's order of 2026-12-06 everything runs on
+`claude-opus-5-5`: builders, reviewers and checkers (separate agents), and the picker.
