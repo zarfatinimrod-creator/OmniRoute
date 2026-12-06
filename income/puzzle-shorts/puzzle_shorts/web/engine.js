@@ -35,6 +35,7 @@ const SCENES = {};
 let cv, g;                 // canvas and its 2D context
 let P, T, S, V, ph;        // payload, timeline, script, verifier details, phases
 let accent, scene, bgLayer, glyphs, rng, headline;
+let audit = null;          // a list while window.auditFrame() runs, else null
 
 // ---------------------------------------------------------------- maths
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -92,7 +93,23 @@ function txt(str, x, y, o = {}) {
   g.textBaseline = o.base || 'alphabetic';
   g.fillStyle = o.color || C.white;
   g.fillText(str, x, y);
+  if (audit && g.globalAlpha > 0.05) noteText(str, x, y);
   g.letterSpacing = '0px';
+}
+/** Safe-area audit: record any visible text whose box leaves the safe area. */
+function noteText(str, x, y) {
+  const m = g.measureText(str), tf = g.getTransform();
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const px of [x - m.actualBoundingBoxLeft, x + m.actualBoundingBoxRight]) {
+    for (const py of [y - m.actualBoundingBoxAscent, y + m.actualBoundingBoxDescent]) {
+      const q = tf.transformPoint(new DOMPoint(px, py));
+      x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y);
+    }
+  }
+  const slack = 4;   // heavy capitals overhang their origin by a few pixels
+  if (x0 < SAFE.l - slack || x1 > SAFE.r + slack || y0 < SAFE.t - slack || y1 > SAFE.b + slack) {
+    audit.push({ text: str, box: [x0, y0, x1, y1].map(Math.round) });
+  }
 }
 function rr(x, y, w, h, r) {
   g.beginPath();
@@ -202,6 +219,14 @@ window.renderFrame = function (ms) {
   drawFrame(ms / 1000);
   return cv.toDataURL('image/png');
 };
+/** Draws the frame and returns every piece of text that left the safe area. */
+window.auditFrame = function (ms) {
+  audit = [];
+  drawFrame(ms / 1000);
+  const found = audit;
+  audit = null;
+  return found;
+};
 
 // ---------------------------------------------------------------- background
 function buildBackground() {
@@ -227,11 +252,14 @@ function buildBackground() {
   }));
 }
 function drawBackground(t) {
+  const keep = audit;
+  audit = null;            // the faint drifting signs are decoration, not text to read
   g.drawImage(bgLayer, 0, 0);
   for (const p of glyphs) {
     const y = (((p.y - t * p.v) % (H + 200)) + H + 200) % (H + 200) - 100;
     withT(p.x, y, 1, p.r + t * 0.06, p.a, () => txt(p.ch, 0, 0, { w: 900, px: p.s, align: 'center', base: 'middle' }));
   }
+  audit = keep;
 }
 
 // ---------------------------------------------------------------- header and headline
@@ -266,7 +294,7 @@ function drawHeadline(t) {
     const lh = px * 1.06, total = lh * headline.length;
     let y = ZONE.headTop + (ZONE.headBot - ZONE.headTop - total) / 2 + px * 0.86, i = 0;
     const space = tw(' ', 900, px);
-    g.save(); g.globalAlpha = 1 - out; g.translate(-60 * E.in3(out), 0);
+    g.save(); g.globalAlpha = 1 - out; g.translate(0, -36 * E.in3(out));
     for (const ln of headline) {
       let x = SAFE.l;
       for (const word of ln) {
@@ -290,7 +318,7 @@ function drawHeadline(t) {
     g.restore();
     const val = S.answer_display;
     const px = fitPx(val, 900, 176, SAFE.r - SAFE.l, true);
-    withT(SAFE.l, 548, lerp(0.55, 1, E.outBack(p)), 0, clamp(p * 3), () => txt(val, -4, 0, { w: 900, px, color: C.mint, num: true }));
+    withT(SAFE.l, 548, lerp(0.55, 1, E.outBack(p)), 0, clamp(p * 3), () => txt(val, 0, 0, { w: 900, px, color: C.mint, num: true }));
   }
 }
 
@@ -384,12 +412,12 @@ function drawEndCard(t, p) {
     drawMark(14, 14, 112);
   });
   const words = P.config.channel_name.toUpperCase().split(/\s+/).slice(0, 3);
-  let px = 208;
+  let px = words.length >= 3 ? 150 : 208;   // three lines must still end above the safe-area bottom
   for (const w of words) px = Math.min(px, fitPx(w, 900, px, SAFE.r - SAFE.l));
   let y = 520 + px * 0.8;
   words.forEach((w, i) => {
     g.save(); g.globalAlpha = a(1 + i);
-    txt(w, SAFE.l - 6, y + rise(1 + i), { w: 900, px, color: C.ink });
+    txt(w, SAFE.l - 2, y + rise(1 + i), { w: 900, px, color: C.ink });
     g.restore();
     y += px * 0.98;
   });

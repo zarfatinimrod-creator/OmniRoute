@@ -28,6 +28,8 @@ class Texts(unittest.TestCase):
             self.assertIn(texts.PRODUCTS[slug]["lite_title"], text)
             self.assertIn("0 ₪", text)
             self.assertIn(texts.PRODUCTS[slug]["lite_adds"], text)
+            self.assertIn(texts.PRODUCTS[slug]["lite_not"], text)
+            self.assertIn("cover-lite.png", text)
             self.assertFalse([word for word in texts.BANNED if word in text])
 
     def test_post_is_short_honest_and_says_who_made_it(self):

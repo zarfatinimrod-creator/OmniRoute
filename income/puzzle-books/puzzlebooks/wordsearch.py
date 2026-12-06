@@ -77,16 +77,24 @@ def lines_of(size):
     return out
 
 
-def find_all(grid, word):
-    """Every place `word` can be read in any of the 8 directions, as lists of cells."""
-    hits = []
+def readings(grid):
+    """Every line of the grid read both ways: a list of (cells, text)."""
+    out = []
     for line in lines_of(len(grid)):
         text = "".join(grid[r][c] for r, c in line)
-        for cells, string in ((line, text), (line[::-1], text[::-1])):
-            start = string.find(word)
-            while start >= 0:
-                hits.append(cells[start:start + len(word)])
-                start = string.find(word, start + 1)
+        out.append((line, text))
+        out.append((line[::-1], text[::-1]))
+    return out
+
+
+def find_all(grid, word, lines=None):
+    """Every place `word` can be read in any of the 8 directions, as lists of cells."""
+    hits = []
+    for cells, string in lines if lines is not None else readings(grid):
+        start = string.find(word)
+        while start >= 0:
+            hits.append(cells[start:start + len(word)])
+            start = string.find(word, start + 1)
     return hits
 
 
@@ -204,10 +212,11 @@ def problems(grid, placements, other_words=(), blocklist=()):
     listed word.
     """
     faults = []
+    lines = readings(grid)
     placed = [frozenset(word_cells(p)) for p in placements]
     listed = {p["word"] for p in placements}
     for p in placements:
-        hits = find_all(grid, p["word"])
+        hits = find_all(grid, p["word"], lines)
         want = word_cells(p)
         if want not in hits:
             faults.append(("missing", p["word"], want))
@@ -218,7 +227,7 @@ def problems(grid, placements, other_words=(), blocklist=()):
         for word in extra:
             if word in listed:
                 continue
-            for cells in find_all(grid, word):
+            for cells in find_all(grid, word, lines):
                 if not any(set(cells) <= span for span in placed):
                     faults.append((kind, word, cells))
     return faults

@@ -57,7 +57,8 @@ python3 -m puzzle_shorts frames --script scripts/004-logic.json --out <OUT>/fram
 python3 tools/check_output.py --out <OUT> --expect 6 --repo-hygiene
 python3 tools/listen_check.py --out <OUT>
 
-# tests (no network, no voice model; the browser test is skipped without Node/Playwright)
+# tests (no network, no voice model; about a minute, most of it the browser tests, which are
+# skipped without Node/Playwright)
 python3 -m unittest discover -s tests
 ```
 
@@ -78,9 +79,10 @@ For each script the output folder gets:
 `config.json`:
 
 - `channel_name`: shown in the header and on the end card. Three original proposals, in order of
-  preference: **Puzzle Ledger**, **Chalkline Riddles**, **Nine Second Mind**. Whether a handle is
-  free can only be seen inside YouTube while signed in; if the first is taken, change this value
-  and render again.
+  preference: **Puzzle Ledger**, **Chalkline Riddles**, **Nine Second Mind**. A web search on
+  2026-12-06 found no channel with any of the three names, but whether a handle is free can only
+  be seen inside YouTube while signed in; if the first is taken, change this value and render
+  again.
 - `end_card`: `books` ("Puzzle books: link on our channel page") or `no-books` ("New puzzle
   every day"). Links in Shorts descriptions and comments cannot be clicked, so the end card
   points to the channel page, where links can be clicked. **Use `no-books` until the channel
@@ -144,7 +146,10 @@ page exposes `renderFrame(ms)`, a pure function of time: no clock, no animation 
 seeded random generator. Rendering a script twice gives identical frames.
 
 Layout rule: all text stays inside a safe area (90 px left and right, 220 px top, 380 px bottom)
-so the apps' own buttons never cover it.
+so the apps' own buttons never cover it. This is checked, not hoped for: before encoding, the page
+is asked for the box of every piece of text on every 15th frame, and the render stops if one
+leaves the safe area (4 px slack for the overhang of heavy capitals; the end card is exempt for
+the 0.6 s in which it slides in).
 
 ## Sound
 

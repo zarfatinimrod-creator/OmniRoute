@@ -57,8 +57,8 @@ Chooses the day's posts (config `posts_per_day`, 5) from the week's pool and wri
 A row may be posted when it is outside the experiment, has a rating of at least `min_rating`, a
 "sold" floor of at least `min_sold_floor` and a price of at least `min_price_usd` (3), was not
 posted or planned for another day, and the pool is at most `max_pool_age_days` old on that day.
-The price floor leaves out the search page's cents-level prices: they are mostly new-shopper or
-bundle terms that a reader does not get at checkout.
+The price floor leaves out the search page's cents-level prices: such a price is likely to carry
+terms (a bundle, a first order) that a reader does not get at checkout. The pool cannot tell.
 
 Order: rating, then "sold", then a list price before a sale price; equal rows in an order fixed
 by the day. The price itself is not a key. At most `max_per_query_per_day` (2) per search query on

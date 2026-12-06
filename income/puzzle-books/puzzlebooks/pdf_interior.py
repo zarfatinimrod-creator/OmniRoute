@@ -34,12 +34,12 @@ def put_par(page, y, text, font=SERIF, size=BODY, leading=LEAD, gap=10, gray=0.0
 
 
 def put_kicker(page, y, text):
-    base = y - ascent(SANSB, 14)
-    page.text(page.x0, base, text.upper(), SANSB, 14, gray=0.25)
-    return base - descent(SANSB, 14) - 8
+    base = y - ascent(SANSB, BODY)
+    page.text(page.x0, base, text.upper(), SANSB, BODY, gray=0.25)
+    return base - descent(SANSB, BODY) - 8
 
 
-def year():
+def this_year():
     return datetime.date.today().year
 
 
@@ -151,7 +151,7 @@ def sudoku_puzzle_page(doc, puzzle):
     page.text(x + size - 200, yy, "Time", SERIF, BODY)
     page.line(x + size - 154, yy - 2, x + size, yy - 2, 0.75)
     # the hint, upside down, just above the page number
-    flipped_paragraph(page, page.y0 + 26, puzzle["hint"], SERIF, BODY, LEAD, page.width - 30)
+    flipped_paragraph(page, page.y0 + 36, puzzle["hint"], SERIF, BODY, LEAD, page.width - 30)
     return page
 
 
@@ -166,7 +166,7 @@ def sudoku_solution_page(doc, chunk, first_page):
         y = page.paragraph(page.x0, y, page.width,
                            "Bold digits were given. Lighter digits are the ones to find.",
                            SERIF, BODY, LEAD) - 4
-    size = min(3.3 * INCH, (page.width - 24) / 2.0)
+    size = min(3.45 * INCH, (page.width - 30) / 2.0)
     half = page.width / 2.0
     xs = [page.x0 + (half - size) / 2.0, page.x0 + half + (half - size) / 2.0]
     block = size + 30
@@ -428,7 +428,7 @@ def lesson_page(doc, rung, lesson, example, puzzle_range):
     if band is not None:
         s = min(56.0, (page.width - 30) / 9.0)
     else:
-        s = min(4.7 * INCH, room) / 9.0
+        s = min(5.4 * INCH, room) / 9.0
         if s * 9 < 3.6 * INCH:
             raise layout.LayoutError("lesson %r leaves %.0f pt for its diagram" % (
                 lesson["title"], s * 9))
@@ -593,7 +593,8 @@ def sudoku_items(book, data, edition):
     return plan_pages(items, bound=(edition == "paperback"))
 
 
-def build_sudoku(book, data, author, path, page_size=None, edition="paperback", font_dir=None):
+def build_sudoku(book, data, author, path, page_size=None, edition="paperback", font_dir=None,
+                 year=None):
     """Write the interior of a sudoku ladder book. Returns a summary dict."""
     width, height = page_size or (book["trim_in"][0] * INCH, book["trim_in"][1] * INCH)
     items = sudoku_items(book, data, edition)
@@ -607,7 +608,7 @@ def build_sudoku(book, data, author, path, page_size=None, edition="paperback", 
         margins = layout.flat_margins(0.5)
     ranges = ladder_ranges(data)
     values = {
-        "title": book["title"], "author": author, "year": year(),
+        "title": book["title"], "author": author, "year": year or this_year(),
         "solutions_page": page_of(items, "solutions"),
         "puzzles": len(data["puzzles"]), "pages": pages,
     }
@@ -657,6 +658,8 @@ def build_sudoku(book, data, author, path, page_size=None, edition="paperback", 
         "solutions_page": values["solutions_page"],
         "first_puzzle_page": page_of(items, "puzzle"),
         "first_lesson_page": page_of(items, "lesson"),
+        "lesson_page_numbers": [n + 1 for n, (kind, _) in enumerate(items) if kind == "lesson"],
+        "min_reader_text_pt": BODY,
     }
 
 
@@ -681,7 +684,8 @@ def readme_page(doc, book, items, ranges, author, values):
     y -= 22
     for label, number in rows:
         y = contents_line(page, y, label, number) - 8
-    note = "Copyright %d %s. " % (values["year"], author) if author else "Copyright %d. " % values["year"]
+    note = "Copyright \u00a9 %d %s. " % (values["year"], author) if author else (
+        "Copyright \u00a9 %d. " % values["year"])
     note += ("The puzzles were made and checked by a computer program written for this book. "
              "Each has exactly one solution.")
     page.paragraph(page.x0, page.y0 + 22 + lines_height(note, SERIF, 11, page.width, 15),
@@ -747,6 +751,7 @@ def name_list(page, y, names, size=BODY, leading=21, ticked=False):
         size = 14
         if max(text_width(n, SANS, size) for n in names) > col_w - box - 10:
             raise layout.LayoutError("a name is too long for the list: %s" % max(names, key=len))
+    page.doc.min_reader_text = min(getattr(page.doc, "min_reader_text", BODY), size)
     for index, name in enumerate(names):
         col, row = divmod(index, half)
         x = page.x0 + col * col_w
@@ -846,10 +851,11 @@ def howto_page_birds(doc, book, values):
     y = put_heading(page, page.y1, "How to play", 26, gap=10)
     for paragraph in book["how_to_play"]:
         y = put_par(page, y, paragraph, gap=8)
+    y -= 4
     for band, note in enumerate(book["band_notes"], start=1):
         compass(page, page.x0 + 16, y - 16, 14, ws.BANDS[band])
-        y = page.paragraph(page.x0 + 42, y, page.width - 42, note, SERIF, BODY, LEAD) - 8
-        y = min(y, y)  # keep the compass clear of the next note
+        below = page.paragraph(page.x0 + 42, y - 4, page.width - 42, note, SERIF, BODY, LEAD)
+        y = min(below, y - 34) - 8
     y -= 4
     put_par(page, y, fill("Solutions start on page {solutions_page}.", values))
     return page
@@ -910,7 +916,7 @@ def wordsearch_items(data):
     return plan_pages(items)
 
 
-def build_wordsearch(book, data, author, path, font_dir=None):
+def build_wordsearch(book, data, author, path, font_dir=None, year=None):
     """Write the interior of a word-search book. Returns a summary dict."""
     width, height = book["trim_in"][0] * INCH, book["trim_in"][1] * INCH
     items = wordsearch_items(data)
@@ -919,9 +925,10 @@ def build_wordsearch(book, data, author, path, font_dir=None):
     gutter = kdp.min_gutter(pages) + 0.25
     margins = layout.book_margins(pages, gutter)
     values = {
-        "title": book["title"], "author": author, "year": year(),
+        "title": book["title"], "author": author, "year": year or this_year(),
         "solutions_page": page_of(items, "solutions"),
-        "puzzles": data["totals"]["puzzles"], "names": data["totals"]["names_to_find"],
+        "puzzles": data["totals"]["puzzles"],
+        "names": "{:,}".format(data["totals"]["names_to_find"]),
         "birds": data["totals"]["different_birds"], "pages": pages,
     }
     doc = layout.Document(path, width, height, margins, title=book["title"], author=author,
@@ -958,4 +965,5 @@ def build_wordsearch(book, data, author, path, font_dir=None):
         "solutions_page": values["solutions_page"],
         "first_puzzle_page": page_of(items, "puzzle"),
         "cell_in": round(cell / INCH, 3),
+        "min_reader_text_pt": getattr(doc, "min_reader_text", BODY),
     }

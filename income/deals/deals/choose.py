@@ -6,8 +6,8 @@ from collections import Counter
 def eligible(rows: list[dict], excluded: set[str], taken: set[str], cfg: dict) -> list[dict]:
     """The rows that may be posted: outside the experiment (`excluded`), not posted or planned
     before (`taken`), with a rating shown and at least the configured rating, "sold" floor and
-    price. The price floor leaves out the search page's cents-level prices: they are mostly
-    new-shopper or bundle terms that a reader does not get at checkout."""
+    price. The price floor leaves out the search page's cents-level prices: such a price is
+    likely to carry terms (a bundle, a first order) that a reader does not get at checkout."""
     return [
         row for row in rows
         if row["product_id"] not in excluded
