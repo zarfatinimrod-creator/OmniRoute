@@ -57,7 +57,8 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
   both gates asked for it: `tests/fixtures/golden_stock_cycle/portfolio.json` and `shadow_portfolio.json` (only the new
   keys `ca_splits` and `ca_split_since` per position; cash, quantities and the other 11 fixture files byte-identical).
   quant-critic PASS, live-path review PASS (real `run_cycle(propose=True)` on a state copy: both books unchanged except
-  the two new keys; next bar accrues exactly one period). Suite 1031 OK in the worktree. Sweep: after-rows
+  the two new keys; next bar accrues exactly one period). Suite 1031 OK in the worktree, and 1031 OK again on the
+  merged main checkout (363 s; code, tests and config identical to a15dee1b). Sweep: after-rows
   2026-12-06-dee699246584 (c4f44374) and 2026-12-06-b565e61d888d (a15dee1b) registered. They differ from the before-row
   2026-12-02-8717b25c0f58 only because the price panel changed (dbd0213f, bars to 12-02, vs f4a61e01, bars to 12-04;
   the SPY and equal-weight rows, which use no broker code, moved too). The third gate held on that baseline alone. On
