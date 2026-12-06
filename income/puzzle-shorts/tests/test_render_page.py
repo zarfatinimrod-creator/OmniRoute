@@ -62,7 +62,18 @@ class Page(unittest.TestCase):
                 headline = script["headline"].replace("*", "").replace("|", " ").split()
                 hook = script["hook"] if isinstance(script["hook"], str) else script["hook"]["text"]
                 for word in headline + hook.split():
-                    self.assertIn(word, first["text"])
+                    self.assertIn(word, first["text"])   # drawn at full opacity, not dimmed
+
+    def test_end_card_names_only_the_format(self):
+        """The end card carries the format name alone, with no "TODAY" in front of it."""
+        for end_card in ("books", "no-books"):
+            self.cfg["end_card"] = end_card
+            for path in sorted(SCRIPTS.glob("*.json")):
+                with self.subTest(path.name, end_card=end_card):
+                    p, (last,) = self.probe(path, lambda tl: [tl["duration"]])
+                    name = p["payload"]["config"]["format_name"].upper()
+                    self.assertIn(name, last["text"])
+                    self.assertFalse([s for s in last["text"] if "TODAY" in s.upper()])
 
     def test_every_scale_stays_level_until_its_weights_change(self):
         """The voice says "all three scales are balanced": no beam may lean, not even the

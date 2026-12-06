@@ -115,8 +115,13 @@ function txt(str, x, y, o = {}) {
   g.fillStyle = o.color || C.white;
   g.fillText(str, x, y);
   if (audit && g.globalAlpha > 0.05) noteText(str, x, y);
-  if (shown && g.globalAlpha > 0.95) shown.push(str);
+  if (shown && g.globalAlpha * colorAlpha(g.fillStyle) > 0.95) shown.push(str);
   g.letterSpacing = '0px';
+}
+/** Alpha of a fill colour as the canvas reports it ('#rrggbb' or 'rgba(r, g, b, a)'). */
+function colorAlpha(css) {
+  const m = /^rgba\([^)]*,\s*([\d.]+)\)$/.exec(css);
+  return m ? parseFloat(m[1]) : 1;
 }
 /** Safe-area audit: record any visible text whose box leaves the safe area. */
 function noteText(str, x, y) {
@@ -426,7 +431,10 @@ function drawCaption(t) {
   const space = tw(' ', 800, px, true), lh = px * 1.22;
   const widths = rows.map((row) => row.reduce((s, w) => s + tw(w.text, 800, px, true), 0) + space * (row.length - 1));
   const plateW = Math.max(...widths) + 92, plateH = rows.length * lh + 50;
-  const enter = ch.t0 <= 0 ? 1 : E.out3(prog(t, ch.t0, 0.12));   // the first caption is up in frame 0
+  // The first caption is up in frame 0 (feed, thumbnail) and its words are not dimmed before
+  // they are spoken, so that frame reads as a finished picture; later captions dim upcoming words.
+  const lead = ch.t0 <= 0;
+  const enter = lead ? 1 : E.out3(prog(t, ch.t0, 0.12));
   withT(540, BOT_CY, lerp(0.93, 1, enter), 0, enter, () => {
     fillRR(-plateW / 2, -plateH / 2 + 8, plateW, plateH, 36, 'rgba(0,0,0,0.35)');
     fillRR(-plateW / 2, -plateH / 2, plateW, plateH, 36, '#080A0F');
@@ -440,7 +448,7 @@ function drawCaption(t) {
         const pop = now ? 1 + 0.05 * (1 - E.out3(prog(t, word.t0, 0.16))) : 1;
         withT(x + w / 2, y, pop, 0, 1, () => txt(word.text, 0, 0, {
           w: 800, px, num: true, align: 'center', base: 'middle',
-          color: now ? C.amber : (spoken ? C.white : 'rgba(255,255,255,0.56)'),
+          color: now ? C.amber : (spoken || lead ? C.white : 'rgba(255,255,255,0.56)'),
         }));
         x += w + space;
       }
@@ -513,7 +521,7 @@ function drawEndCard(t, p) {
   const ruleY = y - px * 0.98 + 44;
   fillRR(SAFE.l, ruleY, 300 * a(3), 14, 7, C.amber);
   g.save(); g.globalAlpha = a(3);
-  txt('TODAY  ·  ' + P.config.format_name.toUpperCase(), SAFE.l, ruleY + 78 + rise(3) * 0.4, { w: 800, px: 32, color: '#4A5266', ls: 4 });
+  txt(P.config.format_name.toUpperCase(), SAFE.l, ruleY + 78 + rise(3) * 0.4, { w: 800, px: 32, color: '#4A5266', ls: 4 });
   g.restore();
 
   const by = Math.max(ruleY + 150, 1080), bh = 250;

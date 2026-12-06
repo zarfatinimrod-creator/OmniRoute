@@ -96,7 +96,8 @@ class Site(Case):
         html = self.site()
         parsed = self.check_no_outside_request(html)
         anchors = parsed.named("a")
-        self.assertEqual([a["href"] for a in anchors], [f"https://s.click.aliexpress.com/e/_fixture{n}" for n in (31, 32, 33)])
+        # 33 is the one row whose shipping was shown, so it was planned and sent first.
+        self.assertEqual([a["href"] for a in anchors], [f"https://s.click.aliexpress.com/e/_fixture{n}" for n in (33, 31, 32)])
         for anchor in anchors:
             self.assertEqual(anchor["rel"], "sponsored noopener")
             self.assertTrue(links.accepted(anchor["href"]))

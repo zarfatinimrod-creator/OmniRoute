@@ -130,6 +130,19 @@ class Recalculated(unittest.TestCase):
         # highest rate first, fractions and whole percents ranked together: 24, 12, 8.5, 7, 0
         self.assertEqual([whole.cell(r + i, 9).value for i in range(5)], [2, 1, 5, 4, 3])
 
+    def test_a_rate_of_1_percent_typed_with_the_sign_gives_the_expected_payoff(self):
+        ws = cases.values("budget-small-rate")[budget.D]
+        r = budget.DEBT_FIRST
+        self.assertEqual(payoff_by_loop(10000, 0.01, 500)[0], 21)        # 0% would be 20
+        for i, (balance, rate, payment) in enumerate(cases.DEBTS_SMALL[:2]):  # 1%, 0.5%
+            months, interest = payoff_by_loop(balance, rate, payment)
+            self.assertEqual(ws.cell(r + i, 5).value, months, rate)
+            self.assertAlmostEqual(ws.cell(r + i, 7).value, interest, delta=5)
+        self.assertEqual(ws.cell(r, 5).value, 21)                         # 1% = 0.01
+        self.assertEqual(ws.cell(r, 6).value.date(), add_months(TODAY, 21))
+        # a plain 1 is 100% (833 a month of interest on 10,000): hence "type it with the sign"
+        self.assertEqual(ws.cell(r + 2, 5).value, budget.NO_COVER)
+
     def test_fixed_monthly_plan_fills_every_month_and_can_be_typed_over(self):
         wb = cases.values("budget-fixed-plan")
         names = [name for _, name in budget.CATEGORIES]

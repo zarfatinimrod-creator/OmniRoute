@@ -3,7 +3,7 @@ import datetime
 import random
 
 from . import config as c
-from .kit import Kit, as_rate, chart_ref, col, percent_how, ref
+from .kit import SMALL_RATE, Kit, as_rate, chart_ref, col, percent_how, ref
 
 S, Y, G, D, L = "הגדרות", "שנתי", "יעדי חיסכון", "חובות", "רשימות"
 LITE_MONTH = "חודש"
@@ -38,6 +38,8 @@ LITE_CATEGORIES = [
     "ביגוד וקניות", "מתנות ואירועים", "חיסכון", "שונות",
 ]
 NO_COVER = "התשלום לא מכסה את הריבית"
+# How an interest rate is typed: the debt sheet's hint, prompt and error, and the guide.
+RATE_HOW = f"{percent_how()} {SMALL_RATE}"
 
 # ---- layout (tests read these) ---------------------------------------------------
 S_YEAR, S_DAY, S_INC, S_CAT = "$B$4", "$B$5", 8, 15
@@ -311,12 +313,12 @@ def _debts(kit, wb, data):
     ws = kit.sheet(wb, D, [28, 14, 12, 14, 24, 14, 14, 12, 12], view_rows=20)
     kit.title(ws, "מעקב חובות", 9)
     kit.hint(ws, "לכל חוב: יתרה, ריבית שנתית והחזר חודשי. הקובץ מחשב בכמה חודשים החוב "
-                 f"נגמר וכמה ריבית תשלמו עד אז. ריבית: {percent_how()}", 9)
+                 f"נגמר וכמה ריבית תשלמו עד אז. ריבית: {RATE_HOW}", 9)
     kit.head(ws, first - 1, ["החוב", "יתרה היום", "ריבית שנתית", "החזר חודשי",
                              "חודשים עד הסיום", "חודש הסיום", "ריבית עד הסיום (הערכה)",
                              "סדר לפי יתרה", "סדר לפי ריבית"], height=48)
     rates = f"$C${first}:$C${last}"
-    kit.percent_input(ws, f"C{first}:C{last}")
+    kit.percent_input(ws, f"C{first}:C{last}", how=RATE_HOW)
     for i, r in enumerate(range(first, last + 1)):
         e = data["debts"][i] if i < len(data["debts"]) else (None,) * 4
         kit.inp(ws, r, 1, e[0], text=True)

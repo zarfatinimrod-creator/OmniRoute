@@ -55,17 +55,28 @@ Chooses the day's posts (config `posts_per_day`, 5) from the week's pool and wri
 (the plain product addresses, for making affiliate links).
 
 A row may be posted when it is outside the experiment, has a rating of at least `min_rating`, a
-"sold" floor of at least `min_sold_floor` and a price of at least `min_price_usd` (3), was not
-posted or planned for another day, and the pool is at most `max_pool_age_days` old on that day.
-The price floor leaves out the search page's cents-level prices: such a price is likely to carry
-terms (a bundle, a first order) that a reader does not get at checkout. The pool cannot tell.
+"sold" floor of at least `min_sold_floor` and a price of at least `min_price_usd` (3.00 dollars),
+its listing title holds no word of `listing_banned_words`, it was not posted or planned for
+another day, and the pool is at most `max_pool_age_days` old on that day. The price floor leaves
+out the search page's cents-level prices: such a price is likely to carry terms (a bundle, a first
+order) that a reader does not get at checkout. The pool cannot tell.
 
-Order: rating, then "sold", then a list price before a sale price; equal rows in an order fixed
-by the day. The price itself is not a key. At most `max_per_query_per_day` (2) per search query on
-a day and `max_per_query_per_week` (4) in any seven days, counted over the planned days less than
-seven days before or after the day. A day with nothing left is refused (exit 2). The same input
-gives the same files, byte for byte. Planning a day again rewrites it and keeps the links and
-Hebrew names already given; a day whose posts went out is closed.
+`listing_banned_words` names product kinds the channel never posts: step-count fakers (pedometer,
+step counter, wiggler, shaker), fakes and replicas, spy gear and hidden cameras, trackers for
+people, weapons and knives, vapes and e-cigarettes, adult, medical, supplements and pills. Each
+is matched on whole words of the seller's listing title, case ignored; a space or a hyphen inside
+an entry matches any run of spaces and hyphens ("step counter" finds "Step-Counter"). Whole words:
+"pill" stops "Pill Box" and not "Pillow". The real case that led to it: "Phone Swing Shaker
+Pedometer Step Counter Mobile Wiggler", a phone shaker that fakes a step count.
+
+Order: with `prefer_shown_shipping` (true), the rows whose shipping the search card showed come
+first, because their total is a reading and not our guess; then rating, then "sold", then a list
+price before a sale price; equal rows in an order fixed by the day. The price itself is not a key.
+At most `max_per_query_per_day` (2) per search query on a day and `max_per_query_per_week` (4) in
+any seven days, counted over the planned days less than seven days before or after the day. A day
+with nothing left is refused (exit 2). The same input gives the same files, byte for byte.
+Planning a day again rewrites it and keeps the links and Hebrew names already given; a day whose
+posts went out is closed.
 
 `--titles` is a JSON object from product id to a short Hebrew name, written and checked by a
 person from the `listing_title` field of `posts.json`. A name is refused when it holds a word that
@@ -154,9 +165,14 @@ the network or the real shop bot.
 
 - A search-page price can depend on a deal's terms; the post says the price is as shown and asks
   the reader to check it. The pool has no field that tells such a price apart; the price floor
-  (`min_price_usd`) only removes the most likely cases.
+  (`min_price_usd`, 3.00 dollars) only removes the most likely cases. Just above the floor the
+  assumed shipping is larger than the price, so the estimated total is mostly our guess.
 - Shipping is shown on few search cards. Where it was not shown, the post says so and gives the
   pool's assumed fee as a rough estimate; the estimated total is then built on that estimate.
+  `prefer_shown_shipping` puts the few rows with shown shipping first; it cannot add more.
+- `listing_banned_words` catches the words on the list, not every product the channel would not
+  want; a new kind needs a new word. It also drops harmless rows that use a listed word ("salt
+  shaker", "fake plant", "pill organizer"). The plan does not print what the list dropped.
 - The Hebrew names are a person's reading of the listing title. The word list
   (`name_banned_words`) catches known claim words, not every claim; the post says the description
   follows the listing title and that the product was not tested.

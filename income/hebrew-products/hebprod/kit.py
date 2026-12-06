@@ -176,12 +176,16 @@ class Kit:
         dv.add(cells)
 
     @staticmethod
-    def percent_input(ws, cells, example=12):
-        """Percent cells take 12% or 12. Formulas read them through as_rate()."""
+    def percent_input(ws, cells, example=12, how=None):
+        """Percent cells take 12% or 12. Formulas read them through as_rate().
+
+        how: the typing rule shown in the prompt and the error (default: percent_how).
+        """
+        how = how or percent_how(example)
         dv = DataValidation(type="decimal", operator="between", formula1="0", formula2="100",
                             allow_blank=True, showErrorMessage=True, showInputMessage=True)
-        dv.promptTitle, dv.prompt = "אחוזים", percent_how(example)
-        dv.errorTitle, dv.error = "אחוז לא תקין", "אחוז בין 0 ל-100. " + percent_how(example)
+        dv.promptTitle, dv.prompt = "אחוזים", how
+        dv.errorTitle, dv.error = "אחוז לא תקין", "אחוז בין 0 ל-100. " + how
         ws.add_data_validation(dv)
         dv.add(cells)
 
@@ -319,6 +323,11 @@ class Kit:
 def percent_how(example=12):
     """What a buyer may type into a percent cell, in the words every sheet and guide uses."""
     return f"מקלידים {example}% או {example}."
+
+
+# as_rate() reads 1 or less as a fraction, so in Google Sheets a typed 1 is 100%. Only an
+# interest rate can be that small, so the debt sheet asks for the sign there.
+SMALL_RATE = "ריבית של 1% או פחות מקלידים עם סימן האחוז, למשל 1% או 0.5%."
 
 
 def as_rate(cell):

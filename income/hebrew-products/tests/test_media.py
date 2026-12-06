@@ -99,6 +99,17 @@ class Pages(unittest.TestCase):
             self.assertNotIn('class="flow"', page)            # the flow drawing is the full file
             self.assertEqual(soldier.GRANT_URL in page, slug == "soldier")
 
+    def test_free_budget_and_wedding_guides_drop_late_from_the_legend(self):
+        for slug in SLUGS:
+            text = texts.PRODUCTS[slug]
+            full = media.guide(slug, FONTS, {n: picture() for n, _ in text["previews"]}, "מ",
+                               [100, 120])
+            lite = media.guide(slug, FONTS, {text["lite_preview"][0]: picture()}, "מ", [100],
+                               lite=True)
+            self.assertIn(texts.LEGEND + " או איחור.", full)
+            self.assertIn(texts.LEGEND, lite)
+            self.assertEqual("חריגה או איחור" in lite, slug == "soldier", slug)
+
     def test_pages_load_one_static_font_file_per_weight(self):
         page = media.thumb("budget", FONTS)
         self.assertEqual(page.count("@font-face"), 2)

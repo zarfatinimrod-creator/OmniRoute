@@ -59,18 +59,39 @@ class Texts(unittest.TestCase):
                 self.assertIn(texts.SCREENSHOTS[slug], gate)
                 self.assertNotIn("עובד באקסל ובגוגל שיטס", pasted)
                 self.assertNotIn(named, texts.listing_lite(slug).split("## תיאור")[0])
+                # the optional Excel step: only with an account the owner already has
+                self.assertIn("**רשות, לא חובה:** אם כבר יש לכם חשבון Microsoft חינמי", gate)
+                self.assertIn("Excel לאינטרנט", gate)
+                self.assertIn("צילום מסך אחד", gate)
+                self.assertIn("מפרסמים אחרי בדיקת גוגל שיטס", gate)
         self.assertEqual(texts.APPS, "אקסל וגוגל שיטס" if c.SHEETS_CHECKED else "אקסל")
+
+    def test_guide_does_not_say_the_numbers_are_the_same_before_the_check(self):
+        answer = dict(texts.FAQ)["הגרפים נראים אחרת בגוגל שיטס. זה תקין?"]
+        self.assertEqual("זהים" in answer, c.SHEETS_CHECKED)
+        if not c.SHEETS_CHECKED:
+            self.assertIn("הנוסחאות בקובץ נשארות אותן נוסחאות", answer)
+            self.assertIn("אם מספר נראה לכם שונה ממה שציפיתם, כתבו לנו", answer)
+            self.assertIn("מייל הקבלה", answer)
+
+    def test_debt_guide_line_asks_for_the_sign_on_small_rates(self):
+        line = dict(texts.PRODUCTS["budget"]["sheets"])["חובות"][0]
+        self.assertIn("מקלידים 12% או 12.", line)
+        self.assertIn("ריבית של 1% או פחות מקלידים עם סימן האחוז, למשל 1% או 0.5%.", line)
+        hint = budget.build("full")[budget.D]["A2"].value         # the sheet's own hint
+        self.assertIn(budget.RATE_HOW, hint)
 
     def test_the_owner_check_switch_brings_the_full_claim_back(self):
         code = ("from hebprod import texts; p = texts.PRODUCTS['budget']; "
                 "print(p['title']); print(p['inside'][-1]); print(p['tags']); "
-                "print(texts.post_text('budget')); print(texts.listing('budget'))")
+                "print(texts.post_text('budget')); print(texts.listing('budget')); "
+                "print(texts.FAQ[0][1])")
         env = {**os.environ, "HEBPROD_SHEETS_CHECKED": "1", "PYTHONDONTWRITEBYTECODE": "1"}
         out = subprocess.run([sys.executable, "-c", code], cwd=CODE, env=env, check=True,
                              capture_output=True, text=True, encoding="utf-8").stdout
         for needle in ("תקציב הבית בעברית - אקסל וגוגל שיטס בשקלים",
                        "עובד באקסל ובגוגל שיטס, מימין לשמאל, בלי מאקרו", "אקסל, גוגל שיטס,",
-                       "לאקסל ולגוגל שיטס"):
+                       "לאקסל ולגוגל שיטס", "המספרים זהים"):
             self.assertIn(needle, out)
         self.assertNotIn("עצירה", out)
 

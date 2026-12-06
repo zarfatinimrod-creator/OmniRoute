@@ -340,7 +340,7 @@ def guide(slug, font, images, brand, zooms, lite=False):
 {_section("פותחים בגוגל שיטס", _list(texts.OPEN_SHEETS, ordered=True))}
 {_section("עשר הדקות הראשונות",
           _list(texts.LITE_STEPS[slug] if lite else t['first10'], ordered=True))}
-<p class="box">תא צהוב - כאן מקלידים. תא אפור - מחושב לבד. מספר אדום - חריגה או איחור.</p>
+<p class="box">{texts.legend(slug, lite)}</p>
 {figures[0]}
 <h2>הגיליונות, אחד אחד</h2>
 {sheets}

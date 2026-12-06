@@ -8,7 +8,7 @@ from openpyxl import load_workbook
 
 from hebprod import budget, checks, soldier, wedding
 from hebprod import config as c
-from hebprod.kit import START, ref
+from hebprod.kit import SMALL_RATE, START, ref
 from tests import cases
 
 LITE_SHEETS = {
@@ -252,6 +252,11 @@ class EveryFile(unittest.TestCase):
                 self.assertTrue(dv.showErrorMessage and dv.showInputMessage)
                 self.assertIn(example, dv.prompt)
                 self.assertIn("%", ws[cell].number_format)
+                # only the debt rate can be 1% or less: there the sign is asked for
+                for message in (dv.prompt, dv.error):
+                    self.assertEqual(SMALL_RATE in message, sheet == budget.D, (case, message))
+                self.assertLessEqual(len(dv.prompt), 255)                 # Excel's limits
+                self.assertLessEqual(len(dv.error), 225)
         # every formula that reads a percent input reads it through the same guard
         debts = load("budget-full")[budget.D]
         for column in (5, 7, 9):

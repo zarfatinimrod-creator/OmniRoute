@@ -34,6 +34,9 @@ DEBTS = [(10000, 0.12, 500), (5000, 0.24, 90), (12000, 0, 1000)]
 # a buyer types 12 into a percent cell), plus a mix of both ways of typing.
 DEBTS_WHOLE = [(10000, 12, 500), (5000, 24, 90), (12000, 0, 1000), (3000, 0.07, 100),
                (3000, 8.5, 100)]
+# Rates of 1% or less typed with the sign (1% is 0.01), and the same 1% typed without it:
+# a plain 1 is read as 100%, which is why the debt sheet asks for the sign.
+DEBTS_SMALL = [(10000, 0.01, 500), (10000, 0.005, 500), (10000, 1, 500)]
 GOALS = [(12000, day(310), 2000), (5000, day(-40), 1000), (3000, day(200), 4000)]
 
 
@@ -57,6 +60,13 @@ def budget_known():
 def budget_whole_percent():
     wb = budget.build("full")
     for i, debt in enumerate(DEBTS_WHOLE):
+        put(wb[budget.D], budget.DEBT_FIRST + i, 1, [f"חוב {i + 1}", *debt])
+    return wb
+
+
+def budget_small_rate():
+    wb = budget.build("full")
+    for i, debt in enumerate(DEBTS_SMALL):
         put(wb[budget.D], budget.DEBT_FIRST + i, 1, [f"חוב {i + 1}", *debt])
     return wb
 
@@ -169,6 +179,7 @@ CASES = {
        for name, variant in SOLD},
     "budget-known": budget_known,
     "budget-whole-percent": budget_whole_percent,
+    "budget-small-rate": budget_small_rate,
     "budget-fixed-plan": budget_fixed_plan,
     "budget-lite-known": budget_lite_known,
     "wedding-known": wedding_known,

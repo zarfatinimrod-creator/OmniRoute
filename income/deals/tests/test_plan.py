@@ -3,6 +3,7 @@ the same input."""
 import json
 import unittest
 
+from deals import choose, cli
 from tests.helpers import DAY, WEEK, Case, row
 
 
@@ -42,6 +43,58 @@ class Plan(Case):
         ])
         self.assertEqual(self.plan("--count", "20")[0], 0)
         self.assertEqual(sorted(self.ids()), ["204", "207"])
+
+    def test_a_price_under_three_dollars_is_never_posted_however_good_its_numbers(self):
+        self.assertEqual(cli._config()["min_price_usd"], 3.0)
+        self.write_pool([row("211", rating=5.0, sold_floor=50000, price_usd=2.99, price_kind="sale"),
+                         row("212", rating=5.0, sold_floor=50000, price_usd=0.5, query="laptop stand")])
+        code, _, said = self.plan("--count", "20")
+        self.assertEqual(code, 2, said)   # nothing left for the day: refused, nothing written
+        self.assertEqual(self.out_files(), [])
+        self.write_pool([row("211", rating=5.0, sold_floor=50000, price_usd=2.99, price_kind="sale"),
+                         row("213", rating=4.6, sold_floor=500, price_usd=3.0, query="laptop stand")])
+        self.assertEqual(self.plan("--count", "20")[0], 0)
+        self.assertEqual(self.ids(), ["213"])
+
+    def test_a_listing_title_with_a_banned_word_is_never_posted(self):
+        """The real title from the 2026-11-29 pool: a phone shaker that fakes a step count."""
+        shaker = "Phone Swing Shaker Pedometer Step Counter Mobile Wiggler"
+        self.write_pool([row("221", title=shaker, rating=4.9, sold_floor=5000, price_usd=3.09, price_kind="sale"),
+                         row("222", rating=4.6, query="laptop stand")])
+        self.assertEqual(self.plan("--count", "20")[0], 0)
+        self.assertEqual(self.ids(), ["222"])
+        self.assertNotIn("221", "".join(p.read_text(encoding="utf-8") for p in self.out_files()))
+        self.assertEqual(choose.banned_listing(shaker, cli._config()).lower(), "shaker")
+
+    def test_banned_listing_words_are_whole_words_and_ignore_case(self):
+        cfg = cli._config()
+        self.assertLessEqual({"pedometer", "step counter", "wiggler", "shaker", "fake", "replica", "spy",
+                              "hidden camera", "tracker for people", "weapon", "knife", "vape", "e-cigarette",
+                              "adult", "medical", "supplement", "pill"}, set(cfg["listing_banned_words"]))
+        for title in ("PEDOMETER clip for walking", "Mini Step-Counter", "Hidden  Camera Clock", "E Cigarette Case",
+                      "Kitchen Knife Holder", "Weekly Pill Box", "GPS Tracker for People and Kids", "spy pen"):
+            self.assertIsNotNone(choose.banned_listing(title, cfg), title)
+        for title in ("Decorative Pillow Cover", "Spyglass Toy", "Folding Phone Stand", "Shakerless Lid",
+                      "Adulting Mug"):
+            self.assertIsNone(choose.banned_listing(title, cfg), title)
+
+    def test_shown_shipping_comes_before_assumed_shipping(self):
+        self.write_pool([
+            row("231", rating=5.0, sold_floor=20000),                                  # shipping assumed
+            row("232", rating=4.6, sold_floor=500, ship_usd=0.0, ship_assumed=False, query="laptop stand"),
+            row("233", rating=4.8, sold_floor=1000, query="desk organizer"),           # shipping assumed
+            row("234", rating=4.7, sold_floor=900, ship_usd=1.2, ship_assumed=False, query="shoe organizer"),
+        ])
+        self.assertEqual(self.plan("--count", "4")[0], 0)
+        # Shown shipping first (then rating), then assumed shipping (then rating).
+        self.assertEqual(self.ids(), ["234", "232", "231", "233"])
+
+    def test_without_prefer_shown_shipping_the_rating_leads(self):
+        cfg = {**cli._config(), "prefer_shown_shipping": False}
+        rows = [row("241", rating=5.0), row("242", rating=4.6, ship_assumed=False, ship_usd=0.0, query="laptop stand")]
+        self.assertEqual([r["product_id"] for r in choose.choose(rows, DAY, 2, cfg)], ["241", "242"])
+        cfg["prefer_shown_shipping"] = True
+        self.assertEqual([r["product_id"] for r in choose.choose(rows, DAY, 2, cfg)], ["242", "241"])
 
     def test_at_most_four_products_of_one_query_in_any_seven_days(self):
         self.write_pool([row(str(350 + n), rating=5.0) for n in range(12)]

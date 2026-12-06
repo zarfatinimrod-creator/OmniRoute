@@ -156,8 +156,10 @@ and centred). A new format needs a row in `LOOK`; keep neighbours in the upload 
 
 Frame 0 is what a feed shows before playback and what can become the thumbnail, so it is a
 complete picture: the whole headline, the whole scene and the first caption are drawn at t = 0,
-and only small motion follows. Under the safe area there is a footer band (no text) whose top
-edge is a progress rail with a notch where the answer comes.
+all at full opacity (the first caption's words are not dimmed before they are spoken), and
+only small motion follows. The end card names the video's format on its own ("NUMBER
+SEQUENCE"). Under the safe area there is a footer band (no text) whose top edge is a progress
+rail with a notch where the answer comes.
 
 The page exposes `renderFrame(ms)`, a pure function of time: no clock, no animation callbacks, a
 seeded random generator. Rendering a script twice gives identical frames, and because the video
