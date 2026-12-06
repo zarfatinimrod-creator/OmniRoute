@@ -4,6 +4,9 @@ forms.tsv   form | lemma | pos | en | note   (lemma parts joined by " + " for pr
             a note "translit=XXX; reason" overrides the rule transliteration of that form)
 lemmas.tsv  lemma | en | translit_override | reason
 names.tsv   form | name | en                 (fictional first names, prefixed forms too)
+review-questions.json (optional)  [{story, sentence, now, question}]: points a native
+            speaker must decide; `now` is the words in question, which must still occur in
+            that sentence (a question about text that has changed stops the load)
 """
 import json
 import os
@@ -48,6 +51,7 @@ class Book:
     forms: dict = field(default_factory=dict)
     lemmas: dict = field(default_factory=dict)
     names: dict = field(default_factory=dict)
+    questions: list = field(default_factory=list)
 
     def overrides(self):
         """{pointed form: transliteration} from forms.tsv notes and lemmas.tsv."""
@@ -137,4 +141,24 @@ def load(folder):
     path = os.path.join(folder, "names.tsv")
     for key, row in _unique(read_tsv(path, ("form", "name", "en")), "form", path).items():
         book.names[key] = Name(key, row["name"], row["en"])
+    book.questions = load_questions(os.path.join(folder, "review-questions.json"), stories)
     return book
+
+
+def load_questions(path, stories):
+    """The owner's open questions, each tied to a sentence that still holds `now`."""
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as handle:
+        questions = json.load(handle)
+    by_id = {s["id"]: s for s in stories}
+    for q in questions:
+        story = by_id.get(q.get("story"))
+        n = q.get("sentence", 0)
+        if story is None or not 1 <= n <= len(story["sentences"]):
+            raise SourceError("review question points nowhere: %r" % q)
+        q["now"], q["question"] = nfc(q["now"]), nfc(q["question"])
+        if q["now"] not in story["sentences"][n - 1]["he"]:
+            raise SourceError("review question about text no longer in %s sentence %d"
+                              % (q["story"], n))
+    return questions

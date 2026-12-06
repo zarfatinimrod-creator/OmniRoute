@@ -22,7 +22,7 @@ PAGE = {"width": "90mm", "height": "170mm", "margin": "6mm"}
 PRINT_CSS = """body { font-family: "Liberation Serif", serif; font-size: 12pt; margin: 0; }
 [lang="he"] { font-family: "%(family)s", serif; }
 section { break-before: page; }
-section:first-child { break-before: auto; }
+section:first-child, section.first { break-before: auto; }
 h1 { font-size: 17pt; margin: 0 0 6pt 0; }
 h2 { font-size: 14pt; margin: 12pt 0 4pt 0; }
 p { margin: 4pt 0; }
@@ -133,11 +133,23 @@ def words_html(rows, font_bytes):
 
 
 def sentences_html(book, font_bytes):
+    from .meta import OWNER_ORDER
     parts = ["<h1>Every sentence, Hebrew and English</h1>",
-             "<p>Numbered per story. Write story number + sentence number + the fix.</p>"]
+             "<p>Numbered per story. Write story number + sentence number + the fix.</p>",
+             "<p><b>Order of the check:</b> %s.</p>" % "; ".join(
+                 "%d) %s" % (n, xhtml.esc(step)) for n, step in enumerate(OWNER_ORDER, 1))]
+    if book.questions:
+        parts.append("<h2>Please decide these first</h2>")
+        for q in book.questions:
+            story = next(s for s in book.stories if s["id"] == q["story"])
+            n = book.stories.index(story) + 1
+            parts.append("<div class='row'><span class='n'>%d.%d</span>%s<p>%s</p></div>" % (
+                n, q["sentence"], xhtml.he_p(story["sentences"][q["sentence"] - 1]["he"],
+                                             "he-story"), xhtml.mixed(q["question"])))
     for i, story in enumerate(book.stories, 1):
-        parts.append("<section><h2>%d. %s</h2>%s" % (i, xhtml.esc(story["title_en"]),
-                                                      xhtml.he_p(story["title_he"], "he-title")))
+        parts.append("<section%s><h2>%d. %s</h2>%s" % (
+            " class='first'" if i == 1 else "", i,
+            xhtml.esc(story["title_en"]), xhtml.he_p(story["title_he"], "he-title")))
         for n, s in enumerate(story["sentences"], 1):
             parts.append("<div class='row'><span class='n'>%d.%d</span>%s<p>%s</p></div>" % (
                 i, n, xhtml.he_p(s["he"], "he-story"), xhtml.esc(s["en"])))

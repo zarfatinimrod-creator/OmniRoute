@@ -2,7 +2,13 @@
 import copy
 import unittest
 
-from helpers import FORMS, STORY, fixture_book
+import json
+import os
+import tempfile
+
+from helpers import FORMS, STORY, fixture_book, write_source
+
+from ehs import source
 
 from ehs import vocab
 from ehs.text import consonants, is_pointed, niqqud_problems, nfc, tokens
@@ -123,6 +129,28 @@ class CheckerTest(unittest.TestCase):
         self.assertEqual(words, sorted(words, key=vocab.alefbet_key))
         self.assertEqual(words[0], nfc("אֲנִי"))
         self.assertEqual(words[-1], nfc("תַּפּוּחַ"))
+
+
+class ReviewQuestionsTest(unittest.TestCase):
+    def load(self, questions):
+        with tempfile.TemporaryDirectory() as folder:
+            write_source(folder)
+            with open(os.path.join(folder, "review-questions.json"), "w",
+                      encoding="utf-8") as handle:
+                json.dump(questions, handle, ensure_ascii=False)
+            return source.load(folder)
+
+    def test_questions_load(self):
+        book = self.load([{"story": "t01", "sentence": 2, "now": "גָּדוֹל", "question": "ok?"}])
+        self.assertEqual(book.questions[0]["sentence"], 2)
+        self.assertEqual(fixture_book().questions, [])
+
+    def test_stale_or_misplaced_question_stops_the_load(self):
+        for q in ({"story": "t01", "sentence": 2, "now": "קָטָן", "question": "?"},
+                  {"story": "t09", "sentence": 1, "now": "סוּס", "question": "?"},
+                  {"story": "t01", "sentence": 4, "now": "סוּס", "question": "?"}):
+            with self.assertRaises(source.SourceError):
+                self.load([q])
 
 
 if __name__ == "__main__":

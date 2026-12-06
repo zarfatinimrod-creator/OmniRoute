@@ -85,11 +85,31 @@ def static_subset(vf_path, weight):
     subsetter = subset.Subsetter(options)
     subsetter.populate(unicodes=UNICODES)
     subsetter.subset(font)
+    set_style(font, weight)
     font["head"].created = font["head"].modified = FIXED_TIME
     font.recalcTimestamp = False
     out = io.BytesIO()
     font.save(out)
     return out.getvalue()
+
+
+BOLD_NAMES = {2: "Bold", 3: "2.004;GOOG;NotoSerifHebrew-Bold", 4: "Noto Serif Hebrew Bold",
+              6: "NotoSerifHebrew-Bold"}
+
+
+def set_style(font, weight):
+    """Make the 700 instance say it is Bold: the instancer keeps the default (Regular) names
+    and bits, so both embedded faces would share one PostScript name and a reader or the
+    Kindle converter that matches fonts by name could drop one of them."""
+    if weight != 700:
+        return
+    for record in font["name"].names:
+        if record.nameID in BOLD_NAMES:
+            record.string = BOLD_NAMES[record.nameID]
+        elif record.nameID == 17:
+            record.string = "Bold"
+    font["OS/2"].fsSelection = (font["OS/2"].fsSelection & ~0x40) | 0x20
+    font["head"].macStyle |= 0x01
 
 
 def instances(data_dir):

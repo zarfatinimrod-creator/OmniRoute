@@ -3,6 +3,9 @@ review files.
 
 python3 build.py --source SRC --out OUT --data-dir DATA --author "PEN NAME" [--checked]
 
+An empty author or the placeholder "Pen Name" is refused unless --draft is given; a draft
+build is for checking only (verify.py fails it), never for upload.
+
 SRC holds stories.json, forms.tsv, lemmas.tsv and names.tsv (or set $EHS_SOURCE); DATA is
 the font cache (or $EHS_DATA); OUT receives the product files. All three must be outside
 this repository. The build stops when the vocabulary checker reports an error.
@@ -14,8 +17,8 @@ import shutil
 import subprocess
 import sys
 
-from ehs import CODE, PathError, cover, fonts, meta, outside_repo, pipeline, preview, source, \
-    vocab, xhtml
+from ehs import CODE, PathError, cover, fonts, is_placeholder_author, meta, outside_repo, \
+    pipeline, preview, source, vocab, xhtml
 
 
 def parse(argv):
@@ -24,6 +27,8 @@ def parse(argv):
     ap.add_argument("--out", required=True)
     ap.add_argument("--data-dir", default=os.environ.get("EHS_DATA"))
     ap.add_argument("--author", required=True, help="the pen name printed on the book")
+    ap.add_argument("--draft", action="store_true",
+                    help="allow the placeholder author; the files are for checking, not upload")
     ap.add_argument("--checked", action="store_true",
                     help="a native Hebrew speaker has checked the text (adds that sentence)")
     ap.add_argument("--he-line-height", default="",
@@ -57,6 +62,8 @@ def credits_md(vf_hash):
 
 def main(argv=None):
     args = parse(argv if argv is not None else sys.argv[1:])
+    if is_placeholder_author(args.author) and not args.draft:
+        sys.exit("refused: placeholder author (give the real pen name, or --draft)")
     try:
         src = outside_repo(args.source, "source")
         out = outside_repo(args.out, "output")
@@ -99,7 +106,8 @@ def main(argv=None):
     if problems:
         sys.exit("metadata problems: %s" % "; ".join(problems))
     write(os.path.join(out, "metadata.json"), json.dumps(listing, ensure_ascii=False, indent=1))
-    write(os.path.join(out, "metadata.md"), meta.to_markdown(listing))
+    write(os.path.join(out, "metadata.md"), meta.to_markdown(listing, book.questions,
+                                                              draft=args.draft))
 
     rows = preview.word_rows(book)
     write(os.path.join(out, "review-words.csv"), preview.words_csv(rows))
@@ -121,7 +129,8 @@ def main(argv=None):
     write(os.path.join(out, "sources", "CREDITS.md"), credits_md(vf_hash))
     shutil.copyfile(fonts.PINS, os.path.join(out, "sources", "pins.tsv"))
     log = {
-        "author": args.author, "checked": args.checked, "inner_cover": args.inner_cover,
+        "author": args.author, "draft": args.draft, "checked": args.checked,
+        "inner_cover": args.inner_cover,
         "he_line_height": args.he_line_height, "font_vf_sha256": vf_hash,
         "font_instances_sha256": {w: pipeline.sha256_bytes(b) for w, b in font_bytes.items()},
         "epub_sha256": {n: pipeline.sha256_bytes(d) for n, d in epubs.items()},

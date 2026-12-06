@@ -19,8 +19,10 @@ import uuid
 import xml.etree.ElementTree as ET  # parses only files this package generated
 import zipfile
 
-from ehs import CODE, SUBTITLE, TITLE, PathError, cover, fonts, meta, outside_repo, pipeline, \
-    source, translit, vocab, xhtml
+from fontTools.ttLib import TTFont
+
+from ehs import CODE, SUBTITLE, TITLE, PathError, cover, fonts, is_placeholder_author, meta, \
+    outside_repo, pipeline, source, translit, vocab, xhtml
 from ehs.text import CANTILLATION, consonants, has_hebrew, is_pointed, niqqud_problems, tokens
 
 X = "{http://www.w3.org/1999/xhtml}"
@@ -208,13 +210,16 @@ def a4_direction(r, zf, name):
     problems = []
     for n in zf.namelist():
         if n.endswith(".xhtml"):
+            doc = zf.read(n).decode("utf-8")
             problems += ["%s: %s" % (n.split("/")[-1], p)
-                         for p in xhtml.direction_problems(zf.read(n).decode("utf-8"))]
+                         for p in xhtml.direction_problems(doc) +
+                         xhtml.adjacent_hebrew_problems(doc)]
         elif n.endswith((".opf", ".ncx")) and has_hebrew(zf.read(n).decode("utf-8")):
             problems.append("%s holds Hebrew" % n)
     r.add("A4", not problems, "%s: %s" % (name, "; ".join(problems[:5]) or
                                           "every Hebrew character inside lang/xml:lang he + "
-                                          "dir rtl; roots en"))
+                                          "dir rtl; roots en; no two Hebrew items side by side "
+                                          "with only punctuation between"))
 
 
 CSS_RULE = re.compile(r"([^{}]+)\{([^}]*)\}")
@@ -263,6 +268,17 @@ def a6_fonts(r, zfs, log, font_bytes):
                 problems.append("instance %d differs from the build log" % w)
             if font_bytes and got != pipeline.sha256_bytes(font_bytes[w]):
                 problems.append("instance %d differs from a fresh cut of the pinned VF" % w)
+    styles = {}
+    for w in fonts.WEIGHTS:
+        member = "EPUB/fonts/" + fonts.font_file_name(w)
+        if member in zf.namelist():
+            f = TTFont(io.BytesIO(zf.read(member)))
+            styles[w] = (f["name"].getDebugName(6), bool(f["OS/2"].fsSelection & 0x20),
+                         bool(f["head"].macStyle & 1))
+    if len({v[0] for v in styles.values()}) != len(fonts.WEIGHTS):
+        problems.append("the two instances share a PostScript name %s" % styles)
+    if styles and [w for w, v in styles.items() if v[1] or v[2]] != [700]:
+        problems.append("bold bits are not set on the 700 instance only: %s" % styles)
     css = zf.read("EPUB/css/style.css").decode("utf-8")
     for sel, body in CSS_RULE.findall(css):
         if "font-family" in body and sel.strip() not in ("@font-face", '[lang="he"]'):
@@ -282,9 +298,9 @@ def a6_fonts(r, zfs, log, font_bytes):
     if "@font-face" in nofont_css or "font-family" in nofont_css:
         problems.append("the no-font build declares a font")
     r.add("A6", not problems, "; ".join(problems) or
-          "font build: 2 subset instances (= fresh cut of VF %s...) + OFL.txt with the Noto "
-          "line, font only on [lang=he], credits name it; no-font build: no font"
-          % log.get("font_vf_sha256", "")[:12])
+          "font build: 2 subset instances (= fresh cut of VF %s...; %s) + OFL.txt with the "
+          "Noto line, font only on [lang=he], credits name it; no-font build: no font"
+          % (log.get("font_vf_sha256", "")[:12], " / ".join(v[0] for v in styles.values())))
 
 
 def a7_niqqud(r, zfs):
@@ -508,10 +524,16 @@ def a13_cover(r, out):
         problems.append("Hebrew phrase IoU %.3f" % rep.get("iou_vs_chromium", 0))
     if not os.path.exists(os.path.join(out, "cover-thumb.png")):
         problems.append("no cover-thumb.png")
+    if " ".join(nums["subtitle_lines"]).lower() != SUBTITLE.lower():
+        problems.append("cover subtitle differs from the listing subtitle")
+    if nums["subtitle_max_width_px"] > nums["text_width_limit_px"]:
+        problems.append("a subtitle line is %.0f px wide" % nums["subtitle_max_width_px"])
     r.add("A13", not problems, "; ".join(problems) or
-          "JPEG RGB 1600x2560, %d bytes, 300 dpi; title cap %.1f px, subtitle %d px, min "
-          "contrast %.2f:1; phrase IoU vs Chromium %.4f (mirror control %.4f)" % (
+          "JPEG RGB 1600x2560, %d bytes, 300 dpi; title cap %.1f px, subtitle %d px (= the "
+          "listing subtitle, widest line %.0f/%d px), min contrast %.2f:1; phrase IoU vs "
+          "Chromium %.4f (mirror control %.4f)" % (
               nbytes, nums["title_cap_height_px"], nums["subtitle_size_px"],
+              nums["subtitle_max_width_px"], nums["text_width_limit_px"],
               nums["min_contrast"], rep["iou_vs_chromium"], rep.get("mirror_iou", 0)))
 
 
@@ -583,24 +605,28 @@ def a15_review(r, out, zf, book):
               sum(1 for x in rows if x["form"] in overrides)))
 
 
-def a16_metadata(r, out):
+def a16_metadata(r, out, log, zf):
     with open(os.path.join(out, "metadata.json"), encoding="utf-8") as handle:
         m = json.load(handle)
     problems = meta.problems(m)
+    if is_placeholder_author(m["author"]) or log.get("draft"):
+        problems.append("placeholder author %r or a --draft build: do not upload" % m["author"])
+    if xml(zf.read("EPUB/package.opf")).find(".//%screator" % DC).text != m["author"]:
+        problems.append("the EPUB author differs from the listing author")
     if m["title"] != TITLE or m["subtitle"] != SUBTITLE:
         problems.append("title or subtitle differs from the book")
     if not m["description"].rstrip().endswith("Easy Hebrew Stories, Book 1."):
         problems.append("series line does not end the description")
-    if m["price"]["list_price_usd"] != 4.99 or m["price"]["band_70"] != [2.99, 12.99]:
+    if m["price"]["list_price_usd"] != meta.PRICE_USD or m["price"]["band_70"] != [2.99, 12.99]:
         problems.append("price")
     with open(os.path.join(out, "metadata.md"), encoding="utf-8") as handle:
         if m["description"] not in handle.read():
             problems.append("metadata.md does not hold the description")
     r.add("A16", not problems, "; ".join(problems) or
           "title+subtitle %d/199, description %d/4000 without banned words, %d keywords (max "
-          "%d chars), ends with the series line, price %.2f in 2.99-12.99" % (
+          "%d chars), ends with the series line, price %.2f in 2.99-12.99, author %s" % (
               len(m["title"]) + len(m["subtitle"]), len(m["description"]), len(m["keywords"]),
-              max(len(k) for k in m["keywords"]), m["price"]["list_price_usd"]))
+              max(len(k) for k in m["keywords"]), m["price"]["list_price_usd"], m["author"]))
 
 
 SCRATCH = ["/" + "tmp/claude", "scratch" + "pad", "/" + "root/", "/home/" + "user"]
@@ -719,7 +745,7 @@ def main(argv=None):
     a13_cover(r, out)
     a14_preview(r, out, book)
     a15_review(r, out, zfs[pipeline.EPUB_FONT], book)
-    a16_metadata(r, out)
+    a16_metadata(r, out, log, zfs[pipeline.EPUB_FONT])
     a17_hygiene(r, book)
     a18_determinism(r, paths, book, log, font_bytes, ofl, out)
     if args.skip_tests:

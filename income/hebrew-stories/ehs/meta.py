@@ -15,14 +15,16 @@ if PB_DIR not in sys.path:
 
 from puzzlebooks import metadata as pbmeta  # noqa: E402
 
-PRICE_USD = 4.99
+# 2.99: the floor of the 70% band. Twelve stories of about 100 words each are a short book next
+# to 64-82 page A1 readers at 5.95, so volume 1 is priced at the floor.
+PRICE_USD = 2.99
 ROYALTY = 0.70
 BAND_70 = (2.99, 12.99)
 DELIVERY_PER_MB = 0.15
-KEYWORDS = ["learn modern hebrew for adults", "hebrew reading practice with nikud",
-            "hebrew graded reader", "hebrew vocabulary with transliteration",
-            "hebrew english bilingual short reads", "self study ulpan hebrew",
-            "israeli hebrew language learning"]
+# No Amazon program names (e.g. "Short Reads") and no words already in the title ("hebrew").
+KEYWORDS = ["learn ivrit for adults", "nikud reading practice",
+            "graded reader with english translation", "vocabulary with transliteration",
+            "ulpan self study", "modern israeli language", "read with vowel points"]
 CATEGORIES = ["Foreign Language Study & Reference > Instruction > Hebrew",
               "Foreign Language Study & Reference > Readers (or the nearest bilingual/readers "
               "entry)"]
@@ -38,20 +40,26 @@ Every word carries full vowel points (niqqud), so you can sound it out. The whol
 
 After each story you will find a glossary of 10 to 15 key words in pointed Hebrew with a transliteration and an English meaning, 3 to 5 comprehension questions in English, and a full English translation, placed after the story so you can try the Hebrew first.
 
-The front of the book explains how to use it and has a one-page guide to the Hebrew letters and vowel points and a transliteration key. The back has an answer key and the word list.
+The front of the book explains how to use it. The back has the answer key, a short guide to the Hebrew letters and vowel points, a transliteration key and the word list.
 
 This book is for beginners who know the Hebrew letters or are learning them now. It is not a grammar course and it has no audio. The level label follows the CEFR description of A1 and is the author's own judgement. {ai_sentence}
 
 {series_line}"""
+AI_DEGREE = ("Yes. Tool: Claude (Anthropic). Choose the whole work, with minimal or no "
+             "editing; choose extensive editing only if the owner's check rewrote many "
+             "sentences.")
 AI_ANSWERS = {
-    "Text": "Yes. All stories, glossaries, questions and front matter were written with an AI "
-            "assistant (Claude); the owner edits. Degree: the closest to entire work, with some "
-            "edits.",
-    "Translations": "Yes. The English translations were made by the same AI assistant from its "
-                    "own Hebrew.",
+    "Text": AI_DEGREE,
+    "Translations": AI_DEGREE,
     "Images": "Yes. The cover was designed by the AI assistant and drawn by program code; no "
               "image generator was used.",
 }
+OWNER_ORDER = [
+    "review-sentences.pdf: every sentence with its English, about 50 minutes; answer the "
+    "open questions at its top first",
+    "the cover (cover.jpg)",
+    "review-words.pdf only for rows marked override or list",
+]
 
 
 def delivery_cost(epub_bytes):
@@ -75,7 +83,9 @@ def build(lemma_count, epub_bytes, author, checked=False):
         "age_range": "13 to 18+ (optional)", "pre_order": "No",
         "ai_generated": AI_ANSWERS,
         "kdp_select": "Suggested: enroll. It binds the eBook to Amazon for 90 days and renews "
-                      "by itself until automatic renewal is turned off.",
+                      "by itself until automatic renewal is turned off. While enrolled, do not "
+                      "sell this eBook or its text in any other store (Google Play, Gumroad, "
+                      "etc.); print editions are allowed.",
         "territories": "All territories (worldwide rights)",
         "price": {
             "list_price_usd": PRICE_USD, "royalty_plan": "70%", "band_70": list(BAND_70),
@@ -115,10 +125,22 @@ def problems(meta):
     return out
 
 
-def to_markdown(meta):
+def to_markdown(meta, questions=(), draft=False):
+    """metadata.md: the owner's check first, then the KDP values to paste."""
     p = meta["price"]
-    lines = [
-        "# KDP listing values: %s" % meta["title"], "",
+    lines = ["# KDP listing values: %s" % meta["title"], ""]
+    if draft:
+        lines += ["**DRAFT: the author is a placeholder. Do not upload these files; rebuild "
+                  "with the real pen name.**", ""]
+    lines += ["## First: the owner's check, in this order", ""]
+    lines += ["%d. %s" % (n, step) for n, step in enumerate(OWNER_ORDER, 1)]
+    if questions:
+        lines += ["", "### Open questions for the native speaker", ""]
+        lines += ["- Story %s, sentence %d (%s): %s" % (q["story"][1:].lstrip("0"),
+                                                      q["sentence"], q["now"], q["question"])
+                  for q in questions]
+    lines += [
+        "", "## Values", "",
         "Create > Kindle eBook. Paste each value as it stands.", "",
         "- Language: **%s**" % meta["language"],
         "- Title: **%s**" % meta["title"],
@@ -143,15 +165,20 @@ def to_markdown(meta):
               "- Territories: %s" % meta["territories"],
               "- Royalty: **%s**; list price **%.2f USD** on Amazon.com; other marketplaces: "
               "KDP's automatic conversion" % (p["royalty_plan"], p["list_price_usd"]),
-              "- Expected delivery cost: %.2f USD (file %d bytes at 0.15 USD/MB); royalty per "
-              "US sale about %.2f USD before tax withholding" % (
-                  p["delivery_cost_usd"], p["epub_bytes"], p["royalty_per_us_sale_usd"]),
+              "- Delivery cost: KDP computes it from its own converted file, so expect "
+              "0.01-0.05 USD (this EPUB is %d bytes; at 0.15 USD/MB that is %.2f USD). Royalty "
+              "per US sale about %.2f USD before tax withholding" % (
+                  p["epub_bytes"], p["delivery_cost_usd"], p["royalty_per_us_sale_usd"]),
               "", "## AI-generated content", ""]
     lines += ["- %s: %s" % (k, v) for k, v in meta["ai_generated"].items()]
     lines += ["", "## Before publishing", "",
-              "- Online previewer: check Kindle e-reader, tablet and phone at stories 1, 6 and 12. "
-              "Vowel points must sit on their letters. If they slide off, upload the no-font "
-              "file and check again; if both fail, do not publish.",
+              "- Online previewer: check Kindle e-reader, tablet and phone at stories 1, 6 and 12 "
+              "and on the transliteration key page. All of these must hold: vowel points sit on "
+              "their letters; Hebrew paragraphs run right to left (the period at the left end, "
+              "the opening quote at the right); glossary lines show Hebrew, then the "
+              "transliteration, then the English; on the key page b goes with the dotted בּ "
+              "(bet with a dot inside). If any fails, upload the no-font file and check again; "
+              "if any fails in both files, do not publish.",
               "- The description says the text was checked by a native speaker only after that "
               "check is done (rebuild with --checked)." if not meta["checked_by_native_speaker"]
               else "- Native-speaker check: recorded (built with --checked).", ""]

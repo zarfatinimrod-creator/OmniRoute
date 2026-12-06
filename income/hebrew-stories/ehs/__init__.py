@@ -7,10 +7,17 @@ import os
 
 CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TITLE = "Easy Hebrew Stories for Beginners (Level A1)"
-SUBTITLE = ("12 Short Stories in Modern Hebrew with Full Vowel Points, Glossaries with "
-            "Transliteration, Comprehension Questions and English Translations")
+# One string for the KDP subtitle field, the cover and the title page: KDP asks that the
+# cover's title, subtitle, author and series match the listing, and a subtitle is permanent.
+SUBTITLE = "12 Short Stories with Vowel Points, Glossaries, Questions and Translations"
 SERIES = "Easy Hebrew Stories"
 VOLUME = 1
+PLACEHOLDER_AUTHOR = "Pen Name"
+
+
+def is_placeholder_author(name):
+    """True for an empty author or the placeholder: such a build must not be uploaded."""
+    return not (name or "").strip() or name.strip().lower() == PLACEHOLDER_AUTHOR.lower()
 
 
 class PathError(ValueError):

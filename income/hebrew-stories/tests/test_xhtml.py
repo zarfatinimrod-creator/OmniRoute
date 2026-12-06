@@ -60,6 +60,27 @@ class DirectionCheckTest(unittest.TestCase):
                     self.assertFalse(any(is_hebrew_char(ch) for ch in own), name)
 
 
+class AdjacentHebrewTest(unittest.TestCase):
+    """Two Hebrew items with only punctuation between them can swap on a reader that treats
+    dir="rtl" as an embedding (then "b/v for בּ/ב" pairs b with the undotted letter)."""
+
+    def test_slash_and_comma_pairs_are_caught(self):
+        for body in ("b/v for %s/%s" % (xhtml.he("בּ"), xhtml.he("ב")),
+                     "%s, %s and" % (xhtml.he("א"), xhtml.he("ה")),
+                     "%s %s" % (xhtml.he("א"), xhtml.he("ה"))):
+            page = xhtml.page("t", "<p>%s</p>" % body)
+            self.assertEqual(len(xhtml.adjacent_hebrew_problems(page)), 1, body)
+
+    def test_words_between_are_fine(self):
+        page = xhtml.page("t", "<p>b for %s and v for %s</p>" % (xhtml.he("בּ"), xhtml.he("ב")))
+        self.assertEqual(xhtml.adjacent_hebrew_problems(page), [])
+
+    def test_every_page_of_a_book_is_clean(self):
+        for name, _, doc in xhtml.pages(ctx(True)):
+            with self.subTest(page=name):
+                self.assertEqual(xhtml.adjacent_hebrew_problems(doc), [])
+
+
 class StylesheetTest(unittest.TestCase):
     def test_kindle_rules(self):
         for font in (True, False):
@@ -86,14 +107,35 @@ class StylesheetTest(unittest.TestCase):
 class PagesTest(unittest.TestCase):
     def test_spine_order_and_story_parts(self):
         names = [n for n, _, _ in xhtml.pages(ctx())]
-        self.assertEqual(names[:2], ["title.xhtml", "toc.xhtml"])
-        self.assertEqual(names[6], "s01.xhtml")
-        self.assertEqual(names[-3:], ["answers.xhtml", "words.xhtml", "credits.xhtml"])
+        self.assertEqual(names[:5], ["title.xhtml", "toc.xhtml", "copyright.xhtml",
+                                     "howto.xhtml", "s01.xhtml"])
+        self.assertEqual(names[-5:], ["answers.xhtml", "primer.xhtml", "key.xhtml",
+                                      "words.xhtml", "credits.xhtml"])
+        self.assertEqual([href for _, href, _ in xhtml.nav_tree(ctx())], names)
         story = dict((n, d) for n, _, d in xhtml.pages(ctx()))["s01.xhtml"]
         for anchor in ('id="glossary"', 'id="questions"', 'id="translation"',
                        'href="answers.xhtml#a-t01-1"'):
             self.assertIn(anchor, story)
         self.assertNotIn("<table", story)
+
+    def test_html_toc_is_top_level_only(self):
+        toc = xhtml.toc_page(ctx())
+        self.assertIn('href="s01.xhtml"', toc)
+        self.assertNotIn("#glossary", toc)
+        self.assertNotIn("toc2", toc)
+
+    def test_howto_links_to_the_letter_guide_and_key(self):
+        howto = xhtml.howto_page(ctx())
+        self.assertIn('href="primer.xhtml"', howto)
+        self.assertIn('href="key.xhtml"', howto)
+
+    def test_primer_teaches_patach_genuva_and_one_letter_per_line(self):
+        primer = xhtml.primer_page(ctx())
+        self.assertIn("ruach", primer)
+        self.assertNotIn(" / ", primer)
+        for letters, _, _ in xhtml.LETTERS:
+            self.assertEqual(len(letters.replace("\u05bc", "").replace("\u05c1", "")
+                                 .replace("\u05c2", "")), 1, letters)
 
     def test_checked_sentence_only_when_checked(self):
         c = ctx()

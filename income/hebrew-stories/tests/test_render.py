@@ -5,7 +5,7 @@ import unittest
 
 from helpers import fixture_book
 
-from ehs import cover, fonts, preview
+from ehs import SUBTITLE, cover, fonts, preview
 from ehs.text import nfc
 
 
@@ -21,6 +21,17 @@ class CoverTest(unittest.TestCase):
         self.assertGreaterEqual(nums["subtitle_size_px"], 55)
         self.assertGreaterEqual(nums["min_contrast"], 7.0)
         self.assertEqual((cover.W, cover.H, cover.DPI), (1600, 2560, 300))
+
+    def test_subtitle_matches_the_listing(self):
+        lines = cover.subtitle_lines()
+        self.assertEqual(lines, ["12 short stories with vowel points,",
+                                 "glossaries, questions and translations"])
+        self.assertEqual(" ".join(lines).lower(), SUBTITLE.lower())
+
+    @unittest.skipUnless(os.path.exists(cover.SERIF_BOLD), "Liberation fonts not installed")
+    def test_subtitle_fits(self):
+        nums = cover.checks()
+        self.assertLessEqual(nums["subtitle_max_width_px"], nums["text_width_limit_px"])
 
     def test_iou(self):
         import numpy as np
@@ -48,6 +59,40 @@ class ReviewRowsTest(unittest.TestCase):
                                         "first_story,ok_or_fix\n"))
 
 
+def tiny_font():
+    """A minimal TrueType font named like the instancer leaves the Noto instances."""
+    from fontTools.fontBuilder import FontBuilder
+    from fontTools.pens.ttGlyphPen import TTGlyphPen
+    fb = FontBuilder(1000, isTTF=True)
+    fb.setupGlyphOrder([".notdef"])
+    fb.setupCharacterMap({})
+    fb.setupGlyf({".notdef": TTGlyphPen(None).glyph()})
+    fb.setupHorizontalMetrics({".notdef": (500, 0)})
+    fb.setupHorizontalHeader()
+    fb.setupNameTable({"familyName": "Noto Serif Hebrew", "styleName": "Regular",
+                       "uniqueFontIdentifier": "2.004;GOOG;NotoSerifHebrew-Regular",
+                       "fullName": "Noto Serif Hebrew Regular",
+                       "psName": "NotoSerifHebrew-Regular"})
+    fb.setupOS2(fsSelection=0xC0)
+    fb.setupPost()
+    return fb.font
+
+
+class StyleNamesTest(unittest.TestCase):
+    def test_only_700_says_bold(self):
+        regular, bold = tiny_font(), tiny_font()
+        fonts.set_style(regular, 400)
+        fonts.set_style(bold, 700)
+        self.assertEqual(regular["name"].getDebugName(6), "NotoSerifHebrew-Regular")
+        self.assertEqual(bold["name"].getDebugName(6), "NotoSerifHebrew-Bold")
+        self.assertEqual(bold["name"].getDebugName(2), "Bold")
+        self.assertEqual(bold["name"].getDebugName(4), "Noto Serif Hebrew Bold")
+        self.assertEqual(bold["OS/2"].fsSelection & 0x60, 0x20)        # bold, not regular
+        self.assertEqual(bold["head"].macStyle & 1, 1)
+        self.assertEqual(regular["OS/2"].fsSelection & 0x60, 0x40)
+        self.assertEqual(regular["head"].macStyle & 1, 0)
+
+
 @unittest.skipUnless(os.environ.get("EHS_DATA"), "set EHS_DATA to the font cache to run")
 class FontTest(unittest.TestCase):
     def test_instances_are_deterministic_and_cover_hebrew(self):
@@ -62,6 +107,10 @@ class FontTest(unittest.TestCase):
             self.assertIn(code, cmap, hex(code))
         self.assertIn("GPOS", font)
         self.assertNotIn("fvar", font)
+        bold = TTFont(io.BytesIO(fonts.static_subset(paths[fonts.VF], 700)))
+        self.assertNotEqual(font["name"].getDebugName(6), bold["name"].getDebugName(6))
+        self.assertFalse(font["OS/2"].fsSelection & 0x20 or font["head"].macStyle & 1)
+        self.assertTrue(bold["OS/2"].fsSelection & 0x20 and bold["head"].macStyle & 1)
 
 
 if __name__ == "__main__":

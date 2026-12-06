@@ -142,13 +142,12 @@ def title_page(ctx):
 
 
 def toc_page(ctx):
+    """The HTML contents page: top-level entries only, so it stays short near the front of
+    the book; nav.xhtml and toc.ncx keep the Glossary/Questions/Translation entries."""
     lines = ['<h1>Contents</h1>']
-    for title, href, children in nav_tree(ctx):
-        if href == "toc.xhtml":
-            continue
-        lines.append('<p class="toc1"><a href="%s">%s</a></p>' % (href, esc(title)))
-        for sub, sub_href in children:
-            lines.append('<p class="toc2"><a href="%s">%s</a></p>' % (sub_href, esc(sub)))
+    for title, href, _ in nav_tree(ctx):
+        if href != "toc.xhtml":
+            lines.append('<p class="toc1"><a href="%s">%s</a></p>' % (href, esc(title)))
     return page("Contents", "\n".join(lines))
 
 
@@ -219,6 +218,9 @@ def howto_page(ctx):
         "and learner texts. Without vowel points, everyday Hebrew often adds the letters "
         "%s and %s to show vowels, so some words look a little different on signs and in "
         "newspapers.</p>" % (he("ו"), he("י")),
+        "<h2>Still learning the letters?</h2>",
+        '<p class="en">See <a href="primer.xhtml">The letters and the vowel points</a> and the '
+        '<a href="key.xhtml">Transliteration key</a> at the back of the book.</p>',
         "<h2>Level</h2>",
         '<p class="en">The level label A1 follows the CEFR description of a beginner level. '
         "It is the author’s own judgement, not an official test. This book is not a "
@@ -230,18 +232,20 @@ def howto_page(ctx):
     return page("How to use this book", "\n".join(parts))
 
 
+# One letter per line: two Hebrew letters side by side with only neutral characters between
+# them can be reordered by a reader that treats dir="rtl" as an embedding.
 LETTERS = [
     ("א", "Alef", "no sound of its own; it carries a vowel"),
-    ("בּ ב", "Bet / Vet", "b / v"), ("ג", "Gimel", "g"), ("ד", "Dalet", "d"),
+    ("בּ", "Bet", "b"), ("ב", "Vet", "v"), ("ג", "Gimel", "g"), ("ד", "Dalet", "d"),
     ("ה", "He", "h; silent at the end of a word"),
     ("ו", "Vav", "v; also the vowels o and u"), ("ז", "Zayin", "z"),
     ("ח", "Chet", "ch, as in Bach"), ("ט", "Tet", "t"),
     ("י", "Yod", "y; also part of the vowels i and e"),
-    ("כּ כ", "Kaf / Khaf", "k / kh, as ch in Bach"), ("ל", "Lamed", "l"),
+    ("כּ", "Kaf", "k"), ("כ", "Khaf", "kh, as ch in Bach"), ("ל", "Lamed", "l"),
     ("מ", "Mem", "m"), ("נ", "Nun", "n"), ("ס", "Samekh", "s"),
     ("ע", "Ayin", "no sound of its own in everyday speech; it carries a vowel"),
-    ("פּ פ", "Pe / Fe", "p / f"), ("צ", "Tsadi", "ts"), ("ק", "Qof", "k"),
-    ("ר", "Resh", "r, said in the throat"), ("שׁ שׂ", "Shin / Sin", "sh / s"),
+    ("פּ", "Pe", "p"), ("פ", "Fe", "f"), ("צ", "Tsadi", "ts"), ("ק", "Qof", "k"),
+    ("ר", "Resh", "r, said in the throat"), ("שׁ", "Shin", "sh"), ("שׂ", "Sin", "s"),
     ("ת", "Tav", "t"),
 ]
 FINALS = [("ך", "final Khaf"), ("ם", "final Mem"), ("ן", "final Nun"), ("ף", "final Fe"),
@@ -260,7 +264,9 @@ def primer_page(ctx):
     parts = ["<h1>The letters and the vowel points</h1>",
              '<p class="en">Hebrew is read from right to left. There are 22 letters, all '
              "consonants. Vowels are small points and lines (niqqud) under, over or inside "
-             "the letters.</p>", "<h2>The letters</h2>"]
+             "the letters. Three letters change their sound when they have a dot inside, and "
+             "one letter has its dot on the right or the left, so they are listed twice.</p>",
+             "<h2>The letters</h2>"]
     for letters, name, sound in LETTERS:
         parts.append('<p class="word">%s%s%s%s%s</p>' % (he(letters), DASH, name, DASH, sound))
     parts.append("<h2>Final letters</h2>")
@@ -269,20 +275,24 @@ def primer_page(ctx):
         parts.append('<p class="word">%s%s%s</p>' % (he(letter), DASH, name))
     parts.append("<h2>The vowel points</h2>")
     parts.append('<p class="en">Here the points sit on the letter %s (m), so you can see each '
-                 "one with a sound:</p>" % he("מ"))
+                 "one with a sound; the hataf vowels are shown on %s (alef), as they come "
+                 "mostly under the throat letters alef, he, chet and ayin.</p>"
+                 % (he("מ"), he("א")))
     for sample, name, sound in VOWELS:
         parts.append('<p class="word">%s%s%s%s%s</p>' % (he(sample), DASH, name, DASH, sound))
     parts += [
         "<h2>Other marks</h2>",
-        '<p class="en"><b>Dagesh</b> is a dot inside a letter. In %s, %s and %s it changes '
-        "v, kh and f to b, k and p. In other letters it does not change the sound.</p>"
+        '<p class="en"><b>Dagesh</b> is a dot inside a letter. In %s (b), %s (k) and %s (p) it '
+        "changes v, kh and f to b, k and p. In other letters it does not change the sound.</p>"
         % (he("בּ"), he("כּ"), he("פּ")),
         '<p class="en"><b>Shin and sin:</b> with a dot on the right, %s means sh; with a dot '
         "on the left, %s means s.</p>" % (he("שׁ"), he("שׂ")),
         '<p class="en"><b>Qamats said o:</b> in a few words the qamats is said o, as in %s '
         "(kol, every). The glossaries and the word list show the sound.</p>" % he("כָּל"),
         '<p class="en">The vowel comes after its letter in speech: %s is said ma, %s is said '
-        "mi.</p>" % (he("מַ"), he("מִ")),
+        "mi. One exception: a patach under a final %s or %s is said before the letter: %s "
+        "ruach, %s tapuach.</p>" % (he("מַ"), he("מִ"), he("ח"), he("ע"), he("רוּחַ"),
+                                   he("תַּפּוּחַ")),
     ]
     return page("The letters and the vowel points", "\n".join(parts))
 
@@ -307,7 +317,7 @@ def overrides_in_print(ctx):
 
 def key_page(ctx):
     rules = [
-        "Letters: b/v for %s/%s, k/kh for %s/%s, p/f for %s/%s." % (
+        "Letters: b for %s and v for %s; k for %s and kh for %s; p for %s and f for %s." % (
             he("בּ"), he("ב"), he("כּ"), he("כ"), he("פּ"), he("פ")),
         "ch is %s and kh is %s without a dot; both sound like ch in Bach." % (he("ח"), he("כ")),
         "ts is %s; sh is %s and s is %s or %s." % (he("צ"), he("שׁ"), he("שׂ"), he("ס")),
@@ -378,10 +388,13 @@ HEADING_LETTER = {"ש": "שׁ שׂ"}     # every shin in the book carries its do
 def words_page(ctx):
     book = ctx.book
     lemmas = vocab.word_list(book)
+    no_infinitive = "יָכוֹל"       # can: a verb with no infinitive
+    verbs = ("(to ...; %s, can, has none)" % he(no_infinitive) if no_infinitive in lemmas
+             else "(to ...)")
     parts = ["<h1>The A1 word list</h1>",
              '<p class="en">These are all the %d words used in the stories, in alef-bet order, '
-             "each in its dictionary form: verbs in the infinitive (to ...), nouns in the "
-             "singular, adjectives in the masculine singular.</p>" % len(lemmas)]
+             "each in its dictionary form: verbs in the infinitive %s, nouns in the "
+             "singular, adjectives in the masculine singular.</p>" % (len(lemmas), verbs)]
     current = None
     for lemma in lemmas:
         first = vocab.FINAL.get(consonants(lemma)[0], consonants(lemma)[0])
@@ -406,9 +419,10 @@ def credits_page(ctx):
              "fictional.</p>" % (esc(TITLE), esc(SERIES)),
              '<p class="en">%s</p>' % esc(ai_sentence(ctx)),
              '<p class="en">A program checked that every word form in the stories is in the '
-             "word list, that every glossary word appears in its story, that each word has "
-             "one spelling and its vowel points, and that no two stories share a run of eight "
-             "words.</p>",
+             "word list, that every glossary word appears in its story, that each word is "
+             "spelled the same way throughout and carries vowel points (the program does not "
+             "judge whether the points are right), and that no two stories share a run of "
+             "eight words.</p>",
              "<h2>Credits</h2>",
              '<p class="en">%s</p>' % esc(font_credit(ctx)),
              '<p class="en">The cover was drawn by computer code for this book; it uses no '
@@ -426,12 +440,15 @@ def credits_page(ctx):
 # --------------------------------------------------------------------------- structure
 
 
+# Short front matter, so a free sample or Look Inside reaches story 1; the letter guide and
+# the transliteration key are reference pages at the back (the how-to page links to them).
 FRONT = [("title.xhtml", "title", "Title page"), ("toc.xhtml", "toc", "Contents"),
          ("copyright.xhtml", "copyright", "Copyright"),
-         ("howto.xhtml", "howto", "How to use this book"),
-         ("primer.xhtml", "primer", "The letters and the vowel points"),
-         ("key.xhtml", "key", "Transliteration key")]
-BACK = [("answers.xhtml", "answers", "Answer key"), ("words.xhtml", "words", "The A1 word list"),
+         ("howto.xhtml", "howto", "How to use this book")]
+BACK = [("answers.xhtml", "answers", "Answer key"),
+        ("primer.xhtml", "primer", "The letters and the vowel points"),
+        ("key.xhtml", "key", "Transliteration key"),
+        ("words.xhtml", "words", "The A1 word list"),
         ("credits.xhtml", "credits", "About this book")]
 BUILDERS = {"title": title_page, "toc": toc_page, "copyright": copyright_page,
             "howto": howto_page, "primer": primer_page, "key": key_page,
@@ -486,6 +503,44 @@ def direction_problems(xml_text):
                 problems.append("Hebrew outside a he/rtl element: %r" % child.tail.strip()[:30])
 
     walk(root, False)
+    return problems
+
+
+BLOCKS = {"p", "h1", "h2", "h3", "li", "div"}
+STRONG_LATIN = re.compile("[A-Za-z]")
+
+
+def adjacent_hebrew_problems(xml_text):
+    """Two lang="he" elements in one block with only spaces or punctuation between them
+    (e.g. "בּ/ב"): a reader that treats dir="rtl" as an embedding, not an isolate, swaps
+    them, so a Latin letter written next to them ends up beside the wrong Hebrew one."""
+    problems = []
+    root = ET.fromstring(xml_text.encode("utf-8"))
+
+    def segments(el, out):
+        for child in el:
+            if child.get("lang") == "he":
+                out.append(None)
+            else:
+                out.append(child.text or "")
+                segments(child, out)
+            out.append(child.tail or "")
+
+    for block in root.iter():
+        tag = block.tag.split("}")[-1]
+        if tag not in BLOCKS or block.get("lang") == "he":
+            continue
+        parts = []
+        segments(block, parts)
+        between, seen = "", False
+        for part in parts:
+            if part is None:
+                if seen and not STRONG_LATIN.search(between):
+                    problems.append("Hebrew items next to each other in <%s>: %r" % (
+                        tag, " ".join("".join(block.itertext()).split())[:50]))
+                seen, between = True, ""
+            else:
+                between += part
     return problems
 
 

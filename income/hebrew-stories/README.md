@@ -13,6 +13,8 @@ arguments (or environment variables), and refuses any of them inside this reposi
 ```sh
 # build: two EPUBs, cover, metadata, review files for the owner
 python3 build.py --source SRC --out OUT --data-dir DATA --author "PEN NAME"
+#   an empty author or "Pen Name" is refused; --draft allows it for a checking build,
+#   and verify.py then fails A16 so draft files are never taken for upload files
 #   --checked          add "checked by a native Hebrew speaker" (only after that check)
 #   --he-line-height 1.5   if vowel points collide in the Kindle previewer
 #   --skip-pdf         skip the Chromium PDFs; --png-dir DIR also renders preview pages
@@ -35,6 +37,7 @@ read from the sibling folder `../puzzle-books` (or `$EHS_PUZZLEBOOKS`), read-onl
 | `forms.tsv` | `form` `lemma` (prefix parts joined by ` + `) `pos` `en` `note` (`translit=X; reason` overrides the rules for that form) |
 | `lemmas.tsv` | `lemma` `en` `translit_override` `reason` |
 | `names.tsv` | `form` `name` `en` (fictional first names, prefixed forms too) |
+| `review-questions.json` (optional) | list of `{story, sentence, now, question}`: points a native speaker must decide; printed at the top of `review-sentences.pdf` and `metadata.md`; the load stops if `now` is no longer in that sentence |
 
 The build stops when the vocabulary checker (`ehs/vocab.py`) reports an error: every Hebrew
 token must be a row of `forms.tsv` or `names.tsv`, each glossary word must occur in its story,

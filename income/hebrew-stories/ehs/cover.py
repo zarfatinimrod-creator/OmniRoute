@@ -18,7 +18,7 @@ from fontTools.pens.basePen import BasePen
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-from . import CODE, SERIES, VOLUME
+from . import CODE, SERIES, SUBTITLE, VOLUME
 from .text import nfc
 
 W, H = 1600, 2560
@@ -34,9 +34,16 @@ SERIF_BOLD = os.path.join(FONT_DIR, "LiberationSerif-Bold.ttf")
 SANS_BOLD = os.path.join(FONT_DIR, "LiberationSans-Bold.ttf")
 TITLE_SIZE = 214           # px: Liberation Serif Bold cap height 1341/2048 em -> 140 px
 SUBTITLE_SIZE = 66
-SUBTITLE = ["12 short stories with vowel points,", "glossaries and translations"]
+SIDE_MARGIN = 110          # px: the panel's inset; text lines must fit inside it
 PHRASE_PX = 250            # px per em of the Hebrew phrase
 SCRIPT = os.path.join(CODE, "tools", "render.cjs")
+
+
+def subtitle_lines(text=SUBTITLE):
+    """The cover's two subtitle lines, made from the listing subtitle (lower case, broken
+    after its first comma), so the cover and the KDP subtitle field always match."""
+    first, rest = text.lower().split(", ", 1)
+    return [first + ",", rest]
 
 
 # ------------------------------------------------------------------ colour and metrics
@@ -220,7 +227,7 @@ def draw(author, font_regular, font_bold):
     _centered(d, cy - 40, "LEVEL", ImageFont.truetype(SANS_BOLD, 52), COLORS["ink"])
     _centered(d, cy + 95, "A1", ImageFont.truetype(SANS_BOLD, 150), COLORS["ink"])
     sub = ImageFont.truetype(SERIF_BOLD, SUBTITLE_SIZE)
-    for n, line in enumerate(SUBTITLE):
+    for n, line in enumerate(subtitle_lines()):
         _centered(d, 2050 + n * 92, line, sub, COLORS["panel"])
     _centered(d, 2400, author, ImageFont.truetype(SERIF_BOLD, 76), COLORS["panel"])
     return img
@@ -237,10 +244,14 @@ def checks():
         "series line on pattern lines": (COLORS["gold"], COLORS["pattern"]),
         "badge text on badge": (COLORS["ink"], COLORS["gold"]),
     }
+    sub = ImageFont.truetype(SERIF_BOLD, SUBTITLE_SIZE)
     return {
         "title_cap_height_px": round(cap_height(SERIF_BOLD, TITLE_SIZE), 1),
         "subtitle_cap_height_px": round(cap_height(SERIF_BOLD, SUBTITLE_SIZE), 1),
         "subtitle_size_px": SUBTITLE_SIZE,
+        "subtitle_lines": subtitle_lines(),
+        "subtitle_max_width_px": round(max(sub.getlength(x) for x in subtitle_lines()), 1),
+        "text_width_limit_px": W - 2 * SIDE_MARGIN,
         "contrast": {k: round(contrast(*v), 2) for k, v in pairs.items()},
         "min_contrast": round(min(contrast(*v) for v in pairs.values()), 2),
         "light_background": luminance(COLORS["background"]) > 0.5,
