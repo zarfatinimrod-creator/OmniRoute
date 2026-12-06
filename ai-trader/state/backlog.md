@@ -11,7 +11,7 @@ written first) after defects; real-money gate = 6 months forward (CLAUDE.md hard
 First, from the MU loss review of 2026-11-10 (defects and owner decisions): 72 (crypto data defect, found 2026-11-14), 33, 44, 34, 35, 39, 40 - then the list below.
 2026-11-28 (weekly review): 84 moves up to right after 72. It is a live-path defect of the crypto book (an odd Coinbase
 reply can abort a decision, the same loss shape as the frozen exit of 2026-11-13, ops_defect -6,153.20), while the
-effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. Order now: REPEATED CAUSE dividend_unadjusted_peak (2 losses: stocks:09c0dbc4 and stocks:97239ae2; the second fix 637f20a1 landed 2026-12-02, its live check is the next dividend in a held name: LIN ex 2026-12-03), 92 (owner: missed dividend cash), 90 (stocks defect, late-listed split, same class), 91, 88 (live alerting defect, 2026-12-01), 72, 84, 33, 44, 34, 35, 39, 40.
+effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. Order now: REPEATED CAUSE dividend_unadjusted_peak (2 losses: stocks:09c0dbc4 and stocks:97239ae2; the second fix 637f20a1 landed 2026-12-02, its live check is the next dividend in a held name: LIN ex 2026-12-03; PASSED 2026-12-06 06:17 UTC on the late path - the outage made LIN ex 12-03 and UNP ex 12-04 land in one run on the 12-04 close: main paid once, LIN 7 sh $8.40 net and UNP 20 sh $21.30 net, peaks 522.96->521.36 and 304.20->302.77; shadow LIN 15 sh $18.00 and UNP $21.30, cash deltas match to the cent after one day of cash yield, state/portfolio.json, state/shadow_portfolio.json), 92 (owner: missed dividend cash), 94 (session outage went unnoticed 3.5 days; owner decision on an outside watcher), 90 (stocks defect, late-listed split, same class), 91, 88 (live alerting defect, 2026-12-01), 72, 84, 33, 44, 34, 35, 39, 40.
 1. [defect] Learning label credits the overnight gap: learn.forward_excess uses close(d)->close(d+h) but fills are
    at open(d+1). Use open(d+1)->open(d+1+h); mature at asof-h-1; rerun placebo; add a test that the label equals
    the return the backtest earns (qlib leak-gap 2; FinRL-Trading label assertion).
@@ -620,6 +620,20 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     - The 89 fix pays no cash for ex-dates inside the old mark (paying twice is worse than the known miss).
     - A one-off credit needs Nimrod's answer (question sent 2026-12-02). Until then both books' returns understate
       by these amounts: about 0.13% main, 0.18% shadow.
+93. [stocks][crypto][accounting, small, live-only] `PaperBroker.mark` accrues cash yield once per call
+    (`cash *= (1+y)**(1/252)`), not per trading day elapsed since `last_mark`. A missed run loses that day's yield for
+    good: the outage of 2026-12-02..12-06 marked 12-01 then 12-04, so 12-02 and 12-03 accrued nothing (about $8.4 main,
+    $6.2 shadow at 3.5%, `config.json` cash_yield_annual). The time machine marks every day, so the backtest is
+    untouched. Fix: accrue for the trading days between last_mark and the mark date. Rule 4 (broker.py is on the list).
+94. [ops][defect, Law 2 point 4; owner decision] The trader session itself died (worker restart loop) from about
+    2026-12-02 17:30 UTC to 2026-12-06 06:04 UTC and nothing told the owner: no slot ran, and the news supervisor and
+    every alert live inside the same container, so they died with it. Missed: stock decisions on the 12-02 and 12-03
+    closes (checked after: no stop would have fired on 12-02, 12-03 or 12-04 closes), four crypto nights (book in cash,
+    no exposure), the news engine from 12-02 14:17 ET (uptime 73.47% on 12-02, 0% on 12-03 and 12-04, exposed_s 0),
+    the TTWO watch and the Saturday weekly review. Every watcher today is inside the thing it watches. An outside
+    dead-man is needed: options are a separate scheduled task in a fresh session that reads the branch's last commit
+    time and pushes when it is older than a slot gap, or an outside ping service (needs an account the owner opens
+    himself). Question to the owner in the 2026-12-06 catch-up message.
 
 ## Done
 - 2026-12-02: backlog 89 done (loss review stocks:97239ae27d38d435, verdict bad_data; merged 637f20a1): dividends are now tracked one by one
