@@ -70,7 +70,7 @@
     {"art": "gift_basket", "name": "gift basket", "level": 3, "n": 40, "strip": "gifts of food to friends"},
     {"art": "cookie_plate", "name": "cookie plate", "level": 3, "n": 44, "strip": "festive meal"}
   ],
-  "dots_text": {"title": "Dot-to-Dot", "instruction": "Start at the star and join the dots in number order."},
+  "dots_text": {"title": "Dot-to-Dot", "instruction": "Start and end at the star. Join the dots in number order."},
   "coloring": [
     {"art": "mask_feather", "caption": "A Feathered Mask"},
     {"art": "colour_grogger", "caption": "Shake the Grogger"},

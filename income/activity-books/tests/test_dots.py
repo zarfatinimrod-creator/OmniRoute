@@ -3,7 +3,9 @@ import unittest
 
 from helpers import ROOT  # noqa: F401
 from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import unary_union
 
+from abooks import book as bookmod
 from abooks import dots, library, plan
 from abooks.shapes import Drawing, circle, line, poly, rect
 
@@ -199,22 +201,6 @@ class DetailsTest(unittest.TestCase):
                                         for j, k in enumerate(kept)])
         self.assertTrue(any("detail 3 is a stub only 13.5 pt long" in f for f in faults), faults)
 
-    def test_the_answer_key_leaves_out_what_the_page_never_draws(self):
-        # Purim dot-to-dots 7, 8, 11 and 2 at their book transforms: the key must not show
-        # a detail outside the dots that the page leaves out, or the joined dots cannot
-        # give the key's picture; a part tagged "x" (the balloon's string) stays
-        cases = (("grogger", [5.63149, -159.94496, 93.28247], 0.0, [0, 1, 2]),      # swing arcs
-                 ("tower", [4.12419, 51.34743, 85.50323], 0.0, [2, 3]),            # pole, flag
-                 ("gift_basket", [4.94565, 18.21739, 101.92696], 8.0,
-                  [0, 1, 2, 3, 4, 5]),                     # handle, bow, apple leaf and stem
-                 ("balloon", [5.99375, -34.1875, 38.0], 0.0, []))
-        for art, transform, close, left_out in cases:
-            dp = {"art": art, "transform": transform, "close": close}
-            shown = {p.geom.wkb for p in plan.answer_drawing(dp)}
-            full = library.get(art)
-            self.assertEqual([i for i, p in enumerate(full) if p.geom.wkb not in shown],
-                             left_out, art)
-
     def test_holes_the_closing_makes_are_filled(self):
         d = Drawing()
         d.o(rect(0, 0, 100, 20))
@@ -242,6 +228,75 @@ class DetailsTest(unittest.TestCase):
         self.assertFalse(dots.copies_outline(band, outline))
         seam = Polygon([(105, 165), (495, 165), (495, 555), (105, 555)]).exterior
         self.assertTrue(dots.copies_outline(seam, outline))
+
+
+LINEAL = ("LineString", "LinearRing", "MultiLineString")
+KEY_NEAR = 0.5      # a line of the key this close to a line of the page is the same line, pt
+KEY_TOL = 1.0       # line length allowed to differ, per picture, pt
+
+
+def _outside(a, b):
+    """Length of line `a` farther than KEY_NEAR from line `b`."""
+    if a.is_empty:
+        return 0.0
+    return a.length if b.is_empty else a.difference(b.buffer(KEY_NEAR)).length
+
+
+def _union(entries, weight=None):
+    return unary_union([g for g, w in entries if g.geom_type in LINEAL and
+                        (weight is None or w is not None and round(w, 3) == weight)])
+
+
+class AnswerKeyTest(unittest.TestCase):
+    """The rule of both books: joining every dot of a dot-to-dot plus the lines the page
+    pre-draws gives exactly the picture the answer key shows."""
+
+    @classmethod
+    def setUpClass(cls):
+        def measure(text, size=plan.SMALL_SIZE):
+            return plan.text_width(text, size)
+        cls.puzzles = [(slug, dp) for slug in bookmod.SLUGS
+                       for dp in plan.make_dots(bookmod.load(slug), measure)]
+
+    def test_every_answer_key_is_its_page_with_the_dots_joined(self):
+        # Every dot-to-dot of both books: the key's lines are the path the child draws
+        # (straight from dot to dot, and from the last dot back to the star), the holes of
+        # the outline (page_outline with the closing the puzzle used: a hole has no dots, so
+        # the page draws it) and the lines the page paints (dot_detail_parts), nothing more
+        # and nothing less, in the page's weights (the path in the weight the page draws its
+        # holes), with no fill. The key built as the art less some details (before this rule)
+        # failed on all 24: 22 drew lines the page does not give or lacked lines it gives
+        # (Passover bowl 947 pt extra and 474 pt missing, Purim gift basket 484 and 315, the
+        # mask 1943 pt extra with its jewels filled black, the crown 381 pt short of the
+        # frame its 36 pt closing draws), and the other two drew the outline in another
+        # weight. The key drawn with the smooth outline the dots sit on (page_outline's
+        # exterior) instead of the path failed on 23 of 24: it showed the scroll's forked
+        # ribbon tails (up to 42.5 pt off the path), the scepter's star, the grogger's square
+        # teeth and a full corner of the Haggadah where the child draws a diagonal.
+        self.assertEqual(len(self.puzzles), 24)
+        faults = []
+        for slug, dp in self.puzzles:
+            drawing = library.get(dp["art"])
+            outline = plan.page_outline(drawing, dp["transform"], dp["close"])
+            kept = plan.dot_detail_parts(drawing, dp["transform"], outline)
+            path = [tuple(p) for p in dp["dots"]]
+            want = ([(LineString(path + path[:1]), 1.0)] +
+                    [(LineString(r.coords), 1.0) for r in outline.interiors] +
+                    [(d["painted"], d["part"].lw) for d in kept if not d["painted"].is_empty])
+            key = plan.answer_key(dp)
+            got_all, want_all = _union(key), _union(want)
+            extra, missing = _outside(got_all, want_all), _outside(want_all, got_all)
+            weights = {round(w, 3) for _, w in want} | {round(w, 3) for _, w in key
+                                                         if w is not None}
+            weighed = sum(_outside(_union(key, w), _union(want, w)) +
+                          _outside(_union(want, w), _union(key, w)) for w in weights)
+            fills = sum(1 for g, _ in key if g.geom_type not in LINEAL)
+            if extra + missing > KEY_TOL or weighed > 2 * KEY_TOL or fills:
+                faults.append("%s %d %s: key draws %.0f pt the page does not give, lacks %.0f "
+                              "pt it gives, %.0f pt in another weight, %d fills" % (
+                                  slug, dp["number"], dp["art"], extra, missing,
+                                  max(0.0, weighed - extra - missing), fills))
+        self.assertEqual(faults, [], "\n" + "\n".join(faults))
 
 
 class NumbersTest(unittest.TestCase):

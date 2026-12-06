@@ -12,7 +12,7 @@ from . import dots as dotsmod
 from . import hidden, library, maze, words
 from .layout import PIC, PIC_GAP, SAFE_W, SMALL_SIZE, content_box
 from .layout import width as text_width
-from .shapes import Drawing, fit_transform, transform_geom
+from .shapes import fit_transform, transform_geom
 
 INCH = 72.0
 MIN_CORRIDOR = {1: 1.0 * INCH, 2: 0.7 * INCH, 3: 0.5 * INCH}
@@ -255,26 +255,30 @@ def drawn_details(kept):
     return [(d["whole"], d["answer"], d["painted"], d["kind"]) for d in kept]
 
 
-def answer_drawing(dp):
-    """The picture the answer key shows for dot-to-dot `dp`: its drawing less each detail
-    the page never draws that lies outside the dots (dot_detail_parts leaves out a part
-    outside the outline unless it is tagged "x"): a detail with no painted line whose
-    shape misses the outline, or whose answer line runs less than half inside it (a
-    grogger's swing arcs, a tower's flag, a basket's handle). Joining every dot then gives
-    the picture the key shows."""
+def page_lines(drawing, transform, outline_page):
+    """What a dot-to-dot page draws besides its dots and numbers, as (line, weight) in page
+    points, weight 1 being the thinnest line printed: the lines each part paints
+    (dot_detail_parts) in the part's weight, then the holes of the outline in weight 1 (a
+    hole has no dots, so its line is drawn)."""
+    kept = dot_detail_parts(drawing, transform, outline_page)
+    out = [(d["painted"], d["part"].lw) for d in kept if not d["painted"].is_empty]
+    return out + [(LineString(r.coords), 1.0) for r in outline_page.interiors]
+
+
+def answer_key(dp):
+    """The picture the answer key shows for dot-to-dot `dp`, as (line, weight) in page
+    points: exactly what the page gives when every dot is joined. That is the path the child
+    draws, straight from each dot to the next and from the last back to the star, in the
+    weight the page draws its holes, then every line the page draws (page_lines: the
+    pre-drawn details and the holes of the outline, page_outline with the closing the puzzle
+    used) in the page's weight. Not the smooth outline the dots were placed on: where it
+    curves or turns between two dots (a scroll's ribbon tails, a scepter's star, a book's
+    corner) the child draws a straight line, so the key does too. Lines only: the page fills
+    nothing, so neither does the key."""
     drawing = library.get(dp["art"])
     outline = page_outline(drawing, dp["transform"], dp.get("close", 0.0))
-    kept = dot_detail_parts(drawing, dp["transform"], outline)
-    inner = outline.buffer(-1.0)
-    out = Drawing()
-    for part, d in zip(drawing, kept):
-        a = d["answer"]
-        if d["kind"] == "detail" and d["painted"].is_empty and (
-                not d["whole"].intersects(inner)
-                or a.intersection(inner).length < 0.5 * a.length):
-            continue
-        out.append(part)
-    return out
+    path = [tuple(p) for p in dp["dots"]]
+    return [(LineString(path + path[:1]), 1.0)] + page_lines(drawing, dp["transform"], outline)
 
 
 def dot_detail_geometry(kept, outline_page, lw=2.0):

@@ -59,7 +59,7 @@
     {"art": "basket_simple", "name": "basket", "level": 3, "n": 40, "strip": null},
     {"art": "lamb", "name": "lamb", "level": 3, "n": 46, "strip": null}
   ],
-  "dots_text": {"title": "Dot-to-Dot", "instruction": "Start at the star and join the dots in number order."},
+  "dots_text": {"title": "Dot-to-Dot", "instruction": "Start and end at the star. Join the dots in number order."},
   "coloring": [
     {"art": "seder_plate_big", "caption": "The Seder Plate"},
     {"art": "matzot_three", "caption": "Three Matzot"},

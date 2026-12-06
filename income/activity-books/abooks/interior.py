@@ -8,7 +8,7 @@ import math
 
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfgen import canvas as rl_canvas
-from shapely.geometry import LineString, box
+from shapely.geometry import box
 from shapely.geometry.polygon import orient
 
 from . import art, art_purim, hebrew, hidden, library, maze, plan
@@ -534,14 +534,9 @@ def dot_outline(dp):
 
 
 def dot_details(drawing, transform, outline):
-    """The lines pre-drawn inside a dot-to-dot (plan.dot_detail_parts: the answer
-    picture's lines inside the inset) and the holes of the outline, as (geometry, line
-    width)."""
-    lines = [(d["painted"], LW * d["part"].lw)
-             for d in plan.dot_detail_parts(drawing, transform, outline)]
-    for ring in outline.interiors:
-        lines.append((LineString(ring.coords), LW))
-    return lines
+    """The lines pre-drawn inside a dot-to-dot (plan.page_lines: the answer picture's lines
+    inside the inset) and the holes of the outline, as (geometry, line width)."""
+    return [(g, LW * w) for g, w in plan.page_lines(drawing, transform, outline)]
 
 
 def stroke_geom(c, g, lw):
@@ -605,7 +600,23 @@ def answers_dots(ctx, page):
     for ref, (x0, y0, x1, y1) in zip(page["refs"], grid_boxes(bottom - 6, 2, 3, 14)):
         dp = ctx.content["dots"][ref]
         text(c, "%s %d" % (title, dp["number"]), (x0 + x1) / 2, y1 - 18, 16, BOLD, "center")
-        draw(c, plan.answer_drawing(dp), x0 + 20, y0 + 6, x1 - x0 - 40, y1 - y0 - 34)
+        draw_key(c, plan.answer_key(dp), x0 + 20, y0 + 6, x1 - x0 - 40, y1 - y0 - 34)
+
+
+def draw_key(c, key, x, y, w, h):
+    """A dot-to-dot's answer picture (plan.answer_key: lines in page points with their
+    weights) fitted in the box (x, y, w, h), centred, each line in the width the page
+    draws it."""
+    lines = Drawing()
+    for g, _ in key:
+        lines.l(g)
+    transform = fit_transform(lines, (x, y, w, h))
+    c.saveState()
+    c.setLineCap(1)
+    c.setLineJoin(1)
+    for g, weight in key:
+        stroke_geom(c, transform_geom(g, *transform), LW * weight)
+    c.restoreState()
 
 
 # ------------------------------------------------------------------ coloring
