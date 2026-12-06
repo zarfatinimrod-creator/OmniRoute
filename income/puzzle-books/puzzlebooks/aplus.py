@@ -146,9 +146,24 @@ def counts(book, data, interior):
     return values
 
 
-def project(book, data, interior, series, series_description, compare):
+def series_module(book, series, series_description, headline=None):
+    """Module 5, a Standard Text module (no picture). A book that stands alone (its A+
+    texts hold "text") tells about itself; a book of an ordered series names the series
+    and its number in it ("Book One of ..."); otherwise the old unordered form."""
+    texts = book["aplus"]
+    if "text" in texts:
+        return {"type": TEXT, "headline": texts["text"]["headline"], "body": texts["text"]["body"]}
+    if "series" in book:
+        number = book["series"]["number"]
+        head = (headline or "Book {number_word_cap} of {series}").replace(
+            "{number_word_cap}", number_word(number, True)).replace("{series}", book["series"]["name"])
+        return {"type": TEXT, "headline": head, "body": series_description}
+    return {"type": TEXT, "headline": "Part of the %s" % series, "body": series_description}
+
+
+def project(book, data, interior, series, series_description, compare, series_headline=None):
     """The five modules of the book's A+ Content, texts filled from the real book.
-    `compare` is the comparison chart shared by the series (columns and rows)."""
+    `compare` is the comparison chart shared by the books (columns and rows)."""
     texts = book["aplus"]
     values = counts(book, data, interior)
     slug = book["slug"]
@@ -176,8 +191,7 @@ def project(book, data, interior, series, series_description, compare):
              "body": fill(texts["single"]["body"], values),
              "alt": fill(texts["single"]["alt"], values)},
             dict(compare, type=COMPARE),
-            {"type": TEXT, "headline": "Part of the %s" % series,
-             "body": series_description},
+            series_module(book, series, series_description, series_headline),
         ],
     }
 
@@ -884,5 +898,9 @@ def to_markdown(project, image_facts, folder_note):
                 lines.append("| %s | %s |" % (row["metric"], " | ".join(row["values"])))
             lines += ["", "Alt texts: %s" % "; ".join(
                 "%s (%d characters)" % (c["alt"], len(c["alt"])) for c in module["columns"])]
+        for title in module.get("add_after_live", []):
+            lines += ["", "When %s is live on Amazon: send Claude its paperback ASIN. Claude adds "
+                      "it to this chart as a column (picture and values); then update this module "
+                      "in the project and submit it again." % title]
         lines.append("")
     return "\n".join(lines)

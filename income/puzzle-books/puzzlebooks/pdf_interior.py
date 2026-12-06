@@ -138,11 +138,14 @@ def sudoku_puzzle_page(doc, puzzle, rungs=5):
     rung_icon(page, page.x1 - 18, page.y1 - 34, puzzle["rung"], rungs)
     page.text(page.x1 - 28, base, "Rung %d" % puzzle["rung"], SANSB, 16, "right")
     y = base - descent(BOLD, 30) - 4
-    # Book 2 (ten rungs): the line stops short of the rung icon, which reaches below the
-    # header; Book 1 keeps its full width so its pages stay byte for byte as published
-    width = page.width - 30 if rungs > 5 else page.width
-    y = page.paragraph(page.x0, y, width, "Solves with: " + puzzle["solves_with"] + ".",
-                       SERIF, BODY, LEAD)
+    # the line stops short of the rung icon, which reaches below the header (both books;
+    # Book 1 ran its full width before it was published and three lines met the icon)
+    width = page.width - 30
+    line = "Solves with: " + puzzle["solves_with"] + "."
+    if len(wrap(line, SERIF, BODY, width)) > 2:
+        raise layout.LayoutError("puzzle %d: the Solves with line needs more than two lines"
+                                 % puzzle["number"])
+    y = page.paragraph(page.x0, y, width, line, SERIF, BODY, LEAD)
     size = 6.5 * INCH
     x = page.x0 + (page.width - size) / 2.0
     top = base - descent(BOLD, 30) - 4 - 2 * LEAD - 10  # room for two lines, always
@@ -1424,8 +1427,8 @@ def nonogram_caption(example):
         ("squares " if any(a != b for a, b in _covers(clue, left)) or len(clue) > 1 else "square ")
         + where(left), where(right))
     if example["rule"] == "S":
-        text += ("Both positions cover every shaded square already found (the black dots) and no "
-                 "crossed-off square. ")
+        text += ("Both positions cover every shaded square already found (the dark squares) and "
+                 "no dot. ")
     elif nonogram.EMPTY in example["before"]:
         text += "Both positions keep off the dots. "
     parts = []
@@ -1438,7 +1441,10 @@ def nonogram_caption(example):
 
 def nono_line(page, x, y, cell, values, blocks=None, new=(), dots_light=False):
     """One line of squares with its top-left corner at (x, y). `values` holds
-    UNKNOWN / EMPTY / FILLED; `blocks` (start, end) draws a pushed placement."""
+    UNKNOWN / EMPTY / FILLED; `blocks` (start, end) draws a pushed placement.
+
+    A dot always means an empty square. On a pushed row a square already shaded is a
+    dark square set inside the grey block, so the block still shows around it."""
     n = len(values)
     labels = []
     if blocks:
@@ -1458,13 +1464,15 @@ def nono_line(page, x, y, cell, values, blocks=None, new=(), dots_light=False):
         elif v == nonogram.EMPTY:
             page.circle(cx, y - cell / 2.0, 2.2, stroke=0, fill_gray=0.55 if dots_light else 0.0)
         elif v == nonogram.FILLED and blocks:
-            page.circle(cx, y - cell / 2.0, cell * 0.16, stroke=0, fill_gray=0.0)
+            inset = 2 + max(1.5, cell * 0.12)  # inside the grey block (inset 2), a grey rim around
+            page.rect(x + i * cell + inset, y - cell + inset, cell - 2 * inset, cell - 2 * inset,
+                      stroke=0, fill_gray=0.0)
     for k in range(1, n):
         page.line(x + k * cell, y, x + k * cell, y - cell, 2.0 if k % 5 == 0 else 0.75)
     page.rect(x, y - cell, n * cell, cell, stroke=1.5)
     for lx, label, patch in labels:
-        if patch:
-            page.rect(lx - 5, y - cell + 4, 10, cell - 8, stroke=0, fill_gray=0.62)
+        if patch:  # a block made only of shaded squares: the number sits on their dark fill
+            page.rect(lx - 5, y - cell + 4, 10, cell - 8, stroke=0, fill_gray=0.0)
         page.text(lx, y - cell / 2.0 - 4, label, SANSB, 11, "center", gray=1.0)
     for i in new:
         cx = x + (i + 0.5) * cell
@@ -1503,10 +1511,8 @@ def nonogram_lesson_page(doc, level, example, puzzle_range):
         page.text(x + (k + 0.5) * cell, y - 11, str(k + 1), SANS, 9 if n > 15 else 10, "center", 0.35)
     y -= 15
     rows = [("Before", dict(values=example["before"])),
-            ("Pushed left", dict(values=example["before"], blocks=_covers(example["clue"], example["left"]),
-                                 dots_light=True)),
-            ("Pushed right", dict(values=example["before"], blocks=_covers(example["clue"], example["right"]),
-                                  dots_light=True)),
+            ("Pushed left", dict(values=example["before"], blocks=_covers(example["clue"], example["left"]))),
+            ("Pushed right", dict(values=example["before"], blocks=_covers(example["clue"], example["right"]))),
             ("After", dict(values=example["after"], new=example["new"]))]
     for label, kw in rows:
         page.text(page.x0, y - cell / 2.0 - 5, label, SANSB if label in ("Before", "After") else SANS,

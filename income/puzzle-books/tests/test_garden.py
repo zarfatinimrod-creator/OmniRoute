@@ -225,5 +225,74 @@ class ReviewFixes(unittest.TestCase):
             doc.save()
 
 
+class _Drawn:
+    """A stand-in page that records what nono_line draws."""
+
+    def __init__(self):
+        self.rects, self.circles = [], []
+        self.c = self
+
+    def rect(self, x, y, w, h, stroke=0.75, fill_gray=None, **kw):
+        self.rects.append((x, y, w, h, fill_gray))
+
+    def circle(self, x, y, r, stroke=0.75, fill_gray=None, **kw):
+        self.circles.append((x, y, r, fill_gray))
+
+    def line(self, *a, **kw):
+        pass
+
+    def text(self, *a, **kw):
+        pass
+
+    def mark(self, *a, **kw):
+        pass
+
+    def beginPath(self):
+        return self
+
+    def moveTo(self, *a):
+        pass
+
+    lineTo = moveTo
+
+    def close(self):
+        pass
+
+    def setFillGray(self, *a):
+        pass
+
+    def drawPath(self, *a, **kw):
+        pass
+
+
+class LessonMarks(unittest.TestCase):
+    """Fix round 2: a black dot means an empty square on every row of a lesson diagram."""
+
+    def test_pushed_row_draws_shaded_squares_as_dark_fill_and_dots_only_for_empty(self):
+        U, F, E = ng.UNKNOWN, ng.FILLED, ng.EMPTY
+        cell = 20.0
+        page = _Drawn()
+        pdf_interior.nono_line(page, 0.0, 100.0, cell, [F, U, E, U, F], blocks=[(0, 1), (3, 4)])
+        centres = sorted(round(x / cell - 0.5) for x, _, _, _ in page.circles)
+        self.assertEqual(centres, [2])  # the one empty square
+        self.assertTrue(all(g == 0.0 for *_, g in page.circles))  # black, as on every row
+        dark = [(x, w) for x, y, w, h, g in page.rects if g == 0.0 and w < cell - 4 and w == h]
+        self.assertEqual(sorted(int(x // cell) for x, _ in dark), [0, 4])
+        grey = [r for r in page.rects if r[4] == 0.62]
+        self.assertEqual(len(grey), 2)  # both pushed blocks still show
+        for x, w in dark:  # each dark square sits inside its grey block
+            self.assertTrue(any(gx < x and x + w < gx + gw for gx, _, gw, _, _ in grey))
+
+    def test_rule_s_caption_names_the_dark_squares(self):
+        book, data = small_data()
+        example = books.nonogram_lesson_example(data, 3, "pull")
+        caption = pdf_interior.nonogram_caption(example)
+        self.assertIn("(the dark squares)", caption)
+        self.assertNotIn("black dots", caption)
+        for level in book["levels"]:
+            for paragraph in level["lesson"]["paragraphs"]:
+                self.assertNotIn("black dot", paragraph)
+
+
 if __name__ == "__main__":
     unittest.main()

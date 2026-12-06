@@ -1,4 +1,5 @@
 import copy
+import json
 import os
 import sys
 import unittest
@@ -90,11 +91,37 @@ class Rules(unittest.TestCase):
         self.assertEqual(meta["print"]["large_print"], "Yes")
         self.assertEqual(meta["print"]["isbn"], "Get a free KDP ISBN")
 
-    def test_ai_answer_is_yes_for_text_and_no_for_images(self):
+    def test_ai_answer_is_yes_for_text_and_images(self):
+        # fix round 2: both covers were laid out by an AI assistant as drawing code, as
+        # Book 2's was, so both books answer Images Yes with the same kind of note
         for book, meta in (birds_meta(), sudoku_meta()):
             self.assertTrue(meta["ai_disclosure"]["text"].startswith("Yes. AI-generated: "))
-            self.assertTrue(meta["ai_disclosure"]["images"].startswith("No"))
+            self.assertEqual(meta["ai_disclosure"]["images"], book["ai_images"])
+            self.assertTrue(meta["ai_disclosure"]["images"].startswith(
+                "Yes. AI-generated: the cover's "))
+            self.assertIn("pictures qualify", meta["ai_disclosure"]["why"])
             self.assertTrue(meta["ai_disclosure"]["translations"].startswith("No"))
+        ladder2 = books.load_book("sudoku-ladder-2")
+        self.assertEqual(books.load_book("sudoku-ladder")["ai_images"], ladder2["ai_images"])
+
+    def test_the_sudoku_books_form_one_ordered_series_and_the_birds_stand_alone(self):
+        book, meta = sudoku_meta()
+        self.assertEqual(meta["series"], {"name": "The Sudoku Ladder", "number": 1})
+        self.assertTrue(meta["description"].endswith("\n\nThe Sudoku Ladder, Book 1."))
+        self.assertEqual(metadata.problems(meta), [])
+        self.assertIn("- Series: The Sudoku Ladder, number 1", metadata.to_markdown(meta))
+        book, meta = birds_meta()
+        self.assertNotIn("series", meta)
+        self.assertNotIn("Series", meta["description"])
+        self.assertIn("- Series, edition: leave empty", metadata.to_markdown(meta))
+        with open(os.path.join(books.BOOKS_DIR, "series.json"), encoding="utf-8") as handle:
+            series = json.load(handle)
+        self.assertTrue(series["ordered"])
+        for entry in series["books"]:
+            self.assertEqual(books.load_book(entry["slug"])["series"],
+                             {"name": series["name"], "number": entry["number"]})
+        for slug in series["standalone"]:
+            self.assertNotIn("series", books.load_book(slug))
 
     def test_ai_answer_names_only_the_text_each_book_holds(self):
         book, meta = sudoku_meta()
@@ -178,7 +205,7 @@ class Markdown(unittest.TestCase):
         self.assertIn("| Royalty per copy sold on Amazon.com | 3.55 |", text)
         self.assertIn("0.60 x 9.99 - 2.440 = 3.55", text)
         self.assertIn("Text: Yes", text)
-        self.assertIn("Images: No", text)
+        self.assertIn("Images: Yes. AI-generated: the cover's swallow design", text)
 
     def test_paste_sheet_says_what_to_do_if_kdp_wants_larger_print(self):
         for slug, (book, meta) in (("birdwatcher", birds_meta()), ("sudoku-ladder", sudoku_meta())):

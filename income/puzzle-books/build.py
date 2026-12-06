@@ -7,8 +7,13 @@
     python3 build.py --book sudoku-ladder-2 --out DIR --author "NAME" --seed N
     python3 build.py --book garden-nonograms --out DIR --author "NAME" --seed N --pictures LIB
     python3 build.py --book sudoku-ladder --edition hardcover --from PB_DIR --out DIR \
-        --author "NAME" --series "SERIES"
-    python3 build.py --extras --from PB_DIR --out DIR --author "NAME" --series "SERIES"
+        --author "NAME"
+    python3 build.py --handover --out PB_DIR
+    python3 build.py --extras --from PB_DIR --out DIR --author "NAME"
+
+The series comes from the book definitions and books/series.json (one ordered series,
+The Sudoku Ladder; the other books stand alone). --series is still accepted and must
+then name that series.
 
 The seed decides every puzzle; the same seed rebuilds the same book. It can also
 come from the environment variable PUZZLE_SEED. The seed is written only to
@@ -17,9 +22,11 @@ rebuild the exact book. The printable edition reuses DIR/sudoku-ladder/puzzles.j
 
 A hardcover is made from a finished paperback folder (PB_DIR, never changed): the
 same puzzles, read from its puzzles.json and checked against its build-info.json
-and registry.json. --extras writes the A+ Content images and texts, the price table
-for every marketplace, the series and author page texts and the owner's addendum;
-build both hardcovers into DIR first.
+and registry.json. --handover writes the owner's Hebrew page for the paperbacks built
+into PB_DIR (PB_DIR/handover-he.md; --book all writes it too). --extras writes the A+
+Content images and texts, the price table for every marketplace, the series and author
+page texts and the owner's addendum, which sends him to that page first; build both
+hardcovers into DIR and write the page first.
 """
 import argparse
 import datetime
@@ -262,6 +269,16 @@ def build_book(slug, args):
     return info
 
 
+def printable_ai_note(book):
+    """The AI lines of the printable edition's listing, the same answers as its paperback."""
+    if "ai_images" not in book:
+        return ["- The text was drafted with an AI assistant and edited; the puzzles and drawings "
+                "were made", "  by ordinary program code. Say so if the store asks about AI content."]
+    pictures = book["ai_images"].replace("Yes. AI-generated: ", "")
+    return ["- The text was drafted with an AI assistant and edited. Pictures: %s" % pictures,
+            "- Say so if the store asks about AI content: text yes, images yes."]
+
+
 def build_printable(args):
     source = "sudoku-ladder"
     book = books.load_book(source)
@@ -313,10 +330,7 @@ def build_printable(args):
         "## Honest notes for the listing",
         "",
         "- The puzzles are the same %d puzzles as the paperback The Sudoku Ladder." % len(data["puzzles"]),
-        "- The text was drafted with an AI assistant and edited; the puzzles and drawings were made",
-        "  by ordinary program code. Say so if the store asks about AI content.",
-        "",
-    ])
+    ] + printable_ai_note(book) + [""])
     with open(os.path.join(folder, "listing.md"), "w", encoding="utf-8") as handle:
         handle.write(listing)
     info = {
@@ -368,8 +382,6 @@ def load_paperback(slug, source):
 def build_hardcover(slug, args):
     """The hardcover edition of a finished paperback: same puzzles, its own trim,
     cover, listing and prices. Writes no registry: the puzzles belong to the paperback."""
-    if not args.series:
-        raise SystemExit("give the series name with --series")
     book, data, paper_info, paper_meta, proof = load_paperback(slug, args.from_dir)
     author = args.author or paper_info["author"]
     if author != paper_info["author"]:
@@ -385,7 +397,7 @@ def build_hardcover(slug, args):
     build_interior = pdf_interior.build_sudoku if book["kind"] == "sudoku" else (
         pdf_interior.build_wordsearch)
     interior = build_interior(book, data, author, interior_path, font_dir=args.font_dir, year=year,
-                              edition="hardcover", series=args.series)
+                              edition="hardcover", series=args.series or None)
     pages = interior["pages"]
     if pages != paper_meta["print"]["pages"]:
         raise SystemExit("the hardcover has %d pages, the paperback %d" % (
@@ -397,7 +409,10 @@ def build_hardcover(slug, args):
     require_clean(cover_path, pages=1, size=(g["width"] * INCH, g["height"] * INCH))
     if len(interior["blank_pages"]) > pdf_interior.MAX_BLANKS:
         raise SystemExit("too many blank pages: %s" % interior["blank_pages"])
-    meta = hardcover.build(book, data, interior, cover, author, args.series)
+    try:
+        meta = hardcover.build(book, data, interior, cover, author, args.series or None)
+    except ValueError as error:
+        raise SystemExit(str(error))
     faults = hardcover.problems(meta, paper_meta)
     if faults:
         raise SystemExit("hardcover metadata breaks a rule: %s" % "; ".join(faults))
@@ -423,7 +438,7 @@ def build_hardcover(slug, args):
     info = {
         "book": slug,
         "edition": "hardcover",
-        "series": args.series,
+        "series": meta.get("series") or meta.get("series_name"),
         "author": author,
         "year": year,
         "built": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
@@ -460,14 +475,24 @@ def build_hardcover(slug, args):
     return info
 
 
+def write_handover(folder):
+    """The owner's page for the paperbacks in `folder` (handover-he.md beside them)."""
+    from puzzlebooks import handover
+
+    try:
+        path = handover.write_paperback_page(folder)
+    except ValueError as error:
+        raise SystemExit(str(error))
+    say("owner page: %s" % os.path.relpath(path, folder))
+    return path
+
+
 def build_extras(args):
     """A+ Content, prices for every marketplace, series and author page texts and the
     owner's addendum, from the paperbacks in --from and the hardcovers in --out."""
     from puzzlebooks import extras
 
-    if not args.series:
-        raise SystemExit("give the series name with --series")
-    return extras.build(args.from_dir, args.out, args.author, args.series,
+    return extras.build(args.from_dir, args.out, args.author, args.series or None,
                         font_dir=args.font_dir, log=say)
 
 
@@ -492,9 +517,12 @@ def main(argv=None):
                         help="hardcover: made from the finished paperback in --from")
     parser.add_argument("--extras", action="store_true",
                         help="A+ Content, marketplace prices, series, author page, addendum")
+    parser.add_argument("--handover", action="store_true",
+                        help="write the owner's page for the paperbacks in --out (handover-he.md)")
     parser.add_argument("--from", dest="from_dir", default=None,
                         help="folder of the finished paperbacks (read only)")
-    parser.add_argument("--series", default="", help="series name (hardcover and --extras)")
+    parser.add_argument("--series", default="",
+                        help="optional: the series name, checked against books/series.json")
     parser.add_argument("--pictures", default=None,
                         help="picture library for a nonogram book; default: PUZZLE_PICTURES")
     parser.add_argument("--out", required=True, help="output folder (outside the repository)")
@@ -512,6 +540,9 @@ def main(argv=None):
     if os.path.commonpath([here, out]) == here:
         raise SystemExit("--out must be outside the project folder: finished books are not source")
     args.out = out
+    if args.handover and not args.book:
+        write_handover(args.out)
+        return 0
     if args.edition == "hardcover" or args.extras:
         root = repository_root(here)
         if not args.from_dir:
@@ -532,13 +563,15 @@ def main(argv=None):
             build_hardcover(slug, args)
         return 0
     if not args.book:
-        raise SystemExit("give --book (or --extras)")
+        raise SystemExit("give --book (or --extras or --handover)")
     order = ["sudoku-ladder", "birdwatcher", PRINTABLE] if args.book == "all" else [args.book]
     for slug in order:
         if slug == PRINTABLE:
             build_printable(args)
         else:
             build_book(slug, args)
+    if args.book == "all" or args.handover:
+        write_handover(args.out)
     return 0
 
 

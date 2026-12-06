@@ -2,6 +2,7 @@
   "kind": "sudoku",
   "title": "The Sudoku Ladder",
   "subtitle": "120 Large-Print Puzzles Graded by Technique, from First Steps to Hard, with a Lesson Before Every Level",
+  "series": {"name": "The Sudoku Ladder", "number": 1},
   "language": "English",
   "trim_in": [8.5, 11],
   "paper": "white",
@@ -155,6 +156,7 @@
     "Full solutions at the back, four to a page and easy to read.",
     "Inside: how to play, {lesson_pages} pages of lessons with worked examples, {puzzles} puzzles in 5 levels of 24, and all the solutions. {pages} pages."
   ],
+  "ai_images": "Yes. AI-generated: the cover's ladder design was laid out by an AI assistant as drawing code; the diagrams inside are drawn by program code from the puzzle data.",
   "ai_text_parts": "the instructions, the {lesson_pages} lesson pages, the captions and hints on the puzzle pages, the back-cover text and the description",
   "keywords": [
     "large print sudoku",
@@ -194,8 +196,7 @@
       ]
     ],
     "description_end": [
-      "Hardcover edition: rigid laminated boards give a firm surface to write on. The puzzles, lessons and solutions are the same as in the paperback edition.",
-      "One of the {series}."
+      "Hardcover edition: rigid laminated boards give a firm surface to write on. The puzzles, lessons and solutions are the same as in the paperback edition."
     ],
     "copyright_extra": ["Hardcover edition."]
   },

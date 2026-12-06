@@ -44,20 +44,42 @@ def write_text(path, text):
 
 
 def series_texts(series, author, titles, birds):
-    """Series name, description and the Author Central biography, filled in and checked."""
+    """Series name, description and the Author Central biography, filled in and checked.
+
+    books/series.json holds one ordered series: its books in order, each with its
+    number, and the books that stand alone. `series` (may be empty) must match its
+    name. The old unordered form, with a line to add to each paperback, still works."""
     template = load_series()
+    name = template.get("name") or series
+    if series and name != series:
+        raise ValueError("the series is %r, not %r" % (name, series))
     for title in titles:
         if title not in template["description"]:
             raise ValueError("the series description does not name %r" % title)
-    return {
-        "name": series,
+    texts = {
+        "name": name,
         "ordered": template["ordered"],
         "description": template["description"].replace("{birds}", str(birds)),
         "biography": template["biography"].replace("{author}", author),
-        "paperback_description_line": template["paperback_description_line"].replace(
-            "{series}", series),
-        "books": list(template["books"]),
     }
+    if template["ordered"]:
+        texts["books"] = []
+        for entry in template["books"]:
+            book = books.load_book(entry["slug"])
+            if book.get("series") != {"name": name, "number": entry["number"]}:
+                raise ValueError("%s does not say it is %s, Book %d" % (
+                    entry["slug"], name, entry["number"]))
+            texts["books"].append({"slug": entry["slug"], "title": book["title"],
+                                   "number": entry["number"]})
+        texts["standalone"] = [{"slug": slug, "title": books.load_book(slug)["title"]}
+                               for slug in template.get("standalone", [])]
+        texts["aplus_headline"] = template["aplus_headline"]
+        texts["aplus_body"] = template["aplus_body"]
+    else:
+        texts["paperback_description_line"] = template["paperback_description_line"].replace(
+            "{series}", name)
+        texts["books"] = list(template["books"])
+    return texts
 
 
 def series_problems(texts):
@@ -80,10 +102,24 @@ def series_problems(texts):
         faults.append("the biography does not say the author is a pen name")
     if not texts["name"]:
         faults.append("no series name")
+    if texts.get("ordered"):
+        numbers = [b["number"] for b in texts["books"]]
+        if numbers != list(range(1, len(numbers) + 1)):
+            faults.append("the series numbers are not 1, 2, ...: %s" % numbers)
+        inside = {b["slug"] for b in texts["books"]}
+        for book in texts["standalone"]:
+            if book["slug"] in inside:
+                faults.append("%s is both in the series and standing alone" % book["slug"])
+            if "series" in books.load_book(book["slug"]):
+                faults.append("%s stands alone but names a series" % book["slug"])
+        faults += aplus.text_problems(texts["aplus_body"], aplus.CAPS["text_body"],
+                                      "series A+ body")
     return faults
 
 
 def series_markdown(texts, author):
+    if texts.get("ordered"):
+        return ordered_series_markdown(texts, author)
     return "\n".join([
         "# Series page and Author Central",
         "",
@@ -126,6 +162,56 @@ def series_markdown(texts, author):
         "- Photo: none.",
         "",
     ])
+
+
+def ordered_series_markdown(texts, author):
+    lines = [
+        "# Series page and Author Central",
+        "",
+        "Paste-ready texts. One ordered series, %s, holds the sudoku books in their order;" % (
+            texts["name"]),
+        "the other books stand alone. The biography presents the pen name as a small puzzle",
+        "imprint: it invents no person, and the author page gets no photo.",
+        "",
+        "## Series page",
+        "",
+        "- Series name (%d characters):" % len(texts["name"]),
+        "",
+        "```text",
+        texts["name"],
+        "```",
+        "",
+        "- Reading order: ordered",
+        "- Books, by number (paperback first; each hardcover joins at the same number when KDP",
+        "  links it to its paperback):",
+        "",
+    ]
+    lines += ["  %d. %s" % (b["number"], b["title"]) for b in texts["books"]]
+    lines += [
+        "",
+        "- Not in any series (leave Series empty): %s" % ", ".join(
+            b["title"] for b in texts["standalone"]),
+        "- Description (%d characters):" % len(texts["description"]),
+        "",
+        "```text",
+        texts["description"],
+        "```",
+        "",
+        "Each book's description already ends with its series name and number, for example",
+        "\"%s, Book %d.\" No description needs editing." % (texts["name"], texts["books"][0]["number"]),
+        "",
+        "## Author Central biography for %s" % author,
+        "",
+        "- Biography (%d characters), English:" % len(texts["biography"]),
+        "",
+        "```text",
+        texts["biography"],
+        "```",
+        "",
+        "- Photo: none.",
+        "",
+    ]
+    return "\n".join(lines)
 
 
 # ------------------------------------------------------------------ prices
@@ -226,6 +312,16 @@ def prices_markdown(table):
 # ------------------------------------------------------------------ A+
 
 
+def missing_from_chart(book, texts, chart):
+    """The other books of `book`'s ordered series that its comparison chart leaves out:
+    the chart is pictures of covers already built, so a later book is added to it once it
+    is live (the owner sends its ASIN)."""
+    if "series" not in book or not texts.get("ordered"):
+        return []
+    shown = {column["title"] for column in chart["columns"]}
+    return [b["title"] for b in texts["books"] if b["slug"] != book["slug"] and b["title"] not in shown]
+
+
 def compare_chart(book_list, compare_folder_note="../compare"):
     """The comparison chart both A+ projects share: one column per book (its paperback
     ASIN is filled in by the owner) and one row per metric."""
@@ -247,8 +343,15 @@ def compare_chart(book_list, compare_folder_note="../compare"):
 # ------------------------------------------------------------------ build
 
 
-def build(paper_dir, out, author, series, font_dir=None, log=print):
-    """Write prices, series texts, A+ projects and pictures, and the addendum into `out`."""
+def build(paper_dir, out, author, series=None, font_dir=None, log=print):
+    """Write prices, series texts, A+ projects and pictures, and the addendum into `out`.
+    `series` may be left out: books/series.json names the series."""
+    template = load_series()
+    if template["ordered"]:
+        if series and series != template["name"]:
+            raise SystemExit("the series is %r (books/series.json), not %r" % (
+                template["name"], series))
+        series = template["name"]
     loaded = {}
     for slug in SLUGS:
         book = books.load_book(slug)
@@ -264,11 +367,23 @@ def build(paper_dir, out, author, series, font_dir=None, log=print):
         for meta in (paper_meta, hc_meta):
             if meta["author"] != author:
                 raise SystemExit("%s: the author %r differs from %r" % (slug, meta["author"], author))
-        if hc_meta.get("series_name") != series:
+        if not template["ordered"] and hc_meta.get("series_name") != series:
             raise SystemExit("%s: the hardcover was built for the series %r, not %r" % (
                 slug, hc_meta.get("series_name"), series))
+        if template["ordered"]:
+            for meta in (paper_meta, hc_meta):
+                if meta.get("series") != book.get("series") or "series_name" in meta:
+                    raise SystemExit("%s: %s was built before the series ruling (series %r); "
+                                     "rebuild it" % (slug, meta["print"]["format"],
+                                                     meta.get("series") or meta.get("series_name")))
         loaded[slug] = {"book": book, "info": info, "paper": paper_meta, "hard": hc_meta,
                         "data": data, "folder": folder}
+    from . import handover
+
+    # the addendum sends the owner to the paperbacks' page first: it must be there and current
+    problem = handover.page_problem(paper_dir)
+    if problem:
+        raise SystemExit("%s: write it first with build.py --handover --out %s" % (problem, paper_dir))
     os.makedirs(out, exist_ok=True)
 
     editions = {}
@@ -284,7 +399,9 @@ def build(paper_dir, out, author, series, font_dir=None, log=print):
     log("prices: %d editions x their marketplaces" % len(table["editions"]))
 
     birds = loaded["birdwatcher"]["data"]["totals"]["different_birds"]
-    texts = series_texts(series, author, [loaded[s]["book"]["title"] for s in SLUGS], birds)
+    titles = [loaded[s]["book"]["title"] for s in SLUGS
+              if not template["ordered"] or "series" in loaded[s]["book"]]
+    texts = series_texts(series, author, titles, birds)
     faults = series_problems(texts)
     if faults:
         raise SystemExit("series text breaks a rule: %s" % "; ".join(faults))
@@ -304,7 +421,8 @@ def build(paper_dir, out, author, series, font_dir=None, log=print):
         facts = aplus.build_images(item["book"], item["data"], item["folder"], item["info"], folder,
                                    font_dir=font_dir)
         proj = aplus.project(item["book"], item["data"], item["info"]["interior"], series,
-                             texts["description"], chart)
+                             texts.get("aplus_body", texts["description"]), chart,
+                             texts.get("aplus_headline"))
         faults = aplus.problems(proj)
         faults += [p for about in facts.values() for p in about["problems"]]
         faults += [p for about in compare_facts.values() for p in about["problems"]]
@@ -312,6 +430,9 @@ def build(paper_dir, out, author, series, font_dir=None, log=print):
             faults.append("%d modules, five planned" % len(proj["modules"]))
         if faults:
             raise SystemExit("A+ Content for %s breaks a rule: %s" % (slug, "; ".join(faults)))
+        later = missing_from_chart(item["book"], texts, chart)
+        if later:
+            next(m for m in proj["modules"] if m["type"] == aplus.COMPARE)["add_after_live"] = later
         proj["images"] = facts
         proj["compare_images"] = compare_facts
         proj["apply_to"] = ["the paperback ASIN of %s" % item["book"]["title"],
@@ -323,12 +444,10 @@ def build(paper_dir, out, author, series, font_dir=None, log=print):
         projects[slug] = proj
         log("A+ %s: 5 modules, %d pictures" % (slug, len(facts)))
 
-    from . import handover
-
     text = handover.addendum(out, paper_dir, loaded, table, texts, projects)
-    write_text(os.path.join(out, "handover-he-addendum.md"), text)
-    missing = handover.check(text, loaded, table, texts, projects)
+    missing = handover.check(text, loaded, table, texts, projects, out)
     if missing:
-        raise SystemExit("the addendum lost values: %s" % "; ".join(missing[:5]))
+        raise SystemExit("the addendum fails its check: %s" % "; ".join(missing[:5]))
+    write_text(os.path.join(out, "handover-he-addendum.md"), text)
     log("addendum: handover-he-addendum.md")
     return {"prices": table, "series": texts, "aplus": projects}

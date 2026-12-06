@@ -5,6 +5,11 @@ linked (KDP links them when the title and the author match exactly) and honest
 
 The book definition carries a "hardcover" block: trim, finish, the edits to the
 paperback description, the lines it ends with and the copyright-page lines.
+
+Series: a book of an ordered series ("series" in its definition) ends its description
+with "<series>, Book <n>." through metadata.build, the same line as its paperback. A
+book that stands alone has no series line. A "{series}" placeholder in the closing
+lines (the old unordered series) still takes the series name given to build().
 """
 import copy
 import re
@@ -30,22 +35,33 @@ def description_paragraphs(book, series, values):
     return paragraphs
 
 
-def build(book, data, interior, cover, author, series):
-    """Everything about the hardcover listing, computed from the real hardcover book."""
-    if not series:
+def uses_series_name(book):
+    """True when the hardcover's closing lines carry the old {series} placeholder."""
+    return any("{series}" in line for line in book["hardcover"]["description_end"])
+
+
+def build(book, data, interior, cover, author, series=None):
+    """Everything about the hardcover listing, computed from the real hardcover book.
+    `series` is needed only by closing lines with {series}; for a book of an ordered
+    series it may be given and must then be that series' name."""
+    own = book.get("series", {}).get("name")
+    if series and own and series != own:
+        raise ValueError("%s belongs to the series %r, not %r" % (book["title"], own, series))
+    if uses_series_name(book) and not series:
         raise ValueError("a hardcover listing needs the series name")
     tw, th = book["hardcover"]["trim_in"]
     price = kdp.list_price_for(book, kdp.HARDCOVER, "US")
     view = copy.deepcopy(book)
-    view["description"] = description_paragraphs(book, series, {})
+    view["description"] = description_paragraphs(book, series or "", {})
     view["trim_in"] = [tw, th]
     view["price_usd"] = price
     meta = metadata.build(view, data, interior, cover, author)
     pages = interior["pages"]
     meta["edition"] = "hardcover"
-    # an unordered series has a name only; metadata.py keeps "series" for ordered
-    # series with a number, so the hardcover uses its own key
-    meta["series_name"] = series
+    if uses_series_name(book):
+        # an unordered series has a name only; metadata.py keeps "series" for ordered
+        # series with a number, so the hardcover uses its own key
+        meta["series_name"] = series
     meta["print"].update({
         "format": "Hardcover",
         "trim_in": [tw, th],
@@ -77,8 +93,11 @@ def problems(meta, paperback_meta=None):
         faults.append("the description does not state the real page count")
     if SAME_AS_PAPERBACK not in text:
         faults.append("the description does not say the puzzles are the paperback's")
-    if ("One of the %s." % meta.get("series_name", "")) not in text:
+    if "series_name" in meta and ("One of the %s." % meta["series_name"]) not in text:
         faults.append("the description does not end with the series line")
+    if isinstance(meta.get("series"), dict) and not text.endswith(
+            metadata.series_line_text(meta["series"])):
+        faults.append("the description does not end with the series name and number")
     if re.search(r"\{[a-z_]+\}", text):
         faults.append("an unfilled placeholder is left in the description")
     faults += kdp.price_problems(meta["prices"])
@@ -109,6 +128,16 @@ def amount(value, currency):
     return "%d" % round(value) if currency == "JPY" else "%.2f" % value
 
 
+def series_line(meta):
+    series = meta.get("series")
+    if isinstance(series, dict):
+        return ("- Series: %s, number %d (join the series the paperback is in; if KDP links the "
+                "editions it may fill this in itself)" % (series["name"], series["number"]))
+    if meta.get("series_name"):
+        return "- Series: leave empty; the books are added on the series page (handover step ד)"
+    return "- Series: leave empty (this book stands alone, in no series)"
+
+
 def to_markdown(meta):
     p, price = meta["print"], meta["price"]
     lines = [
@@ -122,7 +151,7 @@ def to_markdown(meta):
         "- Language: %s" % meta["language"],
         "- Title: %s" % meta["title"],
         "- Subtitle: %s" % meta["subtitle"],
-        "- Series: leave empty; the books are added on the series page (handover step ד)",
+        series_line(meta),
         "- Edition number: leave empty",
         "- Author: %s (exactly as on the paperback, so that KDP links the two editions)" % (
             meta["author"] or "(the name you choose; then rebuild with --author)"),

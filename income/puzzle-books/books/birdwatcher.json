@@ -67,6 +67,7 @@
     "The names follow the current American Ornithological Society checklist, so the book uses today's names, such as American Goshawk and Short-billed Gull.",
     "The 6 x 9 inch size fits a day bag or a glove box. Full solutions at the back, with every name outlined. {pages} pages."
   ],
+  "ai_images": "Yes. AI-generated: the cover's swallow design was laid out by an AI assistant as drawing code; the puzzle grids inside are set by program code from the puzzle data.",
   "ai_text_parts": "the instructions, the 'About the names' page, the habitat grouping of the bird list, the back-cover text and the description",
   "keywords": [
     "bird word search",
@@ -103,8 +104,7 @@
       ]
     ],
     "description_end": [
-      "Hardcover edition: rigid laminated boards give a firm surface to write on, in a chair or in the car. The {puzzles} puzzles are the same as in the paperback edition.",
-      "One of the {series}."
+      "Hardcover edition: rigid laminated boards give a firm surface to write on, in a chair or in the car. The {puzzles} puzzles are the same as in the paperback edition."
     ],
     "copyright_extra": ["Hardcover edition."]
   },
@@ -147,6 +147,10 @@
       "Help inside": "Habitat sections and name notes",
       "Print": "Large, bold letters",
       "Solutions": "All, names outlined"
+    },
+    "text": {
+      "headline": "Today's Bird Names, Checked by Computer",
+      "body": "The word lists follow the Check-list of the American Ornithological Society as it stood in December 2026, so the book uses today's names, such as American Goshawk and Short-billed Gull. The 'About the names' page gives the older names of birds renamed in recent years, so an older field guide still helps. A computer program written for this book hid every name and checked that each one appears in its grid exactly once."
     }
   }
 }

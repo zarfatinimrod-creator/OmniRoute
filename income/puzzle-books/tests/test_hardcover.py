@@ -1,7 +1,8 @@
 """Hardcover editions: interior, case-laminate cover, listing; and the promise that
-the paperback output does not change by a single byte."""
+the paperback output changes only where a ruling says so, never a puzzle."""
 import copy
 import hashlib
+import json
 import os
 import sys
 import tempfile
@@ -18,17 +19,31 @@ FONTS = layout.fonts_available()
 INCH = layout.INCH
 SERIES = "Test Series Books"
 
-# sha256 of the small test books built by the paperback code before the hardcover
-# work started (tools: helpers.small_ladder / small_birds, author "Test Author", 2026)
+# sha256 of the small test books built by the paperback code (tools: helpers.small_ladder /
+# small_birds, author "Test Author", 2026). Fix round 2 changed two on purpose, by the
+# controller's ruling (Book 1 is not published, so its byte identity was lifted for these
+# changes only): both listings now answer Images Yes, and Book 1's ends with "The Sudoku
+# Ladder, Book 1.". The narrower "Solves with" line changes no page of the small book (its
+# lines are short); SolvesWithLine in test_interior.py covers it.
 GOLDEN = {
     "sudoku_interior": "b26e553470e6d161b633b01c5fa979a5c62cff7f1fecc6e4709372dc96c0bcab",
     "sudoku_cover": "990539084904517abdd539e473f5ad61fb244802d006b3a45d455c3aec8b50f8",
-    "sudoku_metadata_md": "dfe375fa1a3e6a380365078d909f5f3d2012d8cc99ab7c4ae61fc032bbf9ba43",
+    "sudoku_metadata_md": "3739e597017800485be47c01457ceb0a27b95ffd4fffe2cdc056b705505392f2",
     "birds_interior": "364eb6422071197e9848cd7d93d6e7cbd7abfb44c2b423fc95f1150e4dac2323",
     "birds_cover": "5520deb3be609af13bc0556a704c58cde8a09622da5272b549ea86b80753ffb6",
-    "birds_metadata_md": "4bcf273b2dfbf32d628f4fc7e0e76f9875a0855b460bc3d634fa665301363f25",
+    "birds_metadata_md": "7fc0e76f18f5ae27ef325163e025a8d022c6402a17b8b67d08995ab7de8c8c71",
     "printable_letter": "d09a7452de64820aa09244dc4d440150c8cd6259b5abee0bb2c4ef61f709fac5",
 }
+# sha256 of "number givens solution" per line over the puzzles: the small test book (made by
+# the generator from public seeds) and the real Book 1 (120 puzzles; checked only when
+# PUZZLE_BOOK1_PUZZLES names its puzzles.json, which lives outside the repository)
+SMALL_LADDER_PUZZLES = "89eb5d4b105b384c58da23abb76759b232de09d7398d89dbc0fb74b968bfcb11"
+BOOK1_PUZZLES = "542031cc6a795c87c8657bdbcb3e72d13b754e6f493635e34268329b2491d3fc"
+
+
+def puzzles_digest(data):
+    text = "\n".join("%d %s %s" % (p["number"], p["givens"], p["solution"]) for p in data["puzzles"])
+    return hashlib.sha256(text.encode()).hexdigest()
 
 
 def digest(path):
@@ -87,6 +102,21 @@ class PaperbackUnchanged(unittest.TestCase):
         self.assertEqual(got, GOLDEN)
 
 
+class PuzzlesUnchanged(unittest.TestCase):
+    """The rulings of fix round 2 change pages and listings, never a puzzle or a solution."""
+
+    def test_the_generator_still_makes_the_same_puzzles(self):
+        book, data = helpers.small_ladder()
+        self.assertEqual(puzzles_digest(data), SMALL_LADDER_PUZZLES)
+
+    @unittest.skipUnless(os.environ.get("PUZZLE_BOOK1_PUZZLES"), "set PUZZLE_BOOK1_PUZZLES")
+    def test_book_one_keeps_its_120_puzzles_and_solutions(self):
+        with open(os.environ["PUZZLE_BOOK1_PUZZLES"], encoding="utf-8") as handle:
+            data = json.load(handle)
+        self.assertEqual(len(data["puzzles"]), 120)
+        self.assertEqual(puzzles_digest(data), BOOK1_PUZZLES)
+
+
 @unittest.skipUnless(FONTS, "Liberation fonts are not installed")
 class HardcoverInterior(unittest.TestCase):
     @classmethod
@@ -121,8 +151,8 @@ class HardcoverInterior(unittest.TestCase):
         self.assertEqual(self.info["gutter_in"], kdp.min_gutter(self.info["pages"]) + 0.25)
 
     def test_copyright_page_names_the_edition_not_the_series(self):
-        # the series is undecided: a series line printed in the book could only be
-        # corrected by uploading a new interior, so the printed book names none
+        # a series line printed in the book could only be corrected by uploading a new
+        # interior, so the printed book names none: the description carries the series
         self.assertEqual(self.info["copyright_extra"], ["Hardcover edition."])
         self.assertNotIn("copyright_extra", self.paper_info)
         for slug in ("sudoku-ladder", "birdwatcher"):
@@ -261,7 +291,7 @@ class HardcoverListing(unittest.TestCase):
                         "board_in": [6.1969, 9.2362], "wrap_in": 0.5906, "hinge_in": 0.3937}
         paper = metadata.build(book, data, interior, paper_cover, "Test Author")
         hard = hardcover.build(book, data, dict(interior, gutter_in=interior["gutter_in"]), hc_cover,
-                               "Test Author", SERIES)
+                               "Test Author")
         return book, paper, hard
 
     def test_sudoku_hardcover_listing(self):
@@ -272,7 +302,13 @@ class HardcoverListing(unittest.TestCase):
         self.assertNotIn("8.5 x 11", text)
         self.assertIn("164 pages", text)
         self.assertIn("same as in the paperback edition", text)
-        self.assertTrue(text.endswith("One of the %s." % SERIES))
+        # one ordered series (fix round 2): the description ends with name and number, the
+        # same line as the paperback's
+        self.assertTrue(text.endswith("\n\nThe Sudoku Ladder, Book 1."), text[-80:])
+        self.assertTrue(paper["description"].endswith("\n\nThe Sudoku Ladder, Book 1."))
+        self.assertNotIn("One of the", text)
+        self.assertEqual(hard["series"], {"name": "The Sudoku Ladder", "number": 1})
+        self.assertNotIn("series_name", hard)
         self.assertLessEqual(len(text), 4000)
         self.assertEqual(hard["price"]["royalty_per_copy_usd"], 3.56)
         self.assertEqual(hard["price"]["list_price_usd"], 19.99)
@@ -281,8 +317,8 @@ class HardcoverListing(unittest.TestCase):
         markdown = hardcover.to_markdown(hard)
         self.assertIn("Amazon.co.uk", markdown)
         self.assertNotIn("{", markdown)
-        # the same instruction as the addendum: the Series field stays empty
-        self.assertIn("- Series: leave empty; the books are added on the series page", markdown)
+        self.assertIn("- Series: The Sudoku Ladder, number 1", markdown)
+        self.assertIn("- Images: Yes. AI-generated: the cover's ladder design", markdown)
 
     def test_bird_hardcover_listing(self):
         book, paper, hard = self.metas("birdwatcher")
@@ -292,6 +328,37 @@ class HardcoverListing(unittest.TestCase):
         self.assertNotIn("glove box", text)
         self.assertIn("The 90 puzzles are the same as in the paperback edition.", text)
         self.assertEqual(hard["price"]["royalty_per_copy_usd"], 3.10)
+        # the bird book stands alone: no series line, no series field
+        self.assertTrue(text.endswith("The 90 puzzles are the same as in the paperback edition."))
+        self.assertNotIn("series", hard)
+        self.assertNotIn("series_name", hard)
+        markdown = hardcover.to_markdown(hard)
+        self.assertIn("- Series: leave empty (this book stands alone, in no series)", markdown)
+        self.assertIn("- Images: Yes. AI-generated: the cover's swallow design", markdown)
+
+    def test_a_series_name_that_is_not_the_books_is_refused(self):
+        book = books.load_book("sudoku-ladder")
+        with self.assertRaises(ValueError):
+            hardcover.build(book, {"puzzles": [{}] * 120}, {"pages": 164, "lesson_pages": 8,
+                            "gutter_in": 0.75}, {"width_in": 1, "height_in": 1, "spine_in": 1},
+                            "Test Author", "Some Other Series")
+
+    def test_the_old_unordered_series_line_still_works(self):
+        book, paper, _ = self.metas("birdwatcher")
+        book = copy.deepcopy(book)
+        book["hardcover"]["description_end"].append("One of the {series}.")
+        data = {"puzzles": [{}] * 90, "habitats": [{}] * 8,
+                "totals": {"puzzles": 90, "names_to_find": 1020, "different_birds": 415}}
+        interior = {"pages": 120, "gutter_in": 0.625, "min_reader_text_pt": 16}
+        cover = {"width_in": 14.034, "height_in": 10.4173, "spine_in": 0.4592,
+                 "board_in": [6.1969, 9.2362], "wrap_in": 0.5906, "hinge_in": 0.3937}
+        with self.assertRaises(ValueError):
+            hardcover.build(book, data, interior, cover, "Test Author")
+        hard = hardcover.build(book, data, interior, cover, "Test Author", SERIES)
+        self.assertTrue(hard["description"].endswith("One of the %s." % SERIES))
+        self.assertEqual(hardcover.problems(hard, paper), [])
+        hard["description"] = hard["description"].replace("One of the", "Part of the")
+        self.assertTrue(any("series line" in f for f in hardcover.problems(hard, paper)))
 
     def test_a_changed_author_breaks_the_link(self):
         book, paper, hard = self.metas("birdwatcher")

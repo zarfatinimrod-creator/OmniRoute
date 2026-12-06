@@ -123,6 +123,35 @@ class SafeArea(unittest.TestCase):
 
 
 @unittest.skipUnless(FONTS, "Liberation fonts are not installed")
+class SolvesWithLine(unittest.TestCase):
+    """Fix round 2: on Book 1's pages too the line stops 30 pt short of the rung icon."""
+
+    def page(self, solves_with, rungs=5):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(folder, ignore_errors=True))
+        doc = layout.Document(os.path.join(folder, "x.pdf"), 612, 792, layout.book_margins(164, 0.75))
+        puzzle = {"number": 84, "rung": 5, "solves_with": solves_with, "hint": "Look at box 5.",
+                  "givens": helpers.RUNG[5]}
+        return pdf_interior.sudoku_puzzle_page(doc, puzzle, rungs=rungs)
+
+    def test_both_lines_keep_clear_of_the_rung_icon(self):
+        # the moves of Book 1's puzzles 84, 88 and 93, whose line ran under the icon
+        moves = "singles, pointing, claiming, naked pair, hidden pair and naked triple"
+        for rungs in (5, 10):
+            page = self.page(moves, rungs)
+            texts = [m for m in page.marks if m[0].startswith("text ")]
+            first = next(k for k, m in enumerate(texts) if m[0].startswith("text 'Solves with"))
+            lines = texts[first:first + 2]
+            self.assertLess(lines[1][2], lines[0][2])  # the second line sits below the first
+            for what, x0, y0, x1, y1 in lines:
+                self.assertLessEqual(x1, page.x1 - 30 + 0.01, (rungs, what))
+
+    def test_a_line_that_needs_three_rows_is_refused(self):
+        with self.assertRaises(layout.LayoutError):
+            self.page(", ".join(["naked singles, hidden singles, pointing and claiming"] * 4))
+
+
+@unittest.skipUnless(FONTS, "Liberation fonts are not installed")
 class WordSearchInterior(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -66,12 +66,20 @@ python3 build.py --book garden-nonograms --out OUT --author "PEN NAME" --seed SE
   are not in a system font folder. `--jobs` sets the worker processes for sudoku generation.
 - The sudoku book takes one to three minutes on four cores, the bird book about half a minute.
 
-Hardcovers and the extras, from the finished paperbacks in `PB` (read only) into another folder:
+The owner's page for the paperbacks (Hebrew, every value read from their files), then the
+hardcovers and the extras, from the finished paperbacks in `PB` (read only) into another folder:
 
 ```
-python3 build.py --book all --edition hardcover --from PB --out OUT2 --author "PEN NAME" --series "SERIES"
-python3 build.py --extras --from PB --out OUT2 --author "PEN NAME" --series "SERIES"
+python3 build.py --handover --out PB
+python3 build.py --book all --edition hardcover --from PB --out OUT2 --author "PEN NAME"
+python3 build.py --extras --from PB --out OUT2 --author "PEN NAME"
 ```
+
+- `--handover` writes `PB/handover-he.md` (`--book all` writes it too): for each paperback, the
+  KDP form field by field, its price in every marketplace, and the steps to update a book that is
+  already on the Bookshelf. File names start at `PB`'s parent folder (`v2/PB/...`), so a rebuilt
+  folder is never taken for an earlier one of the same name. `--extras` refuses to run while that
+  page is missing or out of date, because the addendum sends the owner to it first.
 
 - `--from` is the folder the paperbacks were built into. The hardcover reads each book's
   `puzzles.json`, checks it against the paperback's `build-info.json` (SHA-256) and `registry.json`
@@ -79,11 +87,18 @@ python3 build.py --extras --from PB --out OUT2 --author "PEN NAME" --series "SER
   no registry: the puzzles belong to the paperback. Both `--from` and `--out` must be outside the
   repository, and `--out` must not be inside `--from`.
 - `--author` must be the paperback's author exactly (KDP links the two editions only when title
-  and author match); left out, the paperback's is used. `--series` is the series name that ends
-  the hardcover description and heads A+ module 5 (both can be edited after publishing). It is
-  not printed in the book while the series is undecided: the copyright page says only
-  "Hardcover edition." (a book's `"hardcover"."copyright_extra"` lines print it only if one holds
-  `{series}`). Neither belongs in this repository: pass them on the command line.
+  and author match); left out, the paperback's is used. The pen name does not belong in this
+  repository: pass it on the command line.
+- The series: the two sudoku books form one ordered KDP series, The Sudoku Ladder (`books/series.json`
+  names it and lists the books by number and the books that stand alone). A book in it carries
+  `"series": {"name": ..., "number": N}` in its JSON: its description (paperback and hardcover)
+  ends with "The Sudoku Ladder, Book N." and its A+ module 5 is "Book One of The Sudoku Ladder"
+  with the series text. A book outside it stands alone; its `"aplus"."text"` gives its own module 5.
+  The comparison chart is made of covers already built, so a book of the series that is not in it
+  (Book 2 for Book 1's chart) gets a line in the A+ paste sheet and in the addendum: add it once
+  it is live. `--series` is optional: when given it must equal the name in `books/series.json`. The series is
+  not printed in the book: the hardcover copyright page says only "Hardcover edition." (a book's
+  `"hardcover"."copyright_extra"` lines print it only if one holds `{series}`).
 - `--extras` needs both hardcovers in `OUT2` first. Pillow and poppler's `pdftoppm` and
   `pdftotext` are required for it (the A+ pictures are rendered pages).
 
@@ -104,6 +119,7 @@ OUT/garden-nonograms/previews/solutions-sheet.png
                                      check (someone names each picture without the book)
 OUT/sudoku-ladder-printable/         sudoku-ladder-letter.pdf, sudoku-ladder-a4.pdf, listing.md,
                                      three 1200 px preview images
+OUT/handover-he.md                   the owner's page for the paperbacks in OUT (--handover)
 
 OUT2/<book>-hardcover/               interior.pdf, cover.pdf, metadata.md, metadata.json,
                                      build-info.json, previews/*.png (cover, copyright page, 4 pages)
@@ -114,7 +130,8 @@ OUT2/aplus/<book>/                   m1-overlay-1940x600.png, m1-overlay-alt-194
 OUT2/aplus/compare/                  each front cover, 300 x 600 and 150 x 300, for the comparison chart
 OUT2/prices.json, prices.md          4 editions x every marketplace: printing cost, lowest price,
                                      list price, rate, royalty; Expanded Distribution decision
-OUT2/series.json, series.md          series name and description, Author Central biography
+OUT2/series.json, series.md          the ordered series (name, books by number, the books that stand
+                                     alone, description), Author Central biography
 OUT2/handover-he-addendum.md         the owner's steps in Hebrew, every value read from the files above;
                                      file names are relative to OUT2's parent, because OUT2 is sent
                                      to the owner as a folder or a zip
@@ -151,8 +168,8 @@ before the hardcover work: a change that moves one byte of a paperback fails it.
 | `puzzlebooks/hardcover.py` | the hardcover listing: the paperback's, with the hardcover trim, price, closing lines and series; checks that the editions stay linked |
 | `puzzlebooks/aplus.py` | A+ Content: texts, the rule check (caps, banned words, digits under ten, links, capitals), page crops that never cut a word, drawn module pictures, size and colour checks |
 | `puzzlebooks/extras.py` | prices for every marketplace, Expanded Distribution, series and biography texts, the comparison chart, and the `--extras` build |
-| `puzzlebooks/handover.py` | the Hebrew addendum, and the check that it holds every pasted value verbatim |
-| `books/series.json` | the series description and biography templates (`{author}` and the bird count are filled in at build time) |
+| `puzzlebooks/handover.py` | the owner's Hebrew pages (the paperbacks' page and the addendum), and the checks that they hold every pasted value verbatim |
+| `books/series.json` | the one ordered series (name, books by number, the books that stand alone), its description and A+ text, and the biography template (`{author}` and the bird count are filled in at build time) |
 | `books/*.json` | the book definitions and all their text; `books/birds.json` is the bird list |
 | `tools/verify_birds.py` | compares the bird list with an official checklist file you download |
 
@@ -303,11 +320,13 @@ The same file holds, with their help-page addresses, as read on 2026-12-06:
 ## Honest limits
 
 - The text (instructions, lessons, the grouping of the bird list, back covers, descriptions)
-  was drafted with an AI assistant and edited. In *Garden Nonograms* the pictures too were
-  designed by an AI assistant, so that book answers images: yes (`"ai_images"` in its definition). `metadata.md` gives the answer for KDP's AI
-  question: text yes, images no. It names the AI-drafted parts of that one book, taken from
+  was drafted with an AI assistant and edited. Every book also answers images: yes, with its own
+  note in `"ai_images"`: the *Garden Nonograms* pictures were designed by an AI assistant, and
+  the covers of the other three books were laid out by an AI assistant as drawing code.
+  `metadata.md` gives the answer for KDP's AI question: text yes, images as `"ai_images"` says
+  (no when a book has none). It names the AI-drafted parts of that one book, taken from
   `"ai_text_parts"` in the book definition; a book without that entry does not build. The
-  puzzles and all drawings come from ordinary deterministic code.
+  puzzles, and the diagrams and grids drawn from them, come from ordinary deterministic code.
 - "Large print" is our own rule (every text the reader needs is 16 pt or larger). KDP's rule
   for its Large print box was not found; `metadata.md` says what to change if KDP asks for more.
 - No claim about memory, brain health or any medical benefit is made anywhere, and none should

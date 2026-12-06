@@ -57,6 +57,33 @@ class RuleCheck(unittest.TestCase):
         self.assertEqual(aplus.problems(project), [])
         self.assertEqual(project["modules"][2]["headline"], "Eight Habitats, 415 Birds")
 
+    def test_module_five_follows_the_series_ruling(self):
+        # Book 1 names its place in the one ordered series; the bird book stands alone and
+        # tells about itself; no module names the old unordered series
+        sudoku = sudoku_project()["modules"][4]
+        self.assertEqual((sudoku["type"], sudoku["headline"]),
+                         (aplus.TEXT, "Book One of The Sudoku Ladder"))
+        self.assertNotIn("image", sudoku)
+        bird = books.load_book("birdwatcher")
+        data = {"puzzles": [{}] * 90, "habitats": [{}] * 8,
+                "totals": {"puzzles": 90, "names_to_find": 1020, "different_birds": 415}}
+        module = aplus.project(bird, data, {}, SERIES, "unused", extras.compare_chart(
+            [(bird, data, {})]))["modules"][4]
+        self.assertEqual(module, dict(bird["aplus"]["text"], type=aplus.TEXT))
+        self.assertNotIn(SERIES, str(module))
+        self.assertEqual(aplus.text_problems(module["body"], aplus.CAPS["text_body"], "m5"), [])
+        texts = extras.series_texts("", "Some Pen Name", ["The Sudoku Ladder"], 415)
+        self.assertEqual(aplus.project(books.load_book("sudoku-ladder"), {"puzzles": [{}] * 120},
+                                       {"lesson_pages": 8}, texts["name"], texts["aplus_body"],
+                                       {"columns": [], "rows": []},
+                                       texts["aplus_headline"])["modules"][4]["body"],
+                         texts["aplus_body"])
+        # a book with neither keeps the old unordered form
+        plain = copy.deepcopy(bird)
+        del plain["aplus"]["text"]
+        module = aplus.series_module(plain, SERIES, "A plain description.")
+        self.assertEqual(module["headline"], "Part of the %s" % SERIES)
+
     def refused(self, text, cap=200):
         return aplus.text_problems(text, cap, "test")
 
@@ -250,17 +277,39 @@ class Pictures(unittest.TestCase):
 
 class SeriesAndBiography(unittest.TestCase):
     def texts(self):
-        return extras.series_texts(SERIES, "Some Pen Name", ["The Sudoku Ladder",
-                                                             "Birdwatcher's Word Search"], 415)
+        return extras.series_texts("", "Some Pen Name", ["The Sudoku Ladder"], 415)
 
     def test_texts_pass_the_rules(self):
         texts = self.texts()
         self.assertEqual(extras.series_problems(texts), [])
-        self.assertIn("415 birds", texts["description"])
         self.assertTrue(texts["biography"].startswith("Some Pen Name is the pen name"))
         self.assertLessEqual(len(texts["description"]), 1000)
         self.assertLessEqual(len(texts["biography"]), 1000)
-        self.assertFalse(texts["ordered"])
+        # fix round 2: one ordered series of the two sudoku books; the others stand alone
+        self.assertTrue(texts["ordered"])
+        self.assertEqual(texts["name"], "The Sudoku Ladder")
+        self.assertEqual([(b["number"], b["title"]) for b in texts["books"]],
+                         [(1, "The Sudoku Ladder"), (2, "The Sudoku Ladder, Book 2")])
+        self.assertEqual([b["title"] for b in texts["standalone"]],
+                         ["Birdwatcher's Word Search", "Garden Nonograms"])
+        self.assertNotIn("paperback_description_line", texts)
+        self.assertNotIn("Birdwatcher", texts["description"])
+        self.assertIn("Read them in order.", texts["description"])
+        self.assertEqual(aplus.text_problems(texts["aplus_body"], aplus.CAPS["text_body"], "a+"), [])
+
+    def test_a_series_name_that_is_not_the_ruled_one_is_refused(self):
+        with self.assertRaises(ValueError):
+            extras.series_texts("Some Other Series", "X", ["The Sudoku Ladder"], 415)
+        self.assertEqual(extras.series_texts("The Sudoku Ladder", "X", [], 415)["name"],
+                         "The Sudoku Ladder")
+
+    def test_series_markdown_lists_the_books_in_order(self):
+        text = extras.series_markdown(self.texts(), "Some Pen Name")
+        self.assertIn("- Reading order: ordered", text)
+        self.assertLess(text.index("  1. The Sudoku Ladder\n"), text.index("  2. The Sudoku Ladder, Book 2"))
+        self.assertIn("Not in any series (leave Series empty): Birdwatcher's Word Search, Garden "
+                      "Nonograms", text)
+        self.assertNotIn("Add this line", text)
 
     def test_a_biography_about_a_person_is_refused(self):
         texts = self.texts()
@@ -300,18 +349,21 @@ class PriceFile(unittest.TestCase):
 class Addendum(unittest.TestCase):
     def fake(self):
         loaded, projects = {}, {}
-        texts = extras.series_texts(SERIES, "Some Pen Name", ["The Sudoku Ladder",
-                                                              "Birdwatcher's Word Search"], 415)
+        texts = extras.series_texts("", "Some Pen Name", ["The Sudoku Ladder"], 415)
         editions = {}
         for slug, pages in (("sudoku-ladder", 164), ("birdwatcher", 120)):
             book = books.load_book(slug)
             meta = {"title": book["title"], "subtitle": book["subtitle"], "author": "Some Pen Name",
-                    "language": "English", "description": "A description.\n\nOne of the %s." % SERIES,
+                    "language": "English", "description": "A description.",
                     "keywords": book["keywords"], "categories": book["categories"],
                     "print": {"pages": pages, "trim_in": book["hardcover"]["trim_in"],
                               "cover_finish": "Matte", "cover_size_in": [14.0, 10.4]},
                     "ai_disclosure": {"text": "Yes. AI-generated: the text was drafted with an AI "
-                                              "assistant and then edited."}}
+                                              "assistant and then edited.",
+                                      "images": book["ai_images"]}}
+            if "series" in book:
+                meta["series"] = dict(book["series"])
+                meta["description"] += "\n\nThe Sudoku Ladder, Book 1."
             loaded[slug] = {"book": book, "paper": dict(meta), "hard": meta}
             editions[(slug, "paperback")] = (book, pages)
             editions[(slug, "hardcover")] = (book, pages)
@@ -329,6 +381,24 @@ class Addendum(unittest.TestCase):
         self.assertEqual(handover.check(text, loaded, table, texts, projects), [])
         self.assertIn("| Amazon.co.jp | JPY | 1650 |", text)
         self.assertIn("| Amazon.se | SEK | 199 |", text)
+        # the series step: one ordered series, its books by number, the bird book outside it
+        self.assertIn("## ד. עמוד סדרה: The Sudoku Ladder", text)
+        self.assertIn("ordered", text)
+        self.assertIn("- מספר 1:\n\n```text\nThe Sudoku Ladder\n```", text)
+        self.assertIn("- מספר 2:\n\n```text\nThe Sudoku Ladder, Book 2\n```", text)
+        self.assertIn("לא להוסיף לשום סדרה: Birdwatcher's Word Search, Garden Nonograms", text)
+        # a series page set up from an earlier page is emptied before the new one is saved
+        # (a blank line first, or Markdown runs steps 6 to 9 into the paragraph above them)
+        self.assertIn("באותו מספר.\n\n6. אם יצרת לפי דף קודם עמוד סדרה אחר (בלי סדר, עם שני"
+                      " הספרים): להוציא ממנו את כל הספרים. את העמוד הריק אפשר למחוק.\n7. לא"
+                      " להוסיף לשום סדרה:", text)
+        self.assertIn("Series: The Sudoku Ladder, מספר 1.", text)
+        self.assertIn("Series: להשאיר ריק. הספר הזה עומד לבד, בלי סדרה.", text)
+        self.assertNotIn("unordered", text)
+        # both books, once in the new-book form and once in the update of a book already there
+        self.assertEqual(text.count("Texts Yes, Images Yes, Translations No"), 4)
+        self.assertNotIn("Images No", text)
+        self.assertIn("The cover's swallow design was laid out by an AI assistant", text)
 
     def test_files_are_named_inside_the_delivery_folder(self):
         # the owner works from his phone or his own computer: no path of the build machine
@@ -350,6 +420,204 @@ class Addendum(unittest.TestCase):
             text = handover.addendum(out, out, loaded, table, texts, projects)
         self.assertTrue(handover.check(text.replace(texts["biography"], "x"), loaded, table, texts,
                                        projects))
+
+
+    def test_the_addendum_sends_the_owner_to_the_paperbacks_page(self):
+        # not to an earlier handover page, whose files and answers are out of date
+        loaded, table, texts, projects = self.fake()
+        projects["sudoku-ladder"] = copy.deepcopy(projects["sudoku-ladder"])
+        compare = next(m for m in projects["sudoku-ladder"]["modules"] if m["type"] == aplus.COMPARE)
+        compare["add_after_live"] = ["The Sudoku Ladder, Book 2"]
+        with tempfile.TemporaryDirectory() as parent:
+            v2 = os.path.join(parent, "v2")
+            text = handover.addendum(os.path.join(v2, "hard"), os.path.join(v2, "paper"), loaded, table,
+                                     texts, projects)
+        self.assertNotIn("דף המסירה הראשון", text)
+        intro = text[:text.index("\n## א.")]
+        self.assertIn("`v2/paper/handover-he.md`", intro)
+        series = text[text.index("\n## ד."):text.index("\n## ה.")]
+        self.assertIn("לפי `v2/paper/handover-he.md`", series)
+        self.assertIn("אחרי ש-The Sudoku Ladder, Book 2 חי ב-Amazon", text)
+
+    def addendum_in(self, parent):
+        loaded, table, texts, projects = self.fake()
+        out = os.path.join(parent, "v2", "hard")
+        text = handover.addendum(out, os.path.join(parent, "v2", "paper"), loaded, table, texts,
+                                 projects)
+        return text, out, (loaded, table, texts, projects)
+
+    def test_every_file_is_named_with_the_folder_above_the_delivery_folder(self):
+        # an earlier delivery folder of the same name (hard/, from hard.zip) holds old files
+        with tempfile.TemporaryDirectory() as parent:
+            text, out, parts = self.addendum_in(parent)
+            self.assertEqual(handover.check(text, *parts, out=out), [])
+            for path in ("v2/hard/sudoku-ladder-hardcover/interior.pdf",
+                         "v2/hard/birdwatcher-hardcover/cover.pdf",
+                         "v2/hard/aplus/sudoku-ladder/m1-overlay-1940x600.png",
+                         "v2/hard/aplus/compare/sudoku-ladder-300x600.png"):
+                self.assertIn("```text\n%s\n```" % path, text)
+            self.assertIn("את התיקייה `v2/hard` (או קובץ zip שלה)", text)
+            self.assertEqual(handover.bare_paths(text, out), [])
+            # a bare path is a fault, wherever it stands
+            bad = text.replace("v2/hard/sudoku-ladder-hardcover/interior.pdf",
+                               "hard/sudoku-ladder-hardcover/interior.pdf", 1)
+            self.assertTrue([p for p in handover.check(bad, *parts, out=out) if "v2/" in p])
+            self.assertEqual(len(handover.bare_paths(bad, out)), 1)
+            self.assertEqual(handover.bare_paths("see `my-hard/x.pdf` and `v2/hard/x.pdf`", out), [])
+
+    def test_the_addendum_replaces_the_earlier_hardcover_folder(self):
+        with tempfile.TemporaryDirectory() as parent:
+            text, _, _ = self.addendum_in(parent)
+        intro = text[:text.index("\n## א.")]
+        self.assertIn("התוספת הזו מחליפה את דף המסירה ואת התוספת הקודמים של הכריכות הקשות:"
+                      " התיקייה `hard` שקיבלת קודם לבד, לא בתוך `v2` (מהקובץ `hard.zip`).", intro)
+        self.assertIn("לא מעלים ממנה שום קובץ ולא מעתיקים ממנה שום ערך", intro)
+
+    def test_a_hardcover_already_on_the_bookshelf_is_updated(self):
+        with tempfile.TemporaryDirectory() as parent:
+            text, _, (loaded, _, _, _) = self.addendum_in(parent)
+        sudoku = text[text.index("\n## א."):text.index("\n## ב.")]
+        birds = text[text.index("\n## ב."):text.index("\n## ג.")]
+        for section, slug in ((sudoku, "sudoku-ladder"), (birds, "birdwatcher")):
+            self.assertIn("לא יוצרים ספר חדש", section[:400])
+            update = section[section.index("**עדכון של ספר קיים**"):]
+            self.assertIn("2. `Edit hardcover content`. ב-Manuscript להעלות את הקובץ:\n\n```text\n"
+                          "v2/hard/%s-hardcover/interior.pdf\n```" % slug, update)
+            self.assertIn("ב-Book cover להעלות את הקובץ:\n\n```text\nv2/hard/%s-hardcover/cover.pdf"
+                          % slug, update)
+            self.assertIn("Texts Yes, Images Yes, Translations No", update)
+            self.assertIn("3. `Edit hardcover details`: למחוק את כל הטקסט שב-Description", update)
+            last = loaded[slug]["hard"]["description"].strip().split("\n")[-1]
+            self.assertIn("```text\n%s\n```" % last, update)
+            self.assertIn("`Publish Your Hardcover Book`. בלי הלחיצה הזו", update)
+        self.assertIn("Series: The Sudoku Ladder, מספר 1 (", sudoku[sudoku.index("**עדכון"):])
+        self.assertIn("אם בשדה כבר סדרה אחרת מדף קודם: להחליף אותה בזו",
+                      sudoku[sudoku.index("**עדכון"):])
+        bird_update = birds[birds.index("**עדכון"):]
+        self.assertNotIn("The Sudoku Ladder, מספר", bird_update)
+        self.assertIn("Series: ריק, הספר עומד לבד.", bird_update)
+
+
+def paperback_metas(author="Some Pen Name"):
+    from puzzlebooks import metadata
+
+    sudoku, birds = books.load_book("sudoku-ladder"), books.load_book("birdwatcher")
+    return {
+        "sudoku-ladder": metadata.build(
+            sudoku, {"puzzles": [{}] * 120},
+            {"pages": 164, "lesson_pages": 8, "gutter_in": 0.75, "min_reader_text_pt": 16},
+            {"width_in": 17.6193, "height_in": 11.25, "spine_in": 0.3693}, author),
+        "birdwatcher": metadata.build(
+            birds, {"puzzles": [{}] * 90, "habitats": [{}] * 8,
+                    "totals": {"puzzles": 90, "names_to_find": 1020, "different_birds": 415}},
+            {"pages": 120, "gutter_in": 0.625, "min_reader_text_pt": 16},
+            {"width_in": 12.5202, "height_in": 9.25, "spine_in": 0.2702}, author),
+    }
+
+
+def write_paperbacks(folder, metas):
+    for slug, meta in metas.items():
+        os.makedirs(os.path.join(folder, slug, "previews"))
+        extras.write_json(os.path.join(folder, slug, "metadata.json"), meta)
+        for name in ("cover.png", "page-006.png"):
+            with open(os.path.join(folder, slug, "previews", name), "wb") as handle:
+                handle.write(b"png")
+
+
+class PaperbackPage(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.paper = os.path.join(self.tmp.name, "v2", "paper")
+        self.metas = paperback_metas()
+        write_paperbacks(self.paper, self.metas)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_every_value_from_the_files_with_the_rebuilt_folder_in_each_path(self):
+        text = handover.paperback_page(self.paper)
+        self.assertEqual(handover.paperback_check(text, self.paper), [])
+        self.assertNotIn(self.tmp.name, text)
+        self.assertFalse([line for line in text.splitlines() if line.startswith("/")])
+        self.assertIn("```text\nv2/paper/sudoku-ladder/interior.pdf\n```", text)
+        self.assertIn("```text\nv2/paper/birdwatcher/cover.pdf\n```", text)
+        self.assertIn("v2/paper/sudoku-ladder/previews/page-006.png", text)
+        # both books answer Images: Yes, with the note of their own metadata
+        self.assertEqual(text.count("Texts: Yes. Images: Yes. Translations: No."), 2)
+        self.assertIn("The cover's ladder design was laid out by an AI assistant", text)
+        self.assertIn("The cover's swallow design was laid out by an AI assistant", text)
+        # the series: Book 1 joins The Sudoku Ladder as number 1, the bird book stands alone
+        self.assertIn("Series: הסדרה הזו, מספר 1.", text)
+        self.assertIn("```text\nThe Sudoku Ladder\n```", text)
+        self.assertIn("Series: להשאיר ריק. הספר הזה עומד לבד, בלי סדרה. אם הוא כבר משויך לסדרה"
+                      " מדף קודם: להסיר אותו ממנה.", text)
+        self.assertTrue(self.metas["sudoku-ladder"]["description"].endswith("The Sudoku Ladder, Book 1."))
+        self.assertIn("First name = Some Pen, Last name = Name", text)
+        # a book already on the Bookshelf is updated, never created again
+        self.assertEqual(text.count("**עדכון של ספר קיים**"), 2)
+        self.assertIn("2. `Edit paperback content`. ב-Manuscript להעלות את הקובץ:\n\n```text\n"
+                      "v2/paper/sudoku-ladder/interior.pdf\n```", text)
+        self.assertIn("השורה האחרונה של ה-Description החדש:\n\n```text\nThe Sudoku Ladder, Book 1.\n```",
+                      text)
+        # the series name stands right under the Series line, never under Edition
+        self.assertIn("ב-Bookshelf):\n\n```text\nThe Sudoku Ladder\n```\n\nEdition number: להשאיר ריק.",
+                      text)
+        self.assertIn("| Amazon.co.jp | JPY | 1650 |", text)
+        self.assertNotIn("Images: No", text)
+
+    def test_a_lost_value_is_found(self):
+        text = handover.paperback_page(self.paper)
+        meta = self.metas["birdwatcher"]
+        self.assertTrue(handover.paperback_check(text.replace(meta["description"], "x"), self.paper))
+
+    def test_the_page_must_be_there_and_current(self):
+        self.assertIn("has no handover-he.md", handover.page_problem(self.paper))
+        handover.write_paperback_page(self.paper)
+        self.assertIsNone(handover.page_problem(self.paper))
+        meta = dict(self.metas["sudoku-ladder"], description="Another description.")
+        extras.write_json(os.path.join(self.paper, "sudoku-ladder", "metadata.json"), meta)
+        self.assertIn("out of date", handover.page_problem(self.paper))
+
+    def test_a_paperback_built_at_another_price_is_refused(self):
+        meta = copy.deepcopy(self.metas["birdwatcher"])
+        meta["price"]["list_price_usd"] = 8.99
+        with self.assertRaises(ValueError):
+            handover.paperback_page(self.paper, {"birdwatcher": meta})
+
+    def test_the_command_line_writes_it(self):
+        CommandLine().load().main(["--handover", "--out", self.paper])
+        with open(os.path.join(self.paper, handover.PAGE), encoding="utf-8") as handle:
+            self.assertEqual(handle.read(), handover.paperback_page(self.paper))
+
+    def test_extras_stop_while_the_page_is_missing(self):
+        hard = os.path.join(self.tmp.name, "v2", "hard")
+        for slug in extras.SLUGS:
+            series = books.load_book(slug).get("series")
+            meta = {"author": "Some Pen Name", "series": series, "print": {"format": "Paperback"}}
+            for path in (os.path.join(self.paper, slug), os.path.join(hard, slug + "-hardcover")):
+                os.makedirs(path, exist_ok=True)
+                extras.write_json(os.path.join(path, "metadata.json"), meta)
+            for name in ("build-info.json", "puzzles.json"):
+                extras.write_json(os.path.join(self.paper, slug, name), {})
+        with self.assertRaises(SystemExit) as stop:
+            extras.build(self.paper, hard, "Some Pen Name", log=lambda text: None)
+        self.assertIn("--handover", str(stop.exception))
+        self.assertFalse(os.path.exists(os.path.join(hard, "prices.json")))
+
+
+class ComparisonChart(unittest.TestCase):
+    def test_a_book_of_the_series_missing_from_the_chart_is_named(self):
+        texts = extras.series_texts("", "Some Pen Name", ["The Sudoku Ladder"], 415)
+        sudoku, birds = books.load_book("sudoku-ladder"), books.load_book("birdwatcher")
+        chart = extras.compare_chart([(sudoku, {"puzzles": [{}] * 120}, {"lesson_pages": 8})])
+        self.assertEqual(extras.missing_from_chart(sudoku, texts, chart), ["The Sudoku Ladder, Book 2"])
+        self.assertEqual(extras.missing_from_chart(birds, texts, chart), [])
+        project = sudoku_project()
+        project["modules"][3]["add_after_live"] = ["The Sudoku Ladder, Book 2"]
+        sheet = aplus.to_markdown(project, {}, "this folder")
+        self.assertIn("When The Sudoku Ladder, Book 2 is live on Amazon: send Claude its paperback"
+                      " ASIN.", sheet)
+        self.assertEqual(aplus.problems(project), [])
 
 
 class CommandLine(unittest.TestCase):
@@ -375,7 +643,8 @@ class CommandLine(unittest.TestCase):
                 cli.main(["--extras", "--out", os.path.join(folder, "pb", "out"),
                           "--from", os.path.join(folder, "pb"), "--series", SERIES])
 
-    def test_hardcover_needs_a_series(self):
+    def test_hardcover_without_a_paperback_folder_stops(self):
+        # --series is optional since fix round 2; the paperback folder is not
         cli = self.load()
         with tempfile.TemporaryDirectory() as folder:
             os.makedirs(os.path.join(folder, "pb"))

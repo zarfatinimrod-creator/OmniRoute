@@ -36,6 +36,17 @@ PUZZLE_CODE = {
 }
 
 
+# The last line of the description of a book in an ordered series: KDP wants the exact
+# series name and number in the cover, the interior or the description
+# (kdp.amazon.com/en_US/help/topic/GFSF3VKZUJD54MFW).
+SERIES_LINE = "{name}, Book {number}."
+
+
+def series_line_text(series):
+    """"The Sudoku Ladder, Book 1." for {"name": "The Sudoku Ladder", "number": 1}."""
+    return SERIES_LINE.format(name=series["name"], number=series["number"])
+
+
 def fill(text, values):
     for key, value in values.items():
         text = text.replace("{%s}" % key, str(value))
@@ -65,7 +76,10 @@ def build(book, data, interior, cover, author):
     values = dict(counts)
     values["names"] = "{:,}".format(counts.get("names_to_find", 0))
     values["birds"] = counts.get("different_birds", "")
-    description = "\n\n".join(fill(p, values) for p in book["description"])
+    paragraphs = [fill(p, values) for p in book["description"]]
+    if "series" in book:  # a book of an ordered series ends with its series name and number
+        paragraphs.append(series_line_text(book["series"]))
+    description = "\n\n".join(paragraphs)
     large_print = bool(book.get("large_print")) and interior.get("min_reader_text_pt", 16) >= 16
     ai_text = fill(AI_TEXT, {"ai_text_parts": fill(book["ai_text_parts"], values)})
     ai = dict(AI_DISCLOSURE, text=ai_text,
