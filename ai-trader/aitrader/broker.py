@@ -121,21 +121,28 @@ class PaperBroker:
           and money. So the mark wins: a position saved by the old code is never split twice.
 
         A split applied late (a decision already marked a bar on or after the ex-date):
-        - only the shares held at the close before the ex-date are split (ca_qty). Shares added since were bought
-          at post-split prices: unsplit, the position looked (1 - 1/ratio) too small, so a pending rebalance topped
-          it up. avg_cost keeps the total cost basis over the new count.
+        - only the shares held at the close before the ex-date are split (ca_qty). Every fill since then traded
+          post-split shares at post-split prices, bought or sold, so the count is qty + before * (ratio - 1), never
+          below zero. Unsplit, the position looked (1 - 1/ratio) too small, so a pending rebalance topped it up;
+          shares trimmed in that window (a drawdown halving, a cap) were real post-split shares too.
+        - avg_cost: after adds, the total cost basis over the new count; after a trim (a sale leaves avg_cost in
+          the pre-split basis), divided by the ratio.
         - last_price is already a post-split close (the mark wrote it), so it is not divided again, and the cash
           in lieu of a fractional share is paid at it.
-        - peak_close is the larger of the divided peak and the feed's closes from the ex-date through the last
-          marked decision: a peak set before the ex-date is divided, a peak set by a later close is kept. After a
-          reverse split (ratio < 1) the old peak can itself be a post-split close, which must not be divided: there
-          the peak is also capped by the feed's high since entry (entry open and closes, as for the old-code
-          dividends above) when the feed has the entry bar.
+        - peak_close is divided by every ratio applied in the call, then raised once to the feed's closes from the
+          oldest of those ex-dates through the last marked decision: a peak set before the ex-date is divided, a
+          peak set by a later close is kept. Once, after all of them, because the feed's closes are already in the
+          final basis: two splits listed late together must not divide a feed close again. After a reverse split
+          (ratio < 1) the old peak can itself be a post-split close, which must not be divided: there the peak is
+          also capped by the feed's high since entry (entry open and closes, as for the old-code dividends above).
+          That cap needs the entry bar in the feed; without it the peak stays too high (old peak / ratio), which
+          tightens the stop and never loosens it.
         - a dividend with a later ex-date that was paid already was paid per post-split share on the unsplit
           count: the missing shares are paid now.
-        ponytail: shares sold between the ex-date and the listing are taken from the added ones first (the split
-        covers min(held before, held now)); ceiling = a position both added to and trimmed in that window; upgrade =
-        date every fill in ca_qty.
+        ponytail: avg_cost of a position both added to and trimmed in that window uses the add rule; ceiling = the
+        cost basis only (the share count is exact); upgrade = date every fill in ca_qty with its price basis.
+        ponytail: P&L realized by a sale in that window was booked against the pre-split avg_cost and is not
+        restated; same upgrade.
         ponytail: the ca_qty record of a fill made while the feed's last bar was the day before the ex-date is
         dated before the ex-date (see ca_qty), so those added shares are split too; same upgrade.
         ponytail: last_price counts as post-split once any decision marked a bar on or after the ex-date; ceiling =
@@ -159,6 +166,7 @@ class PaperBroker:
             px_by_date = {d: v for d, v in ((closes or {}).get(sym) or {}).items() if self._usable(v)}
             entry, done = pos.get("entry_date", ""), pos["ca_divs"]
             entry_open = ((opens or {}).get(sym) or {}).get(entry)
+            peak_from, peak_cap = "", False  # oldest split ex-date applied in this call; a late reverse split among them
             for sp in sorted(ca.get("splits", []), key=lambda x: x["date"]):  # oldest first: each ratio is on top of the last
                 ex, ratio = sp["date"], sp["ratio"]
                 if ex <= pos["ca_split_since"] or ex > upto or ex in pos["ca_splits"]:
@@ -169,26 +177,31 @@ class PaperBroker:
                 pos["ca_splits"].append(ex)
                 late = marked >= ex  # a decision marked a post-split bar already: last_price is in the new basis
                 before = ([q for d, q in held if d < ex] or [held[0][1]])[-1]  # held at the close before the ex-date
-                unsplit = min(before, pos["qty"])
-                new_qty = (pos["qty"] - unsplit) + unsplit * ratio
+                # every fill since the ex-date traded post-split shares, so only `before` is multiplied
+                new_qty = pos["qty"] * ratio if before == pos["qty"] else max(0, pos["qty"] + before * (ratio - 1))
                 whole = math.floor(new_qty + 1e-9)
                 px = pos["last_price"] if late else pos["last_price"] / ratio
                 self.state["cash"] += (new_qty - whole) * px  # cash in lieu of a fractional share
-                pos["avg_cost"] = pos["avg_cost"] / (ratio if unsplit == pos["qty"] else new_qty / pos["qty"])
+                # added since: the total cost basis over the new count. Trimmed since: a sale leaves avg_cost alone
+                pos["avg_cost"] = pos["avg_cost"] / (new_qty / pos["qty"] if pos["qty"] > before else ratio)
                 pos["qty"], pos["last_price"] = whole, px
                 if "peak_close" in pos:
-                    peak = max([pos["peak_close"] / ratio] + [v for d, v in px_by_date.items() if ex <= d <= marked])
-                    if late and ratio < 1 and self._usable(entry_open) and entry in px_by_date:
-                        peak = min(peak, max([entry_open] + [v for d, v in px_by_date.items() if entry <= d <= marked]))
-                    pos["peak_close"] = peak
+                    pos["peak_close"] = pos["peak_close"] / ratio
+                    peak_from = peak_from or ex
+                    peak_cap = peak_cap or (late and ratio < 1)
                 owed = [dv for dv in ca.get("dividends", []) if ex < dv["date"] and dv["date"] in done and self._usable(dv["amount"])]
                 paid = [([q for d, q in held if d < dv["date"]] or [held[0][1]])[-1] for dv in owed]
                 for rec in held:  # the feed restates older dividends per post-split share
-                    rec[1] = rec[1] * ratio if rec[0] < ex else rec[1] + min(before, rec[1]) * (ratio - 1)
+                    rec[1] = rec[1] * ratio if rec[0] < ex else max(0, rec[1] + before * (ratio - 1))
                 for dv, was in zip(owed, paid):  # paid per post-split share on the unsplit count: pay the rest
                     now = ([q for d, q in held if d < dv["date"]] or [held[0][1]])[-1]
                     self.state["cash"] += (now - was) * dv["amount"] * (1 - withholding)
                 notes.append(f"split {sym} {ratio:g}:1 on {ex}" + (" (listed late)" if late else ""))
+            if peak_from:  # once, after every split: the feed's closes are already in the final basis
+                peak = max([pos["peak_close"]] + [v for d, v in px_by_date.items() if peak_from <= d <= marked])
+                if peak_cap and self._usable(entry_open) and entry in px_by_date:
+                    peak = min(peak, max([entry_open] + [v for d, v in px_by_date.items() if entry <= d <= marked]))
+                pos["peak_close"] = peak
             later, div_notes, old_basis = 1.0, [], []  # later: the feed's factors of the ex-dates after this one (None = unknown)
             for dv in sorted(ca.get("dividends", []), key=lambda d: d["date"], reverse=True):  # newest first
                 if dv["date"] <= entry:

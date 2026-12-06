@@ -114,6 +114,68 @@ class LateSplit(unittest.TestCase):
         self.assertEqual(b.apply_corporate_actions(SPLIT, "2026-11-11", closes=ADJ), [])
         self.assertEqual(p["qty"], 190)
 
+    def test_shares_trimmed_after_the_ex_date_were_post_split_shares(self):
+        # a sale between the ex-date and the listing sells real post-split shares: 40 * 4 - 10 = 150, not 30 * 4
+        b = held()
+        assert b.apply_corporate_actions(NONE_YET, EX, closes=RAW) == []
+        b._fill("AAA", -10, 25.0, EX)
+        b.mark({"AAA": 26.0}, EX)
+        cash = b.cash
+        b.apply_corporate_actions(SPLIT, "2026-11-10", closes=ADJ)
+        p = storable(b).positions["AAA"]
+        self.assertEqual((p["qty"], p["avg_cost"], p["peak_close"], p["last_price"]), (150, 25.0, 30.0, 26.0))
+        self.assertEqual([q for _, q in p["ca_qty"]], [160, 150])
+        self.assertEqual(b.cash, cash)  # whole shares: no cash in lieu
+        self.assertAlmostEqual(b.equity({"AAA": 26.0}), 6000 + 10 * 25.0 + 150 * 26.0)
+        self.assertEqual(b.apply_corporate_actions(SPLIT, "2026-11-11", closes=ADJ), [])
+        self.assertEqual(p["qty"], 150)
+
+    def test_a_three_for_two_split_after_a_trim(self):
+        acts = {"AAA": {"splits": [{"date": EX, "ratio": 1.5}], "dividends": []}}
+        b = held()
+        b.apply_corporate_actions(NONE_YET, EX)
+        b._fill("AAA", -10, 66.0, EX)
+        b.mark({"AAA": 67.0}, EX)
+        b.apply_corporate_actions(acts, "2026-11-10")
+        self.assertEqual(b.positions["AAA"]["qty"], 40 * 1.5 - 10)
+        self.assertAlmostEqual(b.positions["AAA"]["avg_cost"], 100.0 / 1.5)
+
+    def test_a_reverse_split_after_a_trim_never_invents_shares(self):
+        # 1:10 reverse: the 400 are really 40. Unsplit they look ten times too big, so the book sold 390 where only
+        # 40 existed; the listing cannot leave a negative count, the position is closed
+        acts = {"AAA": {"splits": [{"date": EX, "ratio": 0.1}], "dividends": []}}
+        b = held(px=10.0, peak=12.0)
+        b.apply_corporate_actions(NONE_YET, EX)
+        b._fill("AAA", -390, 100.0, EX)
+        b.mark({"AAA": 101.0}, EX)
+        b.apply_corporate_actions(acts, "2026-11-10")
+        self.assertNotIn("AAA", storable(b).positions)
+        self.assertTrue(math.isfinite(b.cash))
+
+    def test_two_splits_listed_late_together_divide_the_peak_once_each(self):
+        # 4:1 on the 9th, 2:1 on the 11th, both listed on the 12th. The feed's closes are in the final basis, so
+        # the close of the 10th (35) is the peak: the second split must not divide it again
+        acts = {"AAA": {"splits": [{"date": EX, "ratio": 4.0}, {"date": "2026-11-11", "ratio": 2.0}], "dividends": []}}
+        feed = {"AAA": {**{d: v / 8 for d, v in RAW["AAA"].items()}, EX: 13.0, "2026-11-10": 35.0, "2026-11-11": 31.0}}
+        b = held()
+        ex_date_run_without_listing(b)
+        b.apply_corporate_actions(NONE_YET, "2026-11-10")
+        b.mark({"AAA": 70.0}, "2026-11-10")
+        b.apply_corporate_actions(NONE_YET, "2026-11-11")
+        b.mark({"AAA": 31.0}, "2026-11-11")
+        self.assertEqual(len(b.apply_corporate_actions(acts, "2026-11-12", closes=feed)), 2)
+        p = storable(b).positions["AAA"]
+        self.assertEqual((p["qty"], p["peak_close"], p["last_price"]), (320, 35.0, 31.0))
+
+    def test_reverse_split_without_the_entry_bar_only_tightens_the_stop(self):
+        # no entry bar in the feed: the cap cannot run, the peak stays old / ratio: too high, never too low
+        acts = {"AAA": {"splits": [{"date": EX, "ratio": 0.1}], "dividends": []}}
+        b = held(px=10.0, peak=12.0)
+        b.apply_corporate_actions(NONE_YET, EX)
+        b.mark({"AAA": 101.0}, EX)
+        b.apply_corporate_actions(acts, "2026-11-10", closes={"AAA": {EX: 101.0}})
+        self.assertGreaterEqual(storable(b).positions["AAA"]["peak_close"], 120.0)
+
     def test_reverse_split_listed_late_keeps_a_finite_true_peak(self):
         # 1:10 reverse: 10 -> 100. The mark after the ex-date raised the peak to a post-split close (101).
         acts = {"AAA": {"splits": [{"date": EX, "ratio": 0.1}], "dividends": []}}
