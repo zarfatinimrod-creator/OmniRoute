@@ -36,3 +36,23 @@ def background_colour(svg_text):
     if not m:
         raise ValueError("no background group")
     return m.group(1).lower()
+
+
+FILLED_PATH = re.compile(r'(<path\b[^>]*?\bfill="(#[0-9a-fA-F]{6})"[^>]*?)\s*/>')
+
+
+def seal(svg_text, width):
+    """Stroke every filled path in its own colour (width in SVG units). Shapes that only touch
+    edge to edge (the flat ends of neighbouring arcs) are drawn by renderers and printers with
+    a faint hairline where they meet; a thin stroke of the same colour closes it. Paths drawn as
+    lines (fill="none") are left alone."""
+    if not width:
+        return svg_text
+    w = ("%.2f" % width).rstrip("0").rstrip(".")
+
+    def add(m):
+        if "stroke=" in m.group(1):
+            return m.group(0)
+        return '%s stroke="%s" stroke-width="%s" stroke-linejoin="round"/>' % (m.group(1), m.group(2), w)
+
+    return FILLED_PATH.sub(add, svg_text)

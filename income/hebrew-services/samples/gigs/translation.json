@@ -1,0 +1,36 @@
+{
+  "slug": "gig-2-english-hebrew-translation",
+  "title": "I will translate English to Hebrew and localize your app or website text",
+  "category": "Writing & Translation > Translation (or Localization, if Fiverr shows it as its own subcategory)",
+  "service_type": "Pick the closest option Fiverr offers, such as General Translation or Localization; source English, target Hebrew",
+  "description": "English to Hebrew translation for documents, apps and websites, in natural, plain Hebrew.\n\nDocuments\n- Word, Google Docs exported as .docx, plain text, SRT\n- Delivered with correct right-to-left layout: direction, alignment, bullets and tables\n\nApps and websites\n- JSON (i18next and similar), Android strings.xml, iOS .strings, CSV or a spreadsheet\n- Keys, order and structure kept; only the text values change\n- Placeholders such as {name}, {{count}}, %1$s, %@ and HTML tags compared line by line by a script, so none goes missing\n- Gender-neutral Hebrew for app text where possible; plural and dual forms handled\n\nHow I work\nAI-assisted, every line checked by a native Hebrew speaker. If you need work done without AI tools, this gig is not the right fit.\n\nNot included: certified, legal or medical translation, and school assignments.\n\nWords are counted on the English source. For a larger project, send a message with a sample and I will reply with a custom offer.",
+  "packages": [
+    {"name": "Up to 400 words", "description": "English to Hebrew, up to 400 words: a document, a page or a set of app strings", "days": 3, "revisions": 1, "price": 15},
+    {"name": "Up to 1,000 words", "description": "English to Hebrew, up to 1,000 words, with a placeholder check for app files", "days": 4, "revisions": 2, "price": 25},
+    {"name": "Up to 2,500 words", "description": "English to Hebrew, up to 2,500 words, with a placeholder check and RTL layout", "days": 6, "revisions": 3, "price": 50}
+  ],
+  "extras": [],
+  "tags": ["english to hebrew", "hebrew translation", "hebrew localization", "app localization", "translate hebrew"],
+  "faq": [
+    {"q": "How do you count words?", "a": "On the English source. In app files only the text values count, not the keys or the code."},
+    {"q": "Which file types do you accept?", "a": ".docx, .txt, .srt, .json, Android strings.xml, iOS .strings and .csv. For a spreadsheet, please export it as CSV. For anything else, send a message before ordering."},
+    {"q": "Will my app still work after the translation?", "a": "Every placeholder and tag is compared with the English line by a script, and a missing or changed one blocks delivery until it is fixed. Please still test the build on your side."},
+    {"q": "Do you write for men, women or both?", "a": "For app text I use gender-neutral forms where Hebrew allows. For marketing text, tell me who the readers are and I will follow your choice."},
+    {"q": "Is this a certified translation?", "a": "No. It is not for official, legal or medical documents."},
+    {"q": "Can you also make my website layout right to left?", "a": "This gig covers the text and the string files. Changes to your site's CSS or code are not included."},
+    {"q": "Do you use AI?", "a": "Yes. AI tools help with the first draft and with checks, and a native Hebrew speaker reads every line before delivery. If you need work done without AI tools, please do not order this gig."},
+    {"q": "What happens to my files?", "a": "They are used only for your order and are processed with AI tools as part of the work. Please do not send files with ID numbers, bank details or other sensitive personal data."}
+  ],
+  "requirements": [
+    {"question": "Upload the files or paste the text.", "type": "free text with attachment", "required": true},
+    {"question": "What is the text for? Document / App / Website / Subtitles / Other", "type": "multiple choice", "required": true},
+    {"question": "Who will read it, and which tone do you want (formal or friendly)?", "type": "free text", "required": false},
+    {"question": "Terms that must stay in English, or a glossary if you have one.", "type": "free text with attachment", "required": false},
+    {"question": "Your files will be processed with AI tools as part of the work, and a native Hebrew speaker checks the result. Do you agree? Yes / No, I will message first", "type": "multiple choice", "required": true}
+  ],
+  "images": [
+    {"file": "image-1-english-hebrew.png", "text": "English to Hebrew  Documents, apps, websites  Hello שלום"},
+    {"file": "image-2-placeholders.png", "text": "Placeholders stay intact  Welcome back, {{name}}  ברוכים השבים, {{name}}"},
+    {"file": "image-3-how-it-works.png", "text": "AI draft  Native Hebrew review  Placeholder and layout check"}
+  ]
+}

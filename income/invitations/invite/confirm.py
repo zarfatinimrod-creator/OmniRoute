@@ -11,10 +11,14 @@ PACKAGE_HE = {
 
 
 def spell(name):
-    """'נֹעָה' -> 'נ-ו-ע-ה' style letter-by-letter spelling (niqqud dropped, spaces kept)."""
-    plain = NIQQUD.sub("", name)
-    words = [w for w in plain.split(" ") if w]
-    return "  ".join("-".join(ch for ch in w) for w in words)
+    """'אֲבִיגַיִל־שׁוֹשַׁנָּה' -> 'א-ב-י-ג-י-ל (מקף) ש-ו-ש-נ-ה': letters only, niqqud dropped,
+    spaces and hyphens named so the client sees exactly how the name is written."""
+    out = []
+    for word in [w for w in name.split(" ") if w]:
+        parts = re.split("[\u05be\\-]", word)
+        spelt = [("-".join(NIQQUD.sub("", p))) for p in parts]
+        out.append(" (מקף) ".join(x for x in spelt if x))
+    return " (רווח) ".join(out)
 
 
 def text(view, proof=True):

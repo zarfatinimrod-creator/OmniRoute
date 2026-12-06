@@ -27,6 +27,7 @@ class Collection:
     moods: tuple  # per colourway: light, mid or dark ground (colourways.candidates)
     application: bool
     base_tags: tuple
+    seal: float = 0.0  # same-colour stroke (SVG units) that closes hairlines between touching shapes
 
     @property
     def set(self):
@@ -64,7 +65,8 @@ COLLECTIONS = [
     Collection("c5", "SS01", "Terrazzo Chips", "Speckle", ("olive butter", "rose quartz", "plum dusk"), ("light", "light", "mid"), True,
                ("speckled", "flecks", "stone", "spotted", "confetti", "neutral", "abstract", "modern")),
     Collection("c6", "QG03", "Looping Arc Paths", "Geometric", ("berry ink", "plum dusk", "olive butter"), ("light", "dark", "mid"), False,
-               ("maze", "labyrinth", "curvy", "tile", "mosaic", "retro", "circles", "swirl")),
+               ("maze", "labyrinth", "curvy", "tile", "mosaic", "retro", "circles", "swirl"),
+               seal=2.0),  # QG03 arcs meet flat end to flat end at every cell edge
     Collection("c7", "PG05", "Dandelion Clocks", "Botanical", ("harbour", "rose quartz", "berry ink"), ("dark", "light", "mid"), False,
                ("seed heads", "wildflower", "meadow", "spring", "puffball", "whimsical", "nature", "garden")),
     Collection("c8", "SS04", "Rounded Blobs", "Modern Abstract", ("olive butter", "berry ink", "plum dusk"), ("light", "dark", "mid"), False,

@@ -1,0 +1,39 @@
+{
+  "slug": "gig-1-hebrew-subtitles-rtl",
+  "title": "I will create Hebrew SRT subtitles and fix Hebrew RTL in Word or PowerPoint",
+  "category": "Video & Animation > Subtitles & Captions (first choice), or Writing & Translation > Translation if the subtitle category asks for something this gig cannot give",
+  "service_type": "Pick the closest option Fiverr offers, such as Subtitling or Translation; pick Hebrew as the language where asked",
+  "description": "Hebrew subtitles that read correctly, and Hebrew documents that line up correctly.\n\nSubtitles (SRT)\n- From Hebrew speech, or translated from English\n- Your timecodes kept when you send an SRT\n- At most 42 characters and 2 lines per subtitle; reading speed checked\n- Direction marks added so the period or question mark stays at the end of the Hebrew line\n\nWord and PowerPoint right-to-left fix\n- Paragraph direction, alignment, bullets and table column order set right to left\n- Your words and formatting kept, with a short report of every change\n- .docx and .pptx files\n\nHow I work\nAI-assisted, every line checked by a native Hebrew speaker. Scripts check timing, line length and layout before delivery. If you need work done without AI tools, this gig is not the right fit.\n\nNot included: certified, legal or medical translation, and school assignments.\n\nFor a longer video or many files, send a message with a sample and I will reply with a custom offer.",
+  "packages": [
+    {"name": "Short", "description": "Hebrew SRT for a video up to 3 min, or RTL fix for 1 file up to 10 pages or slides", "days": 3, "revisions": 1, "price": 15},
+    {"name": "Medium", "description": "Hebrew SRT for a video up to 7 min, or RTL fix for up to 3 files, 30 pages or slides", "days": 4, "revisions": 2, "price": 25},
+    {"name": "Long", "description": "Hebrew SRT for a video up to 15 min, or RTL fix for up to 8 files, 80 pages or slides", "days": 6, "revisions": 3, "price": 45}
+  ],
+  "extras": [
+    {"name": "Subtitles burned into the video (MP4)", "price": 10, "days": 1}
+  ],
+  "tags": ["hebrew subtitles", "hebrew srt", "subtitle translation", "hebrew rtl", "hebrew powerpoint"],
+  "faq": [
+    {"q": "What do you need from me?", "a": "The video file or a link, and the English script or SRT if you have one. For a document fix, the .docx or .pptx file."},
+    {"q": "Do you translate from English or write down Hebrew speech?", "a": "Both. Hebrew speech becomes Hebrew subtitles, and English speech or an English SRT becomes Hebrew subtitles."},
+    {"q": "Will the subtitles keep my timing?", "a": "When you send an SRT, every timecode stays exactly as it is. Without an SRT, I make the timing from the audio."},
+    {"q": "Why does Hebrew punctuation jump to the wrong side?", "a": "Some players lay each line out left to right, so a period or question mark ends up at the start of the Hebrew sentence. I add invisible direction marks (RLM) that keep it at the end."},
+    {"q": "Which formats do you deliver?", "a": "SRT in UTF-8. WebVTT on request. Subtitles burned into an MP4 are an extra. Documents come back as .docx or .pptx."},
+    {"q": "Can you fix .doc or .ppt files?", "a": "Please save them as .docx or .pptx first (File, Save As). If that is a problem, send a message before ordering."},
+    {"q": "Do you use AI?", "a": "Yes. AI tools help with the first draft and with checks, and a native Hebrew speaker reads every line before delivery. If you need work done without AI tools, please do not order this gig."},
+    {"q": "What happens to my files?", "a": "They are used only for your order and are processed with AI tools as part of the work. Please do not send files with ID numbers, bank details or other sensitive personal data."}
+  ],
+  "requirements": [
+    {"question": "Upload the video or the document, or paste a link to it.", "type": "free text with attachment", "required": true},
+    {"question": "What should I do? Hebrew subtitles from Hebrew speech / Hebrew subtitles translated from English / Right-to-left fix for Word or PowerPoint", "type": "multiple choice", "required": true},
+    {"question": "If you have an English script or SRT, please attach it.", "type": "free text with attachment", "required": false},
+    {"question": "Names, brand terms or words that must stay in English.", "type": "free text", "required": false},
+    {"question": "Your files will be processed with AI tools as part of the work, and a native Hebrew speaker checks the result. Do you agree? Yes / No, I will message first", "type": "multiple choice", "required": true},
+    {"question": "Would you like the subtitles burned into an MP4 for 10 USD more? Yes, send me a custom offer / No thanks", "type": "multiple choice", "required": false}
+  ],
+  "images": [
+    {"file": "image-1-hebrew-subtitles.png", "text": "Hebrew Subtitles SRT  English to Hebrew  שלום, ברוכים הבאים."},
+    {"file": "image-2-punctuation.png", "text": "Correct punctuation  Before ?מה שלומך  After מה שלומך?"},
+    {"file": "image-3-word-powerpoint.png", "text": "Word and PowerPoint RTL fix  Before After"}
+  ]
+}

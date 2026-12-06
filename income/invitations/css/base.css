@@ -46,7 +46,7 @@ body.fmt-chat { --gapmin: 9; }
   max-height: calc(var(--g, 1) * var(--gapmax) * var(--u));
 }
 .blk { width: 100%; }
-.t { display: block; width: 100%; line-height: var(--lh); overflow-wrap: break-word; }
+.t { display: block; width: 100%; line-height: var(--lh); overflow-wrap: break-word; text-wrap: balance; }
 bdi { unicode-bidi: isolate; }
 
 .r-display { font-family: var(--f-display), serif; }

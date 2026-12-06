@@ -128,7 +128,7 @@ def choose(col, seed, adobe, accepted, ctx, tmp, workers):
     rejected = []
     for attempt in range(ATTEMPTS):
         rng = random.Random("sf:%s:%s:%d" % (seed, col.cid, attempt))
-        src = spec.fn(rng).doc.to_string()
+        src = recolour.seal(spec.fn(rng).doc.to_string(), col.seal)
         key = "%s-a%02d" % (col.cid, attempt)
         src_path = os.path.join(tmp, key + "-src.svg")
         write_text(src_path, src)

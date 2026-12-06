@@ -3,7 +3,8 @@
 // jobs.json: [{"html": "/abs/page.html", "out": "/abs/out.png", "width": 1280, "height": 769},
 //             {"html": "/abs/doc.html", "out": "/abs/doc.pdf", "pdf": true}]
 // For every PNG job it prints one JSON line with any element of class "fit" whose text
-// overflows its box (clipped or cut text), so the build can fail on it.
+// overflows its box (clipped or cut text), so the build can fail on it, plus the page's
+// visible text (for the word limit on gig images) and the fonts that loaded.
 const fs = require("fs");
 const { chromium } = require("playwright");
 
@@ -28,7 +29,8 @@ async function render(browser, job) {
     } else {
       await page.screenshot({ path: job.out, clip: { x: 0, y: 0, width, height } });
     }
-    console.log(JSON.stringify({ out: job.out, overflow, fonts }));
+    const text = await page.evaluate(() => document.body.innerText);
+    console.log(JSON.stringify({ out: job.out, overflow, fonts, text }));
   } finally {
     await page.close();
   }

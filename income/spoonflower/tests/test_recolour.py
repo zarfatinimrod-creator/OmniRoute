@@ -26,6 +26,14 @@ class Recolour(unittest.TestCase):
         with self.assertRaises(ValueError):
             recolour.recolour(SVG, {"#aaaaaa": "#111111", "#bbbbbb": "#111111"})
 
+    def test_seal_strokes_filled_paths_in_their_own_colour(self):
+        out = recolour.seal(SVG, 2.0)
+        self.assertIn('fill="#bbbbbb" stroke="#bbbbbb" stroke-width="2" stroke-linejoin="round"/>', out)
+        self.assertIn('fill-rule="evenodd" stroke="#aaaaaa" stroke-width="2"', out)
+        self.assertIn('<path stroke="#AAAAAA" fill="none"/>', out)  # a line stays a line
+        self.assertEqual(recolour.seal(SVG, 0), SVG)
+        self.assertEqual(recolour.seal(out, 2.0), out)  # never twice
+
     def test_background_colour(self):
         self.assertEqual(recolour.background_colour(SVG), "#aaaaaa")
 
