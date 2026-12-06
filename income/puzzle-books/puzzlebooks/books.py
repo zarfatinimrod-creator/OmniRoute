@@ -137,6 +137,38 @@ def solves_with(techniques, level):
     return "singles, " + join_words(hard) if len(hard) > 1 else "singles and " + hard[0]
 
 
+def ladder_entry(number, rung, puzzle):
+    """The stored form of one puzzle. `puzzle` comes from sudoku.make_puzzle."""
+    return {
+        "number": number,
+        "rung": rung,
+        "givens": puzzle["givens"],
+        "solution": puzzle["solution"],
+        "clues": puzzle["clues"],
+        "score": puzzle["score"],
+        "techniques": puzzle["techniques"],
+        "solves_with": solves_with(puzzle["techniques"], rung),
+        "hint": hint_for(puzzle),
+    }
+
+
+def graded(givens_text):
+    """Grade a puzzle given as text, in the shape sudoku.make_puzzle returns."""
+    givens = sudoku.from_string(givens_text)
+    result = grader.grade(givens)
+    if result is None:
+        raise ValueError("puzzle cannot be solved without guessing")
+    return {
+        "givens": sudoku.to_string(givens),
+        "solution": sudoku.to_string(result["solution"]),
+        "clues": sum(1 for d in givens if d),
+        "level": result["level"],
+        "score": result["score"],
+        "techniques": result["techniques"],
+        "steps": result["steps"],
+    }
+
+
 def generate_ladder(book, seed, jobs=1, log=None):
     """All puzzles of a sudoku ladder book, numbered, with hints."""
     pool = multiprocessing.Pool(jobs) if jobs > 1 else None
@@ -149,17 +181,7 @@ def generate_ladder(book, seed, jobs=1, log=None):
                 log("rung %d: %d puzzles, scores %d-%d" % (
                     rung["level"], len(chosen), chosen[0]["score"], chosen[-1]["score"]))
             for puzzle in chosen:
-                puzzles.append({
-                    "number": len(puzzles) + 1,
-                    "rung": rung["level"],
-                    "givens": puzzle["givens"],
-                    "solution": puzzle["solution"],
-                    "clues": puzzle["clues"],
-                    "score": puzzle["score"],
-                    "techniques": puzzle["techniques"],
-                    "solves_with": solves_with(puzzle["techniques"], rung["level"]),
-                    "hint": hint_for(puzzle),
-                })
+                puzzles.append(ladder_entry(len(puzzles) + 1, rung["level"], puzzle))
     finally:
         if pool:
             pool.terminate()

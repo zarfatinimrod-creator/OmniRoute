@@ -65,9 +65,10 @@ def ladder(c, x, y, cell, rows, line, fill, digit_on_fill, digit, font, tilt=0.0
     c.restoreState()
 
 
-def bird(c, x, y, size, angle, colour):
+def bird(c, x, y, size, angle, colour, halo=None, halo_width=0.0):
     """A swallow seen from above, flying towards `angle` (degrees). `size` is half
-    the body length. Eleven Bezier curves, mirror-symmetric."""
+    the body length. Eleven Bezier curves, mirror-symmetric. `halo` draws a rim in
+    the background colour so the bird stands clear of what lies under it."""
     c.saveState()
     c.translate(x, y)
     c.rotate(angle)
@@ -90,6 +91,11 @@ def bird(c, x, y, size, angle, colour):
         a, b, d = mirrored[k], mirrored[k + 1], mirrored[k + 2]
         path.curveTo(a[0], a[1], b[0], b[1], d[0], d[1])
     path.close()
+    if halo is not None and halo_width:
+        c.setStrokeColor(halo)
+        c.setLineWidth(2.0 * halo_width / size)
+        c.setLineJoin(1)
+        c.drawPath(path, stroke=1, fill=0)
     c.setFillColor(colour)
     c.drawPath(path, stroke=0, fill=1)
     c.restoreState()
@@ -120,14 +126,16 @@ def capsule(c, x0, y0, x1, y1, radius, colour, width=1.0, fill=None):
     c.restoreState()
 
 
-def letter_grid(c, x, top, cell, rows, font, size, colour):
-    """Letters of `rows` (strings) in a square lattice whose top-left corner is (x, top)."""
+def letter_grid(c, x, top, cell, rows, font, size, colour, only=None):
+    """Letters of `rows` (strings) in a square lattice whose top-left corner is
+    (x, top). `only(row, column)` picks which letters to draw."""
     c.setFillColor(colour)
     c.setFont(font, size)
     drop = size * 0.345
     for r, row in enumerate(rows):
         for k, ch in enumerate(row):
-            c.drawCentredString(x + (k + 0.5) * cell, top - (r + 0.5) * cell - drop, ch)
+            if only is None or only(r, k):
+                c.drawCentredString(x + (k + 0.5) * cell, top - (r + 0.5) * cell - drop, ch)
 
 
 def fit_size(text, font, width, start, floor=6.0):

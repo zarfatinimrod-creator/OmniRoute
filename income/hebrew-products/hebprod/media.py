@@ -125,19 +125,23 @@ SHOT_CSS = """
 
 
 # ---- images ----------------------------------------------------------------------------
-def cover(slug, font, image, zoom, brand):
+def cover(slug, font, image, zoom, brand, lite=False):
+    """The product cover. The lite cover shows the lite file and names only what it does."""
     p, t = c.PRODUCTS[slug], texts.PRODUCTS[slug]
+    name = t["lite_name"] if lite else p["name"]
+    chips = ["גרסה חינמית", "קובץ xlsx", "בלי מאקרו"] if lite else \
+        ["קובץ xlsx", "בלי מאקרו", "מדריך PDF"]
     bullets = "".join(f'<li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12"/>'
                       f'<path d="M6.5 12.5l3.6 3.6 7.4-7.6"/></svg>{html.escape(b)}</li>'
-                      for b in t["bullets"])
+                      for b in t["lite_bullets" if lite else "bullets"])
     body = f"""<div class="cover">
   <div class="blob"></div>
   <div class="text">
     <div class="brand">{html.escape(brand)}</div>
-    <h1>{html.escape(p['name'])}</h1>
+    <h1 class="{'long' if len(name) > 28 else ''}">{html.escape(name)}</h1>
     <p class="sub">אקסל וגוגל שיטס · בשקלים · מימין לשמאל</p>
     <ul>{bullets}</ul>
-    <div class="chips"><span>קובץ xlsx</span><span>בלי מאקרו</span><span>מדריך PDF</span></div>
+    <div class="chips">{''.join(f'<span>{chip}</span>' for chip in chips)}</div>
   </div>
   <div class="frame">{_shot(image, 620, 450, zoom, c.SAMPLE_TAG, fade=False)}</div>
 </div>"""
@@ -149,6 +153,7 @@ def cover(slug, font, image, zoom, brand):
 .text { position: absolute; right: 64px; top: 78px; width: 520px; }
 .brand { font-size: 20px; font-weight: 600; color: var(--accent); letter-spacing: .5px; }
 h1 { font-size: 62px; line-height: 1.08; font-weight: 800; margin: 14px 0 16px; }
+h1.long { font-size: 50px; }
 .sub { font-size: 23px; color: var(--muted); margin-bottom: 30px; }
 ul { list-style: none; }
 li { display: flex; align-items: center; gap: 14px; font-size: 27px; font-weight: 500;
@@ -162,7 +167,7 @@ li path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round;
   padding: 6px 16px; font-size: 18px; font-weight: 500; color: var(--muted); }
 .frame { position: absolute; left: 40px; top: 132px; transform: rotate(-2.5deg); }
 """
-    return _page(font, p["accent"], p["tint"], body, css, p["name"])
+    return _page(font, p["accent"], p["tint"], body, css, name)
 
 
 def thumb(slug, font):
@@ -206,8 +211,9 @@ def preview(slug, font, image, zoom, caption):
 # ---- the PDF guide -------------------------------------------------------------------
 def _rich(text):
     """Escape, and keep an English phrase in brackets on one line, left to right."""
-    return re.sub(r"\(([A-Za-z][A-Za-z0-9 >+\-]*)\)", r'(<span class="en">\1</span>)',
-                  html.escape(text))
+    parts = re.split(r"\(([A-Za-z][A-Za-z0-9 >+\-]*)\)", text)  # odd items: the English
+    return "".join(f'(<span class="en">{html.escape(part)}</span>)' if i % 2
+                   else html.escape(part) for i, part in enumerate(parts))
 
 
 def _list(items, ordered=False):

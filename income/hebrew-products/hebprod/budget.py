@@ -195,7 +195,8 @@ def _yearly(kit, wb):
         kit.label(ws, r, 2, text, bold=True, tint=True)
         for m, month in enumerate(MONTHS):
             letter = col(3 + m)
-            formula = f"={ref(month, f'$D${source_row}')}" if source_row else f"={letter}4-{letter}5"
+            formula = f"={ref(month, f'$D${source_row}')}" if source_row \
+                else f"={letter}4-{letter}5"
             kit.calc(ws, r, 3 + m, formula, c.MONEY)
         kit.calc(ws, r, 15, f"=SUM(C{r}:N{r})", c.MONEY, bold=True, tint=True)
     kit.red_if_negative(ws, "C6:O6")

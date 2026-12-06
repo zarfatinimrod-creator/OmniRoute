@@ -47,6 +47,15 @@ class Page(unittest.TestCase):
                 for png in (self.work / "a" / "png").glob(path.stem + "_f00000.png"):
                     self.assertGreater(png.stat().st_size, 60_000)   # frame 0 is not empty
 
+    def test_all_text_stays_inside_the_safe_area(self):
+        for name in ("Puzzle Ledger", "Chalkline Riddles", "Nine Second Mind"):
+            for end_card in ("books", "no-books"):
+                self.cfg.update(channel_name=name, end_card=end_card)
+                for path in sorted(SCRIPTS.glob("*.json")):
+                    with self.subTest(path.name, name=name, end_card=end_card):
+                        p = R.plan(path, self.cfg, FakeTTS())
+                        self.assertEqual(R.audit_text(p["payload"], self.work / "audit", every=10), {})
+
     def test_same_script_same_pixels(self):
         path = SCRIPTS / "002-matchstick.json"
         first = self.frames(path, self.key_times, "a")

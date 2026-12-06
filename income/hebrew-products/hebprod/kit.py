@@ -70,7 +70,7 @@ class Kit:
             ws.column_dimensions[col(i)].width = w
         ws.protection.sheet = True  # no password: stops accidents, not people
         ws.protection.formatCells = ws.protection.formatColumns = False
-        ws.protection.formatRows = False
+        ws.protection.formatRows = ws.protection.autoFilter = ws.protection.sort = False
         ws.page_setup.orientation = "landscape"
         ws.page_setup.paperSize = 9  # A4
         ws.page_setup.fitToWidth = 1
@@ -202,7 +202,8 @@ class Kit:
         chart.x_axis.scaling.orientation = "maxMin"  # first category on the right (RTL)
         chart.y_axis.scaling.min = 0
         chart.y_axis.number_format = "#,##0"
-        chart.y_axis.majorGridlines.spPr = GraphicalProperties(ln=LineProperties(solidFill="E5E7EB"))
+        chart.y_axis.majorGridlines.spPr = GraphicalProperties(
+            ln=LineProperties(solidFill="E5E7EB"))
         chart.x_axis.txPr = chart.y_axis.txPr = _text(900)
 
     def bar_chart(self, ws, anchor, title, cats, data, width=15, height=7.5, from_rows=False):

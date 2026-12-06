@@ -6,6 +6,8 @@
 //       every frame as PNG on stdout (for ffmpeg's image2pipe)
 //   node render_frames.cjs <player.html> <payload.json> --frames 0,15,90 --png-dir DIR
 //       chosen frames as DIR/<id>_f00015.png; prints {"frame": "md5"} as JSON
+//   node render_frames.cjs <player.html> <payload.json> --frames 0,15,90 --audit
+//       prints {"frame": [text outside the safe area]} as JSON ({} means all text is inside)
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -43,7 +45,15 @@ function arg(name) {
       return Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
     };
     const pick = arg('--frames');
-    if (pick) {
+    if (pick && process.argv.includes('--audit')) {
+      const out = {};
+      for (const n of pick.split(',').map(Number)) {
+        const outside = await page.evaluate((ms) => window.auditFrame(ms), (n * 1000) / fps);
+        if (problems.length) throw new Error('page error at frame ' + n + ': ' + problems[0]);
+        if (outside.length) out[n] = outside;
+      }
+      process.stdout.write(JSON.stringify(out));
+    } else if (pick) {
       const dir = arg('--png-dir');
       const out = {};
       for (const n of pick.split(',').map(Number)) {

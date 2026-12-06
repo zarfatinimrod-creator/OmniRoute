@@ -119,6 +119,24 @@ def frames_to_png(payload: dict, work: Path, frame_numbers: list[int], png_dir: 
     return json.loads(run.stdout)
 
 
+def audit_text(payload: dict, work: Path, every: int = 15) -> dict:
+    """Ask the page, for a sample of frames, which text leaves the safe area.
+    Returns {frame: [{"text", "box"}]}; empty means every sampled frame is clean.
+    The end card is skipped while it slides in (0.6 s)."""
+    tl = payload["timeline"]
+    end = tl["phases"]["end"]["t0"]
+    numbers = [n for n in range(0, tl["frames"], every)
+               if not end <= n / tl["fps"] < end + 0.6]
+    work.mkdir(parents=True, exist_ok=True)
+    payload_path = work / f"{payload['script']['id']}.payload.json"
+    payload_path.write_text(json.dumps(payload), encoding="utf-8")
+    run = subprocess.run(_node_cmd(payload_path, ["--frames", ",".join(map(str, numbers)),
+                                                   "--audit"]), capture_output=True, text=True)
+    if run.returncode != 0:
+        raise RenderError("safe-area audit failed: " + run.stderr[-800:])
+    return json.loads(run.stdout)
+
+
 def contact_sheet(video: Path, tl: dict, out_png: Path) -> list[float]:
     """Five frames side by side: 0.5 s, mid-question, mid-countdown, reveal + 1 s, end card."""
     ph = tl["phases"]
@@ -146,6 +164,11 @@ def render(script_path, out_dir, cfg: dict, tts, work_dir=None, log=print) -> di
     stem = script["id"]
     log(f"[{stem}] verified: answer {p['verify']['answer']!r} is the only solution; "
         f"{tl['duration']:.2f} s, {tl['frames']} frames")
+
+    outside = audit_text(p["payload"], work)
+    if outside:
+        frame, items = next(iter(outside.items()))
+        raise RenderError(f"[{stem}] text outside the safe area at frame {frame}: {items[:3]}")
 
     mono = audio.mix(tl, p["clips"], seed=script["seed"])
     m4a, loud = master_audio(mono, work, stem)

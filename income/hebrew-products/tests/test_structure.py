@@ -64,11 +64,12 @@ class EveryFile(unittest.TestCase):
             for ws in load(case).worksheets:
                 for row in ws.iter_rows():
                     for cell in row:
-                        self.assertIn(cell.number_format, checks.FORMATS, (ws.title, cell.coordinate))
+                        where = (ws.title, cell.coordinate)
+                        self.assertIn(cell.number_format, checks.FORMATS, where)
                         if isinstance(cell.value, (datetime.date, datetime.datetime)):
-                            self.assertEqual(cell.number_format, c.DATE, (ws.title, cell.coordinate))
+                            self.assertEqual(cell.number_format, c.DATE, where)
                         if cell.value is not None:
-                            self.assertEqual(cell.font.name, c.FONT, (ws.title, cell.coordinate))
+                            self.assertEqual(cell.font.name, c.FONT, where)
 
     def test_money_columns_use_the_shekel_sign(self):
         checks = [("budget-full", "מרץ", ["C20", "D20", "E20", "I5", "I3"]),
@@ -103,7 +104,7 @@ class EveryFile(unittest.TestCase):
                             self.assertTrue(cell.protection.locked, (ws.title, cell.coordinate))
 
     def test_first_sheet_and_notices(self):
-        for name, variant, suffix, case in self.each():
+        for _, variant, suffix, case in self.each():
             wb = load(case)
             self.assertEqual(wb.sheetnames[0], START)
             text = " ".join(str(cell.value) for row in wb[START].iter_rows() for cell in row
@@ -147,10 +148,11 @@ class EveryFile(unittest.TestCase):
                 self.assertNotIn(paid, names)
 
     def test_full_files_hold_every_promised_sheet(self):
+        b, w = budget, wedding
         self.assertEqual(load("budget-full").sheetnames,
-                         [START, budget.S, *budget.MONTHS, budget.Y, budget.G, budget.D, budget.L])
+                         [START, b.S, *b.MONTHS, b.Y, b.G, b.D, b.L])
         self.assertEqual(load("wedding-full").sheetnames,
-                         [START, wedding.S, wedding.GU, wedding.V, wedding.P, wedding.DB, wedding.L])
+                         [START, w.S, w.GU, w.V, w.P, w.DB, w.L])
         self.assertEqual(load("soldier-full").sheetnames,
                          [START, soldier.M, soldier.U, soldier.Y, soldier.G, soldier.F])
         self.assertEqual(len(budget.CATEGORIES), 31)
