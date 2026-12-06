@@ -38,7 +38,9 @@ HEBBOOKS_DATA=DATA_DIR python3 -m unittest discover -s tests   # adds the font/d
 - `--book biblical|alefbet|all` picks the book to build.
 - `--seed N` is the random seed, a whole number, or set the `HEBBOOKS_SEED` environment
   variable. It has no default. The same seed gives the same books, so the seed of a
-  published book is kept outside this repository.
+  published book is kept outside this repository. A seed below 2**64 is refused: the
+  generator and a printed grid are public, so a short seed could be found by trying every
+  value. Make one with `python3 -c "import secrets; print(secrets.randbits(128))"`.
 - `--no-fetch` makes the build fail instead of downloading missing files.
 - `--hardcover` does not build anything yet. The Book 1 hardcover follows approval of the paperback.
 

@@ -71,6 +71,24 @@ class HygieneTests(unittest.TestCase):
             if saved is not None:
                 os.environ["HEBBOOKS_SEED"] = saved
 
+    def test_a_short_seed_is_refused(self):
+        # The generator and a printed grid are public, so a seed below 2**64 could be found by
+        # trying every value; build.py stops before it reads any data.
+        import contextlib
+        import importlib.util
+        import io
+        import tempfile
+        spec = importlib.util.spec_from_file_location("hebbooks_build",
+                                                      os.path.join(support.CODE, "build.py"))
+        build = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(build)
+        self.assertEqual(build.MIN_SEED, 2 ** 64)
+        for short in ("1", "999999", str(2 ** 64 - 1)):
+            with tempfile.TemporaryDirectory() as tmp, self.assertRaises(SystemExit), \
+                    contextlib.redirect_stderr(io.StringIO()) as err:
+                build.main(["--out", tmp, "--author", "A", "--data-dir", tmp, "--seed", short])
+            self.assertIn("2**64", err.getvalue(), short)
+
     def test_no_product_files_in_the_code_folder(self):
         bad = []
         for root, dirs, names in os.walk(support.CODE):

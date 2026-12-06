@@ -7,8 +7,10 @@ Book 1 (Biblical Hebrew Word Search) goes to OUT_DIR/biblical-word-search/, Book
 (Alef-Bet Step by Step) to OUT_DIR/alef-bet/, licences and credits to OUT_DIR/sources/.
 DATA_DIR caches the pinned downloads (or set HEBBOOKS_DATA); nothing is written inside this
 folder. The seed may come from the HEBBOOKS_SEED environment variable instead; it has no
-default, and the seed of a published book is kept outside the repository. Check the result
-with:  python3 verify.py OUT_DIR
+default, and the seed of a published book is kept outside the repository. A seed below 2**64
+is refused: the generator and a printed grid are public, so a short seed can be found by trying
+every value. Make one with:  python3 -c "import secrets; print(secrets.randbits(128))"
+Check the result with:  python3 verify.py OUT_DIR
 """
 import argparse
 import hashlib
@@ -23,6 +25,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 from hebbooks import book1, book2, covers, data, hebtext, meta, strokes  # noqa: E402
+
+# The grids are public and the generator is public, so the seed is the only secret: it must
+# be too large to find by trying every value.
+MIN_SEED = 2 ** 64
 
 LIBERATION_DOC = ("/usr/share/doc/fonts-liberation2/copyright",
                   "/usr/share/doc/fonts-liberation/copyright")
@@ -189,6 +195,10 @@ def main(argv=None):
     if args.seed is None or not str(args.seed).strip().isdigit():
         parser.error("pass --seed N or set HEBBOOKS_SEED to a whole number")
     args.seed = int(str(args.seed).strip())
+    if args.seed < MIN_SEED:
+        parser.error("the seed is too short to keep the grids private: use a whole number of "
+                     "at least 2**64, for example python3 -c \"import secrets; "
+                     "print(secrets.randbits(128))\"")
     out = os.path.abspath(args.out)
     for path in (out, os.path.abspath(args.data_dir)):
         if path == HERE or path.startswith(HERE + os.sep):
