@@ -1,6 +1,7 @@
 """Full build into a temp folder, the acceptance checks on it, repeatability and the CLI guards."""
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -10,7 +11,9 @@ import unittest
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
-from tracingfont import checks, construct  # noqa: E402
+from tracingfont import checks, construct, docs, params as P  # noqa: E402
+from tracingfont.fontbuild import family_metrics  # noqa: E402
+from tracingfont.layout import layout_all  # noqa: E402
 from tracingfont.pipeline import build  # noqa: E402
 
 
@@ -51,6 +54,23 @@ class FullBuild(unittest.TestCase):
         self.assertEqual(len(a), 7)  # 6 fonts + the zip (which holds the PDFs)
         self.assertEqual(a, b)
 
+    def test_free_sample_embeds_no_alef_bet_steps_font(self):
+        """The free sample is given away: a font subset in it (with its cmap) is a usable
+        copy of the paid font. Only DejaVu Sans, for the English text, may be embedded."""
+        path = os.path.join(self.out, "free-sample", "alef-bet-steps-free-sample.pdf")
+        listing = subprocess.run(["pdffonts", path], capture_output=True, text=True,
+                                 check=True).stdout
+        names = [line.split()[0] for line in listing.splitlines()[2:] if line.strip()]
+        self.assertTrue(names)
+        self.assertEqual([n for n in names if "AlefBetSteps" in n], [])
+        self.assertEqual([n for n in names if not n.split("+")[-1].startswith("DejaVuSans")], [])
+        with open(path, "rb") as f:
+            self.assertNotIn(b"AlefBetSteps", f.read())
+
+    def test_free_sample_check_catches_an_embedded_font(self):
+        worksheet = os.path.join(self.out, "specimen", "Sample-Worksheet-A4.pdf")
+        self.assertEqual(len(checks.free_sample_fonts(worksheet)), 4)  # 3 fonts + the name
+
     def test_outputs_present(self):
         for rel in ("specimen/AlefBetSteps-Specimen.pdf", "specimen/Sample-Worksheet-A4.pdf",
                     "specimen/Sample-Worksheet-Letter.pdf", "free-sample/alef-bet-steps-free-sample.pdf",
@@ -69,6 +89,24 @@ class AlternativeFonts(unittest.TestCase):
             build(tmp, strokes_data=data, documents=False)
             results = checks.run(tmp, only={"3a", "3b", "3c", "3d", "3e", "3f", "3i"}, strokes_data=data)
         self.assertEqual([(k, d) for k, ok, d in results if not ok], [])
+
+
+class VectorText(unittest.TestCase):
+    """The free sample's letters: SVG shapes laid right to left, with no font loaded."""
+
+    def test_right_to_left_and_no_font(self):
+        layouts = {st: layout_all(st) for st in P.STYLES}
+        asc, desc = family_metrics(layouts)
+        ctx = docs.Ctx("fonts", asc, desc, layouts).as_vector()
+        svg = ctx.he("אבג", "Arrows", "22mm")
+        xs = [int(x) for x in re.findall(r'translate\((\d+) ', svg)]
+        self.assertEqual(len(xs), 3)
+        self.assertEqual(xs, sorted(xs, reverse=True))  # alef rightmost
+        self.assertEqual(xs[-1], 0)
+        page = docs.free_sample(docs.Ctx("fonts", asc, desc, layouts))
+        self.assertNotIn("ABS", page)
+        self.assertNotIn("AlefBetSteps", page)
+        self.assertEqual(docs.stray_hebrew(page), [])
 
 
 class Cli(unittest.TestCase):

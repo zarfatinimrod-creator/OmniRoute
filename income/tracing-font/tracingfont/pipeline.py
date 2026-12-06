@@ -118,7 +118,7 @@ def build(out, strokes_data=None, documents=True):
     result = {"out": out, "ascender": asc, "descender": desc, "fonts": font_paths, "layouts": layouts}
     if not documents:
         return result
-    ctx = docs.Ctx(os.path.join(out, "fonts"), asc, desc)
+    ctx = docs.Ctx(os.path.join(out, "fonts"), asc, desc, layouts)
     spec_dir = os.path.join(out, "specimen")
     cover_dir = os.path.join(out, "covers")
     sample_dir = os.path.join(out, "free-sample")

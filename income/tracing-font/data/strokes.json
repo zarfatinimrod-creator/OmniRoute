@@ -4,7 +4,7 @@
  "rules": [
   "Grid: 1000 units per em, baseline y=0, letter top (x-height band) y=545, lamed mast up to y=710, descenders (final kaf, nun, pe, tsadi and qof) down to y=-160.",
   "Strokes are straight segments and circular or elliptic arcs, given as numbers below; corners are sharp or rounded with a stated radius (round top-right corner 90, round bottom corner 150).",
-  "Default stroke order (written rule): strokes start at the top or the right; horizontals run right to left, verticals top to bottom; the top bar first.",
+  "Default stroke order (written rule): every stroke starts at the top or at its right end; most horizontals run right to left, verticals top to bottom and slants from the top down; where a stroke turns a corner the pen keeps going, so the short heads of gimel, vav, yod, nun and final nun, the top of mem, the round top-right corners of kaf, final kaf, samekh, pe, final pe, qof and resh, the bottom of tet, the left halves of the round bottoms of samekh and shin and the feet of the pe hooks run left to right, and the curl of tet starts upward; the top bar comes first, except in mem (left leg first) and lamed (mast first).",
   "Letters that must not be confused get a visible difference: dalet has a top ear past its right side, resh a round corner; bet a base heel past its right side, kaf round corners; he a gap above its left leg, het none; tav a left leg set in with a foot; final mem is closed, mem open at the bottom left."
  ],
  "variants": {

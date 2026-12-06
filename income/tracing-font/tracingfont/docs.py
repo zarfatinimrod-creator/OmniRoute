@@ -2,14 +2,21 @@
 
 Pages are rendered by tools/render.cjs (headless Chromium). The fonts are loaded with
 @font-face from the built files; English text uses DejaVu Sans (spec F3), loaded the same
-way. Every Hebrew character on these pages is drawn by the Alef Bet Steps fonts.
+way. Every Hebrew character on these pages is drawn by the Alef Bet Steps fonts, except in
+the free sample: it is given away, so it loads no Alef Bet Steps font and draws each letter
+as an SVG shape from the same glyph layouts the fonts are built from (Ctx.as_vector).
 """
+import copy
 import html
+import math
 import os
 import re
 import subprocess
 
+from fontTools.pens.svgPathPen import SVGPathPen
+
 from . import params as P
+from .fontbuild import draw_glyph
 from .texts import LICENSE
 
 LETTERS = "אבגדהוזחטיכךלמםנןסעפףצץקרשת"
@@ -22,6 +29,7 @@ SOFT = "#5b6475"
 PAPER = "#fbf8f1"
 ACCENT = "#2f5f8f"
 PAGE_SIZES = {"A4": (210.0, 297.0), "Letter": (215.9, 279.4)}
+SIZE = re.compile(r"^([0-9]+(?:\.[0-9]+)?)(mm|px)$")
 
 
 def dejavu_paths():
@@ -42,16 +50,27 @@ def dejavu_paths():
 class Ctx:
     """Font locations and family metrics shared by all pages."""
 
-    def __init__(self, font_dir, ascender, descender):
+    def __init__(self, font_dir, ascender, descender, layouts=None):
         self.font_dir = font_dir
+        self.ascender, self.descender = ascender, descender
         self.asc = ascender / P.UPM
         self.desc = -descender / P.UPM
         self.line = self.asc + self.desc
         self.dejavu = dejavu_paths()
+        self.layouts = layouts    # {style: {char: layout.Glyph}}, for as_vector()
+        self.vector = False
+
+    def as_vector(self):
+        """A copy that draws Hebrew as SVG shapes and loads no Alef Bet Steps font."""
+        if not self.layouts:
+            raise ValueError("vector pages need the glyph layouts")
+        other = copy.copy(self)
+        other.vector = True
+        return other
 
     def css(self, page=None):
         faces = []
-        for st in P.STYLES:
+        for st in ([] if self.vector else P.STYLES):
             # TrueType outlines: Chromium embeds them as CID TrueType (CFF would become Type 3)
             path = os.path.join(self.font_dir, "TTF", "%s-%s.ttf" % (P.PS_FAMILY, st))
             faces.append("@font-face{font-family:'ABS %s';src:url('file://%s') format('truetype');}"
@@ -59,11 +78,12 @@ class Ctx:
         faces.append("@font-face{font-family:'DV';src:url('file://%s');font-weight:400;}" % self.dejavu[0])
         faces.append("@font-face{font-family:'DV';src:url('file://%s');font-weight:700;}" % self.dejavu[1])
         base = ("*{box-sizing:border-box;margin:0;padding:0}"
-                "html,body{background:%s;color:%s;font-family:'DV';}"
-                ".Dotted{font-family:'ABS Dotted'}.DottedStart{font-family:'ABS DottedStart'}"
-                ".Arrows{font-family:'ABS Arrows'}"
-                ".he{direction:rtl;unicode-bidi:isolate;line-height:%.4f;white-space:nowrap}"
-                % (PAPER, INK, self.line))
+                "html,body{background:%s;color:%s;font-family:'DV';}" % (PAPER, INK))
+        if not self.vector:
+            base += (".Dotted{font-family:'ABS Dotted'}.DottedStart{font-family:'ABS DottedStart'}"
+                     ".Arrows{font-family:'ABS Arrows'}"
+                     ".he{direction:rtl;unicode-bidi:isolate;line-height:%.4f;white-space:nowrap}"
+                     % self.line)
         if page:
             w, h = PAGE_SIZES[page]
             base += ("@page{size:%smm %smm;margin:0}"
@@ -80,8 +100,46 @@ class Ctx:
                 % (html.escape(title), self.css(page), extra_css, body))
 
     def he(self, text, style, size, extra=""):
+        if self.vector:
+            return self.svg(text, style, size, extra)
         return ("<span class=\"he %s\" lang=\"he\" dir=\"rtl\" style=\"font-size:%s;%s\">%s</span>"
                 % (style, size, extra, html.escape(text)))
+
+    def svg(self, text, style, size, extra=""):
+        """Hebrew text as one inline SVG: the glyph contours laid right to left by their
+        advances, in a box of the span's size and with the span's baseline, so the page
+        looks as it does with the fonts."""
+        m = SIZE.match(size)
+        if not m or "letter-spacing" in extra:
+            raise ValueError("vector text needs a mm or px size and no letter-spacing")
+        num, unit = float(m.group(1)), m.group(2)
+        # Chromium puts the text baseline at the whole-pixel ascent plus the floored half
+        # leading, not at the exact ascender; copy that so a letter does not move by ~1 px
+        px = num * 96 / 25.4 if unit == "mm" else num
+        a = math.floor(self.ascender * px / P.UPM + 0.5)
+        d = math.floor(-self.descender * px / P.UPM + 0.5)
+        base = (a + math.floor((self.line * px - a - d) / 2)) * P.UPM / px
+        glyphs = self.layouts[style]
+        for ch in text:
+            if ch != " " and not "\u05d0" <= ch <= "\u05ea":
+                raise ValueError("vector text is Hebrew letters and spaces only: %r" % text)
+        advs = [P.SPACE_ADVANCE if ch == " " else glyphs[ch].advance for ch in text]
+        x = sum(advs)
+        paths = []
+        for ch, adv in zip(text, advs):  # logical order; the first letter is the rightmost
+            x -= adv
+            if ch == " ":
+                continue
+            pen = SVGPathPen(None)
+            draw_glyph(glyphs[ch], pen)
+            paths.append("<path transform=\"translate(%d %.2f) scale(1 -1)\" d=\"%s\"/>"
+                         % (x, base, pen.getCommands()))
+        w, h = sum(advs), self.ascender - self.descender
+        k = num / P.UPM
+        return ("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 %d %d\" width=\"%.3f%s\" "
+                "height=\"%.3f%s\" fill=\"currentColor\" aria-hidden=\"true\" "
+                "style=\"vertical-align:%.3f%s;%s\">%s</svg>"
+                % (w, h, w * k, unit, h * k, unit, (base - h) * k, unit, extra, "".join(paths)))
 
     def guide_row(self, items, size_mm, gap_mm=7.0, width_mm=None):
         """One worksheet row: the given (text, style) items right to left on guide lines."""
@@ -96,9 +154,7 @@ class Ctx:
             "<div style=\"position:absolute;left:0;right:0;top:%.2fmm;border-top:0.45mm solid #7d8798\"></div>"
             "<div style=\"position:absolute;left:0;right:0;top:%.2fmm;border-top:0.25mm dotted #c3c9d3\"></div>"
             % (top, mid, base, low))
-        spans = "".join(
-            "<span class=\"he %s\" lang=\"he\" dir=\"rtl\" style=\"font-size:%smm;margin-left:%smm\">%s</span>"
-            % (st, size_mm, gap_mm, html.escape(t)) for t, st in items)
+        spans = "".join(self.he(t, st, "%smm" % size_mm, "margin-left:%smm" % gap_mm) for t, st in items)
         w = ("width:%smm;" % width_mm) if width_mm else ""
         return ("<div style=\"position:relative;height:%.2fmm;%s\">%s"
                 "<div style=\"position:absolute;right:0;top:0;direction:rtl;line-height:%.2fmm\">%s</div>"
@@ -244,11 +300,12 @@ def worksheet(ctx, page):
 
 
 def free_sample(ctx):
+    ctx = ctx.as_vector()  # given away free: no Alef Bet Steps font may be embedded
     note = ("<section class=\"page\"><div style=\"font-size:20pt;font-weight:700;margin-top:30mm\">"
-            "Made with the Alef Bet Steps fonts</div>"
+            "Letters from the Alef Bet Steps fonts</div>"
             "<div style=\"font-size:11pt;line-height:1.6;margin-top:6mm;max-width:150mm\">"
-            "These pages were typed with Alef Bet Steps, a family of three Hebrew tracing fonts: "
-            "Dotted, Dotted Start and Arrows. With the fonts installed you can type your own "
+            "The letters on these pages are the letters of Alef Bet Steps, a family of three Hebrew "
+            "tracing fonts: Dotted, Dotted Start and Arrows. With the fonts installed you can type your own "
             "worksheets with any letters and words, in any app that uses installed fonts.</div>"
             "<div style=\"font-size:11pt;line-height:1.6;margin-top:4mm;max-width:150mm\">"
             "The font family (OTF and TTF files, a printable specimen and sample worksheets in A4 "
@@ -257,7 +314,8 @@ def free_sample(ctx):
             "<div style=\"text-align:right\">%s</div>"
             "<div style=\"text-align:right\">%s</div>"
             "<div style=\"font-size:9pt;color:%s;margin-top:10mm\">This free sample may be printed "
-            "and copied for personal and classroom use. It contains no font files.</div>"
+            "and copied for personal and classroom use. It contains no Alef Bet Steps font files: "
+            "its Hebrew letters are printed as drawn shapes, not as text.</div>"
             "<div class=\"foot\"><span>Free sample, page 3 of 3</span><span>Alef Bet Steps</span></div>"
             "</section>" % (ctx.he("אבג", "Dotted", "22mm"),
                             ctx.he("אבג", "DottedStart", "22mm"),

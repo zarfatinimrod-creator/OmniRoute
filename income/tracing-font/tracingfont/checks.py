@@ -12,7 +12,7 @@ from fontTools.pens.basePen import BasePen
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.ttLib import TTFont
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from shapely.geometry import Polygon
 from shapely.strtree import STRtree
 
@@ -20,7 +20,7 @@ from . import params as P
 from .docs import COVERS
 from .fontbuild import COPYRIGHT, DESCRIPTION, LICENSE_SHORT, name_strings
 from .layout import _shift, layout_all, source_strokes
-from .pipeline import HERE, ZIP_NAME, zip_entries
+from .pipeline import HERE, SAMPLE_NAME, ZIP_NAME, zip_entries
 
 LETTERS = [chr(c) for c in range(0x05D0, 0x05EB)]
 CODEPOINTS = sorted([0x20, 0x05BE, 0x05F3, 0x05F4, 0x2E, 0x2C] + list(range(0x30, 0x3A))
@@ -447,11 +447,65 @@ def pdffonts(path):
     return rows
 
 
+def pdf_pages(path):
+    info = subprocess.run(["pdfinfo", path], capture_output=True, text=True).stdout
+    m = re.search(r"Pages:\s+(\d+)", info)
+    return int(m.group(1)) if m else 0
+
+
+def free_sample_fonts(path):
+    """The free sample is given away, so it may embed DejaVu Sans and nothing else: no
+    Alef Bet Steps font, not even a subset (a subset with a cmap is a usable font)."""
+    bad = []
+    for row in pdffonts(path):
+        if P.PS_FAMILY in row["name"] or not row["name"].split("+")[-1].startswith("DejaVuSans"):
+            bad.append("free sample embeds %s" % row["name"])
+    with open(path, "rb") as f:
+        if P.PS_FAMILY.encode() in f.read():
+            bad.append("free sample names %s" % P.PS_FAMILY)
+    return bad
+
+
+def _gray(path, page, dpi=100):
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["pdftoppm", "-r", str(dpi), "-f", str(page), "-l", str(page), "-gray", "-png",
+                        path, os.path.join(tmp, "p")], check=True, capture_output=True)
+        name = sorted(os.listdir(tmp))[0]
+        with Image.open(os.path.join(tmp, name)) as im:
+            return np.asarray(im.convert("L"), dtype=np.int16)
+
+
+def _ink(gray):
+    """Ink mask and the same mask grown by 1 pixel (text and shapes rasterise a little apart)."""
+    g = gray.astype(np.uint8)
+    grown = np.asarray(Image.fromarray(g).filter(ImageFilter.MinFilter(3)))
+    return g < 160, grown < 160
+
+
+def sample_matches_worksheet(sample, worksheet):
+    """Pages 1-2 of the free sample (letters drawn as shapes) against pages 1-2 of the A4
+    worksheet (letters typed in the fonts), above the footer, whose words differ. Returns
+    (page, share of ink pixels with no ink within 1 pixel on the other page)."""
+    out = []
+    for page in (1, 2):
+        a, b = _gray(sample, page), _gray(worksheet, page)
+        if a.shape != b.shape:
+            out.append((page, 1.0))
+            continue
+        keep = int(a.shape[0] * 0.93)  # the footer sits in the bottom 8-11 mm of 297
+        (ia, ga), (ib, gb) = _ink(a[:keep]), _ink(b[:keep])
+        lone = (ia & ~gb) | (ib & ~ga)
+        out.append((page, float(lone.sum()) / max(1, int((ia | ib).sum()))))
+    return out
+
+
+SAMPLE_MAX_DIFF = 0.02    # measured 0.6% at 100 dpi; a wrong page or letter gives 90%
+
+
 def check_m(out, fonts):
     bad = []
     docs = [os.path.join(out, "specimen", n) for n in
             ("AlefBetSteps-Specimen.pdf", "Sample-Worksheet-A4.pdf", "Sample-Worksheet-Letter.pdf")]
-    docs.append(os.path.join(out, "free-sample", "alef-bet-steps-free-sample.pdf"))
     for path in docs:
         if not os.path.exists(path):
             bad.append("missing " + os.path.basename(path))
@@ -463,15 +517,28 @@ def check_m(out, fonts):
             if not row or row[0]["emb"] != "yes" or row[0]["sub"] != "yes":
                 bad.append("%s: %s not an embedded subset" % (os.path.basename(path), ps))
     spec = docs[0]
-    info = subprocess.run(["pdfinfo", spec], capture_output=True, text=True).stdout
-    pages = re.search(r"Pages:\s+(\d+)", info)
-    if not pages or pages.group(1) != "4":
-        bad.append("specimen pages: %s" % (pages.group(1) if pages else "?"))
+    if pdf_pages(spec) != 4:
+        bad.append("specimen pages: %d" % pdf_pages(spec))
     text = subprocess.run(["pdftotext", spec, "-"], capture_output=True, text=True).stdout
     if COPYRIGHT not in text:
         bad.append("specimen lacks the copyright line")
-    return not bad, ("specimen (4 pages, copyright line), both worksheets and the free sample embed "
-                     "all three families as subsets") if not bad else "; ".join(bad)
+    sample = os.path.join(out, "free-sample", SAMPLE_NAME)
+    worst = 0.0
+    if not os.path.exists(sample):
+        bad.append("missing " + SAMPLE_NAME)
+    else:
+        bad += free_sample_fonts(sample)
+        if pdf_pages(sample) != 3:
+            bad.append("free sample pages: %d" % pdf_pages(sample))
+        for page, share in sample_matches_worksheet(sample, docs[1]):
+            worst = max(worst, share)
+            if share > SAMPLE_MAX_DIFF:
+                bad.append("free sample page %d differs from the worksheet in %.2f%% of its ink"
+                           % (page, 100 * share))
+    return not bad, ("specimen (4 pages, copyright line) and both worksheets embed all three families "
+                     "as subsets; the free sample embeds DejaVu Sans only (no Alef Bet Steps font) "
+                     "and its pages 1-2 match the A4 worksheet (%.2f%% of ink off by more than 1 px at 100 dpi)"
+                     % (100 * worst)) if not bad else "; ".join(bad)
 
 
 def check_n(out, fonts):

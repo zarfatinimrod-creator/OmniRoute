@@ -82,9 +82,13 @@ the build.
 - `hebbooks/pdfdoc.py` is a thin wrapper around reportlab.
 - `hebbooks/crossrender.py` and `tools/crossrender.cjs` render Hebrew runs in headless Chromium (Playwright) and compare them with this code's own outlines. Only verify uses them.
 - `hebbooks/pb.py` imports KDP sizes, costs, cover geometry and PDF checks from the sibling `../puzzle-books` folder, or from `$HEBBOOKS_PUZZLEBOOKS`. It is read-only. `tests/test_pb_pins.py` pins the values used.
-- `data/` holds the hand-made tables:
+- `data/` holds the tables:
   - `letters.tsv`: the 27 letter rows of Book 2, with picture words and look-alikes.
-  - `strokes.json`: stroke paths in font units.
+  - `strokes.json`: stroke paths in font units. Not hand-made from scratch: the points were placed
+    on centre lines computed from the Noto Sans Hebrew 700 outlines (SIL OFL 1.1, named in the
+    file's `font` field), then adjusted by hand. That is fine for the workbook PDF, which is a
+    document made with the font. Do not reuse this table to build or sell a font: the separate
+    tracing font in `../tracing-font` uses its own clean-room strokes.
   - `glosses.tsv`: one gloss per listed word, using only words from its Strong's entry.
   - `themes.tsv`: curated theme lists.
   - `headwords.tsv`: printed forms that differ from Strong's headword, each with a reason. A row

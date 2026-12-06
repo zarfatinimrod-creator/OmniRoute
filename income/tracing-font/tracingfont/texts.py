@@ -52,9 +52,24 @@ apps that use installed OpenType fonts, such as Word and Pages, should work, but
 they have not been tested.
 
 STROKE ORDER
-Strokes start at the top or the right; horizontal lines run right to left and
-vertical lines top to bottom. Teachers differ on some letters; check that the order
-matches the one you teach.
+Every letter stroke starts at the top or at its right end. Most horizontal lines
+run right to left, vertical lines run top to bottom, and slanted lines run from
+the top down. Where a stroke turns a corner, the pen keeps going, so these parts
+run left to right or upward (the Arrows style, and the Alef-Bet chart on page 1
+of the sample worksheets, show every stroke):
+- gimel, vav, yod, nun, final nun: the short head starts at the left, runs right,
+  then turns down.
+- mem: after the left leg, the top starts at the top-left corner and runs right,
+  then goes down the right side.
+- kaf, final kaf, samekh, pe, final pe, qof, resh: the top bar is drawn right to
+  left first; the next stroke (in pe and final pe, the one after the inner hook)
+  starts at the same point and runs right round the corner, then down.
+- tet: stroke 1 goes down the left side and round the bottom, left to right;
+  stroke 2 comes down the right side to meet it; stroke 3, the inner curl, starts
+  by going up and over to the left.
+- samekh and shin: the left half of the round bottom runs left to right, into the
+  middle. pe and final pe: the inner hook turns right at its foot.
+Teachers differ on some letters; check that the order matches the one you teach.
 
 LICENCE (short)
 Personal and classroom use. You may sell worksheets, printables and books you make
@@ -86,14 +101,13 @@ the font under Font > Complex scripts.
 Not included in this version: vowel points (niqqud), script letters (ktav yad), lined
 guide styles.
 
-Strokes start at the top or the right.
+Each letter stroke starts at the top or at its right end.
 
 Licence: personal and classroom use. You may sell worksheets, printables and books you
 make with the fonts. You may not share or resell the font files. Full licence in the
 download."""
 
-HEBREW = """גופן לתרגול כתיבה של אותיות דפוס, בשלושה סגנונות: אותיות שבנויות מנקודות לאורך מסלול העיפרון,
-אותן אותיות עם נקודה גדולה בתחילת כל קו, ואותיות עם חיצים ממוספרים שמראים את סדר הקווים.
+HEBREW = """גופן לתרגול כתיבה של אותיות דפוס, בשלושה סגנונות: אותיות בקו מקווקו לעקיבה (שורת עיגולים קטנים לאורך מסלול העיפרון), אותן אותיות עם נקודה גדולה בתחילת כל קו, ואותיות עם חיצים ממוספרים שמראים את סדר הקווים ואת הכיוון שלהם.
 22 אותיות, 5 אותיות סופיות, ספרות וסימני פיסוק. בגרסה הזאת אין ניקוד ואין כתב יד.
 מותר להשתמש בבית ובכיתה ולמכור דפי עבודה שהכנתם עם הגופן. אסור לשתף או למכור את קובצי הגופן."""
 
@@ -101,8 +115,9 @@ SAMPLE_DESCRIPTION = """A free printable Hebrew tracing worksheet: the Alef-Bet 
 stroke arrows, and one practice page with dotted letters on guide lines.
 A4 PDF, 3 pages (chart, practice page, a note about the font family).
 
-The worksheet was made with the Alef Bet Steps tracing fonts, sold in this shop.
-No font files are included in this free sample."""
+The worksheet shows the letters of the Alef Bet Steps tracing fonts, sold in this shop.
+No Alef Bet Steps font files are included in this free sample: its letters are
+printed as drawn shapes, not as text."""
 
 TAGS = ["hebrew font", "tracing font", "alef bet", "hebrew worksheet", "handwriting practice"]
 EXTRA_TAGS = ["aleph bet", "hebrew school", "dotted font", "homeschool"]
@@ -133,7 +148,7 @@ def payhip():
         "Title: " + SAMPLE_TITLE,
         "Price: 0 USD",
         "File: free-sample/alef-bet-steps-free-sample.pdf",
-        "Images: covers/square-2.png",
+        "Images: covers/thumb.png",
         "",
         SAMPLE_DESCRIPTION,
         "",
@@ -187,7 +202,7 @@ OWNER_STEPS = """# גופן העתקה לאלף-בית - מה נשאר לך לע
 2. להעלות את `zip/alef-bet-steps-v1.0.zip`.
 3. שם, מחיר 9, תמונות `square-1.png` ו-`square-2.png`, תיאור: הכול מועתק מ-`listing/payhip.txt` (אנגלית ואחריה עברית).
 4. Add Product.
-5. מוצר שני באותה דרך: הקובץ `free-sample/alef-bet-steps-free-sample.pdf` במחיר 0.
+5. מוצר שני באותה דרך: הקובץ `free-sample/alef-bet-steps-free-sample.pdf` במחיר 0, תמונה `thumb.png` (לא `square-2.png`: היא מתארת את הגופנים, והדוגמה החינמית היא בלי גופן).
 - לישראל Payhip משלם רק לחשבון PayPal עסקי (Business). אם הוא כבר מחובר - אין מה לעשות.
 
 ## 3. Gumroad (החנות שכבר יש לך)
@@ -196,7 +211,7 @@ OWNER_STEPS = """# גופן העתקה לאלף-בית - מה נשאר לך לע
 3. תיאור ותקציר מ-`listing/gumroad.txt`.
 4. תמונות: `cover-1.png`, `cover-2.png`, `cover-3.png`, תמונה קטנה `thumb.png`.
 5. לשונית Share: קטגוריה Design > Fonts, תגיות, דירוגים פועלים -> Publish.
-6. מוצר שני במחיר 0 עם קובץ הדוגמה.
+6. מוצר שני במחיר 0 עם קובץ הדוגמה ותמונה קטנה `thumb.png`.
 - Gumroad מעביר לבנק בשקלים רק כשהיתרה מגיעה ל-100 דולר.
 
 ## 4. רשות, בחינם
