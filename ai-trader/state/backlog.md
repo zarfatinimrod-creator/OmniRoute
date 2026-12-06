@@ -624,8 +624,12 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     dead-man is needed: options are a separate scheduled task in a fresh session that reads the branch's last commit
     time and pushes when it is older than a slot gap, or an outside ping service (needs an account the owner opens
     himself). Question to the owner in the 2026-12-06 catch-up message.
-95. [stocks][small, from the 90 gates, 2026-12-06] Split corners in `apply_corporate_actions`, none hit live (the only
-    listed split in the universe is AAPL 2020-08-31, before every entry):
+95. [stocks][small, from the 90 gates, 2026-12-06] Split corners in `apply_corporate_actions`, none hit live (no held
+    name has a split after its entry; AAPL 2020-08-31 is the only one in a held name). The universe does list recent
+    splits (`.cache/*_events.json`): NFLX 2025-11-17 10:1, NOW 2025-12-18 5:1, BKNG 2026-04-06 25:1, five sector ETFs
+    2025-12-05 2:1, and SNEX 3:2 twice in 2026 (the shape of (a)). The feed also lists spin-off adjustments as
+    fractional "splits" (HON 1.061 2025-10-30 and 0.9535 2026-06-29, CTVA 6.665 2026-10-01); check what the split code
+    does with those before a held name gets one:
     (a) REGRESSION of the 90 fix: two splits of one name inside one run window, where the first leaves a fractional share,
         count one share too many (7 shares, 3:2 then 3:1 in one call: 31, the old code 30), on time or late. The
         `ca_qty` records keep the fraction, so the second split takes the "count changed" path. Fix: `math.floor(before
