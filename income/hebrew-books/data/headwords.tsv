@@ -1,0 +1,12 @@
+# Strong's number	printed pointed form	reason (the consonants must equal Strong's headword, a spelling the entry lists, or the majority written form in the pinned morphhb text; every printed spelling is the text's own in at least 20% of its dictionary-form tokens, checked by the build and verify.py)
+8141	שָׁנָה	the usual dictionary form; Strong's prints the construct-like שָׁנֶה
+3389	יְרוּשָׁלִַם	Strong's headword carries a combining grapheme joiner between the two vowels of lamed; removed
+8441	תּוֹעֵבָה	Strong's headword ends in patach + he, a misprint for qamats + he
+175	אַהֲרֹן	majority written form: 347 of 347 tokens write אהרן; Strong's headword אַהֲרוֹן (with vav) never occurs
+2403	חַטָּאת	listed spelling (or chaṭṭâʼth): 126 of 129 absolute singular tokens; the headword חַטָּאָה occurs twice
+3091	יְהוֹשֻׁעַ	listed spelling (or Yᵉhôwshuʻa): 216 of 218 tokens; the headword יְהוֹשׁוּעַ occurs twice
+7887	שִׁלֹה	listed spelling (or Shilôh): 21 of 32 tokens; the headword שִׁילֹה does not occur
+53	אַבְשָׁלוֹם	listed spelling (or ʼAbshâlôwm): 91 of 111 tokens; the headword אֲבִישָׁלוֹם occurs twice
+7970	שְׁלֹשִׁים	listed spelling (or shᵉlôshîym): 167 of 175 tokens; the headword שְׁלוֹשִׁים occurs 7 times
+1144	בִּנְיָמִן	majority written form: 150 of 166 tokens write בנימן; the headword בִּנְיָמִין occurs 16 times
+7969	שָׁלֹשׁ	listed spelling (or shâlôsh): the headword's שלוש is written in 16% of 332 absolute singular tokens, שלש in the rest
