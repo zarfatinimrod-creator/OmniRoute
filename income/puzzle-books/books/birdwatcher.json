@@ -1,0 +1,83 @@
+{
+  "kind": "wordsearch",
+  "title": "Birdwatcher's Word Search",
+  "subtitle": "90 Large-Print Puzzles of North American Birds, Grouped by Habitat, in a Travel-Friendly Size",
+  "language": "English",
+  "trim_in": [6, 9],
+  "paper": "white",
+  "ink": "black",
+  "cover_finish": "matte",
+  "bleed": false,
+  "large_print": true,
+  "price_usd": 9.99,
+  "cover": "birds",
+  "words_file": "birds.json",
+  "grid_size": 15,
+  "bands": [[1, 30], [31, 60], [61, 90]],
+  "names_per_puzzle": [12, 11, 11],
+  "habitats": [
+    {"id": "backyard", "puzzles": 10},
+    {"id": "woodland", "puzzles": 10},
+    {"id": "wetland", "puzzles": 16},
+    {"id": "coast", "puzzles": 20},
+    {"id": "grassland", "puzzles": 7},
+    {"id": "mountain", "puzzles": 8},
+    {"id": "desert", "puzzles": 8},
+    {"id": "raptors", "puzzles": 11}
+  ],
+  "demo_names": ["Osprey", "Merlin", "Dunlin", "Sora", "Brant", "Veery", "Mallard"],
+  "demo_size": 10,
+  "how_to_play": [
+    "Each puzzle hides the names of eleven or twelve birds in a grid of letters. The names are listed under the grid. Find each one, draw a loop round it and tick it off the list.",
+    "A name runs in a straight line. It is written without spaces, hyphens or apostrophes: Blue Jay hides as BLUEJAY, Chuck-will's-widow as CHUCKWILLSWIDOW.",
+    "Names may cross and share a letter. Every name is in the grid exactly once.",
+    "The arrows at the top of each page show which way names can run."
+  ],
+  "band_notes": [
+    "Puzzles 1 to 30: across and down.",
+    "Puzzles 31 to 60: on the diagonals too, always reading from left to right.",
+    "Puzzles 61 to 90: in all eight directions, backwards too."
+  ],
+  "about_names": [
+    "Every name in this book is the English name of a bird that lives in the United States or Canada, or visits every year. The names follow the Check-list of North and Middle American Birds of the American Ornithological Society as it stood in December 2026.",
+    "Bird names change. If your field guide is a few years old, some names here will be new to you: Canada Jay was Gray Jay, Short-billed Gull was Mew Gull, American Goshawk was Northern Goshawk, American Barn Owl was Barn Owl, and Redpoll was Common Redpoll.",
+    "Only names of 4 to 15 letters fit the grid, so many well-known birds with long names are missing. There are {birds} different birds in the book. Each one turns up in two or three puzzles."
+  ],
+  "copyright": [
+    "{title}",
+    "Copyright \u00a9 {year} {author}. All rights reserved.",
+    "Independently published.",
+    "The puzzles in this book were made and checked by a computer program written for it. Every listed name is in its grid exactly once.",
+    "Bird names follow the American Ornithological Society's Check-list of North and Middle American Birds as it stood in December 2026.",
+    "You may copy single pages for your own use. No part of this book may be sold or shared in any other form without permission."
+  ],
+  "back_cover": {
+    "headline": "For people who know a nuthatch from a wren.",
+    "paragraphs": [
+      "{puzzles} word searches, {names} names to find, {birds} different birds of the United States and Canada. The puzzles are grouped by where you meet the birds: backyards, woods, marshes, shores, prairies, mountains, deserts, and a last section for raptors and night birds.",
+      "Large, bold letters, one puzzle to a page. The list gives each bird its proper name; the grid hides it without spaces or hyphens.",
+      "The first 30 puzzles run across and down, the next 30 add diagonals, the last 30 add backwards words. The 6 x 9 size fits a day bag or a glove box. Solutions at the back."
+    ]
+  },
+  "description": [
+    "A word search book for people who know a nuthatch from a wren. {puzzles} puzzles hide {names} bird names, drawn from {birds} different birds of the United States and Canada and grouped by where you find them: backyards and feeders, woods and forests, marshes, lakes and rivers, shores and open sea, prairies and farms, mountains and the far north, deserts and borderlands, and raptors and night birds.",
+    "Large, bold letters on a 15 x 15 grid, one puzzle per page. The word list shows each bird's proper name; in the grid it runs without spaces, hyphens or apostrophes.",
+    "The puzzles get harder as you go: the first 30 run only across and down, the next 30 add diagonals, the last 30 add backwards words.",
+    "The names follow the current American Ornithological Society checklist, so the book uses today's names, such as American Goshawk and Short-billed Gull.",
+    "The 6 x 9 inch size fits a day bag or a glove box. Full solutions at the back, with every name outlined. {pages} pages."
+  ],
+  "keywords": [
+    "bird word search",
+    "birdwatching gifts for adults",
+    "large print word search",
+    "nature word search book",
+    "word search for seniors",
+    "north american birds",
+    "travel size puzzle book"
+  ],
+  "categories": [
+    "Puzzles & Games > Word Search",
+    "Nature > Animals > Birds",
+    "Outdoor Recreation > Birdwatching"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "002-matchstick",
+  "number": 2,
+  "format": "matchstick",
+  "difficulty": "medium",
+  "headline": "MOVE *ONE*|MATCH",
+  "hook": "Move one match to fix this.",
+  "question_lines": [
+    "8 + 2 = 6 is not true.",
+    "Move exactly one match.",
+    "The equals sign stays."
+  ],
+  "puzzle": {"equation": "8+2=6"},
+  "countdown_s": 7,
+  "answer": "6+2=8",
+  "answer_display": "6 + 2 = 8",
+  "answer_say": "6 + 2 = 8.",
+  "explanation_lines": [
+    {"text": "Take the top right match of the 8.", "step": 1},
+    {"text": "That 8 is now a 6.", "step": 2},
+    {"text": "Place it on the last 6.", "step": 3},
+    "It turns into an 8.",
+    {"text": "6 + 2 = 8. True.", "step": 4}
+  ],
+  "seed": 202,
+  "title": "Move one match to fix 8 + 2 = 6",
+  "teaser": "8 + 2 = 6 is wrong. Move exactly one match so the equation is true. The equals sign stays.",
+  "proof": "Brute force over every single-match move (inside a digit, between digits, to or from the plus sign, including the looser digit shapes people accept) finds exactly one true equation: 6 + 2 = 8."
+}

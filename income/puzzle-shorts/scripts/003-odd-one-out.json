@@ -1,0 +1,31 @@
+{
+  "id": "003-odd-one-out",
+  "number": 3,
+  "format": "odd_one_out",
+  "difficulty": "medium",
+  "headline": "WHICH ONE IS|THE *ODD ONE?*",
+  "hook": "Which number does not belong?",
+  "question_lines": [
+    "Four of these share one rule.",
+    "One breaks it."
+  ],
+  "puzzle": {
+    "tiles": [63, 91, 28, 57, 98],
+    "rule": {"name": "multiple_of", "arg": 7},
+    "distractors": [{"name": "is_even"}, {"name": "is_prime"}, {"name": "multiple_of", "arg": 3}],
+    "spotlight": 91
+  },
+  "countdown_s": 6,
+  "answer": 57,
+  "answer_display": "57",
+  "answer_say": "The odd one is 57.",
+  "explanation_lines": [
+    {"text": "Four of them are multiples of 7.", "step": 1},
+    {"text": "Even 91. That is 7 times 13.", "step": 2},
+    {"text": "57 is 7 times 8, plus 1.", "step": 3}
+  ],
+  "seed": 303,
+  "title": "Which number does not belong? 63, 91, 28, 57, 98",
+  "teaser": "Four of these numbers share one rule and one breaks it: 63, 91, 28, 57, 98.",
+  "proof": "63 = 7x9, 91 = 7x13, 28 = 7x4, 98 = 7x14; 57 = 7x8 + 1. The verifier also runs a library of rival rules (parity, primes, squares, cubes, palindromes, other multiples, digit sums, digit patterns, last digit): none of them singles out a different tile."
+}

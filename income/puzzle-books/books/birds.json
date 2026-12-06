@@ -1,0 +1,147 @@
+{
+  "about": "English names of birds found in the United States and Canada, grouped by the habitat where a birder is most likely to meet them. Every name is spelled as in the American Ornithological Society's Check-list of North and Middle American Birds; the list was compared with the checklist file downloaded on 2026-12-06 (tools/verify_birds.py repeats the comparison). Only names that hide as 4 to 15 letters are listed, so many familiar birds with long names are missing on purpose.",
+  "checked_against": "AOS Check-list of North and Middle American Birds, as downloaded 2026-12-06",
+  "habitats": [
+    {
+      "id": "backyard",
+      "title": "Backyards and Feeders",
+      "blurb": "The birds outside the kitchen window.",
+      "birds": [
+        "Blue Jay", "American Robin", "House Finch", "Purple Finch", "Mourning Dove",
+        "Downy Woodpecker", "Hairy Woodpecker", "Song Sparrow", "House Sparrow", "Carolina Wren",
+        "Tufted Titmouse", "American Crow", "Dark-eyed Junco", "Northern Flicker", "Cedar Waxwing",
+        "Western Bluebird", "Pine Siskin", "Common Grackle", "Chipping Sparrow", "Gray Catbird",
+        "Brown Thrasher", "Eastern Towhee", "Spotted Towhee", "Baltimore Oriole", "Orchard Oriole",
+        "Bullock's Oriole", "Painted Bunting", "Evening Grosbeak", "Lesser Goldfinch", "Fox Sparrow",
+        "Bewick's Wren", "Eastern Phoebe", "Black Phoebe", "Tree Swallow", "Purple Martin",
+        "Chimney Swift", "Rock Pigeon", "Bushtit", "Oak Titmouse", "Redpoll",
+        "Fish Crow", "Harris's Sparrow", "Monk Parakeet", "California Quail"
+      ]
+    },
+    {
+      "id": "woodland",
+      "title": "Woods and Forests",
+      "blurb": "Songs from the canopy and the forest floor.",
+      "birds": [
+        "Wood Thrush", "Hermit Thrush", "Veery", "Swainson's Thrush", "Varied Thrush",
+        "Ovenbird", "Red-eyed Vireo", "White-eyed Vireo", "Blue-headed Vireo", "Cassin's Vireo",
+        "Hutton's Vireo", "Scarlet Tanager", "Western Tanager", "Ruffed Grouse", "Wild Turkey",
+        "Pine Warbler", "Palm Warbler", "Hooded Warbler", "Kentucky Warbler", "Mourning Warbler",
+        "Canada Warbler", "Wilson's Warbler", "Magnolia Warbler", "Cape May Warbler", "Cerulean Warbler",
+        "Prairie Warbler", "Yellow Warbler", "Northern Parula", "Hermit Warbler", "Brown Creeper",
+        "Winter Wren", "Pacific Wren", "Least Flycatcher", "Alder Flycatcher", "Acorn Woodpecker",
+        "Wrentit", "Pygmy Nuthatch", "Rusty Blackbird", "Bicknell's Thrush", "Red Crossbill",
+        "Steller's Jay", "Summer Tanager", "Bachman's Sparrow", "Florida Scrub-Jay"
+      ]
+    },
+    {
+      "id": "wetland",
+      "title": "Marshes, Lakes and Rivers",
+      "blurb": "Ducks, herons, rails and everything else that likes wet feet.",
+      "birds": [
+        "Mallard", "Gadwall", "Wood Duck", "Northern Pintail", "American Wigeon",
+        "Blue-winged Teal", "Green-winged Teal", "Cinnamon Teal", "Canvasback", "Redhead",
+        "Ring-necked Duck", "Lesser Scaup", "Greater Scaup", "Bufflehead", "Common Goldeneye",
+        "Hooded Merganser", "Common Merganser", "Ruddy Duck", "Mottled Duck", "Canada Goose",
+        "Snow Goose", "Ross's Goose", "Cackling Goose", "Trumpeter Swan", "Tundra Swan",
+        "Mute Swan", "Pied-billed Grebe", "Horned Grebe", "Eared Grebe", "Western Grebe",
+        "Clark's Grebe", "Red-necked Grebe", "Least Grebe", "Common Loon", "American Coot",
+        "Common Gallinule", "Purple Gallinule", "Sora", "Virginia Rail", "King Rail",
+        "Yellow Rail", "Black Rail", "American Bittern", "Least Bittern", "Great Blue Heron",
+        "Green Heron", "Little Blue Heron", "Tricolored Heron", "Snowy Egret", "American Egret",
+        "White Ibis", "Glossy Ibis", "White-faced Ibis", "Wood Stork", "Anhinga",
+        "Limpkin", "Sandhill Crane", "Whooping Crane", "Green Kingfisher", "Swamp Sparrow",
+        "Sedge Wren", "Wilson's Snipe", "Least Sandpiper", "American Avocet", "Black Tern",
+        "Forster's Tern", "Bank Swallow", "Franklin's Gull", "Prairie Willet", "Stilt Sandpiper",
+        "Muscovy Duck", "Mexican Duck", "Eurasian Wigeon"
+      ]
+    },
+    {
+      "id": "coast",
+      "title": "Shores and Open Sea",
+      "blurb": "Gulls, terns, sandpipers and the seabirds beyond the surf.",
+      "birds": [
+        "Brown Pelican", "Northern Gannet", "Brown Booby", "Masked Booby", "Black Skimmer",
+        "Laughing Gull", "Ring-billed Gull", "Western Gull", "California Gull", "Glaucous Gull",
+        "Iceland Gull", "Heermann's Gull", "Short-billed Gull", "Bonaparte's Gull", "Sabine's Gull",
+        "Ivory Gull", "Ross's Gull", "Little Gull", "Black-headed Gull", "Royal Tern",
+        "Caspian Tern", "Common Tern", "Arctic Tern", "Least Tern", "Roseate Tern",
+        "Sandwich Tern", "Elegant Tern", "Gull-billed Tern", "Sooty Tern", "Bridled Tern",
+        "Aleutian Tern", "Brown Noddy", "Sanderling", "Dunlin", "Red Knot",
+        "Ruddy Turnstone", "Black Turnstone", "Surfbird", "Purple Sandpiper", "Rock Sandpiper",
+        "Baird's Sandpiper", "Marbled Godwit", "Hudsonian Godwit", "Bar-tailed Godwit", "Piping Plover",
+        "Snowy Plover", "Wilson's Plover", "Saltmarsh Willet", "Red Phalarope", "Atlantic Puffin",
+        "Horned Puffin", "Tufted Puffin", "Common Murre", "Razorbill", "Dovekie",
+        "Black Guillemot", "Pigeon Guillemot", "Marbled Murrelet", "Ancient Murrelet", "Cassin's Auklet",
+        "Least Auklet", "Crested Auklet", "Parakeet Auklet", "Whiskered Auklet", "Common Eider",
+        "King Eider", "Spectacled Eider", "Steller's Eider", "Surf Scoter", "Black Scoter",
+        "Long-tailed Duck", "Brant", "Emperor Goose", "Red-throated Loon", "Pacific Loon",
+        "Great Cormorant", "Northern Fulmar", "Sooty Shearwater", "Great Shearwater", "Manx Shearwater",
+        "Cory's Shearwater", "Laysan Albatross", "Pomarine Jaeger", "Parasitic Jaeger", "Great Skua",
+        "South Polar Skua", "Reddish Egret", "Clapper Rail", "Ridgway's Rail", "Seaside Sparrow",
+        "Nelson's Sparrow", "Ashy Storm-Petrel", "Mangrove Cuckoo", "Gray Kingbird"
+      ]
+    },
+    {
+      "id": "grassland",
+      "title": "Prairies, Farms and Open Fields",
+      "blurb": "Larks, sparrows and longspurs under a big sky.",
+      "birds": [
+        "Bobolink", "Dickcissel", "Horned Lark", "Lark Bunting", "Lark Sparrow",
+        "Vesper Sparrow", "Savannah Sparrow", "Henslow's Sparrow", "Baird's Sparrow", "LeConte's Sparrow",
+        "Cassin's Sparrow", "Brewer's Sparrow", "Upland Sandpiper", "Mountain Plover", "Sprague's Pipit",
+        "American Pipit", "Lapland Longspur", "Smith's Longspur", "Snow Bunting", "Gray Partridge",
+        "Northern Shrike", "Western Kingbird", "Eastern Kingbird", "Lazuli Bunting", "Sage Thrasher",
+        "Eurasian Skylark", "Barn Swallow", "Cliff Swallow", "Field Sparrow", "Blue Grosbeak",
+        "Indigo Bunting", "Killdeer", "Eastern Bluebird"
+      ]
+    },
+    {
+      "id": "mountain",
+      "title": "Mountains and the Far North",
+      "blurb": "High country, canyon walls, spruce woods and tundra.",
+      "birds": [
+        "Canada Jay", "Pinyon Jay", "American Dipper", "Pine Grosbeak", "Cassia Crossbill",
+        "Cassin's Finch", "Black Rosy-Finch", "Rock Ptarmigan", "Willow Ptarmigan", "Dusky Grouse",
+        "Sooty Grouse", "Mountain Quail", "Boreal Chickadee", "Rock Wren", "Canyon Wren",
+        "Black Swift", "Vaux's Swift", "Olive Warbler", "Red-faced Warbler", "Grace's Warbler",
+        "Yellow-eyed Junco", "Dusky Flycatcher", "Gray Flycatcher", "Greater Pewee", "Mexican Jay",
+        "Bridled Titmouse", "Elegant Trogon", "Hepatic Tanager", "Plumbeous Vireo", "Bohemian Waxwing",
+        "Juniper Titmouse", "Lincoln's Sparrow", "Harlequin Duck", "Common Raven", "Spruce Grouse",
+        "Chukar", "Arctic Warbler", "Bluethroat", "McKay's Bunting", "White Wagtail"
+      ]
+    },
+    {
+      "id": "desert",
+      "title": "Deserts and Borderlands",
+      "blurb": "Cactus country and the thorn scrub along the southern border.",
+      "birds": [
+        "Cactus Wren", "Verdin", "Phainopepla", "Pyrrhuloxia", "Gambel's Quail",
+        "Scaled Quail", "Gila Woodpecker", "Gilded Flicker", "Crissal Thrasher", "Abert's Towhee",
+        "Canyon Towhee", "Bell's Sparrow", "Lucy's Warbler", "Inca Dove", "White-winged Dove",
+        "Chihuahuan Raven", "Hooded Oriole", "Scott's Oriole", "Bell's Vireo", "Varied Bunting",
+        "Botteri's Sparrow", "Montezuma Quail", "Cassin's Kingbird", "Couch's Kingbird", "Green Jay",
+        "Plain Chachalaca", "Great Kiskadee", "Altamira Oriole", "Audubon's Oriole", "Olive Sparrow",
+        "White-tipped Dove", "Red-billed Pigeon", "Groove-billed Ani", "Colima Warbler", "Tropical Parula",
+        "Gray Vireo", "Say's Phoebe", "Bronzed Cowbird", "Cave Swallow"
+      ]
+    },
+    {
+      "id": "raptors",
+      "title": "Raptors and Night Birds",
+      "blurb": "Hawks, eagles, falcons, owls and the voices after dark.",
+      "birds": [
+        "Osprey", "Bald Eagle", "Golden Eagle", "Red-tailed Hawk", "Broad-winged Hawk",
+        "Swainson's Hawk", "Rough-legged Hawk", "Ferruginous Hawk", "Cooper's Hawk", "American Goshawk",
+        "Northern Harrier", "American Kestrel", "Merlin", "Peregrine Falcon", "Prairie Falcon",
+        "Gyrfalcon", "Turkey Vulture", "Black Vulture", "Harris's Hawk", "Gray Hawk",
+        "Zone-tailed Hawk", "Common Black Hawk", "Short-tailed Hawk", "White-tailed Hawk", "Crested Caracara",
+        "Aplomado Falcon", "Hook-billed Kite", "White-tailed Kite", "Mississippi Kite", "Snail Kite",
+        "Elf Owl", "Spotted Owl", "Boreal Owl", "Snowy Owl", "Barred Owl",
+        "Great Horned Owl", "Great Gray Owl", "Long-eared Owl", "Short-eared Owl", "Burrowing Owl",
+        "Flammulated Owl", "American Barn Owl", "Northern Hawk Owl", "Common Nighthawk", "Lesser Nighthawk",
+        "Common Poorwill", "Chuck-will's-widow", "Common Pauraque"
+      ]
+    }
+  ]
+}

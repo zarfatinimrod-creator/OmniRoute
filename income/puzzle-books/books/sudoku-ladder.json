@@ -1,0 +1,181 @@
+{
+  "kind": "sudoku",
+  "title": "The Sudoku Ladder",
+  "subtitle": "120 Large-Print Puzzles Graded by Technique, from First Steps to Hard, with a Lesson Before Every Level",
+  "language": "English",
+  "trim_in": [8.5, 11],
+  "paper": "white",
+  "ink": "black",
+  "cover_finish": "matte",
+  "bleed": false,
+  "large_print": true,
+  "price_usd": 10.99,
+  "cover": "ladder",
+  "rungs": [
+    {
+      "level": 1,
+      "count": 24,
+      "clues": [38, 42],
+      "name": "Single candidates",
+      "lessons": [
+        {
+          "technique": "naked_single",
+          "title": "Single candidates",
+          "paragraphs": [
+            "Pick an empty cell. Cross off, in your head, every digit that already stands in its row, in its column and in its box. If only one digit is left, write it in. Nothing else can go there.",
+            "Every puzzle on this rung can be finished with this one move, used again and again. Start in crowded rows, columns and boxes, where few digits are missing. Each digit you place makes the next cell easier."
+          ]
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "count": 24,
+      "clues": [32, 36],
+      "name": "Hidden singles",
+      "lessons": [
+        {
+          "technique": "hidden_single",
+          "title": "Hidden singles",
+          "paragraphs": [
+            "Turn the question round. Do not ask what can go in a cell. Ask where a digit can go. Take one box, row or column and one digit it still needs. Rule out every empty cell that already has that digit in its own row, column or box. If only one cell is left, the digit goes there, even if other digits could still fit in that cell.",
+            "Boxes are the easiest place to look. Go through the digits 1 to 9 for each box, then try the rows and the columns."
+          ]
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "count": 24,
+      "clues": [24, 81],
+      "quota": {"claiming": 6, "naked_pair": 8, "hidden_pair": 3},
+      "name": "Pointing, claiming and pairs",
+      "lessons": [
+        {
+          "technique": "pointing",
+          "title": "Pencil marks, pointing and claiming",
+          "paragraphs": [
+            "From this rung on you need pencil marks. In each empty cell, write small every digit that could still go there. When you place a digit, rub out its marks in the same row, column and box. The new moves do not place a digit. They remove marks until a single appears.",
+            ["Pointing.", "In one box, all the marks for a digit lie in the same row or column. The digit will land on one of them, so it cannot go anywhere else in that row or column. Remove its other marks there."],
+            ["Claiming", "is the mirror image. In one row or column, all the marks for a digit lie inside one box. Remove its other marks from that box."]
+          ]
+        },
+        {
+          "technique": "naked_pair",
+          "title": "Pairs",
+          "paragraphs": [
+            ["Naked pair.", "Two cells in the same row, column or box hold the same two marks and nothing else. Those two digits will fill those two cells, one way round or the other. Remove both digits from every other cell of that row, column or box."],
+            ["Hidden pair.", "In one row, column or box, two digits have marks in the same two cells and nowhere else. Those cells belong to the two digits. Remove every other mark from the two cells."],
+            "A hidden pair is harder to see, because other marks crowd the two cells. Count where each digit can go, as you did for hidden singles."
+          ]
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "count": 24,
+      "clues": [24, 81],
+      "name": "Triples",
+      "lessons": [
+        {
+          "technique": "naked_triple",
+          "title": "Naked triples",
+          "paragraphs": [
+            "Three cells in one row, column or box hold marks for only three digits between them. No cell has to hold all three: 1 2, 2 3 and 1 3 make a triple just as well as 1 2 3 three times. The three digits will fill the three cells, so remove them from every other cell of that row, column or box.",
+            "To find one, look for cells with two or three marks and check whether three of them share the same three digits. Every puzzle on this rung needs at least one triple. The hint at the foot of the page says where the first one is."
+          ]
+        },
+        {
+          "technique": "hidden_triple",
+          "title": "Hidden triples",
+          "paragraphs": [
+            "Three digits have marks in only three cells of a row, column or box. Those three cells belong to the three digits. Remove every other mark from them.",
+            "The same position can often be read both ways. When three cells hold a hidden triple, the other open cells of that row, column or box hold a naked set of the remaining digits. Use whichever you spot first: the marks you remove are the same."
+          ]
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "count": 24,
+      "clues": [22, 81],
+      "quota": {"x_wing": 10, "y_wing": 10},
+      "name": "X-wings and Y-wings",
+      "lessons": [
+        {
+          "technique": "x_wing",
+          "title": "X-wings",
+          "paragraphs": [
+            "Take one digit. Find two rows in which it has exactly two marks, standing in the same two columns. The four cells are the corners of a rectangle. In each of the two rows the digit must take one corner, and the two rows cannot use the same column. So each of the two columns gets the digit in a corner, and no other cell of those columns can hold it. Remove its marks from the rest of both columns.",
+            "It works the other way too: two columns, marks in the same two rows, remove from the rest of both rows."
+          ]
+        },
+        {
+          "technique": "y_wing",
+          "title": "Y-wings",
+          "paragraphs": [
+            "Three cells with exactly two marks each. The middle one, the pivot, holds A and B. It shares a row, column or box with each of two wings. One wing holds A and C, the other holds B and C.",
+            "If the pivot is A, the first wing must be C. If the pivot is B, the second wing must be C. Either way one of the wings is C. So a cell that shares a row, column or box with both wings cannot be C. Remove C from it."
+          ]
+        }
+      ]
+    }
+  ],
+  "how_to_play": [
+    "A sudoku is a grid of 81 cells: nine rows, nine columns and nine boxes of three cells by three. Some cells already hold a digit.",
+    "Fill every empty cell with a digit from 1 to 9, so that each row, each column and each box holds every digit exactly once.",
+    "That is the whole rule. There is no arithmetic, and you never have to guess: every puzzle in this book has exactly one solution, and plain logic finds it.",
+    "In this book the rows are counted from the top and the columns from the left. The boxes are numbered the way you read: box 1 is top left, box 3 is top right, box 9 is bottom right."
+  ],
+  "how_it_works": [
+    ["The ladder.", "The 120 puzzles climb five rungs. Each rung needs one more kind of move than the rung below, and opens with a lesson that shows the new move on a puzzle from this book."],
+    ["On each page.", "Under the puzzle number you will find the moves that solve the puzzle. At the foot of the page there is one hint, printed upside down. Turn the book round only when you are stuck."],
+    ["Pencil marks.", "From rung 3 on, write small digits in the empty cells to keep track of what is still possible. The cells are large enough for all nine."],
+    ["Solutions.", "They start on page {solutions_page}. The digits that were given are printed bold; the digits you had to find are lighter."]
+  ],
+  "copyright": [
+    "{title}",
+    "Copyright \u00a9 {year} {author}. All rights reserved.",
+    "Independently published.",
+    "The puzzles in this book were made and checked by a computer program written for it. Each puzzle has exactly one solution, and each was solved by the program with the moves named on its page.",
+    "You may copy single pages for your own use. No part of this book may be sold or shared in any other form without permission."
+  ],
+  "back_cover": {
+    "headline": "Climb one rung at a time.",
+    "paragraphs": [
+      "Most sudoku books give you a pile of puzzles and the word “medium”. This one teaches. {puzzles} puzzles climb five rungs, and every rung opens with a lesson that shows the next move on a real puzzle from this book.",
+      "Single candidates. Hidden singles. Pointing, claiming and pairs. Triples. X-wings and Y-wings. Each puzzle page names the moves that solve it and hides one hint, upside down, for when you are stuck.",
+      "One puzzle to a page in large print, with room for pencil marks. Every puzzle has exactly one solution and never needs a guess. Full solutions at the back."
+    ]
+  },
+  "description": [
+    "Most sudoku books hand you a pile of puzzles and the word \"medium\". This one is a ladder. {puzzles} puzzles climb five rungs, and each rung opens with a lesson that shows the next solving technique on a real puzzle from the book: single candidates, hidden singles, pointing and claiming, pairs, triples, and finally X-wings and Y-wings. Every puzzle names the moves that solve it and has one optional hint printed upside down at the foot of the page.",
+    "Large print throughout: one puzzle per 8.5 x 11 inch page, big bold digits, room for pencil marks.",
+    "Every puzzle has exactly one solution, checked by computer, and none needs guessing.",
+    "Full solutions at the back, four to a page and easy to read.",
+    "Inside: how to play, {lesson_pages} pages of lessons with worked examples, {puzzles} puzzles in 5 levels of 24, and all the solutions. {pages} pages."
+  ],
+  "keywords": [
+    "large print sudoku",
+    "sudoku for beginners",
+    "learn sudoku techniques",
+    "sudoku puzzle book adults",
+    "easy to hard sudoku",
+    "sudoku with lessons",
+    "logic puzzles large print"
+  ],
+  "categories": [
+    "Puzzles & Games > Sudoku",
+    "Puzzles & Games > Logic & Brain Teasers",
+    "Puzzles & Games > Puzzles"
+  ],
+  "printable": {
+    "name": "The Sudoku Ladder, Printable Edition (US Letter + A4)",
+    "price_usd": 3.99,
+    "text": "{puzzles} sudoku in five levels, each level opened by a lesson with a worked example. One puzzle per page in large print, full solutions. Two PDFs: US Letter and A4. Print the pages you want, as often as you want, for your own use. Every puzzle has exactly one solution, checked by computer.",
+    "read_me": [
+      ["Printing.", "Print on US Letter or A4 paper at 100% (“actual size”). Every puzzle fills one sheet, so you can print a single page, a few pages or a whole rung. Page 1 is a cover in full colour: skip it to save ink."],
+      ["Your copy.", "This file is for you. Print the pages as often as you like for your own use at home or in your own classroom. Please do not share the file or sell the pages."]
+    ]
+  }
+}
