@@ -1,0 +1,16 @@
+/* pressed-flowers: cream paper, line-drawn lilac and sage sprigs, Bellefair + Assistant */
+body.tpl-pressed-flowers {
+  --paper: #fbf6ef; --ink: #3f3548; --muted: #7d7189; --accent: #8e7aa8; --hero: #5b4a6e;
+  --s-name: 150; --s-title: 32; --s-invite: 35; --s-opening: 30;
+}
+.tpl-pressed-flowers .name { font-weight: 400; color: var(--hero); }
+.tpl-pressed-flowers .amp { color: var(--accent); }
+.tpl-pressed-flowers .title { font-weight: 600; letter-spacing: .18em; color: var(--accent); }
+.tpl-pressed-flowers .invite, .tpl-pressed-flowers .opening, .tpl-pressed-flowers .address { font-weight: 300; }
+.tpl-pressed-flowers .subtitle { font-family: var(--f-display); }
+.tpl-pressed-flowers .weekday { font-weight: 600; }
+.tpl-pressed-flowers .date { letter-spacing: .08em; }
+.tpl-pressed-flowers .time { font-weight: 600; }
+.tpl-pressed-flowers .venue { font-family: var(--f-display); color: var(--hero); }
+.tpl-pressed-flowers .host .hk { font-weight: 600; color: var(--accent); }
+.tpl-pressed-flowers .closing { font-family: var(--f-display); color: var(--accent); }

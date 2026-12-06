@@ -12,7 +12,7 @@ from . import dots as dotsmod
 from . import hidden, library, maze, words
 from .layout import PIC, PIC_GAP, SAFE_W, SMALL_SIZE, content_box
 from .layout import width as text_width
-from .shapes import fit_transform, transform_geom
+from .shapes import Drawing, fit_transform, transform_geom
 
 INCH = 72.0
 MIN_CORRIDOR = {1: 1.0 * INCH, 2: 0.7 * INCH, 3: 0.5 * INCH}
@@ -118,7 +118,6 @@ def is_outline(part, transform, outline_page):
         return False
     g = transform_geom(part.geom, *transform)
     return not outline_page.buffer(-1.0).contains(g)
-
 
 
 def answer_lines(drawing, transform):
@@ -254,6 +253,28 @@ def dot_detail_parts(drawing, transform, outline_page):
 def drawn_details(kept):
     """dot_detail_parts in the form dotsmod.detail_problems reads."""
     return [(d["whole"], d["answer"], d["painted"], d["kind"]) for d in kept]
+
+
+def answer_drawing(dp):
+    """The picture the answer key shows for dot-to-dot `dp`: its drawing less each detail
+    the page never draws that lies outside the dots (dot_detail_parts leaves out a part
+    outside the outline unless it is tagged "x"): a detail with no painted line whose
+    shape misses the outline, or whose answer line runs less than half inside it (a
+    grogger's swing arcs, a tower's flag, a basket's handle). Joining every dot then gives
+    the picture the key shows."""
+    drawing = library.get(dp["art"])
+    outline = page_outline(drawing, dp["transform"], dp.get("close", 0.0))
+    kept = dot_detail_parts(drawing, dp["transform"], outline)
+    inner = outline.buffer(-1.0)
+    out = Drawing()
+    for part, d in zip(drawing, kept):
+        a = d["answer"]
+        if d["kind"] == "detail" and d["painted"].is_empty and (
+                not d["whole"].intersects(inner)
+                or a.intersection(inner).length < 0.5 * a.length):
+            continue
+        out.append(part)
+    return out
 
 
 def dot_detail_geometry(kept, outline_page, lw=2.0):

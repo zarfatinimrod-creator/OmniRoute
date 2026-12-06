@@ -1,0 +1,25 @@
+/* classic-gold: ivory paper, double gold frame, scroll corners, Frank Ruhl Libre */
+body.tpl-classic-gold {
+  --paper: #f7f1e5; --ink: #3a3024; --muted: #7b6b55; --accent: #9c7a45; --hero: #8a6a3a;
+  --s-name: 138; --s-amp: 64; --s-invite: 37; --s-opening: 31; --s-venue: 40;
+}
+.tpl-classic-gold .vignette { background: radial-gradient(120% 90% at 50% 45%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 55%, rgba(120,90,40,.10) 100%); }
+.tpl-classic-gold .gold { color: #a9864e; }
+.tpl-classic-gold .opening { letter-spacing: .02em; }
+.tpl-classic-gold .name {
+  font-weight: 500; letter-spacing: -.005em; color: #8f6e3c;
+  background: linear-gradient(100deg, #7d5f30 0%, #b8945a 38%, #e1c48a 50%, #b08c52 62%, #7a5b2c 100%);
+  background-size: 260% 100%; background-position: 50% 0;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.tpl-classic-gold .amp { font-weight: 300; color: #b0915f; line-height: 1.3; }
+.tpl-classic-gold .title { font-family: var(--f-label); font-weight: 400; letter-spacing: .18em; font-size: calc(var(--u) * 30 * var(--k)); }
+.tpl-classic-gold .subtitle { font-style: normal; }
+.tpl-classic-gold .weekday { font-weight: 400; letter-spacing: .01em; color: var(--ink); }
+.tpl-classic-gold .date { font-weight: 400; letter-spacing: .08em; color: var(--ink); }
+.tpl-classic-gold .heb { font-family: var(--f-text); }
+.tpl-classic-gold .time { font-weight: 500; }
+.tpl-classic-gold .venue { font-weight: 500; }
+.tpl-classic-gold .closing { font-weight: 500; letter-spacing: .02em; }
+.tpl-classic-gold .host .hk { font-family: var(--f-label); font-weight: 300; letter-spacing: .04em; font-size: .86em; }
+body.anim.tpl-classic-gold .name { animation: inv-shine 3.6s ease-in-out 5s both; background-position: 120% 0; }

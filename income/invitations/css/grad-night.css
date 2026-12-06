@@ -1,0 +1,19 @@
+/* grad-night: deep green night, a gold mortarboard, confetti and sparkles, Rubik */
+body.tpl-grad-night {
+  --paper: linear-gradient(170deg, #1a4640 0%, #10302c 58%, #0b2220 100%);
+  --ink: #f4efe2; --muted: #b9c7bd; --accent: #e2c27a; --hero: #ffffff;
+  --s-name: 136; --s-title: 34; --s-invite: 36; --s-opening: 29;
+}
+.tpl-grad-night .glow { background: radial-gradient(70% 45% at 50% 30%, rgba(226,194,122,.12) 0%, rgba(0,0,0,0) 70%); }
+.tpl-grad-night .name { font-weight: 800; letter-spacing: -.01em; color: var(--hero); }
+.tpl-grad-night .title { font-weight: 400; letter-spacing: .26em; color: var(--accent); }
+.tpl-grad-night .invite, .tpl-grad-night .opening, .tpl-grad-night .address { font-weight: 300; }
+.tpl-grad-night .subtitle { font-weight: 300; color: var(--accent); }
+.tpl-grad-night .weekday { font-weight: 600; }
+.tpl-grad-night .date { font-weight: 300; letter-spacing: .12em; }
+.tpl-grad-night .time { font-weight: 600; }
+.tpl-grad-night .label { font-weight: 300; }
+.tpl-grad-night .venue { font-weight: 700; }
+.tpl-grad-night .host { font-weight: 300; }
+.tpl-grad-night .host .hk { font-weight: 600; color: var(--accent); }
+.tpl-grad-night .closing { font-weight: 600; color: var(--accent); }

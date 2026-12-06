@@ -1,0 +1,16 @@
+/* tallit: warm white with navy and gold tallit stripes, Frank Ruhl Libre + Heebo */
+body.tpl-tallit {
+  --paper: #fbf8f1; --ink: #1f2a44; --muted: #5d6782; --accent: #a8813e; --hero: #1f3260;
+  --s-name: 142; --s-title: 34; --s-invite: 36; --s-opening: 30;
+}
+.tpl-tallit .name { font-weight: 600; color: var(--hero); letter-spacing: -.005em; }
+.tpl-tallit .title { font-weight: 500; letter-spacing: .2em; color: var(--accent); }
+.tpl-tallit .bsd { font-family: var(--f-text); }
+.tpl-tallit .subtitle { font-family: var(--f-text); color: var(--accent); }
+.tpl-tallit .weekday { font-weight: 500; }
+.tpl-tallit .date { font-weight: 400; letter-spacing: .08em; }
+.tpl-tallit .heb { font-family: var(--f-text); }
+.tpl-tallit .time { font-weight: 600; color: var(--accent); }
+.tpl-tallit .venue { font-weight: 600; color: var(--hero); }
+.tpl-tallit .host .hk { font-family: var(--f-label); font-weight: 300; font-size: .86em; }
+.tpl-tallit .closing { font-weight: 600; color: var(--hero); }

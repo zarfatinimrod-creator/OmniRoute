@@ -605,7 +605,7 @@ def answers_dots(ctx, page):
     for ref, (x0, y0, x1, y1) in zip(page["refs"], grid_boxes(bottom - 6, 2, 3, 14)):
         dp = ctx.content["dots"][ref]
         text(c, "%s %d" % (title, dp["number"]), (x0 + x1) / 2, y1 - 18, 16, BOLD, "center")
-        pic(c, dp["art"], x0 + 20, y0 + 6, x1 - x0 - 40, y1 - y0 - 34)
+        draw(c, plan.answer_drawing(dp), x0 + 20, y0 + 6, x1 - x0 - 40, y1 - y0 - 34)
 
 
 # ------------------------------------------------------------------ coloring

@@ -1,0 +1,22 @@
+/* midnight-botanical: deep teal night, gold olive branches, Bellefair + David Libre */
+body.tpl-midnight-botanical {
+  --paper: #0f2a2e; --ink: #efe6d2; --muted: #bcb19a; --accent: #cfb27a; --hero: #e2c68c;
+  --s-name: 146; --s-amp: 70; --s-invite: 36; --s-opening: 30; --s-venue: 40; --s-title: 30;
+}
+.tpl-midnight-botanical .glow { background: radial-gradient(85% 65% at 50% 46%, #1d4b4d 0%, #143a3f 45%, #0c242a 100%); }
+.tpl-midnight-botanical .name {
+  font-weight: 400; letter-spacing: .005em; color: #e2c68c;
+  background: linear-gradient(100deg, #b8955a 0%, #e9d09a 45%, #fff1cf 52%, #e2c68c 60%, #b08c50 100%);
+  background-size: 260% 100%; background-position: 50% 0;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.tpl-midnight-botanical .amp { color: var(--accent); }
+.tpl-midnight-botanical .title { letter-spacing: .16em; font-weight: 400; }
+.tpl-midnight-botanical .opening, .tpl-midnight-botanical .bsd { letter-spacing: .03em; }
+.tpl-midnight-botanical .weekday, .tpl-midnight-botanical .date { font-weight: 300; color: var(--ink); }
+.tpl-midnight-botanical .date { letter-spacing: .1em; }
+.tpl-midnight-botanical .time { font-weight: 400; }
+.tpl-midnight-botanical .venue { font-family: var(--f-display); color: var(--hero); letter-spacing: .01em; }
+.tpl-midnight-botanical .closing { font-family: var(--f-display); }
+.tpl-midnight-botanical .host .hk { font-family: var(--f-label); font-weight: 300; font-size: .86em; }
+body.anim.tpl-midnight-botanical .name { animation: inv-shine 3.6s ease-in-out 5s both; background-position: 120% 0; }

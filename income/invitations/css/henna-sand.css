@@ -1,0 +1,15 @@
+/* henna-sand: sand paper, terracotta Moorish arch with a star lattice, Secular One + Assistant */
+body.tpl-henna-sand {
+  --paper: #efe2cf; --ink: #2b2420; --muted: #7a6656; --accent: #b5562f; --hero: #1f3d36;
+  --s-name: 124; --s-amp: 64; --s-title: 70; --s-invite: 34; --s-opening: 29;
+}
+.tpl-henna-sand .title { font-family: var(--f-display); font-weight: 400; letter-spacing: .02em; color: var(--accent); line-height: 1.15; }
+.tpl-henna-sand .name { font-weight: 400; color: var(--hero); }
+.tpl-henna-sand .amp { font-family: var(--f-display); color: var(--accent); }
+.tpl-henna-sand .invite, .tpl-henna-sand .opening, .tpl-henna-sand .address { font-weight: 300; }
+.tpl-henna-sand .weekday { font-weight: 700; }
+.tpl-henna-sand .date { letter-spacing: .08em; }
+.tpl-henna-sand .time { font-weight: 700; }
+.tpl-henna-sand .venue { font-family: var(--f-display); color: var(--hero); }
+.tpl-henna-sand .host .hk { font-weight: 700; color: var(--accent); }
+.tpl-henna-sand .closing { font-family: var(--f-display); color: var(--accent); }

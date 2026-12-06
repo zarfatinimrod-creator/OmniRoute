@@ -1,0 +1,18 @@
+/* sky-olive: pale sky, olive branches, rounded navy frame, Noto Serif Hebrew + Assistant */
+body.tpl-sky-olive {
+  --paper: linear-gradient(180deg, #e8f1f7 0%, #f3f8fb 50%, #fbfdfe 100%);
+  --ink: #1d3557; --muted: #56708f; --accent: #5e7f54; --hero: #1d3557;
+  --s-name: 128; --s-title: 34; --s-invite: 35; --s-opening: 30;
+}
+.tpl-sky-olive .sun { border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,255,255,.55) 45%, rgba(255,255,255,0) 70%); border: calc(var(--u) * 1.2) solid rgba(43,74,111,.10); }
+.tpl-sky-olive .name { font-weight: 500; color: var(--hero); }
+.tpl-sky-olive .title { font-weight: 600; letter-spacing: .16em; color: var(--accent); }
+.tpl-sky-olive .bsd { font-family: var(--f-text); }
+.tpl-sky-olive .invite, .tpl-sky-olive .opening { font-weight: 400; }
+.tpl-sky-olive .weekday { font-weight: 600; }
+.tpl-sky-olive .date { letter-spacing: .08em; }
+.tpl-sky-olive .heb { font-family: var(--f-text); }
+.tpl-sky-olive .time { font-weight: 700; color: var(--accent); }
+.tpl-sky-olive .venue { font-weight: 600; }
+.tpl-sky-olive .host .hk { font-family: var(--f-label); font-weight: 400; font-size: .88em; }
+.tpl-sky-olive .closing { font-weight: 600; color: var(--accent); }

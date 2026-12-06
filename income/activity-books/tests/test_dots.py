@@ -4,7 +4,7 @@ import unittest
 from helpers import ROOT  # noqa: F401
 from shapely.geometry import LineString, Point, Polygon, box
 
-from abooks import dots, plan
+from abooks import dots, library, plan
 from abooks.shapes import Drawing, circle, line, poly, rect
 
 FRAME = (60, 120, 550, 640)
@@ -198,6 +198,22 @@ class DetailsTest(unittest.TestCase):
         faults = faults_of(d, outline, [dict(k, painted=stub) if j == 2 else k
                                         for j, k in enumerate(kept)])
         self.assertTrue(any("detail 3 is a stub only 13.5 pt long" in f for f in faults), faults)
+
+    def test_the_answer_key_leaves_out_what_the_page_never_draws(self):
+        # Purim dot-to-dots 7, 8, 11 and 2 at their book transforms: the key must not show
+        # a detail outside the dots that the page leaves out, or the joined dots cannot
+        # give the key's picture; a part tagged "x" (the balloon's string) stays
+        cases = (("grogger", [5.63149, -159.94496, 93.28247], 0.0, [0, 1, 2]),      # swing arcs
+                 ("tower", [4.12419, 51.34743, 85.50323], 0.0, [2, 3]),            # pole, flag
+                 ("gift_basket", [4.94565, 18.21739, 101.92696], 8.0,
+                  [0, 1, 2, 3, 4, 5]),                     # handle, bow, apple leaf and stem
+                 ("balloon", [5.99375, -34.1875, 38.0], 0.0, []))
+        for art, transform, close, left_out in cases:
+            dp = {"art": art, "transform": transform, "close": close}
+            shown = {p.geom.wkb for p in plan.answer_drawing(dp)}
+            full = library.get(art)
+            self.assertEqual([i for i, p in enumerate(full) if p.geom.wkb not in shown],
+                             left_out, art)
 
     def test_holes_the_closing_makes_are_filled(self):
         d = Drawing()

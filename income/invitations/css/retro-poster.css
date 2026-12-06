@@ -1,0 +1,24 @@
+/* retro-poster: cream poster with a sunburst band behind the names, Secular One + Rubik */
+body.tpl-retro-poster {
+  --paper: #f3ead8; --ink: #2a1d17; --muted: #6b5a4c; --accent: #d9481f; --hero: #fff6e6;
+  --s-name: 150; --s-title: 36; --s-invite: 36; --s-opening: 30; --s-subtitle: 44;
+}
+.tpl-retro-poster .b-names { position: relative; padding: calc(var(--u) * 46 * var(--k)) 0; }
+.tpl-retro-poster .b-names::before {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -60vw; right: -60vw;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, #e4572e 0deg 7.5deg, #ec6942 7.5deg 15deg);
+  border-top: calc(var(--u) * 7) solid #2a1d17; border-bottom: calc(var(--u) * 7) solid #2a1d17;
+}
+.tpl-retro-poster .name { font-weight: 400; color: var(--hero); text-shadow: calc(var(--u) * 6) calc(var(--u) * 6) 0 #2a1d17; line-height: 1.12; }
+.tpl-retro-poster .amp { color: #ffd166; text-shadow: calc(var(--u) * 4) calc(var(--u) * 4) 0 #2a1d17; }
+.tpl-retro-poster .title { font-family: var(--f-display); font-weight: 400; letter-spacing: .04em; color: var(--accent); }
+.tpl-retro-poster .invite { font-weight: 500; }
+.tpl-retro-poster .opening { font-weight: 400; }
+.tpl-retro-poster .subtitle { font-family: var(--f-display); color: var(--accent); margin-top: calc(var(--u) * 22 * var(--k)); }
+.tpl-retro-poster .weekday { font-weight: 700; }
+.tpl-retro-poster .date { font-weight: 500; letter-spacing: .08em; }
+.tpl-retro-poster .time { font-weight: 700; }
+.tpl-retro-poster .venue { font-family: var(--f-display); }
+.tpl-retro-poster .address, .tpl-retro-poster .host { font-weight: 400; }
+.tpl-retro-poster .host .hk { font-weight: 700; color: var(--accent); }
+.tpl-retro-poster .closing { font-family: var(--f-display); color: var(--accent); }
