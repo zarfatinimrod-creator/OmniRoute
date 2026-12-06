@@ -266,7 +266,7 @@ def make_puzzle(seed_text, max_level, min_givens, max_givens=81):
     count = sum(1 for d in givens if d)
     if count > max_givens:
         return None
-    result = grader.grade(givens)
+    result = grader.grade(givens, max(5, max_level))
     if result is None or result["level"] != max_level:
         return None
     if result["solution"] != solution or count_solutions(givens, 2) != 1:

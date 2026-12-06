@@ -178,5 +178,66 @@
       ["Printing.", "Print on US Letter or A4 paper at 100% (“actual size”). Every puzzle fills one sheet, so you can print a single page, a few pages or a whole rung. Page 1 is a cover in full colour: skip it to save ink."],
       ["Your copy.", "This file is for you. Print the pages as often as you like for your own use at home or in your own classroom. Please do not share the file or sell the pages."]
     ]
+  },
+  "list_prices": {
+    "paperback": {"US": 10.99, "UK": 8.99, "EU": 9.99, "PL": 44.99, "SE": 119, "JP": 1650, "CA": 14.99, "AU": 16.99},
+    "hardcover": {"US": 19.99, "UK": 15.99, "EU": 18.99, "PL": 84.99, "SE": 199}
+  },
+  "hardcover": {
+    "trim_in": [8.25, 11],
+    "cover_finish": "matte",
+    "ca_price_if_asked": 27.99,
+    "description_replace": [
+      [
+        "one puzzle per 8.5 x 11 inch page",
+        "one puzzle per 8.25 x 11 inch page"
+      ]
+    ],
+    "description_end": [
+      "Hardcover edition: rigid laminated boards give a firm surface to write on. The puzzles, lessons and solutions are the same as in the paperback edition.",
+      "One of the {series}."
+    ],
+    "copyright_extra": ["Hardcover edition."]
+  },
+  "aplus": {
+    "overlay": {
+      "headline": "A Sudoku Book That Teaches",
+      "body": "{puzzles} puzzles climb five rungs. Each rung opens with a lesson that shows the next solving move on a real puzzle from this book.",
+      "alt": "Cream ladder made of sudoku cells beside the first puzzle of the book, on navy",
+      "alt_plain": "Cream ladder of empty sudoku cells climbing a navy background"
+    },
+    "three": {
+      "headline": "Inside the Book",
+      "blocks": [
+        {
+          "headline": "A Lesson Before Every Rung",
+          "body": "{lesson_pages_word_cap} pages of lessons, each worked on a puzzle you will meet a few pages later.",
+          "alt": "A lesson diagram from the book: a sudoku grid with one box shaded and one digit circled"
+        },
+        {
+          "headline": "One Puzzle to a Page",
+          "body": "Large, bold digits and room for pencil marks. Each page names the moves that solve it.",
+          "alt": "Top of a puzzle page: the puzzle number, the moves that solve it and large digits"
+        },
+        {
+          "headline": "Every Answer at the Back",
+          "body": "One optional hint on each puzzle page, printed upside down, and full solutions at the back, four to a page.",
+          "alt": "One solution grid from the back of the book, given digits bold and found digits lighter"
+        }
+      ]
+    },
+    "single": {
+      "headline": "Graded by Technique, Not by Guesswork",
+      "body": "A computer program solved every puzzle the way a person does, with pencil marks and named moves, never by guessing. Each puzzle sits on the rung of the hardest move it needs: single candidates, hidden singles, pointing, claiming and pairs, triples, and finally X-wings and Y-wings. Every puzzle has exactly one solution.",
+      "alt": "Chart of the five rungs of the book, each with its moves and its number of puzzles"
+    },
+    "compare": {
+      "Puzzle type": "Sudoku",
+      "Puzzles": "{puzzles}",
+      "Difficulty": "Five rungs, beginner to hard",
+      "Help inside": "{lesson_pages_word_cap} lesson pages",
+      "Print": "Large, bold digits",
+      "Solutions": "All, at the back"
+    }
   }
 }

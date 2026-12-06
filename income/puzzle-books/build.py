@@ -4,11 +4,22 @@
     python3 build.py --book sudoku-ladder --out DIR --author "NAME" --seed N
     python3 build.py --book birdwatcher --out DIR --author "NAME" --seed N
     python3 build.py --book sudoku-ladder-printable --out DIR --author "NAME"
+    python3 build.py --book sudoku-ladder-2 --out DIR --author "NAME" --seed N
+    python3 build.py --book garden-nonograms --out DIR --author "NAME" --seed N --pictures LIB
+    python3 build.py --book sudoku-ladder --edition hardcover --from PB_DIR --out DIR \
+        --author "NAME" --series "SERIES"
+    python3 build.py --extras --from PB_DIR --out DIR --author "NAME" --series "SERIES"
 
 The seed decides every puzzle; the same seed rebuilds the same book. It can also
 come from the environment variable PUZZLE_SEED. The seed is written only to
 DIR/<book>/build-info.json: keep it out of any public place, or anyone could
 rebuild the exact book. The printable edition reuses DIR/sudoku-ladder/puzzles.json.
+
+A hardcover is made from a finished paperback folder (PB_DIR, never changed): the
+same puzzles, read from its puzzles.json and checked against its build-info.json
+and registry.json. --extras writes the A+ Content images and texts, the price table
+for every marketplace, the series and author page texts and the owner's addendum;
+build both hardcovers into DIR first.
 """
 import argparse
 import datetime
@@ -22,7 +33,8 @@ import sys
 
 import reportlab
 
-from puzzlebooks import books, kdp, layout, metadata, pdf_cover, pdf_interior, pdfcheck, registry
+from puzzlebooks import books, hardcover, kdp, layout, metadata, pdf_cover, pdf_interior, pdfcheck
+from puzzlebooks import registry
 
 INCH = layout.INCH
 A4 = (595.276, 841.89)  # 210 x 297 mm
@@ -92,19 +104,50 @@ def require_clean(path, **expect):
         raise SystemExit("%s is not print-ready: %s" % (path, "; ".join(faults)))
 
 
+def solutions_sheet(data, png, font_dir=None):
+    """All solution pictures of a nonogram book on one image, numbers only and no
+    names, for the naming check (a person names each picture without help)."""
+    import tempfile
+
+    if not shutil.which("pdftoppm"):
+        return False
+    with tempfile.TemporaryDirectory() as scratch:
+        pdf = os.path.join(scratch, "sheet.pdf")
+        pdf_interior.solutions_sheet(data, pdf, font_dir=font_dir)
+        return render_png(pdf, 1, png, long_side=2400)
+
+
 def build_book(slug, args):
     book = books.load_book(slug)
+    banned = metadata.banned_in_book(book)
+    if banned:
+        raise SystemExit("books/%s.json names %s: brands of other companies" % (slug, ", ".join(banned)))
     seed = args.seed if args.seed is not None else os.environ.get("PUZZLE_SEED")
     if seed is None or str(seed).strip() == "":
         raise SystemExit("give the seed with --seed or the PUZZLE_SEED environment variable")
     seed = str(seed)
     folder = os.path.join(args.out, slug)
     os.makedirs(folder, exist_ok=True)
+    # fingerprints of the other books built into this folder: no puzzle may repeat one
+    others = {mark for other, marks in registry.load(os.path.join(args.out, "registry.json"))["books"].items()
+              if other != slug for mark in marks}
     say("%s: making the puzzles" % slug)
+    library = None
     if book["kind"] == "sudoku":
-        data = books.generate_ladder(book, seed, jobs=args.jobs, log=say)
+        data = books.generate_ladder(book, seed, jobs=args.jobs, log=say, avoid=others)
         proved = books.check_ladder(data)
         hashes = books.ladder_hashes(data)
+    elif book["kind"] == "nonogram":
+        path = args.pictures or os.environ.get("PUZZLE_PICTURES")
+        if not path:
+            raise SystemExit("give the picture library with --pictures or PUZZLE_PICTURES")
+        pictures = books.load_pictures(path)
+        library = {"pictures": len(pictures), "sha256": sha256(path)}
+        data = books.generate_nonograms(
+            book, seed, pictures, books.load_demo(book), log=say, avoid=others,
+            fits=lambda g: pdf_interior.nonogram_fits(g["row_clues"], g["col_clues"]))
+        proved = books.check_nonograms(data)
+        hashes = books.nonogram_hashes(data)
     else:
         data = books.generate_wordsearch(book, seed, log=say)
         proved = books.check_wordsearch(data, book)
@@ -118,6 +161,9 @@ def build_book(slug, args):
     if book["kind"] == "sudoku":
         interior = pdf_interior.build_sudoku(book, data, args.author, interior_path,
                                              font_dir=args.font_dir, year=args.year)
+    elif book["kind"] == "nonogram":
+        interior = pdf_interior.build_nonogram(book, data, args.author, interior_path,
+                                               font_dir=args.font_dir, year=args.year)
     else:
         interior = pdf_interior.build_wordsearch(book, data, args.author, interior_path,
                                                  font_dir=args.font_dir, year=args.year)
@@ -147,6 +193,9 @@ def build_book(slug, args):
             lessons = interior["lesson_page_numbers"]
             shots = [interior["first_lesson_page"], interior["first_puzzle_page"],
                      lessons[len(lessons) // 2], interior["solutions_page"]]
+        elif book["kind"] == "nonogram":
+            lessons = interior["lesson_page_numbers"]
+            shots = [4, lessons[2], lessons[4] + 1, interior["solutions_page"]]
         else:
             shots = [4, interior["first_puzzle_page"], interior["first_puzzle_page"] + 60,
                      interior["solutions_page"]]
@@ -154,6 +203,10 @@ def build_book(slug, args):
         for name, pdf, page, dpi in wanted:
             out = os.path.join(folder, "previews", name + ".png")
             if render_png(pdf, page, out, dpi=dpi):
+                previews.append(os.path.relpath(out, folder))
+        if book["kind"] == "nonogram":
+            out = os.path.join(folder, "previews", "solutions-sheet.png")
+            if solutions_sheet(data, out, font_dir=args.font_dir):
                 previews.append(os.path.relpath(out, folder))
 
     info = {
@@ -182,6 +235,16 @@ def build_book(slug, args):
             "metadata_rules": True,
         },
     }
+    if book["kind"] == "nonogram":
+        per_level = {}
+        for p in data["puzzles"]:
+            entry = per_level.setdefault(str(p["level"]), {"puzzles": 0, "size": p["size"],
+                                                            "needs_rule_s_or_f": 0})
+            entry["puzzles"] += 1
+            entry["needs_rule_s_or_f"] += bool(p["rule_steps"]["S"] or p["rule_steps"]["F"])
+        info["nonogram"] = {"library": dict(library, **data["library"]), "levels": per_level,
+                            "independent_counter": "every puzzle has exactly 1 solution",
+                            "smallest_clue_pt": interior["clue_pt"]}
     if book["kind"] == "wordsearch":
         info["wordsearch"] = {
             "totals": data["totals"],
@@ -274,10 +337,166 @@ def build_printable(args):
     return info
 
 
+def load_paperback(slug, source):
+    """The finished paperback of `slug` in folder `source`: its book definition, puzzles,
+    build-info and metadata, after proving the puzzles are the ones it was built with."""
+    book = books.load_book(slug)
+    folder = os.path.join(source, slug)
+    for name in ("puzzles.json", "build-info.json", "metadata.json"):
+        if not os.path.exists(os.path.join(folder, name)):
+            raise SystemExit("%s/%s is missing: build the paperback first" % (slug, name))
+    with open(os.path.join(folder, "build-info.json"), encoding="utf-8") as handle:
+        info = json.load(handle)
+    with open(os.path.join(folder, "metadata.json"), encoding="utf-8") as handle:
+        meta = json.load(handle)
+    puzzles_path = os.path.join(folder, "puzzles.json")
+    if sha256(puzzles_path) != info["files"]["puzzles.json"]["sha256"]:
+        raise SystemExit("%s/puzzles.json is not the file the paperback was built from" % slug)
+    with open(puzzles_path, encoding="utf-8") as handle:
+        data = json.load(handle)
+    if book["kind"] == "sudoku":
+        proved, hashes = books.check_ladder(data), books.ladder_hashes(data)
+    else:
+        proved, hashes = books.check_wordsearch(data, book), books.wordsearch_hashes(data)
+    stored = registry.load(os.path.join(source, "registry.json"))["books"].get(slug)
+    if stored != sorted(hashes):
+        raise SystemExit("%s: the puzzles do not match the paperback's registry entry" % slug)
+    return book, data, info, meta, {"puzzles_reproved": proved, "fingerprints": len(hashes),
+                                    "puzzles_sha256": info["files"]["puzzles.json"]["sha256"]}
+
+
+def build_hardcover(slug, args):
+    """The hardcover edition of a finished paperback: same puzzles, its own trim,
+    cover, listing and prices. Writes no registry: the puzzles belong to the paperback."""
+    if not args.series:
+        raise SystemExit("give the series name with --series")
+    book, data, paper_info, paper_meta, proof = load_paperback(slug, args.from_dir)
+    author = args.author or paper_info["author"]
+    if author != paper_info["author"]:
+        raise SystemExit("the hardcover must carry the paperback's author name exactly, "
+                         "or KDP will not link the editions")
+    year = paper_info["year"]
+    folder = os.path.join(args.out, slug + "-hardcover")
+    os.makedirs(folder, exist_ok=True)
+    say("%s hardcover: %d puzzles re-checked, fingerprints equal the paperback's" % (
+        slug, proof["puzzles_reproved"]))
+    interior_path = os.path.join(folder, "interior.pdf")
+    cover_path = os.path.join(folder, "cover.pdf")
+    build_interior = pdf_interior.build_sudoku if book["kind"] == "sudoku" else (
+        pdf_interior.build_wordsearch)
+    interior = build_interior(book, data, author, interior_path, font_dir=args.font_dir, year=year,
+                              edition="hardcover", series=args.series)
+    pages = interior["pages"]
+    if pages != paper_meta["print"]["pages"]:
+        raise SystemExit("the hardcover has %d pages, the paperback %d" % (
+            pages, paper_meta["print"]["pages"]))
+    cover = pdf_cover.build_hardcover(book, data, author, pages, cover_path, font_dir=args.font_dir)
+    tw, th = book["hardcover"]["trim_in"]
+    require_clean(interior_path, pages=pages, size=(tw * INCH, th * INCH))
+    g = kdp.hc_cover_geometry(tw, th, pages)
+    require_clean(cover_path, pages=1, size=(g["width"] * INCH, g["height"] * INCH))
+    if len(interior["blank_pages"]) > pdf_interior.MAX_BLANKS:
+        raise SystemExit("too many blank pages: %s" % interior["blank_pages"])
+    meta = hardcover.build(book, data, interior, cover, author, args.series)
+    faults = hardcover.problems(meta, paper_meta)
+    if faults:
+        raise SystemExit("hardcover metadata breaks a rule: %s" % "; ".join(faults))
+    write_json(os.path.join(folder, "metadata.json"), meta)
+    with open(os.path.join(folder, "metadata.md"), "w", encoding="utf-8") as handle:
+        handle.write(hardcover.to_markdown(meta))
+    previews = []
+    if not args.no_previews:
+        os.makedirs(os.path.join(folder, "previews"), exist_ok=True)
+        if book["kind"] == "sudoku":
+            lessons = interior["lesson_page_numbers"]
+            shots = [2, interior["first_lesson_page"], interior["first_puzzle_page"],
+                     lessons[len(lessons) // 2], interior["solutions_page"]]
+        else:
+            shots = [2, 4, interior["first_puzzle_page"], interior["first_puzzle_page"] + 60,
+                     interior["solutions_page"]]
+        wanted = [("cover", cover_path, 1, 150)]
+        wanted += [("page-%03d" % n, interior_path, n, 110) for n in shots]
+        for name, pdf, page, dpi in wanted:
+            out = os.path.join(folder, "previews", name + ".png")
+            if render_png(pdf, page, out, dpi=dpi):
+                previews.append(os.path.relpath(out, folder))
+    info = {
+        "book": slug,
+        "edition": "hardcover",
+        "series": args.series,
+        "author": author,
+        "year": year,
+        "built": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "python": platform.python_version(),
+        "reportlab": reportlab.Version,
+        "from_paperback": {
+            "puzzles_json_sha256": proof["puzzles_sha256"],
+            "interior_pdf_sha256": paper_info["files"]["interior.pdf"]["sha256"],
+            "pages": paper_meta["print"]["pages"],
+        },
+        "interior": interior,
+        "cover": cover,
+        "files": {
+            "interior.pdf": file_entry(interior_path),
+            "cover.pdf": file_entry(cover_path),
+            "metadata.json": file_entry(os.path.join(folder, "metadata.json")),
+            "metadata.md": file_entry(os.path.join(folder, "metadata.md")),
+        },
+        "previews": previews,
+        "checks": {
+            "puzzles_reproved": proof["puzzles_reproved"],
+            "puzzles_json_equals_paperback_build_info": True,
+            "fingerprints_equal_paperback_registry": proof["fingerprints"],
+            "registry_written": False,
+            "interior_print_ready": True,
+            "cover_print_ready": True,
+            "metadata_rules": True,
+        },
+    }
+    write_json(os.path.join(folder, "build-info.json"), info)
+    say("%s hardcover: %d pages, cover %.4f x %.4f in, royalty %.2f USD per copy at %.2f USD" % (
+        slug, pages, cover["width_in"], cover["height_in"],
+        meta["price"]["royalty_per_copy_usd"], meta["price"]["list_price_usd"]))
+    return info
+
+
+def build_extras(args):
+    """A+ Content, prices for every marketplace, series and author page texts and the
+    owner's addendum, from the paperbacks in --from and the hardcovers in --out."""
+    from puzzlebooks import extras
+
+    if not args.series:
+        raise SystemExit("give the series name with --series")
+    return extras.build(args.from_dir, args.out, args.author, args.series,
+                        font_dir=args.font_dir, log=say)
+
+
+def repository_root(here):
+    """The git checkout this project lives in, or the project folder if there is none."""
+    folder = here
+    while True:
+        if os.path.exists(os.path.join(folder, ".git")):
+            return folder
+        parent = os.path.dirname(folder)
+        if parent == folder:
+            return here
+        folder = parent
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--book", required=True,
-                        help="sudoku-ladder, birdwatcher, %s, or all" % PRINTABLE)
+    parser.add_argument("--book", default=None,
+                        help="sudoku-ladder, birdwatcher, %s, sudoku-ladder-2, garden-nonograms, "
+                             "or all (the three batch-1 products)" % PRINTABLE)
+    parser.add_argument("--edition", default="paperback", choices=("paperback", "hardcover"),
+                        help="hardcover: made from the finished paperback in --from")
+    parser.add_argument("--extras", action="store_true",
+                        help="A+ Content, marketplace prices, series, author page, addendum")
+    parser.add_argument("--from", dest="from_dir", default=None,
+                        help="folder of the finished paperbacks (read only)")
+    parser.add_argument("--series", default="", help="series name (hardcover and --extras)")
+    parser.add_argument("--pictures", default=None,
+                        help="picture library for a nonogram book; default: PUZZLE_PICTURES")
     parser.add_argument("--out", required=True, help="output folder (outside the repository)")
     parser.add_argument("--author", default="", help="author or pen name printed in the book")
     parser.add_argument("--seed", default=None, help="seed; default: environment PUZZLE_SEED")
@@ -293,6 +512,27 @@ def main(argv=None):
     if os.path.commonpath([here, out]) == here:
         raise SystemExit("--out must be outside the project folder: finished books are not source")
     args.out = out
+    if args.edition == "hardcover" or args.extras:
+        root = repository_root(here)
+        if not args.from_dir:
+            raise SystemExit("give the folder of the finished paperbacks with --from")
+        args.from_dir = os.path.abspath(args.from_dir)
+        for name, path in (("--out", args.out), ("--from", args.from_dir)):
+            if os.path.commonpath([root, path]) == root:
+                raise SystemExit("%s must be outside the repository" % name)
+        if os.path.commonpath([args.from_dir, args.out]) == args.from_dir:
+            raise SystemExit("--out must not be inside --from: the paperback folder stays as it is")
+        if args.extras:
+            build_extras(args)
+            return 0
+        slugs = ["sudoku-ladder", "birdwatcher"] if args.book == "all" else [args.book]
+        for slug in slugs:
+            if slug not in ("sudoku-ladder", "birdwatcher"):
+                raise SystemExit("no hardcover is defined for %s" % slug)
+            build_hardcover(slug, args)
+        return 0
+    if not args.book:
+        raise SystemExit("give --book (or --extras)")
     order = ["sudoku-ladder", "birdwatcher", PRINTABLE] if args.book == "all" else [args.book]
     for slug in order:
         if slug == PRINTABLE:

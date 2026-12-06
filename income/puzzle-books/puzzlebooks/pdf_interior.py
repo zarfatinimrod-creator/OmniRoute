@@ -6,7 +6,7 @@ import datetime
 
 from reportlab.lib.colors import CMYKColor
 
-from . import art, books, grader, kdp, layout
+from . import art, books, grader, kdp, layout, nonogram
 from . import wordsearch as ws
 from .layout import INCH, ascent, descent, text_width, wrap
 
@@ -111,10 +111,11 @@ def rung_icon(page, x, y, level, rungs=5, width=18.0, height=34.0):
     page.line(x, y, x, y + height, 1.2)
     page.line(x + width, y, x + width, y + height, 1.2)
     gap = height / (rungs + 1)
+    heavy = min(3.0, gap * 0.55)
     for k in range(rungs):
         yy = y + gap * (k + 1)
         if k < level:
-            page.line(x, yy, x + width, yy, 3.0)
+            page.line(x, yy, x + width, yy, heavy)
         else:
             page.line(x, yy, x + width, yy, 0.9, gray=0.45)
 
@@ -130,14 +131,17 @@ def flipped_paragraph(page, y_bottom, text, font, size, leading, width):
     return y_bottom + len(lines) * leading
 
 
-def sudoku_puzzle_page(doc, puzzle):
+def sudoku_puzzle_page(doc, puzzle, rungs=5):
     page = doc.new_page()
     base = page.y1 - ascent(BOLD, 30)
     page.text(page.x0, base, "Puzzle %d" % puzzle["number"], BOLD, 30)
-    rung_icon(page, page.x1 - 18, page.y1 - 34, puzzle["rung"])
+    rung_icon(page, page.x1 - 18, page.y1 - 34, puzzle["rung"], rungs)
     page.text(page.x1 - 28, base, "Rung %d" % puzzle["rung"], SANSB, 16, "right")
     y = base - descent(BOLD, 30) - 4
-    y = page.paragraph(page.x0, y, page.width, "Solves with: " + puzzle["solves_with"] + ".",
+    # Book 2 (ten rungs): the line stops short of the rung icon, which reaches below the
+    # header; Book 1 keeps its full width so its pages stay byte for byte as published
+    width = page.width - 30 if rungs > 5 else page.width
+    y = page.paragraph(page.x0, y, width, "Solves with: " + puzzle["solves_with"] + ".",
                        SERIF, BODY, LEAD)
     size = 6.5 * INCH
     x = page.x0 + (page.width - size) / 2.0
@@ -268,6 +272,8 @@ def explain(example):
                 "the crossed-out mark%s." % (
                     books.cell_name(pivot), pa, pb, books.cell_name(w1), pa, z,
                     books.cell_name(w2), pb, z, z, z, "s" if len(step["elim"]) > 1 else ""))
+    elif t in BOOK2_CAPTIONS:
+        text = BOOK2_CAPTIONS[t](step, vals, cand)
     else:
         raise ValueError(t)
     if books.fits_band(step):
@@ -277,6 +283,190 @@ def explain(example):
     if example["index"] > 0:
         text += " Digits in lighter type have already been found."
     return text
+
+
+def _cells(cells):
+    return books.join_words([books.cell_name(c) for c in cells])
+
+
+def _marks(cand, cell):
+    return books.join_words(grader.digits_of(cand[cell]))
+
+
+def _removed(step):
+    cells = sorted({c for c, _ in step["elim"]})
+    return "%s: the crossed-out mark%s" % (_cells(cells), "s" if len(step["elim"]) > 1 else "")
+
+
+def _caption_skyscraper(step, vals, cand):
+    d = step["digits"][0]
+    kind, n1, n2 = step["base"]
+    other = "column" if kind == "row" else "row"
+    base1, top1, base2, top2 = step["cells"]
+    return ("Only the marks for %d are shown. In %ss %d and %d the digit %d has exactly two places "
+            "(shaded). The marks in %s and %s stand in the same %s, so they cannot both be %d. "
+            "So %s or %s is %d. Remove %d from %s." % (
+                d, kind, n1, n2, d, books.cell_name(base1), books.cell_name(base2), other, d,
+                books.cell_name(top1), books.cell_name(top2), d, d, _removed(step)))
+
+
+def _caption_kite(step, vals, cand):
+    d = step["digits"][0]
+    near_r, far_r, near_c, far_c = step["cells"]
+    return ("Only the marks for %d are shown. Row %d has two places for %d, and so has column %d "
+            "(shaded). %s and %s share box %d, so at most one of them is %d. Then %s or %s is %d. "
+            "Remove %d from %s." % (
+                d, step["row"], d, step["column"], books.cell_name(near_r).capitalize(),
+                books.cell_name(near_c), step["box"], d, books.cell_name(far_r),
+                books.cell_name(far_c), d, d, _removed(step)))
+
+
+def _caption_swordfish(step, vals, cand):
+    d = step["digits"][0]
+    base, cover = step["base"], step["cover"]
+    return ("Only the marks for %d are shown. In %ss %s the digit %d stands only in %ss %s "
+            "(shaded). Each of the three %ss takes %d in a different one of these %ss. Remove %d "
+            "from the rest of those %ss: %s." % (
+                d, base[0], books.join_words(base[1:]), d, cover[0], books.join_words(cover[1:]),
+                base[0], d, cover[0], d, cover[0], _removed(step)))
+
+
+def _caption_xyz(step, vals, cand):
+    pivot, w1, w2 = step["cells"]
+    z = step["digits"][0]
+    return ("The pivot, the darkest cell, is %s and holds %s. The pincers are %s, with %s, and %s, "
+            "with %s. One of the three cells is %d, so remove %d from %s, which sees all three." % (
+                books.cell_name(pivot), _marks(cand, pivot), books.cell_name(w1), _marks(cand, w1),
+                books.cell_name(w2), _marks(cand, w2), z, z, _removed(step)))
+
+
+def _caption_w_wing(step, vals, cand):
+    p, q, e1, e2 = step["cells"]
+    x, y = step["link_digit"], step["digits"][0]
+    kind, number = step["unit"]
+    return ("%s and %s (darker) both hold %d and %d and do not see each other. In %s %d, %d has "
+            "only two places: %s, which sees %s, and %s, which sees %s. If %s is not %d it is %d, "
+            "so %s is not %d, %s is, and %s is %d. Remove %d from %s." % (
+                books.cell_name(p).capitalize(), books.cell_name(q), x, y, kind, number, x,
+                books.cell_name(e1), books.cell_name(p), books.cell_name(e2), books.cell_name(q),
+                books.cell_name(p), y, x, books.cell_name(e1), x, books.cell_name(e2),
+                books.cell_name(q), y, y, _removed(step)))
+
+
+def _caption_wrap(step, vals, cand):
+    d = step["digits"][0]
+    a, b = step["clash"]
+    tone = "dark" if step["false_color"] == 0 else "light"
+    other = "light" if tone == "dark" else "dark"
+    return ("Only the marks for %d are shown. Solid lines join the only two places of %d in a row, "
+            "column or box; the chain is colored dark and light in turn. Two %s cells, %s and %s, "
+            "see each other (dashed line), so they cannot both be %d. Every %s cell loses %d (crossed "
+            "out), and every %s cell is %d." % (
+                d, d, tone, books.cell_name(a), books.cell_name(b), d, tone, d, other, d))
+
+
+def _caption_trap(step, vals, cand):
+    d = step["digits"][0]
+    return ("Only the marks for %d are shown. Solid lines join the only two places of %d in a row, "
+            "column or box; the chain is colored dark and light in turn, and one color holds %d. "
+            "Remove %d from %s, %s a dark cell and a light cell." % (
+                d, d, d, d, _removed(step),
+                "each of which sees" if len(step["elim"]) > 1 else "which sees"))
+
+
+def _caption_xy_chain(step, vals, cand):
+    z = step["digits"][0]
+    links = ["%s (%s)" % (books.cell_name(c), _marks(cand, c)) for c, _, _ in step["chain"]]
+    first, last = step["chain"][0][0], step["chain"][-1][0]
+    return ("The chain: %s. If %s is not %d, each cell forces the next, and %s is %d. One end is "
+            "%d, so remove %d from %s." % (
+                "; ".join(links), books.cell_name(first), z, books.cell_name(last), z, z, z,
+                _removed(step)))
+
+
+BOOK2_CAPTIONS = {
+    "skyscraper": _caption_skyscraper,
+    "two_string_kite": _caption_kite,
+    "swordfish": _caption_swordfish,
+    "xyz_wing": _caption_xyz,
+    "w_wing": _caption_w_wing,
+    "color_wrap": _caption_wrap,
+    "color_trap": _caption_trap,
+    "xy_chain": _caption_xy_chain,
+}
+
+
+def _digit_cells(cand, digit):
+    return {i for i in range(81) if cand[i] & (1 << (digit - 1))}
+
+
+def book2_plan(plan, step, vals, cand):
+    """The diagram of a Book 2 move: which cells to shade, which marks to show and
+    the chain lines, as (cell, digit, cell, digit, "strong" or "weak")."""
+    t = step["t"]
+    plan["mark_pt"] = 15.0
+    links = []
+    if t in ("skyscraper", "two_string_kite", "swordfish", "color_wrap", "color_trap"):
+        digit = step["digits"][0]
+        plan["only"] = digit
+        plan["marks"] = _digit_cells(cand, digit)
+        plan["bold"] = {(i, digit) for i in step["cells"]}
+    if t == "skyscraper":
+        kind, n1, n2 = step["base"]
+        plan["shade"] = set(step["cells"])
+        plan["tint"] = (set(unit_cells(kind, n1)) | set(unit_cells(kind, n2))) - plan["shade"]
+        links = [(a, digit, b, digit, "strong") for a, b in step["strong"]]
+        links += [(a, digit, b, digit, "weak") for a, b in step["weak"]]
+    elif t == "two_string_kite":
+        plan["shade"] = set(step["cells"])
+        plan["tint"] = (set(unit_cells("row", step["row"])) | set(unit_cells("column", step["column"]))) \
+            - plan["shade"]
+        links = [(a, digit, b, digit, "strong") for a, b in step["strong"]]
+        links += [(a, digit, b, digit, "weak") for a, b in step["weak"]]
+    elif t == "swordfish":
+        lines = set()
+        for n in step["base"][1:]:
+            lines |= set(unit_cells(step["base"][0], n))
+        for n in step["cover"][1:]:
+            lines |= set(unit_cells(step["cover"][0], n))
+        plan["shade"] = set(step["cells"])
+        plan["tint"] = lines - plan["shade"]
+    elif t in ("color_wrap", "color_trap"):
+        plan["dark"] = {c for c, k in step["colors"] if k == 0}
+        plan["tint"] = {c for c, k in step["colors"] if k == 1}
+        plan["bold"] = {(c, digit) for c, _ in step["colors"]}
+        links = [(a, digit, b, digit, "strong") for a, b in step["links"]]
+        if t == "color_wrap":
+            a, b = step["clash"]
+            links.append((a, digit, b, digit, "weak"))
+    elif t == "xyz_wing":
+        pivot, w1, w2 = step["cells"]
+        plan["dark"] = {pivot}
+        plan["shade"] = {w1, w2}
+        plan["marks"] = {pivot, w1, w2} | {c for c, _ in step["elim"]}
+        plan["bold"] = {(i, d) for i in (pivot, w1, w2) for d in grader.digits_of(cand[i])}
+    elif t == "w_wing":
+        p, q, e1, e2 = step["cells"]
+        x = step["link_digit"]
+        plan["dark"] = {p, q}
+        plan["shade"] = {e1, e2}
+        plan["tint"] = set(unit_cells(*step["unit"])) - {e1, e2}
+        plan["marks"] = {p, q, e1, e2} | {c for c, _ in step["elim"]}
+        plan["bold"] = {(i, d) for i in (p, q) for d in grader.digits_of(cand[i])} | {(e1, x), (e2, x)}
+        links = [(e1, x, e2, x, "strong"), (p, x, e1, x, "weak"), (e2, x, q, x, "weak")]
+    elif t == "xy_chain":
+        chain = step["chain"]
+        cells = [c for c, _, _ in chain]
+        plan["dark"] = {cells[0], cells[-1]}
+        plan["shade"] = set(cells[1:-1])
+        plan["marks"] = set(cells) | {c for c, _ in step["elim"]}
+        plan["bold"] = {(c, d) for c in cells for d in grader.digits_of(cand[c])}
+        for k, (cell, was_not, now) in enumerate(chain):
+            links.append((cell, was_not, cell, now, "strong"))
+            if k + 1 < len(chain):
+                links.append((cell, now, chain[k + 1][0], now, "weak"))
+    plan["links"] = links
+    return plan
 
 
 def diagram_plan(example):
@@ -348,6 +538,8 @@ def diagram_plan(example):
         plan["tint"] = {c for c, _ in step["elim"]}
         plan["marks"] = {pivot, w1, w2} | plan["tint"]
         plan["bold"] = {(i, d) for i in (pivot, w1, w2) for d in grader.digits_of(cand[i])}
+    elif t in BOOK2_CAPTIONS:
+        book2_plan(plan, step, vals, cand)
     return plan
 
 
@@ -382,13 +574,34 @@ def lesson_diagram(page, x, top, s, example, band=None):
         page.text(x + (k + 0.5) * s, top + 5, str(k + 1), SANS, label, "center", 0.3)
     big = s * 0.56
     small = s * (0.34 if plan["only"] else 0.27)
+    if plan.get("mark_pt"):
+        small = max(small, plan["mark_pt"])
+    tone = {}
+    for cells, value in ((plan["tint"], 0.90), (plan["shade"], 0.74), (plan["dark"], 0.58)):
+        for i in cells:
+            tone[i] = value
+
+    def mark_at(i, d):
+        cx, cy = corner(i)
+        return (cx + s / 2.0 + ((d - 1) % 3 - 1) * s * 0.30,
+                cy + s / 2.0 - ((d - 1) // 3 - 1) * s * 0.30)
+
+    links = plan.get("links") or []
+    for a, da, b, db, kind in links:
+        (xa, ya), (xb, yb) = mark_at(a, da), mark_at(b, db)
+        page.line(xa, ya, xb, yb, 1.6 if kind == "strong" else 1.3,
+                  dash=None if kind == "strong" else [3.2, 2.4])
     write = plan["write"]
     for i in shown:
         cx, cy = corner(i)
         cx, cy = cx + s / 2.0, cy + s / 2.0
         if vals[i]:
-            font, tone = (SANSB, 0.0) if givens[i] else (SANS, 0.3)
-            page.text(cx, cy - big * 0.35, str(vals[i]), font, big, "center", tone)
+            font, gray = (SANSB, 0.0) if givens[i] else (SANS, 0.3)
+            if links:
+                w = text_width(str(vals[i]), font, big)
+                page.rect(cx - w / 2.0 - 1.5, cy - big * 0.42, w + 3.0, big * 0.84, stroke=0,
+                          fill_gray=tone.get(i, 1.0))
+            page.text(cx, cy - big * 0.35, str(vals[i]), font, big, "center", gray)
             if i in plan["circle"]:
                 page.circle(cx, cy, s * 0.40, stroke=1.3)
         elif write and write[0] == i:
@@ -400,6 +613,10 @@ def lesson_diagram(page, x, top, s, example, band=None):
                 mx = cx + ((d - 1) % 3 - 1) * s * 0.30
                 my = cy - ((d - 1) // 3 - 1) * s * 0.30
                 strong = (i, d) in plan["bold"] or (i, d) in plan["struck"]
+                if links:  # a patch of the cell's own tone keeps chain lines off the digit
+                    w = text_width(str(d), SANSB, small)
+                    page.rect(mx - w / 2.0 - 1.2, my - small * 0.42, w + 2.4, small * 0.84, stroke=0,
+                              fill_gray=tone.get(i, 1.0))
                 page.text(mx, my - small * 0.35, str(d), SANSB if strong else SANS, small,
                           "center", 0.0 if strong else 0.25)
                 if (i, d) in plan["struck"]:
@@ -462,17 +679,42 @@ def title_page_sudoku(doc, book, author):
     rows = 5
     left = mid - 1.5 * cell
     foot = page.y0 + 120
-    art.ladder(doc.c, left, foot, cell, rows, BLACK, CMYKColor(0, 0, 0, 0.22), BLACK, BLACK, SANSB)
+    if book.get("ladder_rungs", 5) > 5:
+        rows = book["ladder_rungs"]
+        cell = min(46.0, (y - 40 - foot) / (rows + 1.2))
+        left = mid - 1.5 * cell
+        art.ladder(doc.c, left, foot, cell, rows, BLACK, CMYKColor(0, 0, 0, 0.22), BLACK, BLACK, SANSB,
+                   faint=5, faint_colour=CMYKColor(0, 0, 0, 0.35))
+    else:
+        art.ladder(doc.c, left, foot, cell, rows, BLACK, CMYKColor(0, 0, 0, 0.22), BLACK, BLACK, SANSB)
     page.mark("ladder", left - 6, foot - cell * 0.6, left + 3 * cell + 6, foot + rows * cell + cell * 0.6)
     if author:
         page.text(mid, page.y0 + 30, author, SANSB, 16, "center")
     return page
 
 
-def copyright_page(doc, book, author, values):
+def edition_trim(book, edition):
+    """Trim of the bound edition, in inches: the hardcover has its own trim."""
+    return tuple(book["hardcover"]["trim_in"]) if edition == "hardcover" else tuple(book["trim_in"])
+
+
+def copyright_extra(book, edition, series):
+    """Lines the hardcover adds under the title on the copyright page. A series name is
+    printed only where a line asks for it with {series}: a printed book cannot be
+    corrected after upload, so the line stays out until the series is decided."""
+    if edition != "hardcover":
+        return []
+    lines = book["hardcover"]["copyright_extra"]
+    if not series and any("{series}" in t for t in lines):
+        raise layout.LayoutError("this hardcover's copyright page needs its series name")
+    return [t.replace("{series}", series or "") for t in lines]
+
+
+def copyright_page(doc, book, author, values, extra=()):
     page = doc.new_page()
     page.numbered = False
     lines = [fill(t, values) for t in book["copyright"]]
+    lines[1:1] = list(extra)
     if not author:
         lines = [t.replace("  ", " ").replace(" .", ".") for t in lines]
     heights = [lines_height(t, SERIF, 11, page.width, 15) + 9 for t in lines]
@@ -485,8 +727,9 @@ def copyright_page(doc, book, author, values):
 def contents_page_sudoku(doc, book, items, ranges):
     page = doc.new_page()
     y = put_heading(page, page.y1, "Contents", 30, gap=18)
-    rows = [("How to play", page_of(items, "howto"), 0),
-            ("How this book works", page_of(items, "works"), 0)]
+    first = ("Before you climb on", page_of(items, "recap"), 0) if "recap" in book else (
+        "How to play", page_of(items, "howto"), 0)
+    rows = [first, ("How this book works", page_of(items, "works"), 0)]
     for rung in book["rungs"]:
         first, last = ranges[rung["level"]]
         rows.append(("Rung %d: %s" % (rung["level"], rung["name"]),
@@ -495,6 +738,8 @@ def contents_page_sudoku(doc, book, items, ranges):
                      page_of(items, "puzzle", lambda p, n=first: p["number"] == n), 28))
     rows.append(("Your ladder", page_of(items, "record"), 0))
     rows.append(("Solutions", page_of(items, "solutions"), 0))
+    if "notes_prompt" in book:
+        rows.append(("Notes", page_of(items, "notes"), 0))
     for label, number, indent in rows:
         y = contents_line(page, y, label, number, indent=indent) - (6 if indent == 0 else 14)
     return page
@@ -517,6 +762,16 @@ def howto_page_sudoku(doc, book):
         page.text(bx, by - 13, str(k + 1), BOLD, 38, "center", 0.6)
     page.text(x - 26, top - size / 2.0, "rows", SERIF, BODY, "right")
     page.text(x + size / 2.0, top + 22, "columns", SERIF, BODY, "center")
+    return page
+
+
+def recap_page(doc, book):
+    """Book 2: the ten moves of Book 1, two lines each."""
+    page = doc.new_page()
+    y = put_heading(page, page.y1, "Before you climb on", 30, gap=6)
+    y = put_par(page, y, "The ten moves of Book 1, which you will need here as well:", gap=10)
+    for lead, text in book["recap"]:
+        y = page.rich(page.x0, y, page.width, [(lead, BOLD), (text, SERIF)], BODY, LEAD) - 9
     return page
 
 
@@ -583,7 +838,7 @@ def sudoku_items(book, data, edition):
         items += [("cover", None), ("readme", None)]
     else:
         items += [("title", None), ("copyright", None), ("contents", None)]
-    items += [("howto", None), ("works", None)]
+    items += [("recap" if "recap" in book else "howto", None), ("works", None)]
     for rung in book["rungs"]:
         for index, lesson in enumerate(rung["lessons"]):
             items.append(("lesson", (rung, lesson, index)))
@@ -594,17 +849,23 @@ def sudoku_items(book, data, edition):
     puzzles = data["puzzles"]
     for start in range(0, len(puzzles), 4):
         items.append(("solutions", puzzles[start:start + 4]))
-    return plan_pages(items, bound=(edition == "paperback"))
+    if "notes_prompt" in book:
+        items.append(("notes", None))
+    return plan_pages(items, bound=(edition in ("paperback", "hardcover")))
 
 
 def build_sudoku(book, data, author, path, page_size=None, edition="paperback", font_dir=None,
-                 year=None):
-    """Write the interior of a sudoku ladder book. Returns a summary dict."""
-    width, height = page_size or (book["trim_in"][0] * INCH, book["trim_in"][1] * INCH)
+                 year=None, series=None):
+    """Write the interior of a sudoku ladder book. Returns a summary dict.
+    edition: "paperback", "hardcover" (its own trim, a series line on the copyright
+    page) or "printable" (flat margins, a cover page, any paper size)."""
+    trim = edition_trim(book, edition)
+    width, height = page_size or (trim[0] * INCH, trim[1] * INCH)
+    extra = copyright_extra(book, edition, series)
     items = sudoku_items(book, data, edition)
     pages = len(items)
-    if edition == "paperback":
-        kdp.check_page_count(pages, *book["trim_in"])
+    if edition in ("paperback", "hardcover"):
+        kdp.check_page_count(pages, trim[0], trim[1], binding=edition)
         gutter = kdp.min_gutter(pages) + 0.25
         margins = layout.book_margins(pages, gutter)
     else:
@@ -626,7 +887,7 @@ def build_sudoku(book, data, author, path, page_size=None, edition="paperback", 
         elif kind == "title":
             title_page_sudoku(doc, book, author)
         elif kind == "copyright":
-            copyright_page(doc, book, author, values)
+            copyright_page(doc, book, author, values, extra)
         elif kind == "contents":
             contents_page_sudoku(doc, book, items, ranges)
         elif kind == "cover":
@@ -636,24 +897,29 @@ def build_sudoku(book, data, author, path, page_size=None, edition="paperback", 
             readme_page(doc, book, items, ranges, author, values)
         elif kind == "howto":
             howto_page_sudoku(doc, book)
+        elif kind == "recap":
+            recap_page(doc, book)
+        elif kind == "notes":
+            notes_page(doc, book["notes_prompt"])
         elif kind == "works":
             works_page_sudoku(doc, book, ranges, values)
         elif kind == "lesson":
             rung, lesson, index = payload
-            example = books.lesson_example(data, rung["level"], lesson["technique"])
+            example = books.lesson_example(data, rung["level"], lesson["technique"],
+                                           lesson.get("nth", 0))
             if example is None:
                 raise layout.LayoutError("no worked example for %s" % lesson["technique"])
             lesson_page(doc, rung, lesson, example, ranges[rung["level"]])
             lesson_pages += 1
         elif kind == "puzzle":
-            sudoku_puzzle_page(doc, payload)
+            sudoku_puzzle_page(doc, payload, book.get("ladder_rungs", 5))
         elif kind == "record":
             record_page(doc, book, ranges, values)
         elif kind == "solutions":
             sudoku_solution_page(doc, payload, first_solutions)
             first_solutions = False
     count = doc.save()
-    return {
+    summary = {
         "pages": count,
         "page_size_pt": [round(width, 2), round(height, 2)],
         "gutter_in": gutter,
@@ -665,6 +931,9 @@ def build_sudoku(book, data, author, path, page_size=None, edition="paperback", 
         "lesson_page_numbers": [n + 1 for n, (kind, _) in enumerate(items) if kind == "lesson"],
         "min_reader_text_pt": BODY,
     }
+    if edition == "hardcover":
+        summary.update(edition="hardcover", copyright_extra=extra)
+    return summary
 
 
 def readme_page(doc, book, items, ranges, author, values):
@@ -893,10 +1162,10 @@ def about_page(doc, book, values):
     return page
 
 
-def notes_page(doc):
+def notes_page(doc, prompt="Birds seen, places, dates."):
     page = doc.new_page()
     y = put_heading(page, page.y1, "Notes", 26, gap=4)
-    y = put_par(page, y, "Birds seen, places, dates.", gap=18, gray=0.2)
+    y = put_par(page, y, prompt, gap=18, gray=0.2)
     while y - 28 > page.y0 + 30:
         y -= 28
         page.line(page.x0, y, page.x1, y, 0.75, gray=0.35)
@@ -922,12 +1191,16 @@ def wordsearch_items(data):
     return plan_pages(items)
 
 
-def build_wordsearch(book, data, author, path, font_dir=None, year=None):
-    """Write the interior of a word-search book. Returns a summary dict."""
-    width, height = book["trim_in"][0] * INCH, book["trim_in"][1] * INCH
+def build_wordsearch(book, data, author, path, font_dir=None, year=None, edition="paperback",
+                     series=None):
+    """Write the interior of a word-search book. Returns a summary dict.
+    edition: "paperback" or "hardcover" (its own trim, a series line on the copyright page)."""
+    trim = edition_trim(book, edition)
+    width, height = trim[0] * INCH, trim[1] * INCH
+    extra = copyright_extra(book, edition, series)
     items = wordsearch_items(data)
     pages = len(items)
-    kdp.check_page_count(pages, *book["trim_in"])
+    kdp.check_page_count(pages, trim[0], trim[1], binding=edition)
     gutter = kdp.min_gutter(pages) + 0.25
     margins = layout.book_margins(pages, gutter)
     values = {
@@ -947,7 +1220,7 @@ def build_wordsearch(book, data, author, path, font_dir=None, year=None):
         elif kind == "title":
             title_page_birds(doc, book, author)
         elif kind == "copyright":
-            copyright_page(doc, book, author, values)
+            copyright_page(doc, book, author, values, extra)
         elif kind == "contents":
             contents_page_birds(doc, data, items, ranges)
         elif kind == "howto":
@@ -963,7 +1236,7 @@ def build_wordsearch(book, data, author, path, font_dir=None, year=None):
         elif kind == "notes":
             notes_page(doc)
     count = doc.save()
-    return {
+    summary = {
         "pages": count,
         "page_size_pt": [round(width, 2), round(height, 2)],
         "gutter_in": gutter,
@@ -973,3 +1246,534 @@ def build_wordsearch(book, data, author, path, font_dir=None, year=None):
         "cell_in": round(cell / INCH, 3),
         "min_reader_text_pt": getattr(doc, "min_reader_text", BODY),
     }
+    if edition == "hardcover":
+        summary.update(edition="hardcover", copyright_extra=extra)
+    return summary
+
+
+# ------------------------------------------------------------------ nonograms
+
+NONO_CELL = {10: 0.50 * INCH, 15: 0.36 * INCH, 20: 0.27 * INCH}
+CLUE_PT = 16
+DIGIT_EM = 0.556          # every digit of Liberation Sans Bold is 0.556 em wide
+CLUE_GAP = 0.4 * CLUE_PT  # between two numbers of a row clue
+CLUE_PITCH = 17.5         # between two numbers of a column clue, baseline to baseline
+CLUE_PAD = 6.0
+NONO_TOP = 36.0           # header of a puzzle page
+NONO_BOTTOM = 96.0        # date line, upside-down hint and page number
+HINT_PT = 12
+NARROW = 80               # percent: a column-clue number too wide for its cell is set narrower
+CLUE_SPACE = 4.0          # the least room left beside a column-clue number inside its cell
+SAFE_PAGE = (7.375 * INCH, 10.0 * INCH)  # 8.5 x 11 page, margins for 24-150 pages
+
+
+def clue_width(clue, size=CLUE_PT):
+    numbers = clue or [0]
+    return sum(len(str(n)) for n in numbers) * DIGIT_EM * size + 0.4 * size * (len(numbers) - 1)
+
+
+def clue_box(row_clues, col_clues, cell):
+    """(width of the row-clue band, height of the column-clue band, grid side)."""
+    band_w = max(clue_width(c) for c in row_clues) + 2 * CLUE_PAD
+    band_h = max(len(c) or 1 for c in col_clues) * CLUE_PITCH + CLUE_PAD
+    return band_w, band_h, cell * len(col_clues)
+
+
+def nonogram_fits(row_clues, col_clues, area=SAFE_PAGE):
+    """True if the clues fit beside the grid at 16 pt on one page."""
+    band_w, band_h, grid = clue_box(row_clues, col_clues, NONO_CELL[len(col_clues)])
+    return band_w + grid <= area[0] and band_h + grid <= area[1] - NONO_TOP - NONO_BOTTOM
+
+
+def nono_grid_lines(page, x, top, cell, n, thin=0.75, thick=2.0, border=2.5, gray=0.0):
+    side = cell * n
+    for k in range(1, n):
+        w = thick if k % 5 == 0 else thin
+        page.line(x + k * cell, top, x + k * cell, top - side, w, gray=gray)
+        page.line(x, top - k * cell, x + side, top - k * cell, w, gray=gray)
+    page.rect(x, top - side, side, side, stroke=border, gray=gray)
+
+
+def column_clue_scale(value, cell, size=CLUE_PT):
+    """Horizontal scale (percent) for one column-clue number: two-digit numbers in the
+    20 x 20 cells are set narrower, so next-door columns never read as one number."""
+    return NARROW if text_width(str(value), SANSB, size) > cell - CLUE_SPACE else 100
+
+
+def nono_clues(page, gx, gtop, cell, row_clues, col_clues, size=CLUE_PT, pitch=CLUE_PITCH,
+               pad=CLUE_PAD, band=True):
+    """Clue numbers above and to the left of a grid whose top-left corner is (gx, gtop)."""
+    band_w, band_h, side = clue_box(row_clues, col_clues, cell) if size == CLUE_PT else (
+        max(clue_width(c, size) for c in row_clues) + 2 * pad,
+        max(len(c) or 1 for c in col_clues) * pitch + pad, cell * len(col_clues))
+    if band:
+        page.rect(gx, gtop, side, band_h, stroke=0, fill_gray=0.90)
+        page.rect(gx - band_w, gtop - side, band_w, side, stroke=0, fill_gray=0.90)
+        # every other line a shade darker, so two-digit clues in next-door columns never run together
+        for k in range(1, len(col_clues), 2):
+            page.rect(gx + k * cell, gtop, cell, band_h, stroke=0, fill_gray=0.80)
+        for k in range(1, len(row_clues), 2):
+            page.rect(gx - band_w, gtop - (k + 1) * cell, band_w, cell, stroke=0, fill_gray=0.80)
+        # thin rules carry the grid lines through both bands, so each clue reads as its own line
+        for k in range(1, len(col_clues)):
+            page.line(gx + k * cell, gtop, gx + k * cell, gtop + band_h, 0.75, gray=0.6)
+        for k in range(1, len(row_clues)):
+            page.line(gx - band_w, gtop - k * cell, gx, gtop - k * cell, 0.75, gray=0.6)
+    down = descent(SANSB, size)
+    for c, clue in enumerate(col_clues):
+        numbers = clue or [0]
+        for k, value in enumerate(reversed(numbers)):
+            page.text(gx + (c + 0.5) * cell, gtop + pad * 0.6 + down + k * pitch, str(value), SANSB,
+                      size, "center", hscale=column_clue_scale(value, cell, size))
+    for r, clue in enumerate(row_clues):
+        x = gx - pad
+        base = gtop - (r + 0.5) * cell - size * 0.35
+        for value in reversed(clue or [0]):
+            w = page.text(x, base, str(value), SANSB, size, "right")
+            x -= w + 0.4 * size
+    return band_w, band_h
+
+
+def nonogram_puzzle_page(doc, puzzle):
+    page = doc.new_page()
+    base = page.y1 - ascent(BOLD, 22)
+    page.text(page.x0, base, "Puzzle %d" % puzzle["number"], BOLD, 22)
+    n = puzzle["size"]
+    page.text(page.x1, base, "Level %d  \u00b7  %d \u00d7 %d" % (puzzle["level"], n, n), SANSB, 16,
+              "right")
+    cell = NONO_CELL[n]
+    band_w, band_h, side = clue_box(puzzle["row_clues"], puzzle["col_clues"], cell)
+    if band_h + side > page.height - NONO_TOP - NONO_BOTTOM or band_w + side > page.width:
+        raise layout.LayoutError("puzzle %d: clues do not fit at %d pt" % (puzzle["number"], CLUE_PT))
+    left = page.x0 + (page.width - band_w - side) / 2.0
+    gx, gtop = left + band_w, page.y1 - NONO_TOP - band_h
+    nono_clues(page, gx, gtop, cell, puzzle["row_clues"], puzzle["col_clues"])
+    nono_grid_lines(page, gx, gtop, cell, n)
+    yy = gtop - side - 30
+    page.text(gx, yy, "Date", SERIF, BODY)
+    page.line(gx + 44, yy - 2, gx + 170, yy - 2, 0.75)
+    page.text(gx + side - 170, yy, "Time", SERIF, BODY)
+    page.line(gx + side - 124, yy - 2, gx + side, yy - 2, 0.75)
+    flipped_paragraph(page, page.y0 + 30, puzzle["hint"], SERIF, HINT_PT, 15, page.width - 30)
+    return page
+
+
+def nono_picture(page, x, top, cell, rows, gray=0.0, line_gray=0.55, border=1.2):
+    """A solved picture: shaded squares filled, thin grid lines."""
+    n = len(rows)
+    for r, row in enumerate(rows):
+        for c, ch in enumerate(row):
+            if ch == "#":
+                page.rect(x + c * cell, top - (r + 1) * cell, cell, cell, stroke=0, fill_gray=gray)
+    nono_grid_lines(page, x, top, cell, n, 0.75, 0.75, border, gray=line_gray)
+
+
+def nonogram_solution_page(doc, chunk):
+    page = doc.new_page()
+    base = page.y1 - ascent(BOLD, 22)
+    page.text(page.x0, base, "Solutions", BOLD, 22)
+    page.text(page.x1, base, "Puzzles %d to %d" % (chunk[0]["number"], chunk[-1]["number"]),
+              SERIF, BODY, "right")
+    top = base - 16
+    slot_w = page.width / 2.0
+    slot_h = (top - (page.y0 + 22)) / 3.0
+    side = min(slot_w - 24, slot_h - 30)
+    for k, puzzle in enumerate(chunk):
+        col, row = k % 2, k // 2
+        sx = page.x0 + col * slot_w + (slot_w - side) / 2.0
+        sy = top - row * slot_h
+        page.text(sx, sy - ascent(SANSB, 12) - 2, "%d.  %s" % (puzzle["number"], puzzle["name"]),
+                  SANSB, 12)
+        nono_picture(page, sx, sy - 20, side / puzzle["size"], puzzle["solution"])
+    return page
+
+
+def _squares(cells):
+    """1-based square numbers as words: '3', '3 and 4', '3 to 7'."""
+    nums = sorted(i + 1 for i in cells)
+    runs, start = [], None
+    for k, v in enumerate(nums):
+        if start is None:
+            start = v
+        if k + 1 == len(nums) or nums[k + 1] != v + 1:
+            runs.append(str(start) if start == v else ("%d and %d" % (start, v) if v == start + 1
+                                                       else "%d to %d" % (start, v)))
+            start = None
+    return books.join_words(runs)
+
+
+def _covers(clue, starts):
+    return [(s, s + length - 1) for s, length in zip(starts, clue)]
+
+
+def nonogram_caption(example):
+    kind, number = example["line"]
+    clue = example["clue"]
+    left, right = example["left"], example["right"]
+    shaded = [i for i in example["new"] if example["after"][i] == nonogram.FILLED]
+    dotted = [i for i in example["new"] if example["after"][i] == nonogram.EMPTY]
+
+    def where(starts):
+        return books.join_words([str(a + 1) if a == b else "%d to %d" % (a + 1, b + 1)
+                                 for a, b in _covers(clue, starts)])
+
+    text = "Puzzle %d, %s %d, clue %s. " % (example["puzzle"], kind, number,
+                                             " ".join(str(c) for c in clue))
+    text += "Pushed left, the block%s cover%s %s; pushed right, %s. " % (
+        "s" if len(clue) > 1 else "", "" if len(clue) > 1 else "s",
+        ("squares " if any(a != b for a, b in _covers(clue, left)) or len(clue) > 1 else "square ")
+        + where(left), where(right))
+    if example["rule"] == "S":
+        text += ("Both positions cover every shaded square already found (the black dots) and no "
+                 "crossed-off square. ")
+    elif nonogram.EMPTY in example["before"]:
+        text += "Both positions keep off the dots. "
+    parts = []
+    if shaded:
+        parts.append("shade %s" % _squares(shaded))
+    if dotted:
+        parts.append("dot %s" % _squares(dotted))
+    return text + "New: " + " and ".join(parts) + "."
+
+
+def nono_line(page, x, y, cell, values, blocks=None, new=(), dots_light=False):
+    """One line of squares with its top-left corner at (x, y). `values` holds
+    UNKNOWN / EMPTY / FILLED; `blocks` (start, end) draws a pushed placement."""
+    n = len(values)
+    labels = []
+    if blocks:
+        for k, (a, b) in enumerate(blocks):
+            page.rect(x + a * cell + 2, y - cell + 2, (b - a + 1) * cell - 4, cell - 4, stroke=0,
+                      fill_gray=0.62, radius=3)
+            # the number sits on the square nearest the middle that holds no shaded-square dot;
+            # a block made only of such squares gets it between two of them, over a grey patch
+            free = [i for i in range(a, b + 1) if values[i] != nonogram.FILLED]
+            mid = (a + b) / 2.0
+            spot = min(free, key=lambda i: (abs(i - mid), i)) + 0.5 if free else mid + 0.5
+            labels.append((x + spot * cell, str(k + 1), not free))
+    for i, v in enumerate(values):
+        cx = x + (i + 0.5) * cell
+        if v == nonogram.FILLED and not blocks:
+            page.rect(x + i * cell, y - cell, cell, cell, stroke=0, fill_gray=0.0)
+        elif v == nonogram.EMPTY:
+            page.circle(cx, y - cell / 2.0, 2.2, stroke=0, fill_gray=0.55 if dots_light else 0.0)
+        elif v == nonogram.FILLED and blocks:
+            page.circle(cx, y - cell / 2.0, cell * 0.16, stroke=0, fill_gray=0.0)
+    for k in range(1, n):
+        page.line(x + k * cell, y, x + k * cell, y - cell, 2.0 if k % 5 == 0 else 0.75)
+    page.rect(x, y - cell, n * cell, cell, stroke=1.5)
+    for lx, label, patch in labels:
+        if patch:
+            page.rect(lx - 5, y - cell + 4, 10, cell - 8, stroke=0, fill_gray=0.62)
+        page.text(lx, y - cell / 2.0 - 4, label, SANSB, 11, "center", gray=1.0)
+    for i in new:
+        cx = x + (i + 0.5) * cell
+        path = page.c.beginPath()
+        path.moveTo(cx, y - cell - 3)
+        path.lineTo(cx - 4.5, y - cell - 10)
+        path.lineTo(cx + 4.5, y - cell - 10)
+        path.close()
+        page.c.setFillGray(0)
+        page.c.drawPath(path, stroke=0, fill=1)
+        page.mark("arrow", cx - 4.5, y - cell - 10, cx + 4.5, y - cell - 3)
+
+
+def nonogram_lesson_page(doc, level, example, puzzle_range):
+    lesson = level["lesson"]
+    page = doc.new_page()
+    y = put_kicker(page, page.y1, "Level %d  \u00b7  Puzzles %d to %d" % (
+        level["level"], puzzle_range[0], puzzle_range[1]))
+    y = put_heading(page, y, lesson["title"], 30)
+    for paragraph in lesson["paragraphs"]:
+        y = put_par(page, y, paragraph)
+    y -= 6
+    kind, number = example["line"]
+    page.text(page.x0, y - ascent(SANSB, BODY), "Worked example: puzzle %d, %s %d" % (
+        example["puzzle"], kind, number), SANSB, BODY)
+    y -= 34
+    n = len(example["before"])
+    label_w = 112
+    cell = min(30.0, (page.width - label_w) / n)
+    x = page.x0 + label_w
+    clue = " ".join(str(c) for c in example["clue"])
+    page.text(page.x0, y - ascent(SANS, BODY), "Clue", SANS, BODY, gray=0.3)
+    page.text(x, y - ascent(SANSB, BODY), clue, SANSB, BODY)
+    y -= 28
+    for k in range(n):
+        page.text(x + (k + 0.5) * cell, y - 11, str(k + 1), SANS, 9 if n > 15 else 10, "center", 0.35)
+    y -= 15
+    rows = [("Before", dict(values=example["before"])),
+            ("Pushed left", dict(values=example["before"], blocks=_covers(example["clue"], example["left"]),
+                                 dots_light=True)),
+            ("Pushed right", dict(values=example["before"], blocks=_covers(example["clue"], example["right"]),
+                                  dots_light=True)),
+            ("After", dict(values=example["after"], new=example["new"]))]
+    for label, kw in rows:
+        page.text(page.x0, y - cell / 2.0 - 5, label, SANSB if label in ("Before", "After") else SANS,
+                  BODY)
+        nono_line(page, x, y, cell, **kw)
+        y -= cell + (24 if label == "After" else 12)
+    y -= 6
+    page.paragraph(page.x0, y, page.width, nonogram_caption(example), SERIF, BODY, LEAD)
+    return page
+
+
+def nonogram_frames(howto):
+    """The how-to example: the grid after each of the first steps, and solved."""
+    _, steps, _ = nonogram.solve(howto["row_clues"], howto["col_clues"], record=True)
+    n = len(howto["row_clues"])
+    grid = [[nonogram.UNKNOWN] * n for _ in range(n)]
+    frames = []
+    for step in steps:
+        kind, number = step["line"]
+        for i, v in enumerate(step["after"]):
+            if kind == "row":
+                grid[number - 1][i] = v
+            else:
+                grid[i][number - 1] = v
+        clue = howto["row_clues" if kind == "row" else "col_clues"][number - 1]
+        frames.append(([list(r) for r in grid], "%s %d (%s)" % (
+            kind.capitalize(), number, " ".join(str(c) for c in clue) or "0"), step))
+    return frames
+
+
+def howto_page_nonogram(doc, book, data):
+    page = doc.new_page()
+    y = put_heading(page, page.y1, "How to play", 30)
+    for paragraph in book["how_to_play"]:
+        y = put_par(page, y, paragraph)
+    y = put_par(page, y, book["how_to_example"], gap=12)
+    howto = data["demo"]["howto"]
+    frames = nonogram_frames(howto)
+    shown = frames[:5] + [(frames[-1][0], "Solved", None)]
+    n = len(howto["row_clues"])
+    cell = 22.0
+    size, pitch, pad = 14, 15.5, 4.0
+    band_w = max(clue_width(c, size) for c in howto["row_clues"]) + 2 * pad
+    band_h = max(len(c) or 1 for c in howto["col_clues"]) * pitch + pad
+    slot_w = page.width / 3.0
+    slot_h = band_h + n * cell + 34
+    for k, (grid, caption, step) in enumerate(shown):
+        col, row = k % 3, k // 3
+        gx = page.x0 + col * slot_w + (slot_w - band_w - n * cell) / 2.0 + band_w
+        gtop = y - row * slot_h - band_h
+        nono_clues(page, gx, gtop, cell, howto["row_clues"], howto["col_clues"], size, pitch, pad)
+        new = set(step["new"]) if step else set()
+        for r in range(n):
+            for c in range(n):
+                v = grid[r][c]
+                fresh = step and (r if step["line"][0] == "column" else c) in new and (
+                    (step["line"][0] == "row" and r == step["line"][1] - 1)
+                    or (step["line"][0] == "column" and c == step["line"][1] - 1))
+                if v == nonogram.FILLED:
+                    page.rect(gx + c * cell, gtop - (r + 1) * cell, cell, cell, stroke=0,
+                              fill_gray=0.45 if fresh else 0.0)
+                elif v == nonogram.EMPTY:
+                    page.circle(gx + (c + 0.5) * cell, gtop - (r + 0.5) * cell, 2.0, stroke=0,
+                                fill_gray=0.0)
+        nono_grid_lines(page, gx, gtop, cell, n, 0.75, 0.75, 1.5)
+        label = ("%d. " % (k + 1) if step else "") + caption
+        page.text(gx + n * cell / 2.0, gtop - n * cell - 20, label, SANSB, BODY, "center")
+    yy = y - 2 * slot_h - 4
+    rest = howto_rest(frames[len(shown) - 1:])
+    if rest:
+        yy = put_par(page, yy, rest)
+    put_par(page, yy, "Lighter squares are the ones the step has just shaded.", gap=0)
+    return page
+
+
+def howto_rest(frames):
+    """The steps between the last frame shown and the solved grid, in words, read
+    from the solver's own steps: 'Then column 2 (2 1) shades squares 3 and 5 ...'."""
+    said = []
+    for _, caption, step in frames:
+        kind, number = step["line"]
+        clue = caption[caption.index("("):]
+        acts = []
+        for value, verb in ((nonogram.FILLED, "shades"), (nonogram.EMPTY, "dots")):
+            cells = [i for i in step["new"] if step["after"][i] == value]
+            if cells:
+                acts.append("%s square%s %s" % (verb, "s" if len(cells) > 1 else "", _squares(cells)))
+        said.append("%s %d %s %s" % (kind, number, clue, " and ".join(acts)))
+    if not said:
+        return ""
+    if len(said) > 1:
+        said[-1] = "and " + said[-1]
+    return "Then " + "; ".join(said) + ", and the grid is solved."
+
+
+def title_page_nonogram(doc, book, data, author):
+    page = doc.new_page()
+    page.numbered = False
+    mid = (page.x0 + page.x1) / 2.0
+    y = page.y1 - 70
+    size = art.fit_size(book["title"], BOLD, page.width, 52)
+    page.text(mid, y - ascent(BOLD, size), book["title"], BOLD, size, "center")
+    y -= size * 1.5
+    y = page.paragraph(page.x0 + 30, y, page.width - 60, book["subtitle"], SERIF, 18, 25,
+                       align="center")
+    cover = data["demo"]["cover"]
+    n = len(cover["solution"])
+    cell = min(16.0, (y - page.y0 - 120) / n)
+    nono_picture(page, mid - n * cell / 2.0, y - 40, cell, cover["solution"], gray=0.0,
+                 line_gray=0.7)
+    if author:
+        page.text(mid, page.y0 + 30, author, SANSB, 16, "center")
+    return page
+
+
+def level_ranges(data):
+    ranges = {}
+    for p in data["puzzles"]:
+        low, high = ranges.get(p["level"], (p["number"], p["number"]))
+        ranges[p["level"]] = (min(low, p["number"]), max(high, p["number"]))
+    return ranges
+
+
+def contents_page_nonogram(doc, book, items, ranges):
+    page = doc.new_page()
+    y = put_heading(page, page.y1, "Contents", 30, gap=18)
+    rows = [("How to play", page_of(items, "howto"), 0)]
+    for level in book["levels"]:
+        first, last = ranges[level["level"]]
+        rows.append(("Level %d: %s" % (level["level"], level["lesson"]["title"]),
+                     page_of(items, "lesson", lambda p, lv=level["level"]: p["level"] == lv), 0))
+        rows.append(("%s, puzzles %d to %d" % (level["name"].split(", ")[-1], first, last),
+                     page_of(items, "puzzle", lambda p, n=first: p["number"] == n), 28))
+    rows.append(("Your garden", page_of(items, "record"), 0))
+    rows.append(("Solutions", page_of(items, "solutions"), 0))
+    rows.append(("Notes", page_of(items, "notes"), 0))
+    for label, number, indent in rows:
+        y = contents_line(page, y, label, number, indent=indent) - (6 if indent == 0 else 14)
+    return page
+
+
+def record_page_nonogram(doc, book, data, ranges, values):
+    page = doc.new_page()
+    y = put_heading(page, page.y1, "Your garden", 30)
+    y = put_par(page, y, "Tick each puzzle when its picture is finished.", gap=14)
+    box = 22.0
+    per_row = 10
+    step_x = page.width / per_row
+    for level in book["levels"]:
+        first, last = ranges[level["level"]]
+        base = y - ascent(SANSB, BODY)
+        page.text(page.x0, base, "Level %d  \u00b7  %s" % (level["level"], level["name"]), SANSB, BODY)
+        y = base - descent(SANSB, BODY) - 7
+        for k, number in enumerate(range(first, last + 1)):
+            col, row = k % per_row, k // per_row
+            bx = page.x0 + col * step_x + (step_x - box) / 2.0
+            by = y - row * (box + 16) - box
+            page.rect(bx, by, box, box, stroke=1.0)
+            page.text(bx + box / 2.0, by - 11, str(number), SANS, 10, "center", 0.3)
+        rows = (last - first + per_row) // per_row
+        y -= rows * (box + 16) + 8
+    put_par(page, y, fill("The solutions begin on page {solutions_page}. Try the hint at the foot "
+                          "of the puzzle page before you look.", values))
+    return page
+
+
+def nonogram_items(data):
+    items = [("title", None), ("copyright", None), ("contents", None), ("howto", None)]
+    for level in data["levels"]:
+        items.append(("lesson", level))
+        items += [("puzzle", p) for p in data["puzzles"] if p["level"] == level["level"]]
+    items.append(("record", None))
+    puzzles = data["puzzles"]
+    for start in range(0, len(puzzles), 6):
+        items.append(("solutions", puzzles[start:start + 6]))
+    items.append(("notes", None))
+    return plan_pages(items)
+
+
+def build_nonogram(book, data, author, path, font_dir=None, year=None):
+    """Write the interior of a nonogram book. Returns a summary dict."""
+    width, height = book["trim_in"][0] * INCH, book["trim_in"][1] * INCH
+    items = nonogram_items(data)
+    pages = len(items)
+    kdp.check_page_count(pages, *book["trim_in"])
+    gutter = kdp.min_gutter(pages) + 0.25
+    margins = layout.book_margins(pages, gutter)
+    values = {
+        "title": book["title"], "author": author, "year": year or this_year(),
+        "solutions_page": page_of(items, "solutions"),
+        "puzzles": len(data["puzzles"]), "pages": pages,
+    }
+    doc = layout.Document(path, width, height, margins, title=book["title"], author=author,
+                          subject=book["subtitle"], font_dir=font_dir)
+    ranges = level_ranges(data)
+    lessons = {level["level"]: level for level in book["levels"]}
+    examples = []
+    for kind, payload in items:
+        if kind == "blank":
+            doc.new_page()
+        elif kind == "title":
+            title_page_nonogram(doc, book, data, author)
+        elif kind == "copyright":
+            copyright_page(doc, book, author, values)
+        elif kind == "contents":
+            contents_page_nonogram(doc, book, items, ranges)
+        elif kind == "howto":
+            howto_page_nonogram(doc, book, data)
+        elif kind == "lesson":
+            level = lessons[payload["level"]]
+            example = books.nonogram_lesson_example(data, level["level"], level["lesson"]["kind"])
+            if example is None:
+                raise layout.LayoutError("no worked example for level %d" % level["level"])
+            examples.append(dict(example, page=doc.count + 1))
+            nonogram_lesson_page(doc, level, example, ranges[level["level"]])
+        elif kind == "puzzle":
+            nonogram_puzzle_page(doc, payload)
+        elif kind == "record":
+            record_page_nonogram(doc, book, data, ranges, values)
+        elif kind == "solutions":
+            nonogram_solution_page(doc, payload)
+        elif kind == "notes":
+            notes_page(doc, book["notes_prompt"])
+    count = doc.save()
+    return {
+        "pages": count,
+        "page_size_pt": [round(width, 2), round(height, 2)],
+        "gutter_in": gutter,
+        "blank_pages": doc.blank_pages,
+        "lesson_pages": len(examples),
+        "lesson_examples": [{k: e[k] for k in ("page", "puzzle", "line", "clue", "rule")} for e in examples],
+        "solutions_page": values["solutions_page"],
+        "first_puzzle_page": page_of(items, "puzzle"),
+        "first_lesson_page": page_of(items, "lesson"),
+        "lesson_page_numbers": [n + 1 for n, (kind, _) in enumerate(items) if kind == "lesson"],
+        "min_reader_text_pt": BODY,
+        "clue_pt": CLUE_PT,
+        "hint_pt": HINT_PT,
+    }
+
+
+def solutions_sheet(data, path, font_dir=None, per_row=10):
+    """Every solution picture of a nonogram book on one page, with its number and
+    without its name: the sheet for the naming check."""
+    layout.register_fonts(font_dir)
+    tile, gap, label = 90.0, 18.0, 14.0
+    rows = (len(data["puzzles"]) + per_row - 1) // per_row
+    width = per_row * (tile + gap) + gap
+    height = rows * (tile + gap + label) + gap
+    c = layout.new_canvas(path, width, height)
+    c.setFillGray(1)
+    c.rect(0, 0, width, height, stroke=0, fill=1)
+    for k, p in enumerate(data["puzzles"]):
+        col, row = k % per_row, k // per_row
+        x = gap + col * (tile + gap)
+        top = height - gap - row * (tile + gap + label) - label
+        c.setFillGray(0)
+        c.setFont(SANSB, 11)
+        c.drawString(x, top + 3, str(p["number"]))
+        cell = tile / p["size"]
+        for r, line in enumerate(p["solution"]):
+            for col_k, ch in enumerate(line):
+                if ch == "#":
+                    c.rect(x + col_k * cell, top - (r + 1) * cell, cell, cell, stroke=0, fill=1)
+        c.setStrokeGray(0.6)
+        c.setLineWidth(0.5)
+        c.rect(x, top - tile, tile, tile, stroke=1, fill=0)
+    c.showPage()
+    c.save()
+    return path

@@ -8,6 +8,9 @@ from . import kdp
 
 BANNED_IN_DESCRIPTION = ("http", "www.", "@", "bestsell", "best-sell", "free", "review")
 BANNED_IN_KEYWORDS = ("bestsell", "best sell", "free", "kindle", "amazon", "new", "sale")
+# names tied to other companies' puzzle brands: never in a listing, a cover or a book
+BANNED_NAMES = ("picross", "pic-a-pix", "griddler", "hanjie", "hidden picture", "nintendo",
+                "conceptis")
 MAX_TITLE_AND_SUBTITLE = 199
 MAX_DESCRIPTION = 4000
 KEYWORDS = 7
@@ -29,6 +32,7 @@ AI_DISCLOSURE = {
 PUZZLE_CODE = {
     "sudoku": "a search and a rule-based grader",
     "wordsearch": "a word-placement search and fairness checks",
+    "nonogram": "line-solving rules and a backtracking solution counter",
 }
 
 
@@ -49,6 +53,11 @@ def build(book, data, interior, cover, author):
         counts["lesson_pages"] = interior["lesson_pages"]
         counts["rungs"] = len(book["rungs"])
         counts["puzzles_per_rung"] = book["rungs"][0]["count"]
+    elif book["kind"] == "nonogram":
+        counts["lesson_pages"] = interior["lesson_pages"]
+        counts["levels"] = len(book["levels"])
+        counts["puzzles_per_level"] = book["levels"][0]["count"]
+        counts["grid_sizes"] = sorted({p["size"] for p in data["puzzles"]})
     else:
         counts["names_to_find"] = data["totals"]["names_to_find"]
         counts["different_birds"] = data["totals"]["different_birds"]
@@ -59,7 +68,16 @@ def build(book, data, interior, cover, author):
     description = "\n\n".join(fill(p, values) for p in book["description"])
     large_print = bool(book.get("large_print")) and interior.get("min_reader_text_pt", 16) >= 16
     ai_text = fill(AI_TEXT, {"ai_text_parts": fill(book["ai_text_parts"], values)})
-    return {
+    ai = dict(AI_DISCLOSURE, text=ai_text,
+              why=fill(AI_DISCLOSURE["why"], {"puzzle_code": PUZZLE_CODE[book["kind"]]}))
+    if "ai_images" in book:  # a book whose pictures an AI designed answers images yes
+        ai["images"] = book["ai_images"]
+        ai["why"] = ("The puzzles are solved and checked by ordinary deterministic code (%s), not "
+                     "by an AI tool. The text and the pictures qualify: KDP counts content an "
+                     "AI-based tool created as AI-generated even after substantial edits. If the "
+                     "form offers degrees, choose the one closest to 'some sections, with editing'."
+                     % PUZZLE_CODE[book["kind"]])
+    meta = {
         "book": book.get("slug", ""),
         "title": book["title"],
         "subtitle": book["subtitle"],
@@ -88,11 +106,12 @@ def build(book, data, interior, cover, author):
             "spine_in": cover["spine_in"],
         },
         "price": kdp.price_report(book["price_usd"], pages, tw, th),
-        "ai_disclosure": dict(
-            AI_DISCLOSURE, text=ai_text,
-            why=fill(AI_DISCLOSURE["why"], {"puzzle_code": PUZZLE_CODE[book["kind"]]})),
+        "ai_disclosure": ai,
         "files": {"interior": "interior.pdf", "cover": "cover.pdf"},
     }
+    if "series" in book:
+        meta["series"] = dict(book["series"])
+    return meta
 
 
 def problems(meta):
@@ -130,7 +149,45 @@ def problems(meta):
         faults.append("the puzzle count in the subtitle is not the real count")
     if str(meta["counts"]["puzzles"]) not in text:
         faults.append("the description does not state the real puzzle count")
+    listing = " ".join([meta["title"], meta["subtitle"], text] + list(meta["keywords"])).lower()
+    for name in BANNED_NAMES:
+        if name in listing:
+            faults.append("the listing names %r, a brand of another company" % name)
+    series = meta.get("series")
+    if isinstance(series, dict):  # a hardcover listing keeps the series name as plain text
+        if not isinstance(series.get("number"), int) or series["number"] < 1:
+            faults.append("the series number must be a whole number from 1")
+        if "%s, Book %d" % (series["name"], series["number"]) not in meta["title"] + " " + text:
+            faults.append("the series name and number are not in the title or the description")
     return faults
+
+
+def banned_in_book(book):
+    """Banned brand names anywhere in a book definition: the text of the cover, the
+    pages and the listing all come from it."""
+    found = []
+
+    def walk(value):
+        if isinstance(value, str):
+            low = value.lower()
+            found.extend(name for name in BANNED_NAMES if name in low)
+        elif isinstance(value, dict):
+            for item in value.values():
+                walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+
+    walk(book)
+    return sorted(set(found))
+
+
+def series_line(meta):
+    series = meta.get("series")
+    if not isinstance(series, dict):
+        return "- Series, edition: leave empty"
+    return ("- Series: %s, number %d (create the series from the Bookshelf, or join it with Edit "
+            "Paperback Details; edition: leave empty)" % (series["name"], series["number"]))
 
 
 def to_markdown(meta):
@@ -147,7 +204,7 @@ def to_markdown(meta):
         "- Title: %s" % meta["title"],
         "- Subtitle: %s" % meta["subtitle"],
         "- Author: %s" % (meta["author"] or "(the name you choose; then rebuild with --author)"),
-        "- Series, edition: leave empty",
+        series_line(meta),
         "- Adult content: %s" % p["adult_content"],
         "- Low-content book: %s" % p["low_content"],
         "- Large print: %s (tick the box only if KDP shows one)" % p["large_print"],

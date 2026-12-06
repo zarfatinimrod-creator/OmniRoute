@@ -1,0 +1,9 @@
+{
+  "ordered": false,
+  "books": ["sudoku-ladder", "birdwatcher"],
+  "description": "Puzzle books built around one clear idea each, set in large print with one puzzle to a page and full solutions at the back. The Sudoku Ladder teaches sudoku one technique at a time, from single candidates to X-wings and Y-wings, with a lesson before every rung. Birdwatcher's Word Search hides {birds} birds of the United States and Canada, grouped by the habitats where you meet them. Every puzzle is made and checked by a computer program written for its book: each sudoku has exactly one solution, and each bird name sits in its grid exactly once. Read them in any order.",
+  "biography": "{author} is the pen name under which an independent publisher makes large-print puzzle books. Each book starts from one idea, such as teaching sudoku technique by technique or hiding the birds of the United States and Canada by habitat. The puzzles are generated and checked by computer programs written for each book, so every sudoku has exactly one solution and every hidden word appears exactly once. The instructions and lessons are drafted with the help of an AI writing assistant and then edited.",
+  "paperback_description_line": "One of the {series}.",
+  "compare_rows": ["Puzzle type", "Puzzles", "Difficulty", "Help inside", "Print", "Solutions"],
+  "aplus_marketplaces": ["Amazon.com", "Amazon.co.uk", "Amazon.ca", "Amazon.com.au", "Amazon.de", "Amazon.nl"]
+}

@@ -19,10 +19,22 @@ LADDER_DIGITS = {
 # With the step digits 1-5 no digit repeats in a row, a column or a 3 x 3 box.
 
 
+# Book 2: digits in the other cells of rungs 6 to 10 (rows 5 to 9), none repeated in a row
+LADDER2_DIGITS = {
+    (5, 0): 2, (5, 2): 8, (6, 0): 1, (6, 1): 5, (7, 1): 3, (7, 2): 4, (8, 0): 6, (9, 1): 7,
+}
+
+
 def ladder(c, x, y, cell, rows, line, fill, digit_on_fill, digit, font, tilt=0.0,
-           rail=None, numbers=True):
+           rail=None, numbers=True, faint=0, faint_colour=None, digits=True):
     """A ladder three sudoku cells wide and `rows` cells high. (x, y) is the foot
-    of the left rail; `tilt` leans it, in degrees, anticlockwise."""
+    of the left rail; `tilt` leans it, in degrees, anticlockwise. With `faint`,
+    the lowest `faint` rungs are drawn as outlines in `faint_colour` (the rungs
+    climbed in an earlier book) and the others as usual. `numbers` draws the rung
+    numbers on the filled cells, `digits` the other cells' digits."""
+    if faint:
+        return _ladder_upper(c, x, y, cell, rows, line, fill, digit_on_fill, digit, font, tilt,
+                             rail or cell * 0.13, faint, faint_colour)
     rail = rail or cell * 0.13
     thin = max(0.75, cell * 0.02)
     width = 3 * cell
@@ -62,10 +74,68 @@ def ladder(c, x, y, cell, rows, line, fill, digit_on_fill, digit, font, tilt=0.0
             c.drawCentredString((col + 0.5) * cell, (row + 0.5) * cell - drop, str(row + 1))
     c.setFillColor(digit)
     c.setFont(font, size)
-    for (row, col), value in LADDER_DIGITS.items():
+    for (row, col), value in LADDER_DIGITS.items() if digits else ():
         if row < rows and col != STEP_COLUMNS[row % len(STEP_COLUMNS)]:
             c.drawCentredString((col + 0.5) * cell, (row + 0.5) * cell - drop, str(value))
     c.restoreState()
+
+
+def _ladder_upper(c, x, y, cell, rows, line, fill, digit_on_fill, digit, font, tilt, rail, faint,
+                  faint_colour):
+    thin = max(0.75, cell * 0.02)
+    width, height, over = 3 * cell, rows * cell, cell * 0.55
+    split = faint * cell
+    c.saveState()
+    c.translate(x, y)
+    c.rotate(tilt)
+    for row in range(faint, rows):
+        col = STEP_COLUMNS[row % len(STEP_COLUMNS)]
+        c.setFillColor(fill)
+        c.rect(col * cell, row * cell, cell, cell, stroke=0, fill=1)
+    c.setLineWidth(thin)
+    for colour, y0, y1 in ((faint_colour, 0, split), (line, split, height)):
+        c.setStrokeColor(colour)
+        for col in (1, 2):
+            c.line(col * cell, y0, col * cell, y1)
+    c.setLineWidth(rail * 0.8)
+    c.setLineCap(0)
+    for row in range(rows + 1):
+        c.setStrokeColor(faint_colour if row < faint else line)
+        c.line(0, row * cell, width, row * cell)
+    c.setLineWidth(rail)
+    c.setLineCap(1)
+    for colour, y0, y1 in ((faint_colour, -over, split), (line, split, height + over)):
+        c.setStrokeColor(colour)
+        c.line(0, y0, 0, y1)
+        c.line(width, y0, width, y1)
+    for row in range(rows):
+        col = STEP_COLUMNS[row % len(STEP_COLUMNS)]
+        label = str(row + 1)
+        size = cell * (0.62 if len(label) == 1 else 0.50)
+        c.setFillColor(faint_colour if row < faint else digit_on_fill)
+        c.setFont(font, size)
+        c.drawCentredString((col + 0.5) * cell, (row + 0.5) * cell - size * 0.35, label)
+    size = cell * 0.62
+    c.setFillColor(digit)
+    c.setFont(font, size)
+    for (row, col), value in LADDER2_DIGITS.items():
+        if faint <= row < rows and col != STEP_COLUMNS[row % len(STEP_COLUMNS)]:
+            c.drawCentredString((col + 0.5) * cell, (row + 0.5) * cell - size * 0.35, str(value))
+    c.restoreState()
+
+
+def ladder_box(x, y, cell, rows, tilt=0.0, rail=None):
+    """The upright rectangle (x0, y0, x1, y1) round the ladder that ladder() draws
+    with the same arguments, rails and their round ends included."""
+    rail = rail or cell * 0.13
+    over = cell * 0.55 + rail / 2.0
+    corners = [(-rail / 2.0, -over), (3 * cell + rail / 2.0, -over),
+               (-rail / 2.0, rows * cell + over), (3 * cell + rail / 2.0, rows * cell + over)]
+    turn = math.radians(tilt)
+    cos, sin = math.cos(turn), math.sin(turn)
+    xs = [x + px * cos - py * sin for px, py in corners]
+    ys = [y + px * sin + py * cos for px, py in corners]
+    return (min(xs), min(ys), max(xs), max(ys))
 
 
 # The upper half of the swallow, beak at (1, 0), seen from above and flying to the
@@ -227,3 +297,54 @@ def fit_size(text, font, width, start, floor=6.0):
     while size > floor and pdfmetrics.stringWidth(text, font, size) > width:
         size -= 0.25
     return size
+
+
+def clue_text_width(clue, font, size):
+    numbers = clue or [0]
+    return (sum(pdfmetrics.stringWidth(str(n), font, size) for n in numbers)
+            + 0.4 * size * (len(numbers) - 1))
+
+
+def nonogram(c, x, top, cell, row_clues, col_clues, font, size, ink, shade=None, rows=None,
+             solved_rows=(), dot=None, thin=0.75, thick=1.6):
+    """A nonogram on a canvas: clues above and to the left of a grid whose top-left
+    corner is (x, top), grid lines every square and heavier every fifth. With `rows`
+    (the picture) the rows listed in `solved_rows` are filled in: shaded squares in
+    `shade`, empty squares marked with a small dot in `dot`. Returns the bounding
+    box (x0, y0, x1, y1) of everything drawn."""
+    n_cols, n_rows = len(col_clues), len(row_clues)
+    pitch = size * 1.12
+    c.setFillColor(ink)
+    c.setFont(font, size)
+    for k, clue in enumerate(col_clues):
+        for j, value in enumerate(reversed(clue or [0])):
+            c.drawCentredString(x + (k + 0.5) * cell, top + size * 0.45 + j * pitch, str(value))
+    widest = 0.0
+    for r, clue in enumerate(row_clues):
+        text = "  ".join(str(v) for v in (clue or [0]))
+        w = clue_text_width(clue, font, size)
+        widest = max(widest, w)
+        cx = x - size * 0.45
+        for value in reversed(clue or [0]):
+            vw = pdfmetrics.stringWidth(str(value), font, size)
+            c.drawString(cx - vw, top - (r + 0.5) * cell - size * 0.35, str(value))
+            cx -= vw + 0.4 * size
+    if rows is not None:
+        for r in solved_rows:
+            for k, ch in enumerate(rows[r]):
+                if ch == "#":
+                    c.setFillColor(shade)
+                    c.rect(x + k * cell, top - (r + 1) * cell, cell, cell, stroke=0, fill=1)
+                elif dot is not None:
+                    c.setFillColor(dot)
+                    c.circle(x + (k + 0.5) * cell, top - (r + 0.5) * cell, cell * 0.09, stroke=0, fill=1)
+    c.setStrokeColor(ink)
+    for k in range(n_cols + 1):
+        c.setLineWidth(thick if k % 5 == 0 or k == n_cols else thin)
+        c.line(x + k * cell, top, x + k * cell, top - n_rows * cell)
+    for k in range(n_rows + 1):
+        c.setLineWidth(thick if k % 5 == 0 or k == n_rows else thin)
+        c.line(x, top - k * cell, x + n_cols * cell, top - k * cell)
+    deepest = max(len(cl) or 1 for cl in col_clues)
+    return (x - size * 0.45 - widest, top - n_rows * cell, x + n_cols * cell,
+            top + size * 0.45 + (deepest - 1) * pitch + size * 0.75)

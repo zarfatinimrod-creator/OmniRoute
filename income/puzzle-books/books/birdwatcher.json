@@ -81,5 +81,72 @@
     "Puzzles & Games > Word Search",
     "Nature > Animals > Birds",
     "Outdoor Recreation > Birdwatching"
-  ]
+  ],
+  "list_prices": {
+    "paperback": {"US": 9.99, "UK": 7.99, "EU": 9.99, "PL": 42.99, "SE": 110, "JP": 1500, "CA": 13.99, "AU": 15.99},
+    "hardcover": {"US": 16.99, "UK": 13.99, "EU": 15.99, "PL": 69.99, "SE": 169}
+  },
+  "hardcover": {
+    "trim_in": [6, 9],
+    "cover_finish": "matte",
+    "ca_price_if_asked": 23.99,
+    "description_replace": [
+      [
+        "fits a day bag or a glove box",
+        "fits a day bag"
+      ]
+    ],
+    "cover_replace": [
+      [
+        "The 6 x 9 size fits a day bag",
+        "The 6\u00a0x\u00a09 size fits a day bag"
+      ]
+    ],
+    "description_end": [
+      "Hardcover edition: rigid laminated boards give a firm surface to write on, in a chair or in the car. The {puzzles} puzzles are the same as in the paperback edition.",
+      "One of the {series}."
+    ],
+    "copyright_extra": ["Hardcover edition."]
+  },
+  "aplus": {
+    "overlay": {
+      "headline": "Birds of the United States and Canada, by Habitat",
+      "body": "{puzzles} word searches hide {names} names drawn from {birds} different birds, grouped by where you meet them, from backyard feeders to the open sea.",
+      "alt": "Swallows drawn in cream flying over a grid of letters",
+      "alt_plain": "Swallows drawn in cream flying over a lattice of dots crossed by gold loops"
+    },
+    "three": {
+      "headline": "Inside the Book",
+      "blocks": [
+        {
+          "headline": "Large, Bold Letters",
+          "body": "One puzzle to a page on a {grid} by {grid} grid, with each bird's proper name in the list below it.",
+          "alt": "Part of a puzzle page: large bold letters and bird names with tick boxes"
+        },
+        {
+          "headline": "Harder as You Go",
+          "body": "The first {band} puzzles run across and down, the next {band} add diagonals, and the last {band} add backwards names.",
+          "alt": "Corner of a puzzle from the last section, with arrows for all eight directions"
+        },
+        {
+          "headline": "Every Name Outlined",
+          "body": "Full solutions at the back, with each hidden name marked.",
+          "alt": "Part of a solution from the back of the book, enlarged, with the hidden names outlined"
+        }
+      ]
+    },
+    "single": {
+      "headline": "{habitats_word_cap} Habitats, {birds} Birds",
+      "body": "Backyards and feeders, woods and forests, marshes, lakes and rivers, shores and open sea, prairies and farms, mountains and the far north, deserts and borderlands, and raptors and night birds. Every bird turns up in two or three puzzles. Bird names are long, so most puzzles are relaxing rather than hard.",
+      "alt": "Chart of the eight habitat sections with the number of puzzles and birds in each"
+    },
+    "compare": {
+      "Puzzle type": "Word search",
+      "Puzzles": "{puzzles}",
+      "Difficulty": "Gentle, harder in the last {band}",
+      "Help inside": "Habitat sections and name notes",
+      "Print": "Large, bold letters",
+      "Solutions": "All, names outlined"
+    }
+  }
 }

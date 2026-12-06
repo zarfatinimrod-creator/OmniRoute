@@ -9,7 +9,7 @@ import multiprocessing
 import os
 import random
 
-from . import grader, sudoku
+from . import grader, nonogram, sudoku
 from . import wordsearch as ws
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -83,6 +83,12 @@ def pick_rung(seed, rung, seen, pool=None, batch=256):
     return chosen
 
 
+def max_level(data):
+    """The highest grader level a ladder book needs: 5 for Book 1, so it is graded
+    exactly as before, and 10 for Book 2."""
+    return max([5] + [p["rung"] for p in data["puzzles"]])
+
+
 def where(step):
     t = step["t"]
     if t in ("naked_single", "hidden_single"):
@@ -105,12 +111,31 @@ LOOK_FOR = {
 }
 
 
+# Book 2: techniques named by their digit
+ON_DIGIT = {
+    "skyscraper": "a skyscraper",
+    "two_string_kite": "a two-string kite",
+    "swordfish": "a swordfish",
+    "color_wrap": "a coloring chain",
+    "color_trap": "a coloring chain",
+}
+
+
 def look_for(step):
-    if step["t"] == "x_wing":
+    t = step["t"]
+    if t == "x_wing":
         return "an X-wing on the digit %d" % step["digits"][0]
-    if step["t"] == "y_wing":
+    if t == "y_wing":
         return "a Y-wing with its pivot in %s" % cell_name(step["cells"][0])
-    return "%s in %s" % (LOOK_FOR[step["t"]], where(step))
+    if t in ON_DIGIT:
+        return "%s on the digit %d" % (ON_DIGIT[t], step["digits"][0])
+    if t == "xyz_wing":
+        return "an XYZ-wing with its pivot in %s" % cell_name(step["cells"][0])
+    if t == "w_wing":
+        return "a W-wing on %s and %s" % (cell_name(step["cells"][0]), cell_name(step["cells"][1]))
+    if t == "xy_chain":
+        return "an XY-chain from %s to %s" % (cell_name(step["cells"][0]), cell_name(step["cells"][-1]))
+    return "%s in %s" % (LOOK_FOR[t], where(step))
 
 
 def hint_for(puzzle):
@@ -130,6 +155,9 @@ def hint_for(puzzle):
 
 
 def solves_with(techniques, level):
+    if level >= 6:
+        new = [grader.NAMES[t] for t in techniques if grader.LEVEL[t] >= 6]
+        return "Book 1 moves, " + join_words(new) if len(new) > 1 else "Book 1 moves and " + new[0]
     if level == 1:
         return "single candidates"
     if level == 2:
@@ -153,10 +181,10 @@ def ladder_entry(number, rung, puzzle):
     }
 
 
-def graded(givens_text):
+def graded(givens_text, max_level=5):
     """Grade a puzzle given as text, in the shape sudoku.make_puzzle returns."""
     givens = sudoku.from_string(givens_text)
-    result = grader.grade(givens)
+    result = grader.grade(givens, max_level)
     if result is None:
         raise ValueError("puzzle cannot be solved without guessing")
     return {
@@ -170,11 +198,15 @@ def graded(givens_text):
     }
 
 
-def generate_ladder(book, seed, jobs=1, log=None):
-    """All puzzles of a sudoku ladder book, numbered, with hints."""
+def generate_ladder(book, seed, jobs=1, log=None, avoid=()):
+    """All puzzles of a sudoku ladder book, numbered, with hints. `avoid` holds
+    solution fingerprints of other books: no puzzle of this book may use one of
+    those grids. A book with "cover_sample" also gets one puzzle that is not in the
+    book, for the back cover."""
     pool = multiprocessing.Pool(jobs) if jobs > 1 else None
-    seen = set()
+    seen = set(avoid)
     puzzles = []
+    sample = None
     try:
         for rung in book["rungs"]:
             chosen = pick_rung(seed, rung, seen, pool)
@@ -183,16 +215,24 @@ def generate_ladder(book, seed, jobs=1, log=None):
                     rung["level"], len(chosen), chosen[0]["score"], chosen[-1]["score"]))
             for puzzle in chosen:
                 puzzles.append(ladder_entry(len(puzzles) + 1, rung["level"], puzzle))
+        if "cover_sample" in book:
+            wish = dict(book["cover_sample"], count=1)
+            found = pick_rung(seed + ":cover", wish, seen, pool)[0]
+            sample = {"rung": wish["level"], "givens": found["givens"], "solution": found["solution"]}
     finally:
         if pool:
             pool.terminate()
             pool.join()
-    return {"kind": "sudoku", "puzzles": puzzles}
+    data = {"kind": "sudoku", "puzzles": puzzles}
+    if sample:
+        data["cover_sample"] = sample
+    return data
 
 
 def check_ladder(data):
     """Re-prove every puzzle from the stored strings. Raises on any fault."""
     marks = set()
+    top = max_level(data)
     for p in data["puzzles"]:
         givens = sudoku.from_string(p["givens"])
         solution = sudoku.from_string(p["solution"])
@@ -200,19 +240,26 @@ def check_ladder(data):
             raise AssertionError("puzzle %d does not have exactly one solution" % p["number"])
         if sudoku.solve(givens) != solution or not sudoku.is_valid_solution(solution):
             raise AssertionError("puzzle %d: stored solution is wrong" % p["number"])
-        result = grader.grade(givens)
+        result = grader.grade(givens, top)
         if result is None or result["level"] != p["rung"]:
             raise AssertionError("puzzle %d is not a rung %d puzzle" % (p["number"], p["rung"]))
         mark = sudoku.fingerprint(solution)
         if mark in marks:
             raise AssertionError("puzzle %d repeats an earlier solution grid" % p["number"])
         marks.add(mark)
+    sample = data.get("cover_sample")
+    if sample:
+        givens = sudoku.from_string(sample["givens"])
+        if sudoku.solve(givens) != sudoku.from_string(sample["solution"]):
+            raise AssertionError("the cover sample does not have exactly its stored solution")
+        if sudoku.fingerprint(sudoku.from_string(sample["solution"])) in marks:
+            raise AssertionError("the cover sample repeats a puzzle of the book")
     return len(marks)
 
 
 def ladder_hashes(data):
     out = []
-    for p in data["puzzles"]:
+    for p in data["puzzles"] + ([data["cover_sample"]] if data.get("cover_sample") else []):
         out.append(sudoku.fingerprint(sudoku.from_string(p["solution"])))
         out.append(sudoku.puzzle_fingerprint(sudoku.from_string(p["givens"])))
     return out
@@ -260,20 +307,32 @@ def _explainable_hidden_single(step, state):
     )
 
 
-def lesson_example(data, rung, technique):
+def lesson_example(data, rung, technique, nth=0):
     """A worked example for `technique` from the first puzzle of the rung that has
-    one: the grid and pencil marks just before the move, and the move itself.
+    one (Book 2: the last one): the grid and pencil marks just before the move, and
+    the move itself.
     Moves that fit in one band of three rows are preferred, because the lesson can
     print them large. For a hidden triple the solver rarely needs one (it sees the
     matching naked triple first), so the example may be a naked triple read from
     the other side.
     """
     fallback = None
-    for p in data["puzzles"]:
+    skip = nth
+    puzzles = data["puzzles"]
+    if rung >= 6:
+        # Book 2 shows each move part-way through a real puzzle, so it takes its examples
+        # from the last puzzles of the rung: the reader meets the lesson long before them
+        puzzles = list(reversed(puzzles))
+    for p in puzzles:
         if p["rung"] != rung:
             continue
         givens = sudoku.from_string(p["givens"])
-        steps = grader.grade(givens)["steps"]
+        steps = grader.grade(givens, max(5, rung))["steps"]
+        if nth and not any(step["t"] == technique for step in steps):
+            continue
+        if skip:  # Book 2 shows a second example from another puzzle
+            skip -= 1
+            continue
         for index, step in enumerate(steps):
             state = grader.state_before(givens, steps, index)
             found = None
@@ -293,7 +352,8 @@ def lesson_example(data, rung, technique):
                 "step": found,
                 "index": index,
             }
-            if fits_band(found) or technique in ("naked_single", "hidden_single", "x_wing", "y_wing"):
+            if fits_band(found) or technique in ("naked_single", "hidden_single", "x_wing", "y_wing") \
+                    or grader.LEVEL.get(technique, 0) >= 6:
                 return example
             fallback = fallback or example
     return fallback
@@ -445,3 +505,253 @@ def check_wordsearch(data, book):
 
 def wordsearch_hashes(data):
     return [ws.fingerprint(p["grid"]) for p in data["puzzles"]]
+
+
+# ---------------------------------------------------------------- nonograms
+
+
+def load_pictures(path):
+    """A picture library: {"pictures": [{"name": ..., "rows": [...]}, ...]}."""
+    with open(path, encoding="utf-8") as handle:
+        data = json.load(handle)
+    pictures = data["pictures"]
+    for picture in pictures:
+        nonogram.parse(picture["rows"])  # raises on a bad picture
+    return pictures
+
+
+def load_demo(book):
+    with open(os.path.join(BOOKS_DIR, book["demo_pictures"]), encoding="utf-8") as handle:
+        return json.load(handle)["pictures"]
+
+
+def nonogram_hint(grade):
+    start = grade["start"]
+    if start["shaded"]:
+        return "Hint: start with %s %d. Counting from both ends shades %d of its squares." % (
+            start["line"], start["number"], start["shaded"])
+    return "Hint: start with %s %d. Counting from both ends decides %d of its squares." % (
+        start["line"], start["number"], start["decided"])
+
+
+def nonogram_entry(number, picture, grade):
+    return {
+        "number": number,
+        "level": grade["level"],
+        "size": grade["size"],
+        "name": picture["name"],
+        "solution": list(picture["rows"]),
+        "row_clues": grade["row_clues"],
+        "col_clues": grade["col_clues"],
+        "score": grade["score"],
+        "rule_steps": grade["rule_steps"],
+        "hint": nonogram_hint(grade),
+    }
+
+
+def empty_lines(rows):
+    """How many rows and columns of a picture hold no shaded square (clue 0)."""
+    row_clues, col_clues = nonogram.clues(nonogram.parse(rows))
+    return sum(1 for clue in row_clues + col_clues if not clue)
+
+
+def max_empty_lines(book):
+    """The most empty rows and columns a picture of each grid size may have, from the
+    book definition ({"10": 2, ...}); an empty dict when the book sets no limit."""
+    return {int(size): limit for size, limit in book.get("max_empty_lines", {}).items()}
+
+
+def grade_pictures(pictures, fits=None, exclude=(), max_empty=None):
+    """Grade every picture of the library. Returns (usable, rejected): usable is a
+    list of (picture, grade); rejected maps a reason to picture names. A picture is
+    rejected when the line rules cannot finish it, when its size and rules match no
+    level, when it has more empty rows and columns than `max_empty` allows for its
+    size (a "20 x 20" puzzle that is really 14 x 18 looks padded), when its clues do
+    not fit the page (`fits(grade)` false), or when it repeats an earlier picture or
+    one in `exclude` (fingerprints) under the eight turns and mirrors."""
+    usable = []
+    rejected = collections.defaultdict(list)
+    seen = set(exclude)
+    max_empty = max_empty or {}
+    for picture in pictures:
+        grade = nonogram.grade(picture["rows"])
+        mark = nonogram.fingerprint(picture["rows"])
+        if grade is None:
+            rejected["needs more than one line at a time"].append(picture["name"])
+        elif grade["level"] is None:
+            rejected["size and rules match no level"].append(picture["name"])
+        elif grade["size"] in max_empty and empty_lines(picture["rows"]) > max_empty[grade["size"]]:
+            rejected["too many empty rows and columns"].append(picture["name"])
+        elif fits is not None and not fits(grade):
+            rejected["clues do not fit the page at 16 pt"].append(picture["name"])
+        elif mark in seen:
+            rejected["repeats another picture"].append(picture["name"])
+        else:
+            seen.add(mark)
+            usable.append((picture, grade))
+    return usable, dict(rejected)
+
+
+def generate_nonograms(book, seed, pictures, demo, fits=None, log=None, avoid=()):
+    """The puzzles of a nonogram book: `count` pictures per level, picked from the
+    library by the seed and sorted by score inside a level. `demo` holds the
+    pictures for the how-to page and the cover; they never appear as puzzles."""
+    demo_marks = {nonogram.fingerprint(d["rows"]) for d in demo}
+    limits = max_empty_lines(book)
+    usable, rejected = grade_pictures(pictures, fits, exclude=demo_marks | set(avoid),
+                                      max_empty=limits)
+    puzzles = []
+    names = set()
+    for level in book["levels"]:
+        pool = [(p, g) for p, g in usable if g["level"] == level["level"]]
+        if len(pool) < level["count"]:
+            raise ValueError("level %d needs %d pictures, the library has %d" % (
+                level["level"], level["count"], len(pool)))
+        random.Random("%s:level%d" % (seed, level["level"])).shuffle(pool)
+        # a subject is never repeated inside a level; a subject the book already has (say a
+        # second acorn, drawn bigger) comes only when the level runs out of new subjects
+        picked, here = [], set()
+        for allow_repeat in (False, True):
+            for pg in pool:
+                name = pg[0]["name"]
+                if len(picked) == level["count"]:
+                    break
+                if name in here or (name in names and not allow_repeat):
+                    continue
+                picked.append(pg)
+                here.add(name)
+        if len(picked) < level["count"]:
+            raise ValueError("level %d needs %d different subjects, the library has %d" % (
+                level["level"], level["count"], len(picked)))
+        names.update(here)
+        chosen = sorted(picked, key=lambda pg: (pg[1]["score"], pg[0]["name"]))
+        for picture, grade in chosen:
+            puzzles.append(nonogram_entry(len(puzzles) + 1, picture, grade))
+        if log:
+            log("level %d: %d of %d pictures" % (level["level"], level["count"], len(pool)))
+    extras = {}
+    for d in demo:
+        rows = d["rows"]
+        row_clues, col_clues = nonogram.clues(nonogram.parse(rows))
+        grade = nonogram.grade(rows)
+        if grade is None:
+            raise ValueError("demo picture %s cannot be solved one line at a time" % d["name"])
+        extras[d["role"]] = {"name": d["name"], "solution": list(rows), "row_clues": row_clues,
+                             "col_clues": col_clues}
+    return {
+        "kind": "nonogram",
+        "puzzles": puzzles,
+        "levels": [dict(l) for l in book["levels"]],
+        "max_empty_lines": {str(k): v for k, v in sorted(limits.items())},
+        "demo": extras,
+        "library": {"pictures": len(pictures), "usable": len(usable),
+                    "rejected": {k: len(v) for k, v in rejected.items()}},
+    }
+
+
+def check_nonograms(data):
+    """Re-prove every puzzle from the stored picture. Raises on any fault."""
+    marks, subjects = set(), set()
+    demo_marks = {nonogram.fingerprint(d["solution"]) for d in data["demo"].values()}
+    limits = max_empty_lines(data)
+    for p in data["puzzles"]:
+        grid = nonogram.parse(p["solution"])
+        row_clues, col_clues = nonogram.clues(grid)
+        if [row_clues, col_clues] != [p["row_clues"], p["col_clues"]]:
+            raise AssertionError("puzzle %d: stored clues do not match the picture" % p["number"])
+        grade = nonogram.grade(p["solution"])
+        if grade is None or grade["level"] != p["level"]:
+            raise AssertionError("puzzle %d is not a level %d puzzle" % (p["number"], p["level"]))
+        count, solution = nonogram.count_solutions(row_clues, col_clues, 2)
+        if count != 1 or solution != grid:
+            raise AssertionError("puzzle %d does not have exactly one solution" % p["number"])
+        mark = nonogram.fingerprint(p["solution"])
+        if mark in marks or mark in demo_marks:
+            raise AssertionError("puzzle %d repeats a picture" % p["number"])
+        marks.add(mark)
+        if empty_lines(p["solution"]) > limits.get(p["size"], len(p["solution"]) * 2):
+            raise AssertionError("puzzle %d has too many empty rows and columns" % p["number"])
+        if (p["level"], p["name"]) in subjects:
+            raise AssertionError("puzzle %d repeats a subject of level %d" % (p["number"], p["level"]))
+        subjects.add((p["level"], p["name"]))
+    return len(marks)
+
+
+def nonogram_hashes(data):
+    return [nonogram.fingerprint(p["solution"]) for p in data["puzzles"]] + [
+        nonogram.fingerprint(d["solution"]) for d in data["demo"].values()]
+
+
+# What each nonogram lesson shows: the rule of the step, a test the step must pass,
+# and a preference among the steps that pass (the highest wins; the first of equal ones).
+def _blank(step):
+    return all(v == nonogram.UNKNOWN for v in step["before"])
+
+
+def _unfinished(step):
+    return step["before"].count(nonogram.FILLED) < sum(step["clue"])
+
+
+def _new(step, value):
+    return sum(1 for i in step["new"] if step["after"][i] == value)
+
+
+def _moves(example):
+    return example["left"] != example["right"]
+
+
+def _covered(step, example):
+    """The pushes that ignore shaded squares already cover every one of them, so the
+    picture shows no shaded square outside the blocks before the pull lesson."""
+    return (nonogram.leftmost(step["clue"], step["before"]) == example["left"]
+            and nonogram.rightmost(step["clue"], step["before"]) == example["right"])
+
+
+LESSON_STEPS = {
+    "overlap": ("B", lambda st, ex: _blank(st) and _new(st, nonogram.FILLED) > 0,
+                lambda st, ex: (len(st["clue"]) >= 2, _new(st, nonogram.FILLED) <= 6, _moves(ex))),
+    "unreachable": ("B", lambda st, ex: _unfinished(st) and nonogram.EMPTY in st["before"]
+                    and _new(st, nonogram.EMPTY) > 0 and _covered(st, ex),
+                    lambda st, ex: (_moves(ex), _new(st, nonogram.FILLED) > 0, len(st["clue"]) >= 2)),
+    "pull": ("S", lambda st, ex: nonogram.FILLED in st["before"] and _moves(ex),
+             lambda st, ex: (_new(st, nonogram.FILLED) > 0, _new(st, nonogram.EMPTY) > 0, len(st["new"]))),
+    "big": ("B", lambda st, ex: _unfinished(st) and nonogram.EMPTY in st["before"]
+            and nonogram.FILLED in st["before"] and len(st["new"]) >= 3 and _covered(st, ex),
+            lambda st, ex: (_moves(ex), _new(st, nonogram.FILLED) > 0 and _new(st, nonogram.EMPTY) > 0)),
+    "room": ("S", lambda st, ex: len(st["clue"]) >= 3 and _moves(ex),
+             lambda st, ex: (_new(st, nonogram.FILLED) > 0, len(st["clue"]), len(st["new"]))),
+}
+
+
+def nonogram_lesson_example(data, level, kind):
+    """A real line state of the level that shows the lesson's move: the line before
+    and after one step, and the placements the rule used. All steps of all puzzles
+    of the level are looked at; the most telling one is kept."""
+    rule, wanted, prefer = LESSON_STEPS[kind]
+    best, best_key = None, None
+    for p in data["puzzles"]:
+        if p["level"] != level:
+            continue
+        _, steps, _ = nonogram.solve(p["row_clues"], p["col_clues"], record=True)
+        for step in steps:
+            if step["rule"] != rule:
+                continue
+            line = step["before"] if rule == "S" else [
+                nonogram.EMPTY if v == nonogram.EMPTY else nonogram.UNKNOWN for v in step["before"]]
+            example = {
+                "puzzle": p["number"],
+                "line": step["line"],
+                "clue": step["clue"],
+                "rule": rule,
+                "before": step["before"],
+                "after": step["after"],
+                "new": step["new"],
+                "left": nonogram.leftmost(step["clue"], line),
+                "right": nonogram.rightmost(step["clue"], line),
+            }
+            if not wanted(step, example):
+                continue
+            key = prefer(step, example)
+            if best is None or key > best_key:
+                best, best_key = example, key
+    return best

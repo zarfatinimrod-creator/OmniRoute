@@ -7,6 +7,7 @@ the page is finished, anything outside the safe area raises LayoutError, so a
 book with text in the margins cannot be produced by accident.
 """
 import os
+import re
 
 from reportlab import rl_config
 from reportlab.pdfbase import pdfmetrics
@@ -85,10 +86,11 @@ def descent(font, size):
 
 
 def wrap(text, font, size, width):
-    """Greedy word wrap. Returns the list of lines."""
+    """Greedy word wrap. Returns the list of lines. Breaks only at plain spaces and
+    tabs: a non-breaking space (U+00A0) keeps "6 x 9" on one line."""
     lines = []
     for block in text.split("\n"):
-        words = block.split()
+        words = [w for w in re.split(r"[ \t]+", block) if w]
         line = ""
         for word in words:
             trial = (line + " " + word) if line else word
@@ -147,12 +149,16 @@ class Page:
 
     # ---- text --------------------------------------------------------
     def text(self, x, y, text, font, size, align="left", gray=0.0, flip=False, free=False,
-             color=None):
+             color=None, hscale=100):
         """Draw one line with its baseline at y. flip=True prints it upside down
-        (rotated half a turn round the point x, y)."""
+        (rotated half a turn round the point x, y). hscale below 100 narrows the
+        letters (percent of their width) without changing the type size."""
         c = self.c
         text = typeset(text)
         width = text_width(text, font, size)
+        if hscale != 100:
+            return self._narrow_text(x, y, text, font, size, align, gray, free, color, hscale,
+                                     width * hscale / 100.0)
         if align == "center":
             start = -width / 2.0
         elif align == "right":
@@ -175,6 +181,24 @@ class Page:
         else:
             c.drawString(x + start, y, text)
             self.mark("text %r" % text[:30], x + start, y - down, x + start + width, y + up, free)
+        return width
+
+    def _narrow_text(self, x, y, text, font, size, align, gray, free, color, hscale, width):
+        c = self.c
+        start = {"center": -width / 2.0, "right": -width}.get(align, 0.0)
+        c.saveState()  # the horizontal scale is part of the graphics state: keep it local
+        if color is not None:
+            c.setFillColor(color)
+        else:
+            c.setFillGray(gray)
+        c.setFont(font, size)
+        t = c.beginText(x + start, y)
+        t.setHorizScale(hscale)
+        t.textOut(text)
+        c.drawText(t)
+        c.restoreState()
+        self.mark("text %r" % text[:30], x + start, y - descent(font, size), x + start + width,
+                  y + ascent(font, size), free)
         return width
 
     def paragraph(self, x, y_top, width, text, font, size, leading=None, align="left",
