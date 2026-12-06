@@ -1,12 +1,12 @@
 {
-  "date": "2026-12-02",
-  "as_of_utc": "2026-12-02T06:04:42+00:00",
+  "date": "2026-12-06",
+  "as_of_utc": "2026-12-06T06:05:41+00:00",
   "market": {
     "is_open": true,
-    "regular_start_utc": "2026-12-02T00:00:00+00:00",
-    "regular_end_utc": "2026-12-02T23:59:00+00:00",
-    "last_trade_utc": "2026-12-02T06:04:38+00:00",
-    "price": 59826.08
+    "regular_start_utc": "2026-12-06T00:00:00+00:00",
+    "regular_end_utc": "2026-12-06T23:59:00+00:00",
+    "last_trade_utc": "2026-12-06T06:05:00+00:00",
+    "price": 43904.57
   },
   "equity": 93819.73,
   "cash": 93819.73,
@@ -14,14 +14,14 @@
   "return_since_start": -0.0618,
   "shadow_return_since_start": -0.0618,
   "baselines": {
-    "bench_since_start": -0.1885,
-    "equal_weight_since_start": -0.1885
+    "bench_since_start": -0.4044,
+    "equal_weight_since_start": -0.4044
   },
   "started": "2026-11-10",
   "regime": "risk_off",
   "dd_state": "normal",
   "drawdown": -0.0618,
-  "decided_now": false,
+  "decided_now": true,
   "weights": {
     "tsmom": 0.0,
     "xsmom": 0.0,
@@ -33,24 +33,28 @@
     "lowvol": 0.0
   },
   "pending": {
-    "decision_date": "2026-12-01",
-    "status": "executed",
-    "rebalance": false,
+    "decision_date": "2026-12-05",
+    "status": "pending",
+    "rebalance": true,
     "targets": {},
     "overrides": [],
     "earnings_blackout": {},
     "preview_at_close": []
   },
   "executed": [],
-  "top_scores": null,
-  "bottom_scores": null,
+  "top_scores": {
+    "BTC-USD": -1.0
+  },
+  "bottom_scores": {
+    "BTC-USD": -1.0
+  },
   "stopped": [],
   "scorecard": {
-    "open": 50,
-    "evaluated": 13,
+    "open": 49,
+    "evaluated": 17,
     "quant_h7": {
-      "n": 13,
-      "hit_rate": 0.692,
+      "n": 17,
+      "hit_rate": 0.765,
       "avg_excess_up_calls": -0.1302
     }
   },
@@ -65,6 +69,6 @@
     "ntfy"
   ],
   "events": [
-    "השורה היומית של 2026-12-01 ב-Yahoo ריקה - היום נבנה מ-24 נרות שעתיים של Yahoo (close BTC-USD 59,631.45)"
+    "השורה היומית של 2026-12-05 ב-Yahoo ריקה - היום נבנה מ-24 נרות שעתיים של Yahoo (close BTC-USD 43,027.32)"
   ]
 }
