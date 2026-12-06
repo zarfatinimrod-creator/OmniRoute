@@ -34,6 +34,8 @@ python3 -m unittest discover -s tests
 - `PAPERBACKS` is the folder the KDP paperbacks were built into (`<book>/interior.pdf`,
   `cover.pdf`, `puzzles.json`, `build-info.json`, `metadata.json`, plus `registry.json` and the
   `sudoku-ladder-printable/` folder). It is only read.
+- When `../puzzle-books` publishes the paperbacks into a new folder, rebuild with `--pb` pointing
+  at that folder, then run `--verify`: verify never looks for a newer folder by itself.
 - `OUT` must be outside this repository; the build refuses a folder inside it.
 - `--author` must equal the paperbacks' author exactly; it is never stored in this folder.
 - `--seller-country` (or the environment variable `BOOKSTORES_SELLER_COUNTRY`) names the seller's
@@ -77,7 +79,9 @@ The verify step then also fails, and the folder must be rebuilt before upload, w
 - a file the build ran on has changed since (an edit to a module the build never loads, such as
   the KDP handover, does not count);
 - a paperback's `interior.pdf`, `cover.pdf`, `puzzles.json` or `metadata.json`, or the copied
-  printable edition, differs from what the build read (a republished paperback).
+  printable edition, has changed in the folder the build read (a paperback changed in its own
+  folder). A paperback that `../puzzle-books` publishes into a new folder (`puzzle-books-v3`) is
+  not looked for: the check reads only the folder on record, and its PASS line names it.
 
 ## Lulu rules used
 

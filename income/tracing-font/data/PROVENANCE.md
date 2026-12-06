@@ -59,7 +59,7 @@ How it was done (2026-12-06):
 | ק | qof | 3 | Like resh (top from x=40, round top-right corner of radius 80, right side at x=440 to the baseline) plus a left leg at x=70 from y=360 down to y=-160. |
 | ר | resh | 2 | Top bar from x=40, round top-right corner of radius 90, right side at x=420 down to the baseline; no ear. |
 | ש | shin | 3 | Three prongs on one round base: right arm at x=450 and left arm at x=50, each turning on a radius 150 into the base, meeting at (250,0); the middle arm drops from (250,545) to the same point. |
-| ת | tav | 3 | Top bar x=50..440, right side at x=440, square corner; the left leg is set in at x=130 and ends in a foot to (40,0) (tav versus het). |
+| ת | tav | 3 | Top bar x=50..440, right side at x=440, square corner; the left leg is set in at x=145 and ends in a foot to (40,0) (tav versus het). |
 
 Variants used: q1=split, q2=split, q3=diagonal-first, q4=default, q5=fixed
 

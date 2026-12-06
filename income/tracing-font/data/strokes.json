@@ -1737,7 +1737,7 @@
   },
   "ת": {
    "name": "tav",
-   "note": "Top bar x=50..440, right side at x=440, square corner; the left leg is set in at x=130 and ends in a foot to (40,0) (tav versus het).",
+   "note": "Top bar x=50..440, right side at x=440, square corner; the left leg is set in at x=145 and ends in a foot to (40,0) (tav versus het).",
    "strokes": [
     [
      [
@@ -1761,11 +1761,11 @@
     ],
     [
      [
-      130,
+      145,
       545
      ],
      [
-      130,
+      145,
       0
      ],
      [

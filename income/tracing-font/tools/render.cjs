@@ -22,14 +22,21 @@ async function main() {
       });
       await page.goto('file://' + job.html, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
-      const missing = await page.evaluate(() =>
-        Array.from(document.fonts).filter((f) => f.status !== 'loaded').map((f) => f.family));
-      if (missing.length) throw new Error('fonts not loaded in ' + job.html + ': ' + missing.join(', '));
+      // fonts a page does not use stay "unloaded"; a font that failed to load is an error
+      const failed = await page.evaluate(() =>
+        Array.from(document.fonts).filter((f) => f.status === 'error').map((f) => f.family));
+      if (failed.length) throw new Error('fonts failed to load in ' + job.html + ': ' + failed.join(', '));
       if (job.pdf) {
         await page.pdf({ path: job.pdf, format: job.format, printBackground: true, preferCSSPageSize: true });
         console.log('ok ' + job.pdf);
       } else {
-        await page.screenshot({ path: job.png, clip: { x: 0, y: 0, width: job.width, height: job.height } });
+        // a screenshot can fail once under load ("Unable to capture screenshot"); retry once
+        try {
+          await page.screenshot({ path: job.png, clip: { x: 0, y: 0, width: job.width, height: job.height } });
+        } catch (e) {
+          await page.waitForTimeout(500);
+          await page.screenshot({ path: job.png, clip: { x: 0, y: 0, width: job.width, height: job.height } });
+        }
         console.log('ok ' + job.png);
       }
       await page.close();

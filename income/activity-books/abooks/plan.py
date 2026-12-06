@@ -120,8 +120,6 @@ def is_outline(part, transform, outline_page):
     return not outline_page.buffer(-1.0).contains(g)
 
 
-DETAIL_INSET = dotsmod.DETAIL_INSET
-
 
 def answer_lines(drawing, transform):
     """Per part, in page points, the line the answer picture shows of it: its edge less
@@ -166,7 +164,7 @@ def _candidates(i, answer, inside, outline_page, edges):
     the picture). A piece cut at both ends under DETAIL_MIN long is marked "short": it is
     drawn only where another line drawn ends on it (dot_detail_parts)."""
     out = []
-    rim = inside.boundary
+    rim = dotsmod.cut_rim(outline_page)
     for c in dotsmod.line_pieces(answer):
         if inside.buffer(0.01).contains(c):
             if c.is_ring and dotsmod.small_or_copy(c, outline_page):
@@ -183,13 +181,15 @@ def _candidates(i, answer, inside, outline_page, edges):
                 continue
             out.append({"i": i, "geom": q, "whole": False,
                         "free": [e for e in ends if e not in cut],
-                        "short": len(cut) == 2 and q.length < dotsmod.DETAIL_MIN})
+                        "short": bool(cut) and q.length < dotsmod.DETAIL_MIN})
     return out
 
 
 def dot_detail_parts(drawing, transform, outline_page):
     """What a dot-to-dot pre-draws: exactly the answer picture's lines inside the inset
-    (the outline less DETAIL_INSET), so the joined dots show the answer picture. One entry
+    (dotsmod.inset_area: the outline's exterior less DETAIL_INSET, less the outline's holes
+    with no inset, since a hole has no dots and its line is drawn), so the joined dots show
+    the answer picture. One entry
     per part, in painting order: the part, its kind (part_kind), its whole shape, its
     answer line (answer_lines) and the lines painted of it, in page points.
     - a part drawn outside the outline (tag "x", a balloon's string) is painted as the
@@ -205,7 +205,7 @@ def dot_detail_parts(drawing, transform, outline_page):
       on it.
     dotsmod.detail_problems checks the result."""
     s, ox, oy = transform
-    inside = outline_page.buffer(-DETAIL_INSET)
+    inside = dotsmod.inset_area(outline_page)
     answers = answer_lines(drawing, transform)
     edges = outline_edges(drawing, transform, outline_page)
     parts = []

@@ -24,6 +24,7 @@ LABEL_H = 100           # stroke number height
 LABEL_W = 16            # stroke number line width (round caps)
 CLEAR = 12              # arrows and labels keep this far from every other contour
 LABEL_GAP = 45          # two stroke numbers keep this far apart
+MIN_HOLE_AREA = 50      # snapping the arrow+label union to whole units can leave a sliver hole; drop it
 
 LINE_PAD = 40           # vertical metrics = ink extremes +/- this
 SPACE_ADVANCE = 300

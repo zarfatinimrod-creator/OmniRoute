@@ -4,7 +4,6 @@ A glyph layout is plain data: circles (cx, cy, r, kind) and polygons (exterior, 
 already shifted so the stroke points start at the side bearing. Nothing here touches a font
 file; fontbuild.py draws these contours into the OTF and TTF files.
 """
-import math
 
 from shapely import set_precision
 from shapely.geometry import LineString, MultiLineString, Point, Polygon
@@ -162,6 +161,10 @@ def _candidates(g, k, centroid):
     for a0 in (40, 80, 120, 160):
         for off in (P.ARROW_OFFSET, P.ARROW_OFFSET + 30):
             yield from beside(a0, off, away_first)
+    # the last resort, reached only when two strokes share one start (q5="as-drawn" 9)
+    for a0 in (200, 240, 280):
+        for off in (P.ARROW_OFFSET, P.ARROW_OFFSET + 30, P.ARROW_OFFSET + 60):
+            yield from beside(a0, off, away_first)
 
 
 def _poly_contours(geom):
@@ -171,7 +174,8 @@ def _poly_contours(geom):
     for poly in polys:
         poly = orient(poly, sign=1.0)
         ext = [(int(x), int(y)) for x, y in list(poly.exterior.coords)[:-1]]
-        holes = [[(int(x), int(y)) for x, y in list(r.coords)[:-1]] for r in poly.interiors]
+        holes = [[(int(x), int(y)) for x, y in list(r.coords)[:-1]] for r in poly.interiors
+                 if Polygon(r).area >= P.MIN_HOLE_AREA]
         out.append((ext, holes))
     return out
 

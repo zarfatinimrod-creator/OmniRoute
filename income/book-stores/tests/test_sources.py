@@ -125,6 +125,12 @@ class SourcesCheckTest(unittest.TestCase):
     def test_repository_generator_and_unchanged_paperbacks_pass(self):
         self.assertEqual([ok for _, ok, _ in self.rows(self.info)], [True, True])
 
+    def test_the_pass_detail_ends_with_the_paperback_folder(self):
+        _, (_, ok, detail) = self.rows(self.info)
+        self.assertTrue(ok)
+        self.assertTrue(detail.endswith("as built from %s/paperbacks" % os.path.basename(self.tmp.name)))
+        self.assertNotIn(self.tmp.name, detail)
+
     def test_a_copy_of_the_generator_is_a_dry_run(self):
         info = dict(self.info, generator={"path": self.copy, "repository": False, "code_files": FILES,
                                           "sources_sha256": pkg.fingerprint(self.copy, FILES)})
@@ -146,8 +152,8 @@ class SourcesCheckTest(unittest.TestCase):
         write(os.path.join(self.gen, "puzzlebooks", "handover.py"), "VALUE = 'KDP handover text'\n")
         self.assertTrue(self.rows(self.info)[0][1])
 
-    def test_a_republished_paperback_fails(self):
-        write(os.path.join(self.pbs, "birdwatcher", "interior.pdf"), "republished")
+    def test_a_paperback_changed_in_its_own_folder_fails(self):
+        write(os.path.join(self.pbs, "birdwatcher", "interior.pdf"), "changed in place")
         _, (_, ok, detail) = self.rows(self.info)
         self.assertFalse(ok)
         self.assertIn("birdwatcher/interior.pdf", detail)

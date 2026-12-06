@@ -412,8 +412,10 @@ def pillow(pattern="diamond", fill="red"):
 
 def wash_cup():
     d = Drawing()
+    # the handle openings stay 2 units clear of the body: an opening that grazed the body's
+    # side made a long black wedge where the two lines ran together (dot-to-dot, coloring)
     for side in (-1, 1):
-        d.o(ring(50 + side * 34, 56, 10, 17), "w", OUT)
+        d.o(ring(50 + side * 35, 56, 9, 17), "w", OUT)
     body = union(rect(26, 16, 74, 86), ellipse(50, 16, 24, 6))
     d.o(body, "w", OUT)
     d.p(ellipse(50, 86, 24, 6), "w", 1.2)

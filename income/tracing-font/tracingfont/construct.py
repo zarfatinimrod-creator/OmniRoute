@@ -301,9 +301,9 @@ def _shin(v):
 
 
 def _tav(v):
-    leg = _line((130, TOP), (130, BASE), (40, BASE))
+    leg = _line((145, TOP), (145, BASE), (40, BASE))
     note = ("Top bar x=50..440, right side at x=440, square corner; the left leg is set in "
-            "at x=130 and ends in a foot to (40,0) (tav versus het).")
+            "at x=145 and ends in a foot to (40,0) (tav versus het).")
     if v["q1"] == "continuous":
         return [_line((50, TOP), (440, TOP), (440, BASE)), leg], note
     return [_line((440, TOP), (50, TOP)), _line((440, TOP), (440, BASE)), leg], note

@@ -159,6 +159,46 @@ class DetailsTest(unittest.TestCase):
         no_tab = with_part(11, LineString())
         self.assertTrue(any("detail 11 ends at a part" in f for f in no_tab), no_tab)
 
+    def test_lines_run_on_to_a_hole_of_the_outline(self):
+        # a basket: the rim's top line runs under the handle's opening, a hole of the
+        # outline with no dots and drawn as a line, so the inset is not applied round it
+        d = Drawing()
+        d.o(rect(0, 0, 100, 100).difference(rect(30, 60, 70, 90)))      # 0 outline, a hole
+        d.l(line([(0, 60), (100, 60)]))                                  # 1 rim under the hole
+        d.l(line([(50, 0), (50, 60)]))                                   # 2 a line up to the hole
+        outline, kept = page_of(d)
+        self.assertEqual(len(outline.interiors), 1)
+        self.assertEqual(faults_of(d, outline, kept), [])
+        hole = LineString(outline.interiors[0].coords)
+        rim = dots.line_pieces(kept[1]["painted"])
+        self.assertEqual(len(rim), 1)                    # one line, not two dashes
+        self.assertGreater(rim[0].length, 90 * 4.0)
+        ends = dots.line_ends(dots.line_pieces(kept[2]["painted"])[0])
+        self.assertLessEqual(min(hole.distance(Point(e)) for e in ends), dots.TOUCH)
+        # what the page drew while the inset was applied round the holes too
+        old = outline.buffer(-dots.DETAIL_INSET)
+        for i in (1, 2):
+            faults = faults_of(d, outline, [dict(k, painted=k["answer"].intersection(old))
+                                            if j == i else k for j, k in enumerate(kept)])
+            self.assertTrue(any("detail %d stops 10.5 pt short of a hole" % (i + 1) in f
+                                for f in faults), faults)
+
+    def test_a_short_piece_the_inset_cuts_is_left_out(self):
+        # the gift basket's V: a line from the rim up to a notch of the outline, which the
+        # inset cuts to a stub shorter than DETAIL_MIN that no other line ends on
+        d = Drawing()
+        d.o(rect(0, 0, 100, 100).difference(rect(40, 38, 60, 101)))     # 0 outline, a slot
+        d.p(rect(-4, 26, 104, 32))                                       # 1 rim across the outline
+        d.l(line([(45, 32), (45, 38)]))                                  # 2 rim to slot: a stub
+        outline, kept = page_of(d)
+        self.assertTrue(kept[2]["painted"].is_empty)
+        self.assertFalse(kept[1]["painted"].is_empty)
+        self.assertEqual(faults_of(d, outline, kept), [])
+        stub = kept[2]["answer"].intersection(dots.inset_area(outline))
+        faults = faults_of(d, outline, [dict(k, painted=stub) if j == 2 else k
+                                        for j, k in enumerate(kept)])
+        self.assertTrue(any("detail 3 is a stub only 13.5 pt long" in f for f in faults), faults)
+
     def test_holes_the_closing_makes_are_filled(self):
         d = Drawing()
         d.o(rect(0, 0, 100, 20))

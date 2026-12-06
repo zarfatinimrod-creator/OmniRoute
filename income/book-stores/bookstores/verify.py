@@ -699,10 +699,11 @@ SOURCE_FILES = (("interior.pdf", "kdp_interior_sha256"), ("cover.pdf", "kdp_cove
 
 
 def check_sources(rep, out, info):
-    """The folder can be made again today and follows the paperbacks as they are now: it
-    was built by the repository's own generator, whose code has not changed since, from
-    paperback files that have not changed since. A copy of the generator (a dry run) or a
-    republished paperback fails here: rebuild before upload."""
+    """The folder can be made again today: it was built by the repository's own generator,
+    whose code has not changed since, from paperback files that have not changed since in
+    the folder the build read. A copy of the generator (a dry run) or a paperback changed in
+    that folder fails here: rebuild before upload. A paperback published into a new folder
+    (puzzle-books-v3) is not looked for: rebuild with --pb pointing at it."""
     gen = info.get("generator") or {}
     path = gen.get("path", "")
     if not gen:
@@ -731,11 +732,18 @@ def check_sources(rep, out, info):
                 path = os.path.join(rec["folder"], config.BOOKS[slug]["printable_dir"], name)
                 if not os.path.exists(path) or pkg.sha256(path) != printable["editions"][sheet]["source_sha256"]:
                     changed.append("%s/%s" % (config.BOOKS[slug]["printable_dir"], name))
+    folders = ", ".join(sorted({folder_name(info["inputs"][s]["folder"]) for s in info["books"]}))
     rep.add("paperbacks unchanged since the build (SHA-256)", not changed,
             "%d books: interior, cover, puzzles.json, metadata.json (and the copied printables) as "
-            "built from" % len(info["books"]) if not changed
+            "built from %s" % (len(info["books"]), folders) if not changed
             else "changed (or not recorded): %s; rebuild from the paperback as it is now"
             % ", ".join(changed))
+
+
+def folder_name(path):
+    """The paperback folder as the reader knows it: its last two parts
+    (puzzle-books-v2/puzzle-books), never the full path."""
+    return "/".join(os.path.normpath(path).split(os.sep)[-2:])
 
 
 def check_ai_images(rep, out, info):

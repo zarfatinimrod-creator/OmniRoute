@@ -288,6 +288,36 @@ def small_or_copy(ring, outline):
     return None
 
 
+def inset_area(outline):
+    """Where a page may pre-draw lines: the outline's exterior less DETAIL_INSET (the dots sit
+    on the exterior), less each hole of the outline as it is. A hole has no dots and is drawn
+    as a line, so a line of the picture runs on to it (a basket rim under its handle)."""
+    g = Polygon(outline.exterior).buffer(-DETAIL_INSET)
+    for ring in outline.interiors:
+        g = g.difference(Polygon(ring))
+    return g
+
+
+def cut_rim(outline):
+    """The line where the inset cuts a line of the picture: the exterior's inset line only (an
+    end on a hole of the outline meets the hole's line, it is not cut)."""
+    return Polygon(outline.exterior).buffer(-DETAIL_INSET).boundary
+
+
+def hole_gaps(ends, outline):
+    """(end, gap) for each line end that stops short of a hole of the outline: further than
+    TOUCH from the hole's line and within DETAIL_INSET + 0.5 of it, the gap the old inset
+    round the holes left (a basket rim breaking into two dashes beside its handle)."""
+    holes = [LineString(r.coords) for r in outline.interiors]
+    out = []
+    for e in ends:
+        for h in holes:
+            gap = h.distance(Point(e))
+            if TOUCH < gap <= DETAIL_INSET + 0.5:
+                out.append((e, gap))
+    return out
+
+
 def reaches_outline(line, end, inside, edges):
     """True when `line`, past the inset at `end`, runs on to `edges` (the outline the dots
     trace, and the picture's own outline) or ends in the dots' clearance without coming
@@ -320,9 +350,12 @@ def detail_problems(drawn, outline, edges=None):
     drawn outside the outline, such as a balloon's string). `edges` is the outline the
     dots trace with the picture's own outline (default: the outline's boundary).
 
-    The page pre-draws exactly the answer picture's lines that lie inside the inset (the
-    outline less DETAIL_INSET), so the joined dots show the answer picture:
+    The page pre-draws exactly the answer picture's lines that lie inside the inset
+    (inset_area: the outline's exterior less DETAIL_INSET, less the holes as they are), so
+    the joined dots show the answer picture:
     - every painted line lies on the answer picture and inside the inset;
+    - no painted line stops short of a hole of the outline (hole_gaps): a hole has no dots,
+      so its lines run on to it;
     - a painted ring is at least DETAIL_MIN across and does not copy the outline, and no
       piece of a closed detail with such a ring is painted (a chocolate chip, a seam);
     - a piece cut by the inset runs on to the outline past the cut, and a piece cut at
@@ -337,12 +370,11 @@ def detail_problems(drawn, outline, edges=None):
     without the line of its head (8%), the crown without its band (41%), and the gift
     basket's fold lines ending at the rim the page leaves out."""
     faults = []
-    inside = outline.buffer(-DETAIL_INSET)
-    rim = inside.boundary
+    inside = inset_area(outline)
+    rim = cut_rim(outline)
     edges = outline.boundary if edges is None else edges
     painted_all = [line_pieces(p) for _, _, p, _ in drawn]
-    ends_all = [[e for q in ps for e in line_ends(q)
-                 if rim_free(e, outline.buffer(-DETAIL_INSET).boundary)] for ps in painted_all]
+    ends_all = [[e for q in ps for e in line_ends(q) if rim_free(e, rim)] for ps in painted_all]
     free_ends_of_others = [[e for j, es in enumerate(ends_all) if j != k for e in es]
                            for k in range(len(drawn))]
     total = shown = 0.0
@@ -386,9 +418,13 @@ def detail_problems(drawn, outline, edges=None):
             for e in cut:
                 if not reaches_outline(own, e, inside, edges):
                     faults.append("%s is a piece of a line cut by the dots' clearance" % tag)
-            if len(cut) == 2 and piece.length < DETAIL_MIN - 0.01 and not any(
+            for e, gap in hole_gaps(line_ends(piece), outline):
+                faults.append("%s stops %.1f pt short of a hole of the outline at (%.0f, %.0f)" % (
+                    tag, gap, e[0], e[1]))
+            if cut and piece.length < DETAIL_MIN - 0.01 and not any(
                     piece.distance(Point(e)) <= TOUCH for e in free_ends_of_others[k]):
-                faults.append("%s is a stripe only %.1f pt long" % (tag, piece.length))
+                faults.append("%s is a %s only %.1f pt long" % (
+                    tag, "stripe" if len(cut) == 2 else "stub", piece.length))
             for e in free:
                 pt = Point(e)
                 if not others.is_empty and others.distance(pt) <= TOUCH:
