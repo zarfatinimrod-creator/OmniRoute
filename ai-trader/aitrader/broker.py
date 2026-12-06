@@ -39,10 +39,15 @@ class PaperBroker:
         return {s: p["qty"] * self._price(s, prices) / eq for s, p in self.positions.items()} if eq > 0 else {}
 
     # ---- daily bookkeeping ---------------------------------------------------------------------
-    def mark(self, prices: dict, date: str, cash_yield_annual: float = 0.0, trading_days: int = 252) -> float:
-        """End-of-day mark: accrue cash yield, update peak closes for trailing stops, track equity peak."""
-        if self.state["cash"] > 0 and cash_yield_annual:
-            self.state["cash"] *= (1 + cash_yield_annual) ** (1 / trading_days)
+    def mark(self, prices: dict, date: str, cash_yield_annual: float = 0.0, trading_days: int = 252, periods: int = 1) -> float:
+        """End-of-day mark: accrue cash yield, update peak closes for trailing stops, track equity peak.
+
+        periods: how many bars of yield this mark accrues (backlog 93). The backtest marks every bar, so 1. The live
+        cycle passes the number of panel bars since the last mark, so a run that was missed no longer loses those
+        days' yield (the outage of 2026-12-02..12-06 marked 12-01 then 12-04: two days accrued nothing). 0 = a first
+        mark or a repeat of the same bar, which accrue nothing."""
+        if self.state["cash"] > 0 and cash_yield_annual and periods > 0:
+            self.state["cash"] *= (1 + cash_yield_annual) ** (periods / trading_days)
         for sym, p in self.positions.items():
             px = prices.get(sym)
             if px and px == px:
@@ -78,7 +83,7 @@ class PaperBroker:
         the dividend unreachable for good: no cash and no peak scaling (JNJ 2026-11-24: a false stop). So each
         position keeps:
         - ca_divs: the ex-dates already handled. A listed dividend that is not in it is applied whenever it shows
-          up, once. Splits keep the date mark ca_applied_through.
+          up, once.
         - ca_qty: [[date, qty]] = the shares held from the close of `date`, written when the count changes. A late
           dividend pays the shares held at the close before its ex-date, not shares bought since. The count seen
           here was set by the fills of the previous run, hence the date is the previous mark. ponytail: a fill made
@@ -101,7 +106,44 @@ class PaperBroker:
         max(open of the entry bar, closes from the entry bar through the last marked decision) in the feed's basis
         (opens: {symbol: {date: open}}, same shape as closes). A peak above that maximum is in an older basis and
         is lowered to it; a peak at or below it is left alone, so a peak is never lowered below the backtest's and
-        never raised. It runs once per such dividend, the first time it is listed with the entry bar present."""
+        never raised. It runs once per such dividend, the first time it is listed with the entry bar present.
+
+        Splits are tracked one by one too (backlog 90), for the same reason: the date mark skipped for good a split
+        listed after its ex-date run, so the share count stayed unsplit against prices divided by the ratio: a
+        (1 - 1/ratio) "loss" and a false trailing stop. Each position keeps:
+        - ca_splits: the ex-dates already applied. A listed split that is not in it is applied whenever it shows
+          up, once.
+        - ca_split_since: no split for an ex-date up to it. A new position: its entry date (bought on or after the
+          ex-date = it already holds post-split shares at post-split prices). A position saved by the old code:
+          its date mark. The old code applied a split inside the mark only if the feed listed it on that run, and
+          nothing recorded which. Treating them all as applied can leave one missed split unsplit (a known miss
+          that shows in the prices and is repaired by hand); applying them could split twice, which invents shares
+          and money. So the mark wins: a position saved by the old code is never split twice.
+
+        A split applied late (a decision already marked a bar on or after the ex-date):
+        - only the shares held at the close before the ex-date are split (ca_qty). Shares added since were bought
+          at post-split prices: unsplit, the position looked (1 - 1/ratio) too small, so a pending rebalance topped
+          it up. avg_cost keeps the total cost basis over the new count.
+        - last_price is already a post-split close (the mark wrote it), so it is not divided again, and the cash
+          in lieu of a fractional share is paid at it.
+        - peak_close is the larger of the divided peak and the feed's closes from the ex-date through the last
+          marked decision: a peak set before the ex-date is divided, a peak set by a later close is kept. After a
+          reverse split (ratio < 1) the old peak can itself be a post-split close, which must not be divided: there
+          the peak is also capped by the feed's high since entry (entry open and closes, as for the old-code
+          dividends above) when the feed has the entry bar.
+        - a dividend with a later ex-date that was paid already was paid per post-split share on the unsplit
+          count: the missing shares are paid now.
+        ponytail: shares sold between the ex-date and the listing are taken from the added ones first (the split
+        covers min(held before, held now)); ceiling = a position both added to and trimmed in that window; upgrade =
+        date every fill in ca_qty.
+        ponytail: the ca_qty record of a fill made while the feed's last bar was the day before the ex-date is
+        dated before the ex-date (see ca_qty), so those added shares are split too; same upgrade.
+        ponytail: last_price counts as post-split once any decision marked a bar on or after the ex-date; ceiling =
+        the symbol had no price in every such mark (then last_price stays pre-split until the next mark).
+
+        A split ratio or a dividend amount that is not a finite positive number is skipped with a note and is not
+        recorded as done (backlog 91a): cash, qty and peak never become NaN, and a corrected listing still applies
+        once."""
         notes = []
         marked = self.state.get("last_mark") or ""  # the last bar a decision marked: peak_close knows no later close
         for sym, pos in list(self.positions.items()):
@@ -109,23 +151,44 @@ class PaperBroker:
             since = pos.get("ca_applied_through") or pos.get("entry_date", "")
             if "ca_divs" not in pos:
                 pos["ca_divs"], pos["ca_div_since"] = [], since
+            if "ca_splits" not in pos:
+                pos["ca_splits"], pos["ca_split_since"] = [], since
             held = pos.setdefault("ca_qty", [])
             if not held or held[-1][1] != pos["qty"]:
                 held.append([since, pos["qty"]])
-            for sp in ca.get("splits", []):
-                if since < sp["date"] <= upto and sp["ratio"] > 0:
-                    new_qty = pos["qty"] * sp["ratio"]
-                    whole = math.floor(new_qty + 1e-9)
-                    px = pos["last_price"] / sp["ratio"]
-                    self.state["cash"] += (new_qty - whole) * px  # cash in lieu of a fractional share
-                    pos["qty"] = whole
-                    for k in ("avg_cost", "peak_close", "last_price"):
-                        pos[k] = pos[k] / sp["ratio"]
-                    for rec in held:  # the feed restates older dividends per post-split share
-                        rec[1] = rec[1] * sp["ratio"]
-                    notes.append(f"split {sym} {sp['ratio']:g}:1 on {sp['date']}")
             px_by_date = {d: v for d, v in ((closes or {}).get(sym) or {}).items() if self._usable(v)}
             entry, done = pos.get("entry_date", ""), pos["ca_divs"]
+            entry_open = ((opens or {}).get(sym) or {}).get(entry)
+            for sp in sorted(ca.get("splits", []), key=lambda x: x["date"]):  # oldest first: each ratio is on top of the last
+                ex, ratio = sp["date"], sp["ratio"]
+                if ex <= pos["ca_split_since"] or ex > upto or ex in pos["ca_splits"]:
+                    continue
+                if not self._usable(ratio):
+                    notes.append(f"split {sym} on {ex} skipped: ratio {ratio!r} is not a finite positive number")
+                    continue
+                pos["ca_splits"].append(ex)
+                late = marked >= ex  # a decision marked a post-split bar already: last_price is in the new basis
+                before = ([q for d, q in held if d < ex] or [held[0][1]])[-1]  # held at the close before the ex-date
+                unsplit = min(before, pos["qty"])
+                new_qty = (pos["qty"] - unsplit) + unsplit * ratio
+                whole = math.floor(new_qty + 1e-9)
+                px = pos["last_price"] if late else pos["last_price"] / ratio
+                self.state["cash"] += (new_qty - whole) * px  # cash in lieu of a fractional share
+                pos["avg_cost"] = pos["avg_cost"] / (ratio if unsplit == pos["qty"] else new_qty / pos["qty"])
+                pos["qty"], pos["last_price"] = whole, px
+                if "peak_close" in pos:
+                    peak = max([pos["peak_close"] / ratio] + [v for d, v in px_by_date.items() if ex <= d <= marked])
+                    if late and ratio < 1 and self._usable(entry_open) and entry in px_by_date:
+                        peak = min(peak, max([entry_open] + [v for d, v in px_by_date.items() if entry <= d <= marked]))
+                    pos["peak_close"] = peak
+                owed = [dv for dv in ca.get("dividends", []) if ex < dv["date"] and dv["date"] in done and self._usable(dv["amount"])]
+                paid = [([q for d, q in held if d < dv["date"]] or [held[0][1]])[-1] for dv in owed]
+                for rec in held:  # the feed restates older dividends per post-split share
+                    rec[1] = rec[1] * ratio if rec[0] < ex else rec[1] + min(before, rec[1]) * (ratio - 1)
+                for dv, was in zip(owed, paid):  # paid per post-split share on the unsplit count: pay the rest
+                    now = ([q for d, q in held if d < dv["date"]] or [held[0][1]])[-1]
+                    self.state["cash"] += (now - was) * dv["amount"] * (1 - withholding)
+                notes.append(f"split {sym} {ratio:g}:1 on {ex}" + (" (listed late)" if late else ""))
             later, div_notes, old_basis = 1.0, [], []  # later: the feed's factors of the ex-dates after this one (None = unknown)
             for dv in sorted(ca.get("dividends", []), key=lambda d: d["date"], reverse=True):  # newest first
                 if dv["date"] <= entry:
@@ -136,10 +199,16 @@ class PaperBroker:
                     if dv["date"] not in done:
                         old_basis.append(dv["date"])
                     continue
+                if not self._usable(dv["amount"]):  # never into cash or the peak; not done: a corrected listing pays once
+                    later = None  # its factor is unknown, so the older ones cannot be divided out either
+                    if dv["date"] not in done:
+                        div_notes.append(f"dividend {sym} on {dv['date']} skipped: amount {dv['amount']!r} is not a "
+                                         "finite positive number")
+                    continue
                 before = [d for d in px_by_date if d < dv["date"]]
                 adj = px_by_date[max(before)] if before and later else None
                 factor = None
-                if adj and dv["amount"] > 0:
+                if adj:
                     base = adj / later  # that close in the price basis right after this ex-date: raw - dividend
                     factor = base / (base + dv["amount"])  # = 1 - dividend / raw close before the ex-date
                     if not (math.isfinite(factor) and 0 < factor <= 1):  # an inf or absurd close: never a NaN peak,
@@ -161,7 +230,6 @@ class PaperBroker:
                     note += "; peak_close unchanged (no close before the ex-date)"
                 div_notes.append(note)
             notes.extend(reversed(div_notes))
-            entry_open = ((opens or {}).get(sym) or {}).get(entry)
             if old_basis and self._usable(entry_open) and entry in px_by_date:
                 done.extend(old_basis)
                 feed_peak = max([entry_open] + [v for d, v in px_by_date.items() if entry <= d <= marked])
