@@ -101,8 +101,10 @@ class Shift(unittest.TestCase):
         self.assertEqual(s1[ground], fam[6])
         self.assertEqual(s1[pal["sand"]], fam[7])  # sand held rank 6, takes the ground's place
         self.assertEqual(len(set(s1.values())), len(s1))
-        self.assertEqual({k: v for k, v in s1.items() if k not in (ground, pal["sand"])},
-                         {k: v for k, v in m.items() if k not in (ground, pal["sand"])})
+        self.assertEqual(
+            {k: v for k, v in s1.items() if k not in (ground, pal["sand"])},
+            {k: v for k, v in m.items() if k not in (ground, pal["sand"])},
+        )
 
     def test_dark_ground_moves_lighter(self):
         pal = palettes.PG

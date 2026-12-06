@@ -1,6 +1,7 @@
 """Listing text for each design (title, tags, description) and the validators that hold it to
 Spoonflower's limits (support article "Titles, descriptions and tags", read 2026-12-06) and to
 the honesty rules of this project."""
+
 import csv
 import io
 import os
@@ -19,13 +20,44 @@ TITLE_RE = re.compile(r"^[A-Za-z0-9 '\"-]+$")
 TAG_RE = re.compile(r"^[a-z0-9 -]{1,20}$")
 PRODUCT_WORDS = ("fabric", "wallpaper", "gift wrap", "pillow", "curtain", "tablecloth")
 BANNED = (
-    "hand drawn", "hand-drawn", "handmade", "hand painted", "painted", "watercolor", "watercolour",
-    "exclusive", "limited", "best seller", "bestseller", "trending", "organic", "unique", "vintage",
-    "in the style of", "inspired by", "truchet",
+    "hand drawn",
+    "hand-drawn",
+    "handmade",
+    "hand painted",
+    "painted",
+    "watercolor",
+    "watercolour",
+    "exclusive",
+    "limited",
+    "best seller",
+    "bestseller",
+    "trending",
+    "organic",
+    "unique",
+    "vintage",
+    "in the style of",
+    "inspired by",
+    "truchet",
 )
 SMALL_WORDS = ("and",)
-CSV_COLUMNS = ["file", "cid", "collection", "family", "application", "generator", "width_px", "height_px",
-               "repeat_in", "repeat_type", "scale", "title", "tags", "description", "week", "batch"]
+CSV_COLUMNS = [
+    "file",
+    "cid",
+    "collection",
+    "family",
+    "application",
+    "generator",
+    "width_px",
+    "height_px",
+    "repeat_in",
+    "repeat_type",
+    "scale",
+    "title",
+    "tags",
+    "description",
+    "week",
+    "batch",
+]
 JSON_EXTRA = ["sha256", "mask_hash", "nearest_adobe", "nearest_other", "attempt", "invert"]
 GENERIC_COLOUR_WORDS = sorted({w for fam in colourways.FAMILIES.values() for _, w, _ in fam})
 
@@ -60,22 +92,27 @@ def ground_and_ink(cover):
 
 def make_title(motif, style, family, cover):
     """{Motif} - {Ground} and {Main ink} {Style}. When even the main ink covers under 5 % of
-    the print (a speckle of many small inks), the inks are called Multicolour instead of
-    naming one that hardly shows."""
+    the print (a speckle of many small inks), the title says Multicolor on {Ground} instead of
+    naming an ink that hardly shows. Buyer-facing text uses US spelling: Spoonflower is a US
+    marketplace and its buyers search 'multicolor' and 'color'."""
     ground, ink = ground_and_ink(cover)
     ground_name = title_case(colourways.name_of(family, ground))
     if cover[ink] >= MIN_COVER:
-        names = "%s and %s" % (ground_name, title_case(colourways.name_of(family, ink)))
+        names = "%s and %s %s" % (ground_name, title_case(colourways.name_of(family, ink)), style)
+        short = "%s and %s" % (ground_name, title_case(colourways.name_of(family, ink)))
     else:
-        names = "%s Multicolour" % ground_name
-    title = "%s - %s %s" % (motif, names, style)
+        names = "Multicolor on %s %s" % (ground_name, style)
+        short = "Multicolor on %s" % ground_name
+    title = "%s - %s" % (motif, names)
     if len(title) > TITLE_MAX:
-        title = "%s - %s" % (motif, names)
+        title = "%s - %s" % (motif, short)
     return title
 
 
 def make_description(motif, repeat_in):
-    lead = "%s in flat colour. %s in repeat." % (motif, repeat_in)
+    """{Motif} in flat color. {12 x 12} inch repeat. + the honest line ('inch', not 'in',
+    which reads as a preposition)."""
+    lead = "%s in flat color. %s inch repeat." % (motif, repeat_in)
     if len(lead) > LEAD_MAX:
         raise ValueError("description lead too long: " + lead)
     return lead + " " + HONEST
@@ -189,9 +226,13 @@ def colour_word_problems(family, cover, title, tags):
 
 def row_problems(row, family, cover, extra_banned=()):
     tags = row["tags"] if isinstance(row["tags"], list) else split_tags(row["tags"])
-    return (title_problems(row["title"]) + tag_problems(tags) + description_problems(row["description"])
-            + banned_problems([row["title"], row["description"]] + tags, extra_banned)
-            + colour_word_problems(family, cover, row["title"], tags))
+    return (
+        title_problems(row["title"])
+        + tag_problems(tags)
+        + description_problems(row["description"])
+        + banned_problems([row["title"], row["description"]] + tags, extra_banned)
+        + colour_word_problems(family, cover, row["title"], tags)
+    )
 
 
 # ------------------------------------------------------------------ files

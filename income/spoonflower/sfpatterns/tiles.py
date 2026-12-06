@@ -1,6 +1,7 @@
 """Rendering, the print PNG finish, the seam check and the repeat previews.
 
 Rendering goes through design-catalog's Chromium renderer (designcat.render, read-only)."""
+
 import hashlib
 import io
 
@@ -73,7 +74,7 @@ def coverage(rgb, colours):
     arr = np.asarray(rgb).reshape(-1, 3).astype(np.int64)
     keys, n = np.unique((arr[:, 0] << 16) | (arr[:, 1] << 8) | arr[:, 2], return_counts=True)
     uniq = np.stack([(keys >> 16) & 255, (keys >> 8) & 255, keys & 255], axis=1)
-    pal = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in colours], dtype=np.int64)
+    pal = np.array([[int(c[i : i + 2], 16) for i in (1, 3, 5)] for c in colours], dtype=np.int64)
     nearest = ((uniq[:, None, :] - pal[None, :, :]) ** 2).sum(axis=2).argmin(axis=1)
     counts = np.bincount(nearest, weights=n, minlength=len(colours))
     total = counts.sum()
@@ -109,7 +110,9 @@ def hash_job(svg, out):
     comparable with the Adobe manifest."""
     from designcat import maskhash
 
-    return dict(svg=svg, out=out, width=maskhash.SIZE, height=maskhash.SIZE, stretch=True, background="#ffffff")
+    return dict(
+        svg=svg, out=out, width=maskhash.SIZE, height=maskhash.SIZE, stretch=True, background="#ffffff"
+    )
 
 
 def hash_bits(png):

@@ -5,6 +5,7 @@ Each family is 8 colours: (name, search word, sRGB hex). Names go into titles, s
 into tags, so every colour word describes a colour that is really in the print. The values are
 muted on purpose (Lab chroma under 60): saturated screen colours (neon greens, pure magenta)
 fall outside what fabric and wallpaper inks can print and come out dull."""
+
 import math
 
 FAMILIES = {
@@ -15,7 +16,7 @@ FAMILIES = {
         ("dusty blue", "blue", "#7d9db1"),
         ("brick", "red", "#b9533a"),
         ("slate blue", "blue", "#4a6f8a"),
-        ("harbour blue", "navy", "#24485f"),
+        ("harbor blue", "navy", "#24485f"),  # US spelling: names reach titles
         ("midnight", "navy", "#16212c"),
     ],
     "plum dusk": [
@@ -52,7 +53,7 @@ FAMILIES = {
         ("blush white", "white", "#f8eeec"),
         ("rose", "pink", "#efc6c3"),
         ("pink clay", "pink", "#d9918c"),
-        ("warm grey", "gray", "#9a8f8a"),
+        ("warm gray", "gray", "#9a8f8a"),
         ("dusty red", "red", "#a94e4e"),
         ("cocoa", "brown", "#6b4a3f"),
         ("oxblood", "red", "#5a1f26"),
@@ -91,7 +92,7 @@ def word_of(family, hexcode):
 
 
 def rgb(hexcode):
-    return tuple(int(hexcode[i:i + 2], 16) for i in (1, 3, 5))
+    return tuple(int(hexcode[i : i + 2], 16) for i in (1, 3, 5))
 
 
 def _linear(c):
@@ -226,10 +227,13 @@ def colour_problems(family, used, ground, twin_ground, forbidden=()):
     if reused:
         out.append("design-catalog palette colours reused: %s" % ", ".join(reused))
     if twin_ground and delta_e(ground, twin_ground) < MIN_GROUND_DELTA_E:
-        out.append("ground %s too close to the Adobe twin's %s (dE %.1f)" % (ground, twin_ground, delta_e(ground, twin_ground)))
+        out.append(
+            "ground %s too close to the Adobe twin's %s (dE %.1f)"
+            % (ground, twin_ground, delta_e(ground, twin_ground))
+        )
     used = sorted(set(used))
     for i, a in enumerate(used):
-        for b in used[i + 1:]:
+        for b in used[i + 1 :]:
             if delta_e(a, b) < MIN_PAIR_DELTA_E:
                 out.append("%s and %s too alike (dE %.1f)" % (a, b, delta_e(a, b)))
     inks = [h for h in used if h != ground]

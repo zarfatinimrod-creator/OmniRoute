@@ -28,6 +28,18 @@ class Collections(unittest.TestCase):
         self.assertEqual(len({c.cid for c, _ in app}), 5)
         self.assertEqual(len({c.set for c, _ in app}), 4)
         self.assertEqual(len({c.fid for c, _ in app if c.set == "PG"}), 2)
+        # c1 (QG08) is the Adobe file's grid recoloured, so the geometric design is c6 (QG03)
+        self.assertEqual(app[0][0].cid, "c6")
+        self.assertFalse(K.by_cid("c1").application)
+
+    def test_variants_exist(self):
+        from sfpatterns import generators
+
+        for c in K.COLLECTIONS:
+            if c.variant:
+                self.assertIn(c.variant, generators.VARIANTS)
+        self.assertEqual(K.by_cid("c2").variant, "fern_fronds_apart")
+        self.assertEqual(K.by_cid("c7").variant, "dandelion_clocks_backed")
 
     def test_file_names_and_sizes(self):
         names = [c.filename(f) for c, f in K.designs()]

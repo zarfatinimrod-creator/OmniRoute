@@ -1,6 +1,7 @@
-"""Spoonflower-only variants of the design-catalog seamless patterns.
+"""Spoonflower variants of the design-catalog seamless patterns.
 
 design-catalog (../design-catalog) is imported read-only: nothing here writes into it."""
+
 import os
 import sys
 

@@ -41,7 +41,7 @@ class Previews(unittest.TestCase):
         arr = np.array(prev)
         for i in range(3):
             for j in range(3):
-                self.assertTrue((arr[j * 4:(j + 1) * 4, i * 6:(i + 1) * 6] == cell).all())
+                self.assertTrue((arr[j * 4 : (j + 1) * 4, i * 6 : (i + 1) * 6] == cell).all())
         # equals reducing the full repeat (no resampling across the joins)
         full = Image.new("RGB", (36, 24))
         for i in range(3):
