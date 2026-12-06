@@ -5,6 +5,13 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
 
 ## Open
 
+- **2026-12-06 06:32 UTC - trader session** - files: `aitrader/broker.py`, new `tests/test_ca_late_split.py`.
+  Purpose: backlog 90 (a split the feed lists after its ex-date run is skipped for good: track applied splits one by
+  one, like 89), 91(a) (a dividend amount that is not a finite number must not reach cash) and 93 (cash yield accrues
+  once per mark call; a missed run loses that day's yield: accrue per trading day since last_mark). Rule 4: the
+  sweep before is the registered after-row of 89 (2026-12-02-8717b25c0f58; no code change since merge 1c57d699),
+  sweep after, quant-critic, live-path review, unit suite.
+
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
   `aitrader/notify.py`, `aitrader/supervise.py`, `aitrader/deadman.py`, `aitrader/ownerlines.py`,
   `aitrader/uptime.py`, `aitrader/slots.py`, `aitrader/watch.py`, `config.json`, `.gitignore`, `CLAUDE.md`,
