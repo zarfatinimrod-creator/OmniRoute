@@ -34,7 +34,11 @@ def norm(text: str) -> list[str]:
     out = []
     for piece in re.findall(r"[A-Za-z']+|\d+", text.replace("-", " ")):
         if piece.isdigit():
-            out += captions.number_words(int(piece)).replace("-", " ").split()
+            try:
+                words = captions.number_words(int(piece))
+            except ValueError:   # the recogniser wrote several numbers as one ("3591733")
+                words = " ".join(captions.number_words(int(digit)) for digit in piece)
+            out += words.replace("-", " ").split()
         else:
             out.append(piece.lower())
     return out
