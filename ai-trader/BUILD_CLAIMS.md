@@ -5,7 +5,7 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
 
 ## Open
 
-- **2026-12-06 06:32 UTC - trader session** - files: `aitrader/broker.py`, new `tests/test_ca_late_split.py`.
+- **2026-12-06 06:21 UTC - trader session** - files: `aitrader/broker.py`, new `tests/test_ca_late_split.py`.
   Purpose: backlog 90 (a split the feed lists after its ex-date run is skipped for good: track applied splits one by
   one, like 89), 91(a) (a dividend amount that is not a finite number must not reach cash) and 93 (cash yield accrues
   once per mark call; a missed run loses that day's yield: accrue per trading day since last_mark). Rule 4: the
