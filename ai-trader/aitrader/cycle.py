@@ -78,6 +78,14 @@ def _trading_days_between(close: pd.DataFrame, a: str, b: str) -> int:
     return int(idx.searchsorted(pd.Timestamp(b)) - idx.searchsorted(pd.Timestamp(a)))
 
 
+def _bars_since_mark(index, last_mark: str | None) -> int:
+    """Panel bars after the last mark, up to the end of `index` (already cut at the decision bar: no look-ahead).
+    The cash yield accrues once per bar, so a run that was missed is made up by the next mark (backlog 93).
+    0 on the first mark (nothing to accrue from) and on a repeat mark of the same bar. It counts the panel's own
+    bars: NYSE sessions for stocks, UTC days for crypto."""
+    return int((index > pd.Timestamp(last_mark)).sum()) if last_mark else 0
+
+
 def _open_cutoff_utc(day) -> str:
     """09:30 New York on `day`, as a UTC ISO string (overrides logged after it must not touch that open)."""
     d = pd.Timestamp(day).date()
@@ -713,8 +721,8 @@ def _decide(panel, cfg, main, shadow, dec: pd.Timestamp, force_rebalance: bool, 
     y = cfg["account"]["cash_yield_annual"]
     m.maybe_reset_peak(prev_regime or "", ds, r.get("dd_reentry_days", 20), r["dd_halve"], r["dd_flat"], r.get("dd_reentry_ref"))  # m is a copy when proposing
     if persist:
-        m.mark(px, ds, y if m.state.get("last_mark") not in (None, ds) else 0.0, periods_per_year(cfg))
-        shadow.mark(px, ds, y if shadow.state.get("last_mark") not in (None, ds) else 0.0, periods_per_year(cfg))
+        m.mark(px, ds, y, periods_per_year(cfg), _bars_since_mark(close.index, m.state.get("last_mark")))
+        shadow.mark(px, ds, y, periods_per_year(cfg), _bars_since_mark(close.index, shadow.state.get("last_mark")))
     blocked = set(m.state.get("blocked", {}))
     targets_raw, diag = build_targets(dec, panel, signals, weights, cfg, m.peak_ratio(px), m.positions, blocked, aux, frozen)
     last_reb = m.state.get("last_rebalance")

@@ -11,7 +11,7 @@ written first) after defects; real-money gate = 6 months forward (CLAUDE.md hard
 First, from the MU loss review of 2026-11-10 (defects and owner decisions): 72 (crypto data defect, found 2026-11-14), 33, 44, 34, 35, 39, 40 - then the list below.
 2026-11-28 (weekly review): 84 moves up to right after 72. It is a live-path defect of the crypto book (an odd Coinbase
 reply can abort a decision, the same loss shape as the frozen exit of 2026-11-13, ops_defect -6,153.20), while the
-effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. Order now: REPEATED CAUSE dividend_unadjusted_peak (2 losses: stocks:09c0dbc4 and stocks:97239ae2; the second fix 637f20a1 landed 2026-12-02, its live check is the next dividend in a held name: LIN ex 2026-12-03; PASSED 2026-12-06 06:17 UTC on the late path - the outage made LIN ex 12-03 and UNP ex 12-04 land in one run on the 12-04 close: main paid once, LIN 7 sh $8.40 net and UNP 20 sh $21.30 net, peaks 522.96->521.36 and 304.20->302.77; shadow LIN 15 sh $18.00 and UNP $21.30, cash deltas match to the cent after one day of cash yield, state/portfolio.json, state/shadow_portfolio.json), 92 (owner: missed dividend cash), 94 (session outage went unnoticed 3.5 days; owner decision on an outside watcher), 90 (stocks defect, late-listed split, same class), 91, 88 (live alerting defect, 2026-12-01), 72, 84, 33, 44, 34, 35, 39, 40.
+effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. Order now: REPEATED CAUSE dividend_unadjusted_peak (2 losses: stocks:09c0dbc4 and stocks:97239ae2; the second fix 637f20a1 landed 2026-12-02, its live check is the next dividend in a held name: LIN ex 2026-12-03; PASSED 2026-12-06 06:17 UTC on the late path - the outage made LIN ex 12-03 and UNP ex 12-04 land in one run on the 12-04 close: main paid once, LIN 7 sh $8.40 net and UNP 20 sh $21.30 net, peaks 522.96->521.36 and 304.20->302.77; shadow LIN 15 sh $18.00 and UNP $21.30, cash deltas match to the cent after one day of cash yield, state/portfolio.json, state/shadow_portfolio.json), 92 (owner: missed dividend cash), 94 (session outage went unnoticed 3.5 days; owner decision on an outside watcher), 95 (split corners from the 90 gates; (a) is a small regression of the 90 fix), 96, 91 (b, c), 88 (live alerting defect, 2026-12-01), 72, 84, 33, 44, 34, 35, 39, 40.
 1. [defect] Learning label credits the overnight gap: learn.forward_excess uses close(d)->close(d+h) but fills are
    at open(d+1). Use open(d+1)->open(d+1+h); mature at asof-h-1; rerun placebo; add a test that the label equals
    the return the backtest earns (qlib leak-gap 2; FinRL-Trading label assertion).
@@ -600,13 +600,8 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     hours after the morning delivery. The shared anonymous quota runs out during the trading day, so the stock-book alerts
     are the ones lost. The question to Nimrod stays open.
 
-90. [stocks][defect, pre-existing, latent; same class as 89] A split that the feed lists after its ex-date run is still
-    skipped for good: splits keep the date mark `ca_applied_through` (broker.apply_corporate_actions). Reproduced by two
-    gate agents of 89 (a 4:1 split listed one run late leaves qty unchanged), so the adjusted prices would read as a 75%
-    loss and fire a false stop. Fix like 89: track applied splits one by one. Rule 4 (broker.py is on the list).
-91. [stocks][small, from the 89 gates] Three leftovers of the dividend path, none hit live yet:
-    (a) a dividend amount that is not a finite number still reaches the cash line, so cash becomes NaN (reproduced): guard
-        it with `_usable` before the cash line;
+91. [stocks][small, from the 89 gates] Two leftovers of the dividend path, none hit live yet ((a), a non-finite amount
+    reaching cash, is done: merge 5ea1940b, 2026-12-06):
     (b) `ca_divs` is keyed by ex-date, so a feed that moves an already-paid dividend's date pays it again and scales the
         peak again (reproduced with a one-day shift); treat the same amount within a few days of a paid one as the same
         dividend, and log it;
@@ -620,11 +615,6 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     - The 89 fix pays no cash for ex-dates inside the old mark (paying twice is worse than the known miss).
     - A one-off credit needs Nimrod's answer (question sent 2026-12-02). Until then both books' returns understate
       by these amounts: about 0.13% main, 0.18% shadow.
-93. [stocks][crypto][accounting, small, live-only] `PaperBroker.mark` accrues cash yield once per call
-    (`cash *= (1+y)**(1/252)`), not per trading day elapsed since `last_mark`. A missed run loses that day's yield for
-    good: the outage of 2026-12-02..12-06 marked 12-01 then 12-04, so 12-02 and 12-03 accrued nothing (about $8.4 main,
-    $6.2 shadow at 3.5%, `config.json` cash_yield_annual). The time machine marks every day, so the backtest is
-    untouched. Fix: accrue for the trading days between last_mark and the mark date. Rule 4 (broker.py is on the list).
 94. [ops][defect, Law 2 point 4; owner decision] The trader session itself died (worker restart loop) from about
     2026-12-02 17:30 UTC to 2026-12-06 06:04 UTC and nothing told the owner: no slot ran, and the news supervisor and
     every alert live inside the same container, so they died with it. Missed: stock decisions on the 12-02 and 12-03
@@ -634,8 +624,45 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     dead-man is needed: options are a separate scheduled task in a fresh session that reads the branch's last commit
     time and pushes when it is older than a slot gap, or an outside ping service (needs an account the owner opens
     himself). Question to the owner in the 2026-12-06 catch-up message.
+95. [stocks][small, from the 90 gates, 2026-12-06] Split corners in `apply_corporate_actions`, none hit live (no held
+    name has a split after its entry; AAPL 2020-08-31 is the only one in a held name). The universe does list recent
+    splits (`.cache/*_events.json`): NFLX 2025-11-17 10:1, NOW 2025-12-18 5:1, BKNG 2026-04-06 25:1, five sector ETFs
+    2025-12-05 2:1, and SNEX 3:2 twice in 2026 (the shape of (a)). The feed also lists spin-off adjustments as
+    fractional "splits" (HON 1.061 2025-10-30 and 0.9535 2026-06-29, CTVA 6.665 2026-10-01); check what the split code
+    does with those before a held name gets one:
+    (a) REGRESSION of the 90 fix: two splits of one name inside one run window, where the first leaves a fractional share,
+        count one share too many (7 shares, 3:2 then 3:1 in one call: 31, the old code 30), on time or late. The
+        `ca_qty` records keep the fraction, so the second split takes the "count changed" path. Fix: `math.floor(before
+        + 1e-9)` at the two count lines, plus a test. Rule 4 (broker.py).
+    (b) Cash in lieu of the first of two late splits in one call is paid at `last_price`, already in the final basis
+        (0.5 share at 23 instead of about 69). Under one share.
+    (c) A feed that moves an applied split to another ex-date splits the position twice (40 at 100, 4:1: 640 shares
+        instead of 160; the old code too when the move showed the next run). Fix idea: check the position's own price
+        basis (avg_cost or peak vs the feed's entry bar) before applying, or treat a same-ratio split a few bars from an
+        applied one the feed no longer lists as the same event.
+    (d) Absurd but finite ratios pass `_usable`: 1e-320 on time makes cash inf, 1e308 raises OverflowError on every run
+        while listed (old code too). A plausibility bound in `config.json`.
+    (e) Pre-existing (same in the old code): a pending order that fills after an outage at an open dated before the
+        ex-date, when the split is already listed, is split again (153 shares became 612 in the probe). Fix: a position
+        created in a run that already lists the split records it in `ca_splits`.
+    (f) A symbol with no closes in the feed keeps the late-split peak at old peak / ratio (looser stop until the next
+        mark). Not reachable live for held names (ca_px comes from the universe panel); say so in the docstring.
+    Evidence: quant-critic and live-path verdicts of workflow wf_297a114a-ef6, probes in the session scratchpad.
+96. [stocks][rule change, log mode first; from the 89 and 90 gates] Freeze a symbol on an overnight gap the size of a
+    split when no split is listed. Covers what no corporate-action code can: a false stop decided on the ex-date close
+    before the feed lists the split, and a late reverse split that lets a rebalance sell shares that do not exist (the
+    probe invented about $34k of paper cash before the position was clamped to 0). Log mode first, through rule 4.
 
 ## Done
+- 2026-12-06: backlog 90, 91(a) and 93 done (merge 5ea1940b of a15dee1b on c4f44374). 90: splits are tracked one by one per
+  position (`ca_splits`, `ca_split_since`), so a split the feed lists after its ex-date run is applied once, with the real
+  share count after fills in the window; positions saved by the old code treat every split up to their date mark as
+  applied (cannot double-split; replay on both live books identical to the old code apart from the two new keys). 91(a):
+  a split ratio or dividend amount that is not a finite positive number is skipped with a note, not recorded as done, so
+  cash never becomes NaN and a corrected listing applies once. 93: `mark` accrues the cash yield for every panel bar since
+  `last_mark` (outage replay 12-01 -> 12-04: +12.63 vs +4.21 before); the backtest marks with periods=1 and is
+  bit-identical. Not restored: the yield lost on 12-02 and 12-03 (about $8.42 main, $6.19 shadow), paper money. Gates:
+  quant-critic PASS, live-path PASS, suite 1031 OK; sweep identical on the same panel (BUILD_CLAIMS.md Done entry).
 - 2026-12-02: backlog 89 done (loss review stocks:97239ae27d38d435, verdict bad_data; merged 637f20a1): dividends are now tracked one by one
   (`ca_divs`, `ca_qty`, `ca_div_since`), so a dividend the feed lists after its ex-date run is applied once (cash for the
   shares held at the close before the ex-date, peak = min(old, max(old x factor, closes since the ex-date through last_mark)));

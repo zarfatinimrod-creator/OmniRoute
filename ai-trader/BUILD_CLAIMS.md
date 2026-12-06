@@ -5,13 +5,6 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
 
 ## Open
 
-- **2026-12-06 06:21 UTC - trader session** - files: `aitrader/broker.py`, `aitrader/cycle.py` (the two `mark` calls only, added 06:22), new `tests/test_ca_late_split.py`.
-  Purpose: backlog 90 (a split the feed lists after its ex-date run is skipped for good: track applied splits one by
-  one, like 89), 91(a) (a dividend amount that is not a finite number must not reach cash) and 93 (cash yield accrues
-  once per mark call; a missed run loses that day's yield: accrue per trading day since last_mark). Rule 4: the
-  sweep before is the registered after-row of 89 (2026-12-02-8717b25c0f58; no code change since merge 1c57d699),
-  sweep after, quant-critic, live-path review, unit suite.
-
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
   `aitrader/notify.py`, `aitrader/supervise.py`, `aitrader/deadman.py`, `aitrader/ownerlines.py`,
   `aitrader/uptime.py`, `aitrader/slots.py`, `aitrader/watch.py`, `config.json`, `.gitignore`, `CLAUDE.md`,
@@ -53,6 +46,26 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
      exist; Nimrod was told by push, as the 08:00 slot asked.
 
 ## Done
+
+- **2026-12-06 06:21 UTC - trader session** - files: `aitrader/broker.py`, `aitrader/cycle.py` (the two `mark` calls only, added 06:22), new `tests/test_ca_late_split.py`.
+  Purpose: backlog 90 (a split the feed lists after its ex-date run is skipped for good: track applied splits one by
+  one, like 89), 91(a) (a dividend amount that is not a finite number must not reach cash) and 93 (cash yield accrues
+  once per mark call; a missed run loses that day's yield: accrue per trading day since last_mark). Rule 4: the
+  sweep before is the registered after-row of 89 (2026-12-02-8717b25c0f58; no code change since merge 1c57d699),
+  sweep after, quant-critic, live-path review, unit suite.
+  Done 2026-12-06 08:03 UTC: merged a15dee1b on top of c4f44374 (merge 5ea1940b). Also changed, outside the claimed list, because
+  both gates asked for it: `tests/fixtures/golden_stock_cycle/portfolio.json` and `shadow_portfolio.json` (only the new
+  keys `ca_splits` and `ca_split_since` per position; cash, quantities and the other 11 fixture files byte-identical).
+  quant-critic PASS, live-path review PASS (real `run_cycle(propose=True)` on a state copy: both books unchanged except
+  the two new keys; next bar accrues exactly one period). Suite 1031 OK in the worktree, and 1031 OK again on the
+  merged main checkout (363 s; code, tests and config identical to a15dee1b). Sweep: after-rows
+  2026-12-06-dee699246584 (c4f44374) and 2026-12-06-b565e61d888d (a15dee1b) registered. They differ from the before-row
+  2026-12-02-8717b25c0f58 only because the price panel changed (dbd0213f, bars to 12-02, vs f4a61e01, bars to 12-04;
+  the SPY and equal-weight rows, which use no broker code, moved too). The third gate held on that baseline alone. On
+  the same panel f4a61e01, the base commit b886dd0f and a15dee1b give identical sweeps: 58 of 58 daily-return series,
+  15 of 15 table rows, phases, bootstrap and DSR (two independent unregistered replays, one by the quant-critic, one by
+  the suite gate, run 2026-12-06-f4d4fd4f3979 in scratch). No before-row was registered on the new panel, so the DSR
+  count does not grow for nothing. The backtest never calls apply_corporate_actions and marks with periods=1.
 
 - **2026-12-02 14:57 UTC - trader session** - files: `aitrader/broker.py`, `aitrader/cycle.py` (the corporate-action
   call only), new `tests/test_ca_late_dividend.py`. Purpose: backlog 89, a defect from the JNJ loss review
