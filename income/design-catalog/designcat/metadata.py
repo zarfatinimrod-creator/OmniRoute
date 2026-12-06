@@ -19,9 +19,15 @@ SET_WORDS = {
     "SS": ["seamless", "seamless pattern", "organic shapes", "repeat pattern", "textile", "wallpaper", "fabric print", "background", "boho", "playful", "trendy"],
 }
 
-# set words for the two CF files that are landscapes (scenes), not seamless patterns
+# set words for the two CF files that are landscapes (scenes), not seamless patterns: what the
+# picture is, never a use as a background
 SCENE_WORDS = {
-    "CF": ["landscape", "scenery", "backdrop", "banner", "cover", "poster background", "wallpaper", "modern", "layout", "presentation background"],
+    "CF": ["landscape", "scenery", "nature", "outdoors", "travel", "sunset", "panorama", "view", "vacation", "peaceful"],
+}
+
+# set words for a seamless pattern in a set of subjects (GR05 among the GR ornaments)
+PATTERN_WORDS = {
+    "GR": ["seamless", "seamless pattern", "repeat pattern", "guilloche", "fine line", "line art", "vintage", "elegant", "textile", "wallpaper", "engraving"],
 }
 
 # plain colour words for every palette colour
@@ -63,7 +69,7 @@ FILES = {
     "PG10": ("Seamless ditsy floret pattern", ["ditsy", "florets", "tiny flowers", "small flowers", "calico", "scattered", "flower print", "cute", "dress fabric", "petals", "blooms", "vintage floral", "cottage", "flower sprinkle", "posies"]),
     "CF01": ("Seamless topographic contour line pattern", ["topographic", "contour lines", "map", "terrain", "elevation", "isolines", "cartography", "hiking", "relief", "geography", "outdoor", "mountain map", "landscape lines", "levels", "adventure"]),
     "CF02": ("Seamless flowing streamline pattern", ["streamlines", "flow lines", "flowing lines", "current", "wind", "motion", "waves", "stream", "fluid", "dynamic lines", "smooth", "drift", "energy", "movement", "swirl"]),
-    "CF03": ("Layered sea wave landscape in sand coral and teal", ["waves", "layered waves", "sea", "ocean", "seascape", "water", "dunes", "horizon", "coastal", "landscape", "wave bands", "curves", "calm", "layers", "summer"]),
+    "CF03": ("Sun setting over layered sea waves and a sandy beach", ["seascape", "sea", "waves", "sun", "beach", "ocean", "horizon", "coast", "shore", "reflection", "layered waves", "water", "dusk", "summer", "holiday"]),
     "CF04": ("Seamless ring interference moire pattern", ["concentric rings", "ripples", "interference", "moire", "circles", "sound waves", "radar", "signal", "pulse", "vibration", "rings", "optical", "physics", "resonance", "ripple effect"]),
     "CF05": ("Seamless halftone dot gradient pattern", ["halftone", "dots", "dot gradient", "comic", "pop art", "print", "dot pattern", "screen print", "fade", "retro print", "spots", "grain", "newspaper print", "transition"]),
     "CF06": ("Seamless sunburst tile pattern with half suns", ["sunburst", "sun tiles", "half suns", "rays", "sunrise", "arcs", "radial", "retro sun", "light rays", "beams", "rows", "summer", "warm", "glow", "horizon"]),
@@ -85,7 +91,7 @@ FILES = {
     "GR02": ("Guilloche certificate border frame", ["border", "frame", "certificate border", "rectangular frame", "woven border", "corner rosettes", "award", "document", "blank frame", "copy space", "filigree", "share certificate", "official", "decorative border", "edge"]),
     "GR03": ("Four guilloche corner ornaments", ["corner ornaments", "corners", "quarter fans", "corner decoration", "page corners", "frame corners", "rosettes", "invitation", "wedding card", "document", "card design", "copy space", "fan", "arcs", "classic"]),
     "GR04": ("Three guilloche divider bands", ["dividers", "divider lines", "bands", "separators", "borders", "rule lines", "headers", "text divider", "woven lines", "braid", "page elements", "invitation", "menu", "document", "horizontal"]),
-    "GR05": ("Guilloche wave mesh panel", ["wave mesh", "panel", "mesh", "net pattern", "background panel", "security background", "ticket", "coupon", "gift card", "rectangle", "frame", "waves", "crossing lines", "official", "document"]),
+    "GR05": ("Seamless guilloche wave mesh pattern with rosettes", ["guilloche pattern", "wave mesh", "rosettes", "crossing waves", "medallions", "lattice", "net", "fine lines", "banknote pattern", "security printing", "money", "ticket", "gift card", "intricate", "official"]),
     "GR06": ("Scalloped guilloche seal without text", ["seal", "scalloped", "badge", "stamp", "medal", "rosette", "award", "quality", "blank seal", "round badge", "emblem", "beads", "official", "label", "copy space"]),
     "GR07": ("Layered petal lobe radial ornament", ["petals", "lobes", "radial", "flower ornament", "layered", "medallion", "symmetry", "lace", "doily", "circular ornament", "rosette", "intricate", "loops", "bloom", "centerpiece"]),
     "GR08": ("Oval guilloche frame", ["oval frame", "oval", "frame", "portrait frame", "cameo", "ellipse", "copy space", "label", "woven border", "photo frame", "badge", "blank frame", "official", "classic", "knots"]),
@@ -159,9 +165,12 @@ DROP = {
 
 def set_words(spec):
     """The set vocabulary that fits the file: the scene words for a landscape in a set of
-    patterns, the set's own words otherwise."""
+    patterns, the pattern words for a pattern in a set of subjects, the set's own words
+    otherwise."""
     if spec.stock_type == "scene or subject" and spec.set in SCENE_WORDS:
         return SCENE_WORDS[spec.set]
+    if spec.stock_type == "seamless pattern" and spec.set in PATTERN_WORDS:
+        return PATTERN_WORDS[spec.set]
     return SET_WORDS[spec.set]
 
 
@@ -181,13 +190,21 @@ def title_for(spec):
 
 TITLE_RE = re.compile(r"^[A-Za-z0-9 -]{1,70}$")
 KEYWORD_RE = re.compile(r"^[a-z0-9][a-z0-9 -]*$")
+# a scene or subject is never offered as a background or backdrop of any kind
+BACKGROUND_RE = re.compile(r"\b(?:background|backdrop)s?\b")
+
+
+def background_words(keywords):
+    """The keywords that offer the file as a background ("security background", "backdrop")."""
+    return [k for k in keywords if BACKGROUND_RE.search(k)]
 
 
 def row_problems(filename, title, keywords, category, stock_type):
     """Rule check of one CSV row (empty list when it passes). stock_type is the Adobe type the
     file is submitted as (registry.STOCK_TYPES): only a seamless pattern may say "seamless",
     and it must say so; nothing is offered as an abstract background, a type Adobe does not
-    take for generative-AI vectors."""
+    take for generative-AI vectors: no title says background or backdrop, and no keyword of a
+    scene or subject does."""
     p = []
     if not re.match(r"^[a-z0-9-]+\.svg$", filename) or len(filename) > 30:
         p.append("bad filename " + filename)
@@ -210,8 +227,10 @@ def row_problems(filename, title, keywords, category, stock_type):
         p.append("seamless on a file that is not a seamless pattern")
     if stock_type not in ("seamless pattern", "icon", "scene or subject"):
         p.append("not an accepted stock type: %s" % stock_type)
-    if "abstract background" in keywords or re.search(r"\bbackground\b", title.lower()):
+    if "abstract background" in keywords or BACKGROUND_RE.search(title.lower()):
         p.append("offered as a background")
+    if stock_type == "scene or subject" and background_words(keywords):
+        p.append("scene offered as a background: " + ", ".join(background_words(keywords)))
     hits = banned_hits(title + " , " + " , ".join(keywords))
     if hits:
         p.append("banned: " + ", ".join(hits))

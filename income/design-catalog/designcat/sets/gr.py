@@ -1,8 +1,11 @@
 """GR Guilloche and Rosettes: line ornaments on a transparent artboard, 4000 x 4000,
-two inks per file (deep green, burgundy, gold). Drawn as fine strokes well inside the
-artboard. Curves: phase-shifted wave rings (woven bands), hypotrochoids and trochoid
+two or three inks per file (deep green, burgundy, gold). Nine are subjects drawn as fine
+strokes well inside the artboard; GR05 is a seamless guilloche tile, filled line work cut at
+the artboard. Curves: phase-shifted wave rings (woven bands), hypotrochoids and trochoid
 loops."""
 import math
+
+import numpy as np
 
 from .. import geom as G
 from ..palettes import GR as P
@@ -220,34 +223,70 @@ def divider_bands(rng):
 # ------------------------------------------------------------------ GR05
 
 
-@design("GR05", "wave-mesh-panel", "ornament", SIZE, 8)
+def rosette_centres(p, q):
+    """The points of one tile where cos(2 pi p x / W) cos(2 pi q y / H) = -1: where the mesh
+    of GR05 runs flattest. With p = q = 2 they form a diamond lattice of eight per tile."""
+    out = []
+    for i in range(2 * p):
+        for j in range(2 * q):
+            if (i + j) % 2:
+                out.append((W * i / (2 * p), H * j / (2 * q)))
+    return out
+
+
+@design("GR05", "guilloche-mesh", "pattern", SIZE, 8)
 def wave_mesh(rng):
-    ink, ink2 = P["deep green"], P["burgundy"]
+    """A seamless guilloche tile: two families of crossing wave lines (a whole number of waves
+    across the tile, a whole number of rows down it) whose swing is modulated by
+    cos(2 pi p x / W) cos(2 pi q y / H), so the mesh opens into wide lenses and closes into
+    near-straight runs in a diamond rhythm, with a gold rosette in a clearing at each flat
+    point. Every term repeats every W x H, so the tile repeats exactly; it is drawn past the
+    artboard, moved to where the fewest outlines run along the edges, and cut."""
+    from shapely import affinity
+    from shapely.geometry import box
+    from shapely.ops import unary_union
+
+    ink_a, ink_b, ink_c = P["deep green"], P["burgundy"], P["gold"]
+    waves = rng.choice((10, 12))
+    rows = rng.choice((36, 40))
+    p = q = 2
+    gap = H / rows
+    swing = gap * rng.uniform(0.85, 0.95)
+    reach, pad = 200.0, 600.0
+    xs = np.linspace(-pad, W + pad, int((W + 2 * pad) / 6) + 1)
+    extra = int(math.ceil(pad / gap)) + 2
+    fam_a, fam_b = [], []
+    for k in range(-extra, rows + extra):
+        yb = (k + 0.5) * gap
+        amp = swing * (0.6 + 0.4 * np.cos(TAU * p * xs / W) * math.cos(TAU * q * yb / H))
+        wave = np.sin(TAU * waves * xs / W)
+        fam_a.append(list(zip(xs.tolist(), (yb + amp * wave).tolist())))
+        fam_b.append(list(zip(xs.tolist(), (yb - amp * wave).tolist())))
+    R, r = rng.choice(((30, 11), (32, 13), (28, 9)))
+    d = r * rng.uniform(0.85, 1.0)
+    size = 230.0
+    clear, roses, rings = [], [], []
+    for cx, cy in rosette_centres(p, q):
+        for kx in (-1, 0, 1):
+            for ky in (-1, 0, 1):
+                x, y = cx + kx * W, cy + ky * H
+                if -pad - 400 < x < W + pad + 400 and -pad - 400 < y < H + pad + 400:
+                    clear.append(G.circle(x, y, 320))
+                    roses.append(hypotrochoid(x, y, R, r, d, size / (R - r + d)))
+                    rings.append(circle_pts(x, y, 278, 360))
+    clearing = unary_union(clear)
+    line = 6.0
+    layers = [
+        ("mesh-a", G.thick_many(fam_a, line).difference(clearing), ink_a),
+        ("mesh-b", G.thick_many(fam_b, line).difference(clearing), ink_b),
+        ("rosettes", G.thick_many([pts + pts[:1] for pts in roses], 5.0).union(
+            G.thick_many([pts + pts[:1] for pts in rings], 10.0)), ink_c),
+    ]
+    frame = box(0, 0, W, H)
+    sx, sy = G.quiet_shift_cover([g for _, g, _ in layers], W, H, reach=reach)
     doc = Doc(W, H)
-    x0, y0, x1, y1 = 500, 900, W - 500, H - 900
-    pad = 90
-    rows = 34
-    up, down = [], []
-    waves = rng.choice((7, 8, 9))
-    for k in range(rows + 1):
-        yb = y0 + pad + (y1 - y0 - 2 * pad) * k / rows
-        for fam, out in ((0.0, up), (math.pi, down)):
-            pts = []
-            n = 700
-            for i in range(n + 1):
-                t = i / n
-                x = x0 + pad + (x1 - x0 - 2 * pad) * t
-                amp = 70 * (0.65 + 0.35 * math.cos(TAU * t))
-                yy = yb + amp * math.sin(TAU * waves * t + fam)
-                yy = min(max(yy, y0 + pad * 0.5), y1 - pad * 0.5)
-                pts.append((x, yy))
-            out.append(pts)
-    doc.group("mesh-a").strokes(up, ink, 5)
-    doc.group("mesh-b").strokes(down, ink2, 5)
-    frame = rounded_rect(x0, y0, x1, y1, 50)
-    frame2 = rounded_rect(x0 - 50, y0 - 50, x1 + 50, y1 + 50, 90)
-    doc.group("panel-frame").strokes([frame, frame2], ink, 12, closed=True)
-    doc.group("frame-band").strokes(offset_band(rounded_rect(x0 - 25, y0 - 25, x1 + 25, y1 + 25, 70), 18, 140, 3), ink2, 4, closed=True)
+    for gid, g, ink in layers:
+        doc.group(gid).fill(affinity.translate(g, sx, sy).intersection(frame).simplify(0.05), ink, line_width=5.0)
     return Art(doc)
 
 

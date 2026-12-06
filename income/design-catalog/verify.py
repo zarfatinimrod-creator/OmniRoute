@@ -26,7 +26,7 @@ sys.path.insert(0, HERE)
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
-from designcat import curves, drawncheck, listings, maskhash, metadata, puzzles as Z, registry, render  # noqa: E402
+from designcat import curves, drawncheck, handover, listings, maskhash, metadata, puzzles as Z, registry, render  # noqa: E402
 
 SVG_NS = "{http://www.w3.org/2000/svg}"
 FORBIDDEN = {"image", "text", "tspan", "foreignObject", "filter", "mask", "clipPath", "pattern", "use", "script", "style", "linearGradient", "radialGradient"}
@@ -241,8 +241,9 @@ def check_types(out, rep, stock, manifest, seam_failed, rows):
     seamless patterns, simple icons on transparent backgrounds, and editable scenes and
     subjects. Every stock file carries its type in manifest.json, and the type is checked
     against the file: a pattern passed the seam check (S9) and has its 2x2 preview and a
-    title that says seamless; a scene or subject is not titled seamless or abstract and is
-    not keyworded as an abstract background; an icon has no background group."""
+    title that says seamless; a scene or subject is not titled seamless, abstract or background
+    and has no keyword with the word background or backdrop in it; an icon has no background
+    group."""
     sdir = os.path.join(out, "adobe-stock")
     meta = {r[0]: (r[1], r[2].split(", ")) for r in rows}
     bad = []
@@ -263,8 +264,10 @@ def check_types(out, rep, stock, manifest, seam_failed, rows):
             if "seamless" not in low:
                 bad.append(spec.fid + " title does not say seamless")
         elif t == "scene or subject":
-            if "seamless" in low or "abstract" in low or "background" in low.split() or "abstract background" in kws:
-                bad.append(spec.fid + " offered as a pattern or an abstract background")
+            if "seamless" in low or "abstract" in low or metadata.BACKGROUND_RE.search(low):
+                bad.append(spec.fid + " titled as a pattern or a background")
+            if metadata.background_words(kws):
+                bad.append(spec.fid + " keyworded as a background: " + ", ".join(metadata.background_words(kws)))
         elif t == "icon":
             if '<g id="background">' in open(os.path.join(sdir, spec.filename), encoding="utf-8").read():
                 bad.append(spec.fid + " icon with a background")
@@ -685,9 +688,10 @@ def check_sheets(out, rep, stock, pod):
     rep.add("B2", not bad, "contact sheet for each of %d sets (+%d tiled: %s) and TeePublic, file names written under each image" % (len(registry.STOCK_SETS), len(tiled_sets), ", ".join(tiled_sets)) + (": " + ", ".join(bad) if bad else ""))
 
 
-def check_hygiene(out, rep):
+def check_hygiene(out, rep, owner_notes=None):
     bad = []
-    private = [w.strip().lower() for w in os.environ.get("DESIGNCAT_PRIVATE_WORDS", "").split(",") if w.strip()]
+    # DESIGNCAT_PRIVATE_WORDS plus the "private_words" list of the owner-notes file
+    private = handover.private_words(owner_notes)
     email = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
     token = re.compile(r"\b(?:ghp_|github_pat_|sk-|xox[bap]-|AKIA)[A-Za-z0-9_-]{10,}|\b[A-Za-z0-9+/]{40,}={0,2}")
     # pieces joined so this line does not match itself
@@ -715,7 +719,7 @@ def check_hygiene(out, rep):
             for w in private:
                 if w in low:
                     bad.append(rel + " private word")
-    note = " (private-word list from DESIGNCAT_PRIVATE_WORDS: %d words)" % len(private)
+    note = " (private-word list from DESIGNCAT_PRIVATE_WORDS and the owner notes: %d words)" % len(private)
     rep.add("B3", not bad, "code folder holds no email, token, scratch path or output file" + note + (": " + ", ".join(bad[:6]) if bad else ""))
 
 
@@ -749,7 +753,7 @@ def main(argv=None):
     else:
         check_determinism(out, rep, manifest["seed"], args.owner_notes)
     check_sheets(out, rep, stock, pod)
-    check_hygiene(out, rep)
+    check_hygiene(out, rep, args.owner_notes)
     with open(os.path.join(out, "verify-report.txt"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(rep.lines) + "\n")
     print("RESULT %s" % ("FAIL" if rep.failed else "PASS"))

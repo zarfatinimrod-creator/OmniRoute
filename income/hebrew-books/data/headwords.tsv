@@ -1,4 +1,4 @@
-# Strong's number	printed pointed form	reason (the consonants must equal Strong's headword, a spelling the entry lists, or the majority written form in the pinned morphhb text; every printed spelling is the text's own in at least 20% of its dictionary-form tokens, checked by the build and verify.py)
+# Strong's number	printed pointed form	reason (the consonants must equal Strong's headword, a spelling the entry lists, or the majority written form in the pinned morphhb text; every printed spelling is the text's own in at least 20% of its dictionary-form tokens: written exactly so, or with letters only in front; checked by the build and verify.py)
 8141	שָׁנָה	the usual dictionary form; Strong's prints the construct-like שָׁנֶה
 3389	יְרוּשָׁלִַם	Strong's headword carries a combining grapheme joiner between the two vowels of lamed; removed
 8441	תּוֹעֵבָה	Strong's headword ends in patach + he, a misprint for qamats + he
@@ -10,3 +10,11 @@
 7970	שְׁלֹשִׁים	listed spelling (or shᵉlôshîym): 167 of 175 tokens; the headword שְׁלוֹשִׁים occurs 7 times
 1144	בִּנְיָמִן	majority written form: 150 of 166 tokens write בנימן; the headword בִּנְיָמִין occurs 16 times
 7969	שָׁלֹשׁ	listed spelling (or shâlôsh): the headword's שלוש is written in 16% of 332 absolute singular tokens, שלש in the rest
+3915	לַיְלָה	listed spelling (also laylâh): 217 of 220 absolute singular tokens write לילה; the headword לַיִל is written ליל 3 times
+452	אֵלִיָּהוּ	listed spelling (or ʼÊlîyâhûw): 63 of 71 tokens write אליהו; the headword's אליה 8 times
+3470	יְשַׁעְיָהוּ	listed spelling (or Yᵉshaʻyâhûw): 35 of 39 tokens write ישעיהו; the headword's ישעיה 4 times
+2977	יֹאשִׁיָּהוּ	listed spelling (or Yôʼshîyâhûw): 51 of 53 tokens write יאשיהו; the headword's יאשיה once
+3414	יִרְמְיָהוּ	listed spelling (or Yirmᵉyâhûw): 129 of 147 tokens write ירמיהו; the headword's ירמיה 18 times
+2396	חִזְקִיָּהוּ	listed spelling (or Chizqîyâhûw): 74 of 130 tokens write חזקיהו and 40 more יחזקיהו; the headword's חזקיה 13 times
+341	אוֹיֵב	listed spelling (or fully ʼôwyêb): 52 of 55 absolute singular tokens write אויב; the headword's איב 3 times (morphhb tags the word as a participle)
+3881	לֵוִי	listed spelling (or Lêvîy): 32 of 32 absolute singular tokens write לוי; the headword לֵוִיִּי (two yods) never occurs

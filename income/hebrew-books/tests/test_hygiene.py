@@ -46,6 +46,31 @@ class HygieneTests(unittest.TestCase):
                 with open(os.path.join(here, name), encoding="utf-8") as handle:
                     self.assertIsNone(NETWORK.search(handle.read()), name)
 
+    def test_the_seed_has_no_default(self):
+        import contextlib
+        import importlib.util
+        import inspect
+        import io
+        import tempfile
+        from hebbooks import book1, book2
+        # by path: a sibling folder on sys.path has its own build.py
+        spec = importlib.util.spec_from_file_location("hebbooks_build",
+                                                      os.path.join(support.CODE, "build.py"))
+        build = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(build)
+        for fn in (book1.make_puzzles, book1.build, book1.owner_sheet_words, book2.render):
+            self.assertIs(inspect.signature(fn).parameters["seed"].default,
+                          inspect.Parameter.empty, fn.__name__)
+        saved = os.environ.pop("HEBBOOKS_SEED", None)
+        try:
+            with tempfile.TemporaryDirectory() as tmp, self.assertRaises(SystemExit), \
+                    contextlib.redirect_stderr(io.StringIO()) as err:
+                build.main(["--out", tmp, "--author", "A", "--data-dir", tmp])
+            self.assertIn("HEBBOOKS_SEED", err.getvalue())
+        finally:
+            if saved is not None:
+                os.environ["HEBBOOKS_SEED"] = saved
+
     def test_no_product_files_in_the_code_folder(self):
         bad = []
         for root, dirs, names in os.walk(support.CODE):

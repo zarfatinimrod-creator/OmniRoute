@@ -18,6 +18,10 @@ AHARON = data.Entry(175, "אַהֲרוֹן", "n-pr-m", "ʼAhărôwn", "x-pn", "o
 CHATAT = data.Entry(2403, "חַטָּאָה", "n-f", "chaṭṭâʼâh", "heb", "or חַטָּאת; from 2398;",
                     "an offence", "sin(-ner, offering).", ["offence"],
                     (("חַטָּאת", "chaṭṭâʼth"),))
+NIGHT = data.Entry(3915, "לַיִל", "n-m", "layil", "heb", "or לֵיל; also לַיְלָה;", "night",
+                   "night.", ["night"], (("לֵיל", "lêyl"), ("לַיְלָה", "laylâh")))
+ELIJAH = data.Entry(452, "אֵלִיָּה", "n-pr-m", "ʼÊlîyâh", "x-pn", "or prolonged אֵלִיָּהוּ;",
+                    "Elijah", "Elijah.", ["Elijah"], (("אֵלִיָּהוּ", "ʼÊlîyâhûw"),))
 HALAKH = data.Entry(1980, "הָלַךְ", "v", "hâlak", "heb", "akin to 3212;", "to walk", "go.",
                     ["walk"])
 
@@ -47,9 +51,16 @@ class WrittenClassTests(unittest.TestCase):
 
     def test_inflected_forms_are_not_dictionary_forms(self):
         self.assertEqual(vocab.written_class("HNcmsc/Sp3ms", "זַרְע/וֹ"), (None, "זרע"))
-        self.assertEqual(vocab.written_class("HNcfsc", "שְׁנַת"), (None, "שנת"))
-        self.assertEqual(vocab.written_class("HC/Vqw3ms", "וַ/יֹּ֥אמֶר"), (None, "יאמר"))
         self.assertEqual(vocab.written_class("HR/Sp3ms", "ב֖/וֹ"), (None, "ב"))
+        # without a suffix they are 'bare', the fallback for a lemma with no dictionary form
+        self.assertEqual(vocab.written_class("HNcfsc", "שְׁנַת"), ("bare", "שנת"))
+        self.assertEqual(vocab.written_class("HC/Vqw3ms", "וַ/יֹּ֥אמֶר"), ("bare", "יאמר"))
+        self.assertEqual(vocab.written_class("HVqa", "הָלֹ֥וךְ"), ("bare", "הלוך"))
+
+    def test_a_participle_in_the_absolute_state_reads_as_a_noun(self):
+        self.assertEqual(vocab.written_class("HTd/Vqrmsa", "הָ/אוֹיֵ֖ב"), ("s", "אויב"))
+        self.assertEqual(vocab.written_class("HVqrmpc", "אֹיְבֵי"), ("bare", "איבי"))
+        self.assertEqual(vocab.written_class("HVqrmpc/Sp1cs", "אֹיְבַ֣/י"), (None, "איב"))
 
 
 class WrittenShareTests(unittest.TestCase):
@@ -58,18 +69,38 @@ class WrittenShareTests(unittest.TestCase):
         self.assertEqual(vocab.written_share("אהרון", names), (0.1, "name", 10))
         self.assertEqual(vocab.written_share("אהרן", names), (0.9, "name", 10))
 
-    def test_final_letters_read_as_base_letters_and_longer_stems_count(self):
+    def test_final_letters_read_as_base_letters_and_only_letters_in_front_count(self):
         three = {"s": C({"שלש": 3, "שלשה": 3, "שלוש": 2})}
-        self.assertEqual(vocab.written_share("שלש", three)[0], 0.75)
+        self.assertEqual(vocab.written_share("שלש", three)[0], 0.375)
+        self.assertEqual(vocab.written_share("חזקיהו", {"name": C({"חזקיהו": 74,
+                                                                   "יחזקיהו": 40,
+                                                                   "חזקיה": 16})})[0],
+                         114 / 130)
+
+    def test_a_stem_with_letters_after_the_form_is_another_spelling(self):
+        night = {"s": C({"לילה": 217, "ליל": 3}), "p": C({"לילות": 9})}
+        self.assertEqual(vocab.written_share("ליל", night), (3 / 220, "s", 220))
+        self.assertTrue(vocab.written_problems(3915, "ליל", NIGHT, night))
+        self.assertEqual(vocab.written_problems(3915, "לילה", NIGHT, night), [])
+        elijah = {"name": C({"אליהו": 63, "אליה": 8})}
+        self.assertTrue(vocab.written_problems(452, "אליה", ELIJAH, elijah))
+        self.assertEqual(vocab.written_problems(452, "אליהו", ELIJAH, elijah), [])
 
     def test_best_number_class_wins(self):
         family = {"s": C({"משפחה": 3}), "p": C({"משפחות": 9})}
         self.assertEqual(vocab.written_share("משפחה", family), (1.0, "s", 3))
 
-    def test_every_token_only_without_a_dictionary_form(self):
+    def test_fallbacks_only_without_a_dictionary_form(self):
         kind = {"any": C({"מינ": 30})}
         self.assertEqual(vocab.written_share("מין", kind), (1.0, "any", 30))
         self.assertEqual(vocab.written_share("מין", {}), (0.0, None, 0))
+        # unsuffixed tokens come before every token
+        bare = {"bare": C({"אויב": 52, "איב": 3}), "any": C({"איבי": 130, "איב": 53})}
+        self.assertEqual(vocab.written_share("אויב", bare), (52 / 55, "bare", 55))
+        self.assertEqual(vocab.majority_written(bare), "אויב")
+        with_noun = dict(bare, s=C({"איב": 2}))
+        self.assertEqual(vocab.written_share("איב", with_noun), (1.0, "s", 2))
+        self.assertEqual(vocab.majority_written(with_noun), "איב")
 
     def test_problems(self):
         names = {"name": C({"אהרן": 347})}

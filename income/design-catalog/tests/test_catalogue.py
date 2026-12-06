@@ -63,6 +63,15 @@ class RegistryTest(unittest.TestCase):
             self.assertEqual(cf[k].stock_type, "scene or subject", k)
         self.assertIn("CF", registry.tiled_sets())
 
+    def test_gr05_is_a_seamless_tile_and_the_other_gr_files_subjects(self):
+        gr = {sp.fid: sp for sp in STOCK if sp.set == "GR"}
+        self.assertEqual({k for k, sp in gr.items() if sp.tiled}, {"GR05"})
+        self.assertEqual(gr["GR05"].stock_type, "seamless pattern")
+        self.assertIn("GR", registry.tiled_sets())
+        for k, sp in gr.items():
+            if k != "GR05":
+                self.assertEqual(sp.stock_type, "scene or subject", k)
+
     def test_registry_refuses_a_third_use(self):
         @registry.design("ZZ01", "a", "pattern", (10, 10), 8, generator="shared-test")
         def a(rng):
@@ -105,6 +114,8 @@ class MetadataTest(unittest.TestCase):
             else:
                 self.assertFalse(has, sp.fid)
             self.assertNotIn("abstract background", kws, sp.fid)
+            if sp.stock_type == "scene or subject":
+                self.assertEqual(metadata.background_words(kws), [], sp.fid)
 
     def test_keyword_overlap_at_most_30(self):
         # bound without drawing: every word a file can carry (its own words, set words,
@@ -134,6 +145,9 @@ class MetadataTest(unittest.TestCase):
         self.assertTrue(metadata.row_problems("a.svg", "Hills", good + ["seamless"], 8, scene))
         self.assertTrue(metadata.row_problems("a.svg", "Hills", good + ["abstract background"], 8, scene))
         self.assertTrue(metadata.row_problems("a.svg", "Blue wave background", good, 8, scene))
+        for word in ("security background", "backdrop", "poster backgrounds"):
+            self.assertTrue(metadata.row_problems("a.svg", "Hills", good + [word], 8, scene), word)
+        self.assertEqual(metadata.row_problems("a.svg", "Seamless wave pattern", good + ["background"], 8, pat), [])
         self.assertTrue(metadata.row_problems("a.svg", "Hills", good, 8, "background"))
         self.assertTrue(metadata.row_problems("a.svg", "Hills", good, 8, None))
         self.assertEqual(metadata.row_problems("a.svg", "Seamless wave pattern", good, 8, pat), [])
@@ -183,21 +197,46 @@ class BuildTest(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(HERE, "out-test")))
 
 
+def _handover(notes=None, strokes=None):
+    order = build.batch_order(STOCK)
+    batches = [("adobe-stock-batch%d.csv" % (k + 1), order[20 * k:20 * (k + 1)]) for k in range(3)]
+    return handover.handover_text(batches, POD, notes, strokes)
+
+
 class HandoverTest(unittest.TestCase):
     def test_text(self):
-        text = handover.handover_text([("adobe-stock-batch1.csv", 20)], 60, 20, {"QG": "Quiet Geometry"})
+        text = _handover()
         self.assertIn("adobe-stock-batch1.csv", text)
         self.assertIn("זה לא ייעוץ מס", text)
         self.assertRegex(text, r"[֐-׿]")
         self.assertNotRegex(text, "/tmp/|/home/|" + "scratch" + "pad")
 
     def test_ai_label_and_dark_garments(self):
-        text = handover.handover_text([("adobe-stock-batch1.csv", 20)], 60, 20, {"QG": "Quiet Geometry"})
-        self.assertIn('סמן את התיבה "Created using generative AI tools" בכל 60 הקבצים', text)
-        self.assertIn("העיצובים נוצרו על ידי קוד שכתב Claude (כלי AI) לפי מפרט טקסט", text)
-        self.assertIn('אל תסמן "People and Property are fictional"', text)
+        text = _handover()
+        self.assertIn("סמן `Created using generative AI tools` בכל 60 הקבצים", text)
+        self.assertIn("את הקוד שמצייר את העיצובים כתב Claude, כלי AI, לפי מפרט טקסט", text)
+        self.assertIn("אל תסמן `People and Property are fictional`", text)
         self.assertIn(listings.DARK_GARMENTS, text)
         self.assertNotIn("לא מסומנת", text)
+
+    def test_types_batches_and_listings_come_from_the_code(self):
+        text = _handover()
+        n_pat = sum(1 for sp in STOCK if sp.stock_type == "seamless pattern")
+        n_scene = sum(1 for sp in STOCK if sp.stock_type == "scene or subject")
+        self.assertIn("%d דוגמאות שחוזרות בלי תפר ו-%d סצנות ונושאים" % (n_pat, n_scene), text)
+        # the accepted-types note, the CF and GR tiles and the GR risk line
+        self.assertIn("כל הקבצים בסדרות qg, pg ו-ss, וגם cf01, cf02, cf04 עד cf07, cf09, cf10 ו-gr05", text)
+        self.assertIn("הנופים cf03 ו-cf08, הפאזלים (pp) והקישוטים (gr חוץ מ-gr05)", text)
+        self.assertIn("לא אומת: ש-Adobe רואה בקישוטים של gr נושא", text)
+        self.assertIn("-tiled-sheet.png", text)
+        self.assertIn("- שבוע 1: `adobe-stock-batch1.csv` עם qg01 עד qg04, pg01 עד pg04, cf01 עד cf03,", text)
+        for k, sp in enumerate(POD, 1):
+            title = listings.LISTINGS[sp.fid][0]
+            self.assertIn("**%d. `%s`**\n\nTitle: `%s`" % (k, sp.filename, title), text)
+        self.assertIn("השאר רק `t-shirt`, `mug`, `tote bag`, `poster`. בלי מדבקות", text)
+        # a design with thick lines gets a sticker, and every block then names its products
+        text = _handover(strokes={"TP02": 60})
+        self.assertIn("Products: `t-shirt, mug, tote bag, poster, sticker`", text)
 
     def test_owner_notes_fill_the_lines(self):
         import json
@@ -206,12 +245,19 @@ class HandoverTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "notes.json")
             with open(p, "w", encoding="utf-8") as fh:
-                json.dump({"tax_form": "TAX-LINE-X", "tax_note": "NOTE-LINE-Y"}, fh)
+                json.dump({"title": "TITLE-T", "tax_form": "TAX-LINE-X", "tax_note": "NOTE-LINE-Y",
+                           "money": ["MONEY-{stock}"], "open_items": ["OPEN-Z"], "private_words": ["SECRET-W"]}, fh)
             notes = handover.load_notes(p)
-        text = handover.handover_text([("b.csv", 20)], 60, 20, {}, notes)
-        self.assertIn("2. TAX-LINE-X", text)
-        self.assertIn("- NOTE-LINE-Y", text)
+            self.assertIn("secret-w", handover.private_words(p))
+        text = _handover(notes)
+        self.assertTrue(text.startswith("# TITLE-T\n"))
+        self.assertIn("3. TAX-LINE-X", text)
+        self.assertIn("\nNOTE-LINE-Y\n", text)
+        self.assertIn("- MONEY-60", text)
+        self.assertRegex(text, r"\n6\. OPEN-Z\n")
         self.assertIn(handover.GENERIC["payout"], text)
+        self.assertNotIn("SECRET-W", text)
+        self.assertNotIn(handover.GENERIC["money"][0], text)
         with self.assertRaises(ValueError):
             with tempfile.TemporaryDirectory() as d:
                 p = os.path.join(d, "bad.json")
@@ -219,17 +265,19 @@ class HandoverTest(unittest.TestCase):
                     json.dump({"pasword": "x"}, fh)
                 handover.load_notes(p)
 
-    def test_public_code_holds_no_owner_details(self):
-        # the owner's country, tax status and payout details live in a notes file outside
-        # the repository; the words are assembled here so this file does not hold them
-        words = ["Isr" + "ael", "ישר" + "אל", "W-8" + "BEN", "Pay" + "Pal", "Payo" + "neer", "עוס" + "ק פטור", "קצב" + "אות", "trea" + "ty"]
+    def test_public_code_holds_no_private_words(self):
+        # the words come from outside the repository: DESIGNCAT_PRIVATE_WORDS and the
+        # "private_words" list of the owner-notes file (as verify B3 reads them)
+        words = handover.private_words(os.environ.get("DESIGNCAT_OWNER_NOTES"))
+        if not words:
+            self.skipTest("no private-word list: set DESIGNCAT_PRIVATE_WORDS or DESIGNCAT_OWNER_NOTES")
         for dp, dn, fn in os.walk(HERE):
             dn[:] = [x for x in dn if x not in ("__pycache__", ".git")]
             for f in fn:
                 if not f.endswith((".py", ".md", ".cjs", ".txt")):
                     continue
                 with open(os.path.join(dp, f), encoding="utf-8") as fh:
-                    text = fh.read()
+                    text = fh.read().lower()
                 for w in words:
                     self.assertNotIn(w, text, os.path.join(dp, f))
 

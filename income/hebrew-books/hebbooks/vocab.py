@@ -456,9 +456,10 @@ def written_class(morph, text):
     """(class, written stem) of one morphhb word. The stem is the lemma's own morpheme:
     prefixes (and, the, in...) and a pronoun suffix are separate morphemes and are left
     out. The class says which tokens show the dictionary form: 'name' for every proper
-    name; 's', 'p' or 'd' (the number) for a noun or adjective in the absolute state with
-    no suffix; 'other' for a particle without suffix. 'bare' is any other token without a
-    suffix (construct state, verb forms), used only for a lemma that has no token in a
+    name; 's', 'p' or 'd' (the number) for a noun, adjective or participle in the absolute
+    state with no suffix (morphhb tags nouns such as אויב 'enemy' as participles);
+    'other' for a particle without suffix. 'bare' is any other token without a suffix
+    (construct state, verb forms), used only for a lemma that has no token in a
     dictionary-form class. None for the rest (suffixed forms)."""
     morphs, parts = morph[1:].split("/"), text.split("/")
     i = max(k for k, m in enumerate(morphs) if not m.startswith("S"))
@@ -468,9 +469,10 @@ def written_class(morph, text):
         return "name", stem
     if suffix:
         return None, stem
-    if m[:1] in "NA":
-        return (m[-2] if m.endswith("a") else "bare"), stem
-    if m[:1] == "V":
+    participle = m[:1] == "V" and len(m) == 6 and m[2] in "rs"
+    if (m[:1] in "NA" or participle) and m.endswith("a"):
+        return m[-2], stem
+    if m[:1] in "NAV":
         return "bare", stem
     return "other", stem
 

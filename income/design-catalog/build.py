@@ -84,7 +84,7 @@ def main(argv=None):
     ap.add_argument("--svg-only", action="store_true", help="write SVG, CSV and JSON only (no rendering)")
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--owner-notes", default=os.environ.get("DESIGNCAT_OWNER_NOTES"),
-                    help="JSON file outside the repository with the owner's account, tax and payout lines for handover-he.md (default: $DESIGNCAT_OWNER_NOTES)")
+                    help="JSON file outside the repository with the owner's personal lines for handover-he.md (default: $DESIGNCAT_OWNER_NOTES)")
     args = ap.parse_args(argv)
     notes = handover.load_notes(args.owner_notes)
 
@@ -211,7 +211,8 @@ def main(argv=None):
                     sheets.sheet(items, os.path.join(sheet_dir, "%s-sheet.png" % s.lower()), title=title, backdrop=bg)
                     if s in tiled_sets:
                         items = [(Image.open(os.path.join(prev_dir, sp.stem + "-tile2x2.png")), sp.stem + " 2x2") for sp in specs if sp.tiled]
-                        sheets.sheet(items, os.path.join(sheet_dir, "%s-tiled-sheet.png" % s.lower()), title=title + " tiled 2x2")
+                        # a set with one tile (GR) gets a narrow sheet, still wide enough for its title
+                        sheets.sheet(items, os.path.join(sheet_dir, "%s-tiled-sheet.png" % s.lower()), cols=max(2, min(5, len(items))), title=title + " tiled 2x2")
             if do_pod:
                 items = []
                 for sp in pod:
@@ -249,11 +250,10 @@ def main(argv=None):
         write_text(os.path.join(out, "puzzles.json"), json.dumps(puzzles, indent=1, sort_keys=True) + "\n")
         if do_stock and do_pod and not args.batch:
             text = handover.handover_text(
-                [("adobe-stock-batch%d.csv" % (i + 1), len(b)) for i, b in enumerate(batches)],
-                len(stock),
-                len(pod),
-                {s: SET_NAMES[s] for s in STOCK_SETS},
+                [("adobe-stock-batch%d.csv" % (i + 1), b) for i, b in enumerate(batches)],
+                pod,
                 notes,
+                {s.fid: arts[s.fid].doc.min_stroke for s in pod},
             )
             write_text(os.path.join(out, "handover-he.md"), text)
         print("done: %d files" % len(arts), flush=True)

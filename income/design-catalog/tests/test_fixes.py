@@ -1,6 +1,7 @@
 """Regression tests for the review findings: rose petals, wrapped brush strokes, curve
 fitting, keywords, products, the circular maze, the mountain, the dissolving grid, the
-drawn-number and maze-image checks, the puzzle-scene margin, and the CF seamless tiles."""
+drawn-number and maze-image checks, the puzzle-scene margin, and the CF and GR05 seamless
+tiles."""
 import math
 import os
 import random
@@ -130,10 +131,17 @@ class MountainTest(unittest.TestCase):
 class DissolveTest(unittest.TestCase):
     def test_grid_dissolves_over_at_most_40_percent(self):
         for seed in ("t0", "x", "y", "z"):
-            self.assertLessEqual(build("CF07", seed).notes["dissolve_share"], 0.40)
+            self.assertLessEqual(build("CF07", seed).notes["dissolve_share"], cf.MAX_DISSOLVE)
+
+    def test_layout_redraws_instead_of_failing(self):
+        # "s66" dissolved over 42 % on the first draw and used to stop the build
+        shares = [cf.iso_grid_layout(random.Random("s%d:CF07" % k))[-1] for k in range(48)]
+        self.assertLessEqual(max(shares), cf.MAX_DISSOLVE)
+        again = cf.iso_grid_layout(random.Random("s66:CF07"))
+        self.assertEqual(again, cf.iso_grid_layout(random.Random("s66:CF07")))
 
 
-def _seam_run(g, axis, size, span, eps=0.01, step=0.25, slack=0.2):
+def _seam_run(g, axis, size, span, eps=0.01, step=0.25, slack=0.2, frame=None):
     """The longest stretch (px) along a tile edge where the shape just inside one edge and
     the shape just inside the opposite edge disagree, leaving out samples within `slack` of
     an outline of the drawing (an outline that grazes the cut, moved a hair by the 0.05 px
@@ -145,7 +153,7 @@ def _seam_run(g, axis, size, span, eps=0.01, step=0.25, slack=0.2):
     diff = shapely.contains_xy(g, *xy[0]) != shapely.contains_xy(g, *xy[1])
     if diff.any():
         # the outlines inside the tile, without the cut along the artboard edge
-        inner = g.boundary.difference(cf.FRAME.exterior.buffer(1e-3))
+        inner = g.boundary.difference((frame if frame is not None else cf.FRAME).exterior.buffer(1e-3))
         idx = np.nonzero(diff)[0]
         for side in xy:
             pts = shapely.points(side[0][idx], side[1][idx])
@@ -211,6 +219,15 @@ class SeamlessTileTest(unittest.TestCase):
                 for gid, g in layers:
                     for axis, size, span in ((0, cf.W, cf.H), (1, cf.H, cf.W)):
                         self.assertLess(_seam_run(g, axis, size, span), 3.0, (fid, gid, axis))
+            # GR05, the guilloche mesh tile among the GR subjects
+            from shapely.geometry import box
+            del seen[:]
+            build("GR05")
+            layers = [(gid, g) for gid, g in seen]
+            self.assertEqual([gid for gid, _ in layers], ["mesh-a", "mesh-b", "rosettes"])
+            for gid, g in layers:
+                for axis in (0, 1):
+                    self.assertLess(_seam_run(g, axis, 4000, 4000, frame=box(0, 0, 4000, 4000)), 3.0, ("GR05", gid, axis))
         finally:
             svg.Group.fill = orig
 
@@ -224,6 +241,16 @@ class KeywordTest(unittest.TestCase):
             for w in words:
                 self.assertNotIn(w, kws, fid)
             self.assertGreaterEqual(len(kws), 25, fid)
+
+    def test_scenes_and_gr05_are_not_offered_as_backgrounds(self):
+        # the CF landscapes once carried "backdrop" and "poster background", GR05 "background panel"
+        for fid in ("CF03", "CF08", "GR05"):
+            spec = registry.REGISTRY[fid]
+            kws = metadata.keywords_for(spec, set())
+            self.assertEqual(metadata.background_words(kws), [], fid)
+            for w in ("layout", "panel", "presentation background"):
+                self.assertNotIn(w, kws, fid)
+        self.assertIn("sun", metadata.keywords_for(registry.REGISTRY["CF03"], set()))
 
 
 class ProductTest(unittest.TestCase):

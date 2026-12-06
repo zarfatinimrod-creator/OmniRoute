@@ -5,8 +5,9 @@ Adobe Stock takes generative-AI vectors only as editable scenes and subjects, si
 transparent backgrounds, or patterns that tile seamlessly (spec section 2.1). So every
 abstract field here is built as one tile of a periodic construction: a field that repeats
 every 4800 x 3200 (periodic sums of bumps, integer-frequency waves, distances measured on the
-torus), lattices whose period divides the tile, or motifs placed on the torus. CF03 (layered
-sea waves) and CF08 (paper-cut hills with a sun) are landscapes, cut at the artboard."""
+torus), lattices whose period divides the tile, or motifs placed on the torus. CF03 (a sun
+setting over layered sea waves, with a shore) and CF08 (paper-cut hills with a sun) are
+landscapes, cut at the artboard."""
 import math
 
 import numpy as np
@@ -237,20 +238,45 @@ def flow_streamlines(rng):
 
 @design("CF03", "layered-wave-bands", "scene", SIZE, 8)
 def layered_wave_bands(rng):
-    order = ["light sand", "sand", "coral", "pale teal", "teal", "deep teal", "navy", "deep navy"]
-    n = len(order)
-    doc = Doc(W, H).background(P[order[0]])
+    """A seascape: a sun setting on a straight horizon, its reflection on the far water,
+    rows of waves that grow taller and slower toward the viewer, and a sandy shore with a
+    line of foam in the foreground."""
+    doc = Doc(W, H).background(P["light sand"])
+    horizon = H * rng.uniform(0.42, 0.47)
+    sun_x, sun_r = W * rng.uniform(0.58, 0.72), rng.uniform(380, 460)
+    sun_y = horizon - sun_r * rng.uniform(0.25, 0.45)
+    sky = box(-10, -10, W + 10, horizon)
+    doc.group("sun").fill(cut(G.circle(sun_x, sun_y, sun_r).intersection(sky)), P["coral"])
     xs = np.linspace(-10, W + 10, 400)
-    waves = []
-    for k in range(1, n):
-        base = H * (k / n) * 1.04 - 40
-        terms = [(rng.uniform(0.4, 2.2), rng.random() * TAU, rng.uniform(40, 120)) for _ in range(3)]
+    tones = ["pale teal", "teal", "deep teal", "navy"]
+    n = len(tones)
+    shore_y = H * 0.84
+    rows = []
+    for k in range(n):
+        # the far sea starts at the horizon; each nearer row starts lower and swells more
+        base = horizon if k == 0 else horizon + (shore_y - horizon) * ((k + 0.7) / (n + 0.7)) ** 1.3
+        amp = 0 if k == 0 else 18 + 34 * k
+        terms = [(rng.uniform(2.5, 4.5) * (1.6 - 0.25 * k), rng.random() * TAU, amp * w) for w in (0.7, 0.3)]
         ys = base + sum(a * np.sin(TAU * f * xs / W + ph) for f, ph, a in terms)
-        waves.append(ys)
-    for k in range(1, n):
-        top = list(zip(xs.tolist(), waves[k - 1].tolist()))
-        poly = Polygon(top + [(W + 10, H + 10), (-10, H + 10)])
-        doc.group("band-" + order[k].replace(" ", "-")).fill(cut(poly), P[order[k]])
+        rows.append(Polygon(list(zip(xs.tolist(), ys.tolist())) + [(W + 10, H + 10), (-10, H + 10)]))
+    for k, (tone, poly) in enumerate(zip(tones, rows)):
+        doc.group("sea-" + tone.replace(" ", "-")).fill(cut(poly), P[tone])
+        if k == 0:
+            # the sun's reflection: short coral strokes under the sun, narrowing downward
+            glints = []
+            for j in range(5):
+                y = horizon + 50 + j * 46
+                half = sun_r * (0.85 - 0.15 * j) * rng.uniform(0.85, 1.0)
+                glints.append([(sun_x - half, y), (sun_x + half, y)])
+            doc.group("reflection").fill(cut(G.thick_many(glints, 22).difference(rows[1])), P["coral"])
+    # the shore: sand rising from left to right, with foam along its edge
+    shore = shore_y + 120 * np.sin(TAU * 0.6 * xs / W + rng.random() * TAU) - 180 * (xs / W)
+    edge = list(zip(xs.tolist(), shore.tolist()))
+    sand = Polygon(edge + [(W + 10, H + 10), (-10, H + 10)])
+    # drawn whole under the sand (not as a thin strip beside it), so no hairline shows between
+    foam = Polygon([(x, y - 46) for x, y in edge] + [(W + 10, H + 10), (-10, H + 10)])
+    doc.group("foam").fill(cut(foam), P["light sand"])
+    doc.group("shore").fill(cut(sand), P["sand"])
     return Art(doc)
 
 
@@ -364,51 +390,71 @@ def sunburst_arcs(rng):
 # ------------------------------------------------------------------ CF07
 
 
+# the share of the tile (12 x 8 blocks) where the grid may dissolve; a block counts once more
+# than 15 % of its grid lines are missing
+MAX_DISSOLVE = 0.40
+
+
+def iso_grid_layout(rng, attempts=10):
+    """The CF07 lattice decisions: (side, height, dashes, triangles, dots, share).
+
+    The grid dissolves where a periodic field is above a percentile of its values. A field
+    that dissolves more than MAX_DISSOLVE of the tile is drawn again with the same rng (so the
+    result stays fixed per seed), each new try with a higher percentile, which shrinks the
+    patches; the try with the smallest share is kept if none fits (never seen in practice)."""
+    ncols, nrows = rng.choice([(39, 30), (52, 40)])
+    s, h = W / ncols, H / nrows
+    nodes = [(i * s + (j % 2) * s / 2, j * h) for j in range(nrows) for i in range(ncols)]
+    best = None
+    for attempt in range(attempts):
+        tf = G.TrigField(rng, W, H, terms=4, fmin=1, fmax=2, periodic=True)
+        noise = G.TrigField(rng, W, H, terms=5, fmin=2, fmax=5, periodic=True)
+        vals = tf.at(np.array([p[0] for p in nodes]), np.array([p[1] for p in nodes]))
+        thr = float(np.percentile(vals, min(97, 70 + 3 * attempt)))
+        top = float(vals.max())
+
+        def density(x, y):
+            d = min(1.0, max(0.0, (tf(x, y) - thr) / (0.55 * (top - thr))))
+            return 1.12 - 1.3 * d + 0.12 * noise(x, y)
+
+        bx, by = 12, 8
+        tried = np.zeros((by, bx))
+        drawn = np.zeros((by, bx))
+        dashes, tris, dots = [], [], []
+        for (x0, y0) in nodes:
+            for (dx, dy) in ((s, 0), (s / 2, h), (-s / 2, h)):
+                x1, y1 = x0 + dx, y0 + dy
+                mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+                p = density(mx, my)
+                cell = (int((my % H) / H * by), int((mx % W) / W * bx))
+                tried[cell] += 1
+                if rng.random() < p:
+                    drawn[cell] += 1
+                    sh = 0.14 + 0.24 * (1 - min(1, max(0, p)))
+                    dashes.append([(x0 + dx * sh, y0 + dy * sh), (x1 - dx * sh, y1 - dy * sh)])
+            if rng.random() < 0.32 * max(0, density(x0 + s / 2, y0 + h / 3) - 0.7):
+                tris.append([(x0, y0), (x0 + s, y0), (x0 + s / 2, y0 + h)])
+            if rng.random() < max(0, density(x0, y0)) * 0.9:
+                dots.append((x0, y0))
+        share = float((drawn / tried < 0.85).mean())
+        if best is None or share < best[-1]:
+            best = (s, h, dashes, tris, dots, share)
+        if share <= MAX_DISSOLVE:
+            break
+    return best
+
+
 @design("CF07", "dissolving-iso-grid", "pattern", SIZE, 8)
 def dissolving_iso_grid(rng):
     """An isometric grid whose lattice divides the tile (52 x 40 or 39 x 30 triangles, side
     to height 0.867), dissolving into dashes and gaps in a few soft patches driven by a
     periodic field. Each lattice edge is decided once per tile, so the repeat is exact."""
-    ncols, nrows = rng.choice([(39, 30), (52, 40)])
-    s, h = W / ncols, H / nrows
-    tf = G.TrigField(rng, W, H, terms=4, fmin=1, fmax=2, periodic=True)
-    noise = G.TrigField(rng, W, H, terms=5, fmin=2, fmax=5, periodic=True)
-    nodes = [(i * s + (j % 2) * s / 2, j * h) for j in range(nrows) for i in range(ncols)]
-    vals = tf.at(np.array([p[0] for p in nodes]), np.array([p[1] for p in nodes]))
-    thr = float(np.percentile(vals, 70))
-    top = float(vals.max())
-
-    def density(x, y):
-        d = min(1.0, max(0.0, (tf(x, y) - thr) / (0.55 * (top - thr))))
-        return 1.12 - 1.3 * d + 0.12 * noise(x, y)
-
-    bx, by = 12, 8
-    tried = np.zeros((by, bx))
-    drawn = np.zeros((by, bx))
-    dashes, fills, dots = [], [], []
-    for (x0, y0) in nodes:
-        for (dx, dy) in ((s, 0), (s / 2, h), (-s / 2, h)):
-            x1, y1 = x0 + dx, y0 + dy
-            mx, my = (x0 + x1) / 2, (y0 + y1) / 2
-            p = density(mx, my)
-            cell = (int((my % H) / H * by), int((mx % W) / W * bx))
-            tried[cell] += 1
-            if rng.random() < p:
-                drawn[cell] += 1
-                sh = 0.14 + 0.24 * (1 - min(1, max(0, p)))
-                dashes.append([(x0 + dx * sh, y0 + dy * sh), (x1 - dx * sh, y1 - dy * sh)])
-        if rng.random() < 0.32 * max(0, density(x0 + s / 2, y0 + h / 3) - 0.7):
-            fills.append(Polygon([(x0, y0), (x0 + s, y0), (x0 + s / 2, y0 + h)]).buffer(-s * 0.13, join_style=2))
-        if rng.random() < max(0, density(x0, y0)) * 0.9:
-            dots.append(G.circle(x0, y0, s * 0.075))
-    # a block of the tile counts as dissolving once more than 15 % of its grid lines are missing
-    share = float((drawn / tried < 0.85).mean())
-    if share > 0.40:
-        raise ValueError("CF07: the grid dissolves over %.0f %% of the tile" % (100 * share))
+    s, h, dashes, tris, dots, share = iso_grid_layout(rng)
+    fills = [Polygon(t).buffer(-s * 0.13, join_style=2) for t in tris]
     doc = Doc(W, H).background(P["light sand"])
     layers = [("filled-triangles", unary_union(fills), "pale teal"),
               ("grid-dashes", G.thick_many(dashes, s * 0.11), "deep teal"),
-              ("grid-dots", unary_union(dots), "coral")]
+              ("grid-dots", unary_union([G.circle(x, y, s * 0.075) for x, y in dots]), "coral")]
     return Art(write_torus(doc, layers), notes={"dissolve_share": share})
 
 

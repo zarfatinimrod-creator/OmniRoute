@@ -27,7 +27,7 @@ folder that is inside it.
 
 ```bash
 pip install uharfbuzz fonttools skia-pathops   # the rest is listed under Software below
-python3 build.py --book all --out OUT_DIR --author "PEN NAME" --data-dir DATA_DIR
+python3 build.py --book all --out OUT_DIR --author "PEN NAME" --data-dir DATA_DIR --seed N
 python3 verify.py OUT_DIR --data-dir DATA_DIR          # acceptance checks, PASS/FAIL per line
 python3 -m unittest discover -s tests                   # from this folder; never uses the network
 HEBBOOKS_DATA=DATA_DIR python3 -m unittest discover -s tests   # adds the font/data-backed tests
@@ -36,7 +36,9 @@ HEBBOOKS_DATA=DATA_DIR python3 -m unittest discover -s tests   # adds the font/d
 **Build options.**
 
 - `--book biblical|alefbet|all` picks the book to build.
-- `--seed N` is the random seed. The default is 1, and the same seed gives the same books.
+- `--seed N` is the random seed, a whole number, or set the `HEBBOOKS_SEED` environment
+  variable. It has no default. The same seed gives the same books, so the seed of a
+  published book is kept outside this repository.
 - `--no-fetch` makes the build fail instead of downloading missing files.
 - `--hardcover` does not build anything yet. The Book 1 hardcover follows approval of the paperback.
 
@@ -88,8 +90,10 @@ the build.
     in the pinned morphhb text.
   - `translit_overrides.tsv`: transliterations that overrule the rules, each with a reason.
   - Every printed spelling except a verb's must be the text's own in at least 20% of the lemma's
-    dictionary-form tokens (absolute state, no suffix; names in every form). Verbs keep the
-    dictionary's citation form. The build and verify check 25 enforce this.
+    dictionary-form tokens (absolute state, no suffix; names in every form). A token counts when
+    its stem is the printed letters, or the printed letters with others in front; a stem with
+    letters after them (לילה for ליל) is another spelling. Verbs keep the dictionary's citation
+    form. The build and verify check 25 enforce this.
   - `exclude.tsv`: excluded lemmas, each with a reason.
   - `pins.tsv`: the pinned downloads.
 

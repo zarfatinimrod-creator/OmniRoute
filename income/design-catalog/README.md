@@ -4,7 +4,8 @@ Code that draws an original catalogue of vector artwork from one seed:
 
 - 60 SVG files for Adobe Stock in six sets of ten: QG Quiet Geometry (seamless geometric
   patterns), PG Pressed Garden (seamless botanical patterns), CF Contour Fields (eight seamless
-  abstract patterns and two landscapes), PP Pencil and Paper (puzzle graphics), GR Guilloche and Rosettes (ornaments), SS Soft Shapes
+  abstract patterns and two landscapes), PP Pencil and Paper (puzzle graphics), GR Guilloche and
+  Rosettes (nine ornaments and one seamless guilloche tile), SS Soft Shapes
   (seamless playful patterns), with the Adobe Stock CSV files (three weekly batches of 20 and
   one file with all 60).
 - 20 transparent PNG files at 5000 x 5500 for TeePublic, with listing text.
@@ -37,24 +38,30 @@ Build options:
 - `--batch 1|2|3`: one weekly batch of 20 stock files and its CSV.
 - `--svg-only`: vector files, CSV and JSON only, no rendering.
 - `--workers N`: parallel Chromium processes for rendering (default 3).
-- `--owner-notes FILE`: a JSON file kept outside the repository with the owner's account,
-  tax-form, payout and tax lines for `handover-he.md` (keys `account`, `tax_form`, `payout`,
-  `teepublic_payout`, `tax_note`; all optional). Default: the `DESIGNCAT_OWNER_NOTES`
-  environment variable. Without it the handover uses generic lines. This keeps every personal
-  detail out of the public code; pass the same file to `verify.py --owner-notes` so the
-  rebuild check gets the same handover.
+- `--owner-notes FILE`: a JSON file kept outside the repository with the owner's personal
+  lines for `handover-he.md` (keys `title`, `payout_step`, `teepublic_payout`, `account`,
+  `tax_form`, `payout`, `tax_note`, and the lists `money` and `open_items`; all optional, listed
+  in `designcat/handover.py`) and a list `private_words` (words that must never appear in this
+  folder; never written into the handover). Default: the `DESIGNCAT_OWNER_NOTES` environment
+  variable. Without it the handover uses generic lines. This keeps every personal detail out of
+  the public code, and a build reproduces the delivered handover byte for byte; pass the same
+  file to `verify.py --owner-notes` so the rebuild check gets the same handover and B3 the same
+  private words.
 
 `verify.py` writes `OUT/verify-report.txt` with one line per check (S1-S17 stock files, P1-P6
 print files, Q1-Q8 puzzles, B1-B3 build) and exits with status 1 if any line fails. Among them:
 S17 holds every stock file to one of the three types Adobe Stock accepts for generative-AI
 vectors (a seamless pattern, a scene or subject, or a simple icon; the type of each file is in
-`manifest.json` as `stock_type`), so nothing is offered as an abstract background;
+`manifest.json` as `stock_type`), so nothing is offered as an abstract background (no title
+says background or backdrop, and no keyword of a scene or subject does);
 S15 caps every stock file at 40 000 path anchors, S16 keeps every object in a puzzle scene 3 %
 of the artboard from the edge, Q2 renders each maze's walls alone and checks the open space
 (one region), the walls (one piece per opening) and the solution line (touches no wall), and
 Q8 compares the strokes of every numbered path with the number its id names. B3 scans
-every file for local paths; extra words that must never appear (for example a name) can be
-passed in the environment variable `DESIGNCAT_PRIVATE_WORDS`, comma separated.
+every file for local paths; extra words that must never appear (for example a name) come from
+the environment variable `DESIGNCAT_PRIVATE_WORDS` (comma separated) and the `private_words`
+list of the owner-notes file. The unit test `test_public_code_holds_no_private_words` reads
+the same two sources and is skipped when neither is set.
 
 ## Layout
 
@@ -90,18 +97,25 @@ Accepted types. The files are marked "Created using generative AI tools", and Ad
 such vectors only as editable scenes and subjects, simple shapes on transparent backgrounds
 used as icons, or patterns that tile seamlessly. `registry.STOCK_TYPES` names the three types,
 each design's kind maps to one of them, and the CSV checker allows "seamless" only on a seamless
-pattern (which must say it) and never "background" in a title or "abstract background" as a
-keyword.
+pattern (which must say it) and never "background" or "backdrop" in a title, nor in any keyword
+of a scene or subject, nor "abstract background" as a keyword. The two CF landscapes are real
+scenes (a sun setting over sea waves with a shore; paper-cut hills with a sun), keyworded with
+what they show.
 
-Seamless patterns. Every QG, PG and SS file and eight of the ten CF files are one tile of an
+Seamless patterns. Every QG, PG and SS file, eight of the ten CF files and GR05 are one tile of an
 infinite periodic construction, cut at the artboard. The CF fields repeat by construction:
 sums of bumps repeated every tile, sine waves with whole-number frequencies, distances measured
 around the torus, lattices whose period divides the tile, streamlines traced on the torus, and
-fields sampled over one tile then padded by wrap-around, so their contours repeat exactly. The tile is then shifted (with wrap-around) so that its edges fall where
+fields sampled over one tile then padded by wrap-around, so their contours repeat exactly. GR05
+is two families of crossing waves with a whole number of waves across the tile and a whole
+number of rows down it, their swing modulated by whole-number cosines, with rosettes on a
+lattice that divides the tile. CF07 keeps its dissolving patches under 40 % of the tile by
+drawing its field again with the same random stream (so any seed builds, and the same seed
+gives the same tile). The tile is then shifted (with wrap-around) so that its edges fall where
 the fewest outlines run along them: a shape edge lying exactly on the cut is drawn harder by
 renderers than the same edge inside the tile, which shows as a faint line when the tile repeats.
 The verify check compares the first and last pixel column and row with all interior neighbours,
-and `tests/test_fixes.py` checks the CF tiles geometrically: each layer must meet the left edge
+and `tests/test_fixes.py` checks the CF tiles and GR05 geometrically: each layer must meet the left edge
 where it meets the right edge, and the top where it meets the bottom.
 
 Distinct files. `maskhash.py` renders each file at 256 px, marks ink against the background,

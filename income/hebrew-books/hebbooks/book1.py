@@ -114,7 +114,7 @@ class Context:
 THEME_INFO = {key: (title, kind) for key, title, kind, _ in vocab.THEMES}
 
 
-def make_puzzles(ctx, seed=1):
+def make_puzzles(ctx, seed):
     """The 44 puzzles with their grids."""
     puzzles = []
     for i, group in enumerate(ctx.groups):
@@ -302,9 +302,8 @@ def _how_to(doc, ctx):
         "How the words were counted: every Hebrew word of the 39 books was counted by its "
         "dictionary entry (its Strong's number) in the Open Scriptures Hebrew Bible data. "
         "Aramaic passages were left out. The names of God are not printed in this book. "
-        "Levite (Strong's 3881) is left out too: its dictionary headword is not the usual "
-        "written form of the word. Two-letter words are too short to hide fairly; the most "
-        "frequent 50 are on the Short words pages.",
+        "Two-letter words are too short to hide fairly; the most frequent 50 are on the "
+        "Short words pages.",
         "Strong's dictionary files one verb under two entries: halakh, to walk or go (1980), "
         "and yalakh (3212), which holds forms of it such as lekh, go. Both appear in this "
         "book, each with its own count.",
@@ -600,8 +599,8 @@ def render(ctx, puzzles, out_dir, author, fonts):
     return path, pages
 
 
-def write_puzzles(ctx, puzzles, out_dir, seed):
-    record = {"title": TITLE, "seed": seed, "bands": {k: list(v) for k, v in hebgrid.BANDS.items()},
+def write_puzzles(ctx, puzzles, out_dir):
+    record = {"title": TITLE, "bands": {k: list(v) for k, v in hebgrid.BANDS.items()},
               "divine_forms": list(hebrew.DIVINE_FORMS), "token_total": ctx.token_total,
               "core": [ctx.word(s) for s in ctx.core], "short": [ctx.word(s) for s in ctx.short],
               "puzzles": puzzles,
@@ -612,13 +611,13 @@ def write_puzzles(ctx, puzzles, out_dir, seed):
     return path
 
 
-def owner_sheet_words(ctx, seed=40):
+def owner_sheet_words(ctx, seed):
     """40 words for the owner's check: 12 names of people or places (each labelled as which),
     10 verbs, 8 hard transliterations (every override, then words with a vocal shva, a
     furtive patach, a hataf vowel or a quiescent alef), 10 others that are neither names nor
-    verbs; chosen by a fixed seed."""
+    verbs; chosen by a generator derived from the product seed."""
     import random
-    rng = random.Random(seed)
+    rng = random.Random("owner-sheet:%s" % seed)
     ids = [s for s in ctx.all_ids]
     names = [s for s in ids if vocab.is_name(ctx.entries[s])]
     verbs = [s for s in ids if "v" in vocab.pos_tags(ctx.entries[s]) and s not in names]
@@ -650,12 +649,12 @@ def name_kind(entry):
     return "name of a person" if vocab.is_person(entry) else "proper name"
 
 
-def owner_sheet(ctx, out_dir, author, fonts):
+def owner_sheet(ctx, out_dir, author, fonts, seed):
     path = os.path.join(out_dir, "owner-check-40.pdf")
     doc = pdfdoc.Doc(path, 8.5, 11, 0.6, 0.6, 0.6, 0.6, title="Owner check: 40 words",
                      author=author)
     serif = fonts["serif-400"]
-    rows = owner_sheet_words(ctx)
+    rows = owner_sheet_words(ctx, seed)
     per = 14
     for start in range(0, len(rows), per):
         x0, y0, x1, y1 = doc.live()
@@ -682,10 +681,10 @@ def owner_sheet(ctx, out_dir, author, fonts):
     return path, rows
 
 
-def build(data_dir, out_dir, author, fonts, seed=1, fetch=True):
+def build(data_dir, out_dir, author, fonts, seed, fetch=True):
     ctx = Context(data_dir, fetch=fetch)
     puzzles = make_puzzles(ctx, seed)
     path, pages = render(ctx, puzzles, out_dir, author, fonts)
-    write_puzzles(ctx, puzzles, out_dir, seed)
-    owner_sheet(ctx, out_dir, author, fonts)
+    write_puzzles(ctx, puzzles, out_dir)
+    owner_sheet(ctx, out_dir, author, fonts, seed)
     return ctx, puzzles, path, pages

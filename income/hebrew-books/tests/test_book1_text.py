@@ -118,7 +118,9 @@ class RealDataTests(unittest.TestCase):
     def test_printed_spellings_are_the_texts(self):
         ctx = self.ctx
         want = {175: "אהרן", 2403: "חטאת", 3091: "יהושע", 7887: "שלה", 53: "אבשלום",
-                7970: "שלשים", 1144: "בנימן", 7969: "שלש"}
+                7970: "שלשים", 1144: "בנימן", 7969: "שלש", 3915: "לילה", 452: "אליהו",
+                3470: "ישעיהו", 2977: "יאשיהו", 3414: "ירמיהו", 2396: "חזקיהו", 341: "אויב",
+                3881: "לוי"}
         for sid, form in want.items():
             self.assertEqual(ctx.lex.grid_form(sid), form, sid)
         self.assertEqual(ctx.word(53)["translit"], "Avshalom")
@@ -139,7 +141,8 @@ class RealDataTests(unittest.TestCase):
                          plain(verify.recount_written(support.data_paths())))
 
     def test_owner_sheet_rows(self):
-        rows = book1.owner_sheet_words(self.ctx)
+        rows = book1.owner_sheet_words(self.ctx, 5)      # a test seed, not a product's
+        self.assertNotEqual(rows, book1.owner_sheet_words(self.ctx, 6))
         self.assertEqual(len(rows), 40)
         self.assertEqual(len({sid for _, sid in rows}), 40)
         names = rows[:12]

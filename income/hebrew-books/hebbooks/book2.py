@@ -1037,7 +1037,7 @@ def answer_pages(k):
 # ------------------------------------------------------------------ build
 
 
-def render(out_dir, author, fonts, seed=1):
+def render(out_dir, author, fonts, seed):
     letters = load_letters()
     faults = letter_problems(letters)
     table = strokes.load()
@@ -1083,7 +1083,7 @@ def render(out_dir, author, fonts, seed=1):
     pages = doc.save(os.path.join(out_dir, "drawlog.json"))
     if pages != PAGES:
         raise BuildError("Book 2 has %d pages, expected %d" % (pages, PAGES))
-    record = {"title": TITLE, "seed": seed, "sections": sections, "answers": k.answers,
+    record = {"title": TITLE, "sections": sections, "answers": k.answers,
               "letters": letters}
     with open(os.path.join(out_dir, "activities.json"), "w", encoding="utf-8") as out:
         json.dump(record, out, ensure_ascii=False, indent=1)

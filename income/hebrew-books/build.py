@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Build the Hebrew-learner books.
 
-  python3 build.py --book all --out OUT_DIR --author "PEN NAME" --data-dir DATA_DIR
+  python3 build.py --book all --out OUT_DIR --author "PEN NAME" --data-dir DATA_DIR --seed N
 
 Book 1 (Biblical Hebrew Word Search) goes to OUT_DIR/biblical-word-search/, Book 2
 (Alef-Bet Step by Step) to OUT_DIR/alef-bet/, licences and credits to OUT_DIR/sources/.
 DATA_DIR caches the pinned downloads (or set HEBBOOKS_DATA); nothing is written inside this
-folder. Check the result with:  python3 verify.py OUT_DIR
+folder. The seed may come from the HEBBOOKS_SEED environment variable instead; it has no
+default, and the seed of a published book is kept outside the repository. Check the result
+with:  python3 verify.py OUT_DIR
 """
 import argparse
 import hashlib
@@ -174,7 +176,9 @@ def main(argv=None):
     parser.add_argument("--out", required=True)
     parser.add_argument("--author", required=True, help="the pen name printed as author")
     parser.add_argument("--data-dir", default=os.environ.get("HEBBOOKS_DATA"))
-    parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--seed", default=os.environ.get("HEBBOOKS_SEED"),
+                        help="random seed, a whole number (or the HEBBOOKS_SEED environment "
+                             "variable); the same seed gives the same books")
     parser.add_argument("--hardcover", action="store_true",
                         help="Book 1 hardcover cover (not built yet: after paperback approval)")
     parser.add_argument("--no-fetch", action="store_true",
@@ -182,6 +186,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not args.data_dir:
         parser.error("pass --data-dir or set HEBBOOKS_DATA")
+    if args.seed is None or not str(args.seed).strip().isdigit():
+        parser.error("pass --seed N or set HEBBOOKS_SEED to a whole number")
+    args.seed = int(str(args.seed).strip())
     out = os.path.abspath(args.out)
     for path in (out, os.path.abspath(args.data_dir)):
         if path == HERE or path.startswith(HERE + os.sep):
