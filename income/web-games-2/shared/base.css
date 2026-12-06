@@ -1,0 +1,131 @@
+/* Adapted from income/puzzle-web-games/game/style.css (2026-12-06).
+   Layout and controls shared by both games. Each game's style.css sets the colours and fonts
+   (the custom properties below) and its own @font-face rules. No image files. */
+:root {
+  --bg: #222;
+  --bg-2: #333;
+  --panel: #2a2a2a;
+  --ink: #eee;
+  --ink-2: #bbb;
+  --line: #eee;
+  --accent: #eee;
+  --accent-ink: #222;
+  --mark: #e0b13a;
+  --veil: rgba(0, 0, 0, 0.55);
+  --ui: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --title: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --title-weight: 700;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background-color: var(--bg); color: var(--ink);
+  font-family: var(--ui); font-size: 16px; line-height: 1.4;
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+[hidden] { display: none !important; }
+.hide-until-ready { visibility: hidden; }
+
+/* ---------- game layout: portrait = column, landscape = board left, controls right ---------- */
+#app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+#side { display: contents; }
+#bar { order: 1; display: flex; align-items: center; gap: 10px; height: 60px; padding: 6px 12px; flex: none; }
+#stage { order: 2; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+#tip { order: 3; margin: 0 16px; min-height: 44px; flex: none; text-align: center; color: var(--ink-2); font-size: 16px; display: flex; align-items: center; justify-content: center; }
+#controls { order: 4; display: flex; gap: 10px; justify-content: center; padding: 6px 12px 12px; flex: none; }
+#controls .btn { flex: 1 1 0; max-width: 140px; }
+#where { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+#lv-title { font-family: var(--title); font-weight: var(--title-weight); font-size: 22px; line-height: 1.1; white-space: nowrap; }
+#lv-sub { color: var(--ink-2); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#stat { display: flex; flex-direction: column; align-items: flex-end; flex: none; text-align: right; font-size: 16px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+#stat-a { color: var(--ink); font-weight: 600; }
+#stat-b { color: var(--ink-2); }
+#board { display: block; touch-action: none; }
+
+/* Landscape: board and side column sit together as one centred group (LAND_GAP in shell.js = gap). */
+#app.land { flex-direction: row; justify-content: center; gap: 32px; }
+#app.land #side { display: flex; flex-direction: column; order: 2; width: 236px; flex: none; padding: 8px 12px 8px 0; }
+#app.land #stage { order: 1; flex: 0 1 auto; }
+#app.land #bar { padding: 0; height: auto; min-height: 52px; flex-wrap: wrap; row-gap: 6px; }
+#app.land #stat { flex: 1 0 100%; flex-direction: row; gap: 8px; justify-content: flex-start; align-items: baseline; text-align: left; }
+#app.land #tip { order: 2; margin: 8px 0; flex: 1 1 auto; text-align: left; justify-content: flex-start; align-items: flex-start; }
+#app.land #controls { order: 3; flex-direction: column; padding: 0; }
+#app.land #controls .btn { max-width: none; flex: none; }
+
+/* ---------- buttons ---------- */
+.btn {
+  min-width: 44px; min-height: 48px; padding: 8px 16px;
+  font: 600 16px/1.2 var(--ui); color: var(--ink);
+  background: var(--panel); border: 2px solid var(--line); border-radius: 10px;
+  cursor: pointer; touch-action: manipulation;
+}
+.btn:hover { background: var(--bg-2); }
+.btn:focus-visible { outline: 3px dashed var(--ink-2); outline-offset: 2px; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.big { min-height: 52px; font-size: 18px; }
+.btn.icon { width: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.btn.icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.btn.wait { color: var(--ink-2); border-color: var(--ink-2); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+/* ---------- screens ---------- */
+.screen { position: fixed; inset: 0; z-index: 10; background-color: var(--bg); display: flex; align-items: center; justify-content: center; padding: 12px 16px; overflow: hidden; }
+.panel { width: 100%; max-width: 520px; max-height: 100%; display: flex; flex-direction: column; gap: 12px; }
+.panel.center { align-items: stretch; text-align: center; }
+.logo { font-family: var(--title); font-weight: var(--title-weight); font-size: 46px; margin: 0; text-align: center; letter-spacing: 0.5px; line-height: 1.1; }
+.by { margin: -6px 0 12px; color: var(--ink-2); text-align: center; }
+h2 { font-family: var(--title); font-weight: var(--title-weight); font-size: 26px; margin: 0; }
+.head { display: flex; align-items: center; gap: 12px; }
+.head h2 { flex: 1; text-align: left; }
+.menu-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.note { color: var(--ink-2); margin: 0; }
+.big-text { font-family: var(--title); font-weight: var(--title-weight); font-size: 24px; margin: 8px 0 0; }
+.row { display: flex; gap: 10px; align-items: center; justify-content: center; }
+.row .btn { flex: 1 1 0; }
+.col { display: flex; flex-direction: column; gap: 10px; }
+.about p { margin: 0 0 10px; }
+
+.stepper { display: flex; align-items: center; gap: 10px; }
+.stepper .btn { flex: none; width: 52px; padding: 0; }
+.stepper .btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ch-mid { flex: 1 1 auto; text-align: center; min-width: 0; }
+#ch-name { font-family: var(--title); font-weight: var(--title-weight); font-size: 22px; line-height: 1.15; }
+#ch-count { color: var(--ink-2); }
+.lv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.lv { position: relative; min-height: 52px; font: 600 18px var(--ui); background: var(--panel); color: var(--ink); border: 2px solid var(--line); border-radius: 10px; cursor: pointer; }
+.lv.done { background: var(--bg-2); }
+.lv.done::after { content: ""; position: absolute; right: 7px; top: 7px; width: 6px; height: 11px; border: solid var(--mark); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.lv.current { outline: 3px solid var(--mark); outline-offset: 1px; }
+.lv:disabled { border-style: dashed; color: var(--ink-2); border-color: var(--ink-2); cursor: default; }
+
+.howto { max-width: 560px; }
+#howto-canvas { display: block; margin: 0 auto; }
+#howto-text { margin: 0; min-height: 4.2em; }
+
+/* ---------- overlays ---------- */
+.overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--veil); }
+.overlay.dim { z-index: 30; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 20px; text-align: center; }
+.card { width: 100%; max-width: 360px; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; text-align: center; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); }
+.card p { margin: 0; }
+#c-badge { align-self: center; width: 64px; height: 64px; }
+.vid { display: inline-block; width: 26px; height: 18px; vertical-align: -3px; margin-right: 8px; }
+
+/* Short landscape screens: menu in two columns, smaller headings. */
+@media (max-height: 520px) {
+  .logo { font-size: 36px; }
+  .menu-grid { grid-template-columns: 1fr 1fr; }
+  .panel { gap: 8px; }
+  .screen { padding: 8px 16px; }
+  .lv-grid { grid-template-columns: repeat(6, 1fr); }
+  .by { margin-bottom: 4px; }
+  #s-about .panel { max-width: 608px; }
+  .about p { margin-bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
