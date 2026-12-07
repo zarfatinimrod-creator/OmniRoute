@@ -24841,3 +24841,14 @@
 {"key": "9bb7e5473b74019f", "symbol": "CVX", "published": "2026-12-07T17:45:00+00:00", "first_seen": "2026-12-07T17:52:58.109610+00:00", "outcome": "scored"}
 {"key": "95a4b447e6bf5e5b", "symbol": "AAPL", "published": "2026-12-07T17:41:45+00:00", "first_seen": "2026-12-07T17:53:18.058025+00:00", "outcome": "scored"}
 {"key": "babd0eda0fab5839", "symbol": "GOOGL", "published": "2026-12-07T17:45:28+00:00", "first_seen": "2026-12-07T17:53:18.058193+00:00", "outcome": "scored"}
+{"key": "b93f88710fde768e", "symbol": "NVDA", "published": "2026-12-07T17:33:16+00:00", "first_seen": "2026-12-07T17:53:38.051166+00:00", "outcome": "scored"}
+{"key": "c0e2e9c3f3480343", "symbol": "AVGO", "published": "2026-12-07T17:45:28+00:00", "first_seen": "2026-12-07T17:53:38.051189+00:00", "outcome": "scored"}
+{"key": "e17f2cc19ed8d4bf", "symbol": "META", "published": "2026-12-07T17:45:28+00:00", "first_seen": "2026-12-07T17:53:38.051334+00:00", "outcome": "scored"}
+{"key": "3079a5d0668e12f2", "symbol": "META", "published": "2026-12-07T17:33:16+00:00", "first_seen": "2026-12-07T17:53:38.051337+00:00", "outcome": "scored"}
+{"key": "2f66ff441e9589c7", "symbol": "COP", "published": "2026-12-07T17:45:00+00:00", "first_seen": "2026-12-07T17:53:38.051654+00:00", "outcome": "scored"}
+{"key": "a3c829ab0f29a0ba", "symbol": "MSFT", "published": "2026-12-07T17:33:16+00:00", "first_seen": "2026-12-07T17:53:58.110439+00:00", "outcome": "scored"}
+{"key": "55c1601897b6c103", "symbol": "ORCL", "published": "2026-12-07T17:33:16+00:00", "first_seen": "2026-12-07T17:53:58.110488+00:00", "outcome": "scored"}
+{"key": "c6b1776c200942ee", "symbol": "PANW", "published": "2026-12-06T13:35:38+00:00", "first_seen": "2026-12-07T17:55:18.107288+00:00", "outcome": "stale"}
+{"key": "24a0b731f15080e9", "symbol": "NVDA", "published": "2026-12-07T17:44:19+00:00", "first_seen": "2026-12-07T17:56:58.163761+00:00", "outcome": "scored"}
+{"key": "f3a62ff1223ee687", "symbol": "TSLA", "published": "2026-12-07T17:53:59+00:00", "first_seen": "2026-12-07T17:57:38.089398+00:00", "outcome": "scored"}
+{"key": "a6ebaa07f82a3e2c", "symbol": "TSLA", "published": "2026-12-07T17:44:19+00:00", "first_seen": "2026-12-07T17:57:38.089416+00:00", "outcome": "scored"}
