@@ -24723,3 +24723,6 @@
 {"key": "c59f6b2f20ca082d", "symbol": "LLY", "published": "2026-12-07T16:36:00+00:00", "first_seen": "2026-12-07T16:56:54.841376+00:00", "outcome": "scored"}
 {"key": "ae0323462f3c13de", "symbol": "COST", "published": "2026-12-07T16:43:32+00:00", "first_seen": "2026-12-07T16:57:35.377258+00:00", "outcome": "scored"}
 {"key": "4805b64e85390589", "symbol": "AMD", "published": "2026-12-07T16:47:17+00:00", "first_seen": "2026-12-07T16:57:54.839429+00:00", "outcome": "scored"}
+{"key": "98b887400711de0e", "symbol": "MSFT", "published": "2026-12-07T16:39:37+00:00", "first_seen": "2026-12-07T16:58:14.855324+00:00", "outcome": "scored"}
+{"key": "d3b84bb8324776cc", "symbol": "TSLA", "published": "2026-12-07T16:45:14+00:00", "first_seen": "2026-12-07T16:58:14.855557+00:00", "outcome": "scored"}
+{"key": "edced3351065b22c", "symbol": "BRK-B", "published": "2026-12-07T16:42:43+00:00", "first_seen": "2026-12-07T16:58:14.855647+00:00", "outcome": "scored"}
