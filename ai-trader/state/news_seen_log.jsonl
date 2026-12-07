@@ -24418,3 +24418,17 @@
 {"key": "5ad3e8a97cca2cf1", "symbol": "AVGO", "published": "2026-12-07T14:33:51+00:00", "first_seen": "2026-12-07T14:53:57.654123+00:00", "outcome": "scored"}
 {"key": "59e772254ecaf341", "symbol": "TSLA", "published": "2026-12-07T14:33:54+00:00", "first_seen": "2026-12-07T14:53:57.654267+00:00", "outcome": "scored"}
 {"key": "d9b56acf1787e875", "symbol": "BRK-B", "published": "2026-12-07T14:37:00+00:00", "first_seen": "2026-12-07T14:53:57.654353+00:00", "outcome": "scored"}
+{"key": "2c56be9611b56bed", "symbol": "MU", "published": "2026-12-07T14:39:40+00:00", "first_seen": "2026-12-07T14:54:37.670867+00:00", "outcome": "scored"}
+{"key": "3f24fd04a29764ce", "symbol": "MU", "published": "2026-12-07T14:33:51+00:00", "first_seen": "2026-12-07T14:54:37.670881+00:00", "outcome": "scored"}
+{"key": "bc64e0b2e9ffc4e0", "symbol": "MU", "published": "2026-12-07T14:43:38+00:00", "first_seen": "2026-12-07T14:56:37.795297+00:00", "outcome": "scored"}
+{"key": "ad364b28f905df08", "symbol": "LLY", "published": "2026-12-07T14:43:38+00:00", "first_seen": "2026-12-07T14:56:37.795456+00:00", "outcome": "scored"}
+{"key": "9f2154b11ae0d8e1", "symbol": "TSLA", "published": "2026-12-07T14:50:24+00:00", "first_seen": "2026-12-07T14:57:17.709494+00:00", "outcome": "scored"}
+{"key": "adbe0bad278a1452", "symbol": "TSLA", "published": "2026-12-07T14:43:38+00:00", "first_seen": "2026-12-07T14:57:17.709517+00:00", "outcome": "scored"}
+{"key": "71cabdda3f93112f", "symbol": "ADBE", "published": "2026-12-07T13:45:00+00:00", "first_seen": "2026-12-07T14:57:37.763995+00:00", "outcome": "stale"}
+{"key": "171c2c3bd6eec9dc", "symbol": "GOOGL", "published": "2026-12-07T13:49:00+00:00", "first_seen": "2026-12-07T14:57:37.764419+00:00", "outcome": "stale"}
+{"key": "8759e8ff625d07ec", "symbol": "WMT", "published": "2026-12-07T13:46:00+00:00", "first_seen": "2026-12-07T14:57:37.764689+00:00", "outcome": "stale"}
+{"key": "d0cf4f0cbf6d49fa", "symbol": "PM", "published": "2026-12-07T13:49:00+00:00", "first_seen": "2026-12-07T14:57:37.764858+00:00", "outcome": "stale"}
+{"key": "5248c25e8ac528de", "symbol": "INTC", "published": "2026-12-07T13:50:00+00:00", "first_seen": "2026-12-07T14:57:57.771157+00:00", "outcome": "stale"}
+{"key": "2ef5997c30c9f70b", "symbol": "PANW", "published": "2026-12-07T13:49:00+00:00", "first_seen": "2026-12-07T14:57:57.771470+00:00", "outcome": "stale"}
+{"key": "df5f57706c072c68", "symbol": "COST", "published": "2026-12-07T13:46:00+00:00", "first_seen": "2026-12-07T14:57:57.771640+00:00", "outcome": "stale"}
+{"key": "06c1cbceede82c26", "symbol": "NVDA", "published": "2026-12-07T14:44:32+00:00", "first_seen": "2026-12-07T14:57:57.771070+00:00", "outcome": "scored"}
