@@ -4903,3 +4903,13 @@
 {"t": "2026-12-07T19:56:00+00:00", "ev": "mark", "sup": 25850, "hb": 8.0, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
 {"t": "2026-12-07T19:57:00+00:00", "ev": "mark", "sup": 25850, "hb": 8.2, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
 {"t": "2026-12-07T19:58:00+00:00", "ev": "mark", "sup": 25850, "hb": 8.2, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-07T19:59:00+00:00", "ev": "mark", "sup": 25850, "hb": 4.3, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-07T20:00:00+00:00", "ev": "mark", "sup": 25850, "hb": 4.5, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-07T20:01:00+00:00", "ev": "mark", "sup": 25850, "hb": 8.3, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-07T20:02:00+00:00", "ev": "mark", "sup": 25850, "hb": 8.4, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-07T20:03:00+00:00", "ev": "mark", "sup": 25850, "hb": 8.4, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-07T20:04:00+00:00", "ev": "mark", "sup": 25850, "hb": 7.9, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-07T20:05:00+00:00", "ev": "mark", "sup": 25850, "hb": 8.0, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-07T20:06:00+00:00", "ev": "mark", "sup": 25850, "hb": 8.0, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-07T20:07:00+00:00", "ev": "mark", "sup": 25850, "hb": 8.1, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-07T20:08:00+00:00", "ev": "mark", "sup": 25850, "hb": 8.1, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
