@@ -24259,3 +24259,6 @@
 {"key": "f00d8fa4cd04a302", "symbol": "TSLA", "published": "2026-12-07T13:35:24+00:00", "first_seen": "2026-12-07T14:09:01.875364+00:00", "outcome": "stale"}
 {"key": "720566122634bbef", "symbol": "TSLA", "published": "2026-12-07T14:03:01+00:00", "first_seen": "2026-12-07T14:09:01.875231+00:00", "outcome": "scored"}
 {"key": "c780193c3efe1c74", "symbol": "INTC", "published": "2026-12-07T14:03:01+00:00", "first_seen": "2026-12-07T14:09:21.880834+00:00", "outcome": "scored"}
+{"key": "e44b33c36c6973ad", "symbol": "MSFT", "published": "2026-12-07T14:03:01+00:00", "first_seen": "2026-12-07T14:09:41.907889+00:00", "outcome": "scored"}
+{"key": "65f2dcb8705a9f14", "symbol": "NVDA", "published": "2026-12-07T14:03:01+00:00", "first_seen": "2026-12-07T14:09:41.907920+00:00", "outcome": "scored"}
+{"key": "0c6b364c02d1dff8", "symbol": "AMD", "published": "2026-12-07T14:03:01+00:00", "first_seen": "2026-12-07T14:09:41.907976+00:00", "outcome": "scored"}
