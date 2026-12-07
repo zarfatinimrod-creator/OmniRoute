@@ -24756,3 +24756,5 @@
 {"key": "4fb24a52a9081019", "symbol": "BRK-B", "published": "2026-12-07T16:56:16+00:00", "first_seen": "2026-12-07T17:07:15.124768+00:00", "outcome": "scored"}
 {"key": "6f1c8a4188702167", "symbol": "MSFT", "published": "2026-12-07T17:03:00+00:00", "first_seen": "2026-12-07T17:07:55.078984+00:00", "outcome": "scored"}
 {"key": "0918c4994bea50ec", "symbol": "BAC", "published": "2026-12-07T16:55:22+00:00", "first_seen": "2026-12-07T17:08:35.163582+00:00", "outcome": "scored"}
+{"key": "4a2b566b30d05b04", "symbol": "IBM", "published": "2026-12-07T16:55:22+00:00", "first_seen": "2026-12-07T17:08:55.084494+00:00", "outcome": "scored"}
+{"key": "537d507c647663b3", "symbol": "XOM", "published": "2026-12-07T16:53:24+00:00", "first_seen": "2026-12-07T17:08:55.084814+00:00", "outcome": "scored"}
