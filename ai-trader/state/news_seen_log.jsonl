@@ -24839,3 +24839,5 @@
 {"key": "8e11931f432b9a22", "symbol": "INTC", "published": "2026-12-07T17:36:52+00:00", "first_seen": "2026-12-07T17:52:38.031459+00:00", "outcome": "scored"}
 {"key": "21b81e112269374d", "symbol": "AMD", "published": "2026-12-07T17:33:16+00:00", "first_seen": "2026-12-07T17:52:58.109296+00:00", "outcome": "scored"}
 {"key": "9bb7e5473b74019f", "symbol": "CVX", "published": "2026-12-07T17:45:00+00:00", "first_seen": "2026-12-07T17:52:58.109610+00:00", "outcome": "scored"}
+{"key": "95a4b447e6bf5e5b", "symbol": "AAPL", "published": "2026-12-07T17:41:45+00:00", "first_seen": "2026-12-07T17:53:18.058025+00:00", "outcome": "scored"}
+{"key": "babd0eda0fab5839", "symbol": "GOOGL", "published": "2026-12-07T17:45:28+00:00", "first_seen": "2026-12-07T17:53:18.058193+00:00", "outcome": "scored"}
