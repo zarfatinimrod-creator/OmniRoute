@@ -25060,3 +25060,7 @@
 {"key": "d0032aae100484bb", "symbol": "NVDA", "published": "2026-12-07T19:23:45+00:00", "first_seen": "2026-12-07T19:37:11.401731+00:00", "outcome": "scored"}
 {"key": "69ea21d53a5f6a4e", "symbol": "NVDA", "published": "2026-12-07T19:29:22+00:00", "first_seen": "2026-12-07T19:37:11.401736+00:00", "outcome": "scored"}
 {"key": "c39a2ba7f3d8e357", "symbol": "MU", "published": "2026-12-07T19:29:22+00:00", "first_seen": "2026-12-07T19:37:51.392534+00:00", "outcome": "scored"}
+{"key": "d108f328c80f85e6", "symbol": "NVDA", "published": "2026-12-07T19:44:51+00:00", "first_seen": "2026-12-07T19:47:51.700238+00:00", "outcome": "scored"}
+{"key": "a247f65d42ab4ee6", "symbol": "NVDA", "published": "2026-12-07T19:44:15+00:00", "first_seen": "2026-12-07T19:49:12.181497+00:00", "outcome": "scored"}
+{"key": "5ae8033616208f47", "symbol": "META", "published": "2026-12-07T19:44:15+00:00", "first_seen": "2026-12-07T19:49:12.181737+00:00", "outcome": "scored"}
+{"key": "3b011c6de7cc5569", "symbol": "NKE", "published": "2026-12-07T18:46:00+00:00", "first_seen": "2026-12-07T19:57:51.959217+00:00", "outcome": "stale"}
