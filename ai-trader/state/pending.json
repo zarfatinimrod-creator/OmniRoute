@@ -1,6 +1,6 @@
 {
   "decision_date": "2026-12-04",
-  "status": "pending",
+  "status": "executed",
   "rebalance": true,
   "exits_only": false,
   "targets": {
@@ -100,5 +100,59 @@
   "new_entries": [
     "MA"
   ],
-  "logged_at": "2026-12-06T06:18:00+00:00"
+  "logged_at": "2026-12-06T06:18:00+00:00",
+  "open_source": {
+    "one_minute": [
+      "AAPL",
+      "ABBV",
+      "AMGN",
+      "COP",
+      "COST",
+      "CVX",
+      "KO",
+      "LIN",
+      "LLY",
+      "LMT",
+      "MA",
+      "PG",
+      "SBUX",
+      "UNP",
+      "V",
+      "XLP"
+    ],
+    "daily_fallback": []
+  },
+  "executed_on": "2026-12-07",
+  "fills": [
+    {
+      "date": "2026-12-07",
+      "symbol": "ABBV",
+      "side": "SELL",
+      "qty": 6,
+      "price": 290.8645,
+      "value": 1745.19,
+      "realized_pnl": -3.63,
+      "reason": "trim"
+    },
+    {
+      "date": "2026-12-07",
+      "symbol": "MA",
+      "side": "BUY",
+      "qty": 3,
+      "price": 676.2579,
+      "value": 2028.77,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    },
+    {
+      "date": "2026-12-07",
+      "symbol": "LIN",
+      "side": "BUY",
+      "qty": 4,
+      "price": 531.1955,
+      "value": 2124.78,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    }
+  ]
 }
