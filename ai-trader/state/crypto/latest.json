@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-07",
+  "as_of_utc": "2026-12-07T06:04:04+00:00",
+  "market": {
+    "is_open": true,
+    "regular_start_utc": "2026-12-07T00:00:00+00:00",
+    "regular_end_utc": "2026-12-07T23:59:00+00:00",
+    "last_trade_utc": "2026-12-07T06:03:59+00:00",
+    "price": 47904.87
+  },
+  "equity": 93819.73,
+  "cash": 93819.73,
+  "gross": 0.0,
+  "return_since_start": -0.0618,
+  "shadow_return_since_start": -0.0618,
+  "baselines": {
+    "bench_since_start": -0.3502,
+    "equal_weight_since_start": -0.3502
+  },
+  "started": "2026-11-10",
+  "regime": "risk_off",
+  "dd_state": "normal",
+  "drawdown": -0.0618,
+  "decided_now": true,
+  "weights": {
+    "tsmom": 0.0,
+    "xsmom": 0.0,
+    "trend": 1.0,
+    "breakout": 0.0,
+    "high52": 0.0,
+    "reversal": 0.0,
+    "rsi2": 0.0,
+    "lowvol": 0.0
+  },
+  "pending": {
+    "decision_date": "2026-12-06",
+    "status": "pending",
+    "rebalance": false,
+    "targets": {},
+    "overrides": [],
+    "earnings_blackout": {},
+    "preview_at_close": []
+  },
+  "executed": [],
+  "top_scores": {
+    "BTC-USD": -0.999
+  },
+  "bottom_scores": {
+    "BTC-USD": -0.999
+  },
+  "stopped": [],
+  "scorecard": {
+    "open": 51,
+    "evaluated": 18,
+    "quant_h7": {
+      "n": 18,
+      "hit_rate": 0.778,
+      "avg_excess_up_calls": -0.1302
+    }
+  },
+  "overlays": {
+    "insider_cluster": null,
+    "congress_buy": null,
+    "logged": null
+  },
+  "positions": {},
+  "day_moves": {},
+  "alert_channels": [
+    "ntfy"
+  ],
+  "events": [
+    "השורה היומית של 2026-12-06 ב-Yahoo ריקה - היום נבנה מ-24 נרות שעתיים של Yahoo (close BTC-USD 46,392.70)"
+  ]
+}

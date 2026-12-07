@@ -1,0 +1,189 @@
+{
+  "title": "Puzzle book interior",
+  "description": "Describe the book: title, author, trim, and the puzzles. The Actor lays out the whole interior PDF with answer keys and returns a matching cover template.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "title": {
+      "title": "Book title",
+      "type": "string",
+      "editor": "textfield",
+      "maxLength": 80,
+      "prefill": "Sudoku and Word Search Puzzle Book",
+      "description": "Printed on the title page. Up to 80 characters."
+    },
+    "subtitle": {
+      "title": "Subtitle",
+      "type": "string",
+      "editor": "textfield",
+      "maxLength": 120,
+      "description": "Optional, printed under the title."
+    },
+    "author": {
+      "title": "Author or publisher",
+      "type": "string",
+      "editor": "textfield",
+      "maxLength": 80,
+      "prefill": "Your Name",
+      "description": "Printed on the title page and in the copyright line."
+    },
+    "year": {
+      "title": "Copyright year",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1900,
+      "maximum": 2200,
+      "description": "Year of the copyright line. Empty means the current year."
+    },
+    "binding": {
+      "title": "Binding",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "paperback",
+        "hardcover"
+      ],
+      "enumTitles": [
+        "Paperback",
+        "Hardcover"
+      ],
+      "default": "paperback",
+      "description": "A KDP hardcover needs at least 76 pages; notes pages are added to reach it."
+    },
+    "trim": {
+      "title": "Trim size",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "6x9",
+        "8.5x11",
+        "8.25x11"
+      ],
+      "enumTitles": [
+        "6 x 9 in (paperback or hardcover)",
+        "8.5 x 11 in (paperback)",
+        "8.25 x 11 in (hardcover)"
+      ],
+      "default": "6x9",
+      "description": "6x9 for either binding, 8.5x11 for paperback, 8.25x11 for hardcover."
+    },
+    "paper": {
+      "title": "Paper",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "white",
+        "cream"
+      ],
+      "enumTitles": [
+        "White",
+        "Cream"
+      ],
+      "default": "white",
+      "description": "Changes the spine width of the cover template; the interior is black ink either way."
+    },
+    "sudoku": {
+      "title": "Sudoku",
+      "type": "object",
+      "editor": "json",
+      "prefill": {
+        "count": 4,
+        "minLevel": 1,
+        "maxLevel": 2
+      },
+      "description": "count (0 to 200), minLevel and maxLevel (1 to 10). The puzzles are spread evenly over the levels and printed easiest first. Levels 7 to 10 are charged as expert-sudoku, at most 30 per run."
+    },
+    "wordSearches": {
+      "title": "Word searches",
+      "type": "array",
+      "editor": "json",
+      "maxItems": 200,
+      "prefill": [
+        {
+          "title": "Fruit",
+          "words": [
+            "apple",
+            "apricot",
+            "banana",
+            "blueberry",
+            "cherry",
+            "grape",
+            "lemon",
+            "mango",
+            "orange",
+            "papaya",
+            "peach",
+            "pear"
+          ]
+        },
+        {
+          "title": "Weather",
+          "words": [
+            "breeze",
+            "cloud",
+            "drizzle",
+            "frost",
+            "hail",
+            "lightning",
+            "mist",
+            "rainbow",
+            "snow",
+            "storm",
+            "sunshine",
+            "thunder"
+          ]
+        }
+      ],
+      "description": "One object per puzzle: {\"title\": \"...\", \"words\": [...]}, 8 to 24 words, each 4 to 15 letters A to Z (spaces, hyphens and apostrophes are allowed and left out of the grid). Each list becomes one 15 x 15 grid."
+    },
+    "wordSearchDirections": {
+      "title": "Word directions",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "forward",
+        "diagonal",
+        "all"
+      ],
+      "enumTitles": [
+        "Across and down only",
+        "Across, down and diagonal",
+        "All eight directions, backwards too"
+      ],
+      "default": "all",
+      "description": "Which ways the words may run in the grids."
+    },
+    "nonograms": {
+      "title": "Nonograms (picture puzzles)",
+      "type": "array",
+      "editor": "json",
+      "maxItems": 100,
+      "description": "One object per picture: {\"name\": \"...\", \"rows\": [\"..##..\", ...]} with # for a filled square and . for an empty one, square, 10, 15 or 20 squares a side. A picture is used only if it can be solved one line at a time, which proves it has one solution; others are listed in OUTPUT.rejected and not charged."
+    },
+    "seed": {
+      "title": "Seed",
+      "type": "string",
+      "editor": "textfield",
+      "maxLength": 100,
+      "description": "Same seed and same input give the same PDF, byte for byte. Empty means a new random seed, returned in OUTPUT."
+    },
+    "includeHowTo": {
+      "title": "How-to pages",
+      "type": "boolean",
+      "editor": "checkbox",
+      "default": true,
+      "description": "One page of rules per puzzle type."
+    },
+    "coverTemplate": {
+      "title": "Cover template",
+      "type": "boolean",
+      "editor": "checkbox",
+      "default": true,
+      "description": "A cover template (PDF and PNG) for the final page count, at no charge."
+    }
+  },
+  "required": [
+    "title",
+    "author"
+  ]
+}

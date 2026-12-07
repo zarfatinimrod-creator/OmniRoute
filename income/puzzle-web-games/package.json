@@ -1,0 +1,6 @@
+{
+  "name": "margin-line",
+  "private": true,
+  "type": "commonjs",
+  "description": "Margin Line, a pencil path puzzle for the browser. No npm dependencies; Playwright is used from the system install for build-time capture and checks."
+}

@@ -1,0 +1,344 @@
+{
+  "actorSpecification": 1,
+  "title": "One row per book",
+  "fields": {
+    "type": "object",
+    "properties": {
+      "index": {
+        "title": "Book",
+        "description": "Position of the book in the input, from 1.",
+        "type": "integer"
+      },
+      "label": {
+        "title": "Label",
+        "description": "The label from the input, if any."
+      },
+      "binding": {
+        "title": "Binding",
+        "description": "paperback or hardcover, as given."
+      },
+      "trim": {
+        "title": "Trim",
+        "description": "Trim size in inches, for example 6x9."
+      },
+      "paper": {
+        "title": "Paper",
+        "description": "white, cream, standard-color or premium-color."
+      },
+      "pages": {
+        "title": "Pages",
+        "description": "The page count from the input."
+      },
+      "error": {
+        "title": "Error",
+        "description": "Why the book could not be calculated; such a row is not charged.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "notes": {
+        "title": "Notes",
+        "description": "Remarks, such as an odd page count rounded up.",
+        "type": "array"
+      },
+      "rulesReadOn": {
+        "title": "KDP rules read on",
+        "description": "Date the KDP rules in this Actor were last checked.",
+        "type": "string"
+      },
+      "pagesUsed": {
+        "title": "Pages used",
+        "description": "Page count used for the numbers (odd counts rounded up).",
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "spineWidthIn": {
+        "title": "Spine width (in)",
+        "description": "Spine width in inches.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "spineWidthMm": {
+        "title": "Spine width (mm)",
+        "description": "Spine width in millimetres.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "bleedIn": {
+        "title": "Bleed (in)",
+        "description": "Bleed on each outer edge (paperback); null for hardcover, which has a wrap.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "spineTextAllowed": {
+        "title": "Spine text allowed",
+        "description": "KDP allows spine text from 79 pages.",
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "boardWidthIn": {
+        "title": "Board width (in)",
+        "description": "Hardcover only: width of one board.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "boardHeightIn": {
+        "title": "Board height (in)",
+        "description": "Hardcover only: height of a board.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "wrapIn": {
+        "title": "Wrap (in)",
+        "description": "Hardcover only: the wrap round the boards.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "hingeIn": {
+        "title": "Hinge (in)",
+        "description": "Hardcover only: width of each hinge beside the spine.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "coverWidthIn": {
+        "title": "Cover width (in)",
+        "description": "Full-wrap cover width in inches.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "coverHeightIn": {
+        "title": "Cover height (in)",
+        "description": "Full-wrap cover height in inches.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "coverWidthPx": {
+        "title": "Cover width (px)",
+        "description": "Cover width at the PNG resolution.",
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "coverHeightPx": {
+        "title": "Cover height (px)",
+        "description": "Cover height at the PNG resolution.",
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "pngDpi": {
+        "title": "PNG DPI",
+        "description": "Resolution used for the pixel sizes.",
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "insideMarginMinIn": {
+        "title": "Inside margin (in)",
+        "description": "KDP's minimum inside (gutter) margin for this page count.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "outsideMarginMinIn": {
+        "title": "Outside margin (in)",
+        "description": "KDP's minimum outside margin without bleed.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "outsideMarginMinWithBleedIn": {
+        "title": "Outside margin with bleed (in)",
+        "description": "KDP's minimum outside margin for an interior with bleed.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "interiorPageWithBleedIn": {
+        "title": "Interior page with bleed (in)",
+        "description": "Width and height of an interior page file with bleed.",
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "printingCostUsd": {
+        "title": "Printing cost (USD)",
+        "description": "Black-ink printing cost on Amazon.com; null for colour paper.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "minListPriceUsd": {
+        "title": "Lowest list price (USD)",
+        "description": "Lowest list price KDP accepts on Amazon.com: the printing cost divided by the 50% royalty rate when that is $9.98 or less, otherwise divided by the 60% rate but at least $9.99, rounded up to the cent.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "listPriceUsd": {
+        "title": "List price (USD)",
+        "description": "The list price from the input, if any.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "royaltyUsd": {
+        "title": "Royalty (USD)",
+        "description": "Royalty per sale on Amazon.com at the given list price.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "royaltyRate": {
+        "title": "Royalty rate",
+        "description": "Royalty rate used.",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "marketplaces": {
+        "title": "Marketplaces",
+        "description": "Printing cost and lowest list price per marketplace, in local currency.",
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "templatePdfKey": {
+        "title": "Template PDF",
+        "description": "Key of the template PDF in the run's key-value store.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "templatePngKey": {
+        "title": "Template PNG",
+        "description": "Key of the template PNG in the run's key-value store.",
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Cover numbers",
+      "transformation": {
+        "fields": [
+          "index",
+          "label",
+          "binding",
+          "trim",
+          "paper",
+          "pagesUsed",
+          "spineWidthIn",
+          "coverWidthIn",
+          "coverHeightIn",
+          "printingCostUsd",
+          "minListPriceUsd",
+          "royaltyUsd",
+          "templatePdfKey",
+          "error"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "index": {
+            "label": "Book",
+            "format": "number"
+          },
+          "label": {
+            "label": "Label",
+            "format": "text"
+          },
+          "binding": {
+            "label": "Binding",
+            "format": "text"
+          },
+          "trim": {
+            "label": "Trim",
+            "format": "text"
+          },
+          "paper": {
+            "label": "Paper",
+            "format": "text"
+          },
+          "pagesUsed": {
+            "label": "Pages",
+            "format": "number"
+          },
+          "spineWidthIn": {
+            "label": "Spine (in)",
+            "format": "number"
+          },
+          "coverWidthIn": {
+            "label": "Cover width (in)",
+            "format": "number"
+          },
+          "coverHeightIn": {
+            "label": "Cover height (in)",
+            "format": "number"
+          },
+          "printingCostUsd": {
+            "label": "Print cost (USD)",
+            "format": "number"
+          },
+          "minListPriceUsd": {
+            "label": "Lowest price (USD)",
+            "format": "number"
+          },
+          "royaltyUsd": {
+            "label": "Royalty (USD)",
+            "format": "number"
+          },
+          "templatePdfKey": {
+            "label": "Template PDF",
+            "format": "text"
+          },
+          "error": {
+            "label": "Error",
+            "format": "text"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Interior PDF, puzzles and cover template",
+  "properties": {
+    "interior": {
+      "type": "string",
+      "title": "Interior PDF",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/interior.pdf"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Summary: pages, gutter, checks, rejected items, charges",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+    },
+    "puzzles": {
+      "type": "string",
+      "title": "All puzzles and solutions (JSON)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/puzzles.json"
+    },
+    "coverPdf": {
+      "type": "string",
+      "title": "Cover template PDF (when Cover template is on)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/cover-template.pdf"
+    },
+    "coverPng": {
+      "type": "string",
+      "title": "Cover template PNG (when Cover template is on)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/cover-template.png"
+    },
+    "results": {
+      "type": "string",
+      "title": "Puzzles, one row each",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

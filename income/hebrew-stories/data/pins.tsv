@@ -1,0 +1,3 @@
+# name	source (F = google/fonts ofl at the commit in ehs/fonts.py; rows copied from income/hebrew-books/data/pins.tsv)	SHA-256 in groups of eight
+NotoSerifHebrew-VF.ttf	F:notoserifhebrew/NotoSerifHebrew%5Bwdth,wght%5D.ttf	93caef92 1360788d c3b0e321 36bb26f1 6bc57717 ec482d48 fc7fd438 20617165
+NotoSerifHebrew-OFL.txt	F:notoserifhebrew/OFL.txt	9b9fe028 b5ba74d2 31659a1b baf0ed09 b11e759d 1ca6a070 999e16d1 51616b47

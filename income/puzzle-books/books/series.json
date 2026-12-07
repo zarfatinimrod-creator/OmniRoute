@@ -1,0 +1,12 @@
+{
+  "name": "The Sudoku Ladder",
+  "ordered": true,
+  "books": [{"slug": "sudoku-ladder", "number": 1}, {"slug": "sudoku-ladder-2", "number": 2}],
+  "standalone": ["birdwatcher", "garden-nonograms"],
+  "description": "The Sudoku Ladder teaches sudoku in two large-print books, one solving technique at a time. Book 1 climbs five rungs, from single candidates and hidden singles to X-wings and Y-wings, with a lesson before every rung. Book 2 starts where Book 1 ends and climbs five more rungs, from skyscrapers and two-string kites to XY-chains. Each lesson is worked on a real puzzle from its book. Every puzzle has exactly one solution, checked by computer, and none needs guessing. One puzzle to a page, big bold digits and full solutions at the back. Read them in order.",
+  "aplus_headline": "Book {number_word_cap} of {series}",
+  "aplus_body": "The Sudoku Ladder teaches sudoku in two large-print books, one solving technique at a time. Book One climbs five rungs, from single candidates and hidden singles to X-wings and Y-wings, with a lesson before every rung. Book Two starts where Book One ends and climbs five more rungs, from skyscrapers and two-string kites to XY-chains. Every puzzle has exactly one solution, checked by computer, and none needs guessing. Read them in order.",
+  "biography": "{author} is the pen name under which an independent publisher makes large-print puzzle books. Each book starts from one idea, such as teaching sudoku technique by technique or hiding the birds of the United States and Canada by habitat. The puzzles are generated and checked by computer programs written for each book, so every sudoku has exactly one solution and every hidden word appears exactly once. The instructions and lessons are drafted with the help of an AI writing assistant and then edited.",
+  "compare_rows": ["Puzzle type", "Puzzles", "Difficulty", "Help inside", "Print", "Solutions"],
+  "aplus_marketplaces": ["Amazon.com", "Amazon.co.uk", "Amazon.ca", "Amazon.com.au", "Amazon.de", "Amazon.nl"]
+}

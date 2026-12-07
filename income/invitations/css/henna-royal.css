@@ -1,0 +1,22 @@
+/* henna-royal: burgundy and gold, mandala medallions, Suez One + Assistant */
+body.tpl-henna-royal {
+  --paper: #5a1622; --ink: #f7e8cd; --muted: #e3c9a3; --accent: #e2bf73; --hero: #f0d08c;
+  --s-name: 118; --s-amp: 60; --s-title: 100; --s-invite: 34; --s-opening: 29;
+}
+.tpl-henna-royal .glow { background: radial-gradient(80% 60% at 50% 48%, #842636 0%, #641a28 50%, #420f1a 100%); }
+.tpl-henna-royal .title {
+  font-family: var(--f-display); font-weight: 400; letter-spacing: .02em; line-height: 1.15; color: #f0d08c;
+  background: linear-gradient(100deg, #c99a48 0%, #f6dc9c 48%, #fff3d2 53%, #e8c47a 60%, #c18f3e 100%);
+  background-size: 260% 100%; background-position: 50% 0;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.tpl-henna-royal .name { font-weight: 400; color: var(--hero); }
+.tpl-henna-royal .amp { color: var(--accent); }
+.tpl-henna-royal .invite, .tpl-henna-royal .opening { font-weight: 300; }
+.tpl-henna-royal .weekday { font-weight: 600; }
+.tpl-henna-royal .date { letter-spacing: .08em; }
+.tpl-henna-royal .time { font-weight: 700; }
+.tpl-henna-royal .venue { font-family: var(--f-display); color: var(--hero); }
+.tpl-henna-royal .host .hk { font-weight: 300; }
+.tpl-henna-royal .closing { font-family: var(--f-display); }
+body.anim.tpl-henna-royal .title { animation: inv-shine 6s ease-in-out 4s infinite both; background-position: 120% 0; }

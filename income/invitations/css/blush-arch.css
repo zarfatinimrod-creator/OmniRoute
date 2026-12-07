@@ -1,0 +1,19 @@
+/* blush-arch: soft blush wall, ivory arch with a fine terracotta line, David Libre + Assistant */
+body.tpl-blush-arch {
+  --paper: #efdcd3; --ink: #4a2f2a; --muted: #8b6c63; --accent: #b2685a; --hero: #8c4a3f;
+  --s-name: 132; --s-amp: 62; --s-invite: 36; --s-opening: 30; --s-title: 30;
+}
+.tpl-blush-arch .name { font-weight: 500; color: var(--hero); }
+.tpl-blush-arch .amp { font-family: var(--f-display); font-weight: 400; color: var(--accent); }
+.tpl-blush-arch .invite, .tpl-blush-arch .opening { font-weight: 300; }
+.tpl-blush-arch .invite { color: var(--ink); }
+.tpl-blush-arch .title { font-weight: 600; letter-spacing: .14em; }
+.tpl-blush-arch .subtitle { font-family: var(--f-display); }
+.tpl-blush-arch .weekday { font-weight: 600; }
+.tpl-blush-arch .date { font-weight: 400; letter-spacing: .08em; }
+.tpl-blush-arch .time { font-weight: 600; }
+.tpl-blush-arch .label { font-weight: 400; }
+.tpl-blush-arch .venue { font-family: var(--f-display); font-weight: 500; color: var(--hero); }
+.tpl-blush-arch .address, .tpl-blush-arch .host { font-weight: 300; }
+.tpl-blush-arch .host .hk { font-weight: 600; color: var(--accent); }
+.tpl-blush-arch .closing { font-family: var(--f-display); font-weight: 500; }
