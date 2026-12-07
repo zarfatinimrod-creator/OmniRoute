@@ -4466,3 +4466,4 @@
 {"t": "2026-12-07T13:09:36+00:00", "ev": "start", "sup": 393, "child": 398, "n": 1, "backoff_s": 0}
 {"t": "2026-12-07T13:09:38+00:00", "ev": "up", "sup": 393, "child": 398, "down_from": null, "down_s": null, "blind_s": 0, "handover_s": null, "held": {}, "blind": [], "commit": null, "dirty": null, "code_changed": null, "sold": []}
 {"t": "2026-12-07T13:09:39+00:00", "ev": "code", "sup": 393, "child": 398, "commit": "acc0a57e", "dirty": false, "code_changed": true}
+{"t": "2026-12-07T13:10:00+00:00", "ev": "mark", "sup": 393, "hb": 1.7, "stop": null, "n": 0, "open": false, "blind": [], "dm": null, "left": null}
