@@ -276,7 +276,18 @@
       "avg_cost": 676.2579429016113,
       "entry_date": "2026-12-07",
       "peak_close": 675.9199829101562,
-      "last_price": 675.9199829101562
+      "last_price": 675.9199829101562,
+      "ca_divs": [],
+      "ca_div_since": "2026-12-07",
+      "ca_splits": [],
+      "ca_split_since": "2026-12-07",
+      "ca_qty": [
+        [
+          "2026-12-07",
+          6
+        ]
+      ],
+      "ca_applied_through": "2026-12-07"
     }
   },
   "peak_equity": 101770.54685771045,
