@@ -26212,3 +26212,7 @@
 {"key": "12be5811df55a026", "symbol": "NVDA", "published": "2026-12-08T17:12:59+00:00", "first_seen": "2026-12-08T17:27:35.790812+00:00", "outcome": "scored"}
 {"key": "e9726270e19f4b32", "symbol": "CAT", "published": "2026-12-08T17:11:48+00:00", "first_seen": "2026-12-08T17:27:35.791398+00:00", "outcome": "scored"}
 {"key": "fb3342d4b4d6d696", "symbol": "UBER", "published": "2026-12-08T17:14:07+00:00", "first_seen": "2026-12-08T17:27:55.752660+00:00", "outcome": "scored"}
+{"key": "02ca873718fdf416", "symbol": "CSCO", "published": "2026-12-08T12:02:00+00:00", "first_seen": "2026-12-08T17:30:12.079848+00:00", "outcome": "stale"}
+{"key": "f31bf7080bd96aef", "symbol": "ADBE", "published": "2026-12-08T16:28:59+00:00", "first_seen": "2026-12-08T17:34:52.118363+00:00", "outcome": "stale"}
+{"key": "e8af7abfdf26bde8", "symbol": "TSLA", "published": "2026-12-08T17:30:12+00:00", "first_seen": "2026-12-08T17:34:52.119353+00:00", "outcome": "scored"}
+{"key": "3e351e61b6dc2173", "symbol": "CSCO", "published": "2026-12-08T17:30:12+00:00", "first_seen": "2026-12-08T17:35:12.188410+00:00", "outcome": "scored"}
