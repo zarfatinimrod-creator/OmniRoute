@@ -26031,3 +26031,8 @@
 {"key": "3f95c8062f6d2e9c", "symbol": "GOOGL", "published": "2026-12-08T15:01:00+00:00", "first_seen": "2026-12-08T16:08:13.986929+00:00", "outcome": "stale"}
 {"key": "35f494a31ffcaefa", "symbol": "NVDA", "published": "2026-12-08T15:53:24+00:00", "first_seen": "2026-12-08T16:08:13.986735+00:00", "outcome": "scored"}
 {"key": "08512ee156aa4744", "symbol": "TSLA", "published": "2026-12-08T16:05:31+00:00", "first_seen": "2026-12-08T16:08:13.987382+00:00", "outcome": "scored"}
+{"key": "16489f4e104d5fda", "symbol": "MSFT", "published": "2026-12-08T15:01:00+00:00", "first_seen": "2026-12-08T16:08:34.224377+00:00", "outcome": "stale"}
+{"key": "8496856f9732e59a", "symbol": "WMT", "published": "2026-12-08T15:01:00+00:00", "first_seen": "2026-12-08T16:08:34.225141+00:00", "outcome": "stale"}
+{"key": "0d846797b734a40a", "symbol": "JNJ", "published": "2026-12-08T14:55:00+00:00", "first_seen": "2026-12-08T16:08:34.226997+00:00", "outcome": "stale"}
+{"key": "d929530ca2b19f10", "symbol": "ABBV", "published": "2026-12-08T14:55:00+00:00", "first_seen": "2026-12-08T16:08:34.227165+00:00", "outcome": "stale"}
+{"key": "33a69d659dca2291", "symbol": "ORCL", "published": "2026-12-08T15:53:24+00:00", "first_seen": "2026-12-08T16:08:34.224783+00:00", "outcome": "scored"}
