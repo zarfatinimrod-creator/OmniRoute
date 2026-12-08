@@ -25804,3 +25804,5 @@
 {"key": "9412beebf680418a", "symbol": "LMT", "published": "2026-12-08T13:40:03+00:00", "first_seen": "2026-12-08T14:50:33.033360+00:00", "outcome": "stale"}
 {"key": "5b50257f1d6f42d8", "symbol": "DIS", "published": "2026-12-08T13:40:03+00:00", "first_seen": "2026-12-08T14:51:13.155224+00:00", "outcome": "stale"}
 {"key": "974c583ade57c1de", "symbol": "BLK", "published": "2026-12-08T13:40:04+00:00", "first_seen": "2026-12-08T14:51:53.288825+00:00", "outcome": "stale"}
+{"key": "57bf37bf8999a52e", "symbol": "PLTR", "published": "2026-12-08T14:48:00+00:00", "first_seen": "2026-12-08T14:53:33.125263+00:00", "outcome": "scored"}
+{"key": "6b2e0c628771eca8", "symbol": "NEE", "published": "2026-12-08T14:46:00+00:00", "first_seen": "2026-12-08T14:53:53.087342+00:00", "outcome": "scored"}
