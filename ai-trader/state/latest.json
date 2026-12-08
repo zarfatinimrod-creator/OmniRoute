@@ -1,27 +1,27 @@
 {
   "date": "2026-12-08",
-  "as_of_utc": "2026-12-08T17:52:42+00:00",
+  "as_of_utc": "2026-12-08T21:23:23+00:00",
   "market": {
-    "is_open": true,
+    "is_open": false,
     "regular_start_utc": "2026-12-08T14:30:00+00:00",
     "regular_end_utc": "2026-12-08T21:00:00+00:00",
-    "last_trade_utc": "2026-12-08T17:52:39+00:00",
-    "price": 723.345
+    "last_trade_utc": "2026-12-08T21:00:00+00:00",
+    "price": 724.36
   },
-  "equity": 98164.52,
-  "cash": 28432.41,
-  "gross": 0.7104,
-  "return_since_start": -0.0184,
-  "shadow_return_since_start": -0.0152,
+  "equity": 98309.31,
+  "cash": 28436.29,
+  "gross": 0.7107,
+  "return_since_start": -0.0169,
+  "shadow_return_since_start": -0.0137,
   "baselines": {
-    "spy_since_start": -0.0162,
-    "equal_weight_since_start": -0.0069
+    "spy_since_start": -0.0149,
+    "equal_weight_since_start": -0.0051
   },
   "started": "2026-11-06",
   "regime": "risk_on+defensive",
   "dd_state": "normal",
-  "drawdown": -0.0347,
-  "decided_now": false,
+  "drawdown": -0.0333,
+  "decided_now": true,
   "weights": {
     "tsmom": 0.25,
     "xsmom": 0.25,
@@ -33,176 +33,464 @@
     "lowvol": 0.0
   },
   "pending": {
-    "decision_date": "2026-12-07",
-    "status": "executed",
+    "decision_date": "2026-12-08",
+    "status": "pending",
     "rebalance": false,
     "targets": {
-      "CVX": 0.047434367707886185,
-      "UNP": 0.0608636159991072,
-      "AMGN": 0.044046954030227944,
-      "LLY": 0.029054674144310646,
-      "KO": 0.06564097516209516,
-      "ABBV": 0.04708331967111386,
-      "AAPL": 0.049752979478299784,
-      "COP": 0.02904582483405173,
-      "XLP": 0.05922990645659417,
-      "V": 0.06172638410287744,
-      "PG": 0.06111968194599607,
+      "CVX": 0.04754279880749702,
+      "UNP": 0.05981121996699294,
+      "AMGN": 0.04404547019153981,
+      "LLY": 0.02897182207304755,
+      "KO": 0.06614175142548359,
+      "ABBV": 0.04734607406702897,
+      "AAPL": 0.05041943261713434,
+      "COP": 0.02921137260887959,
+      "XLP": 0.058943959428710405,
+      "V": 0.062299082076124154,
+      "PG": 0.06124262108899195,
       "COST": 0.05,
-      "SBUX": 0.021107115180075423,
-      "LIN": 0.05841035673371791,
-      "MA": 0.02057922377405198
+      "SBUX": 0.020979192872275912,
+      "LIN": 0.057892787990259716,
+      "MA": 0.020672405257229375
     },
     "overrides": [],
     "earnings_blackout": {},
     "preview_at_close": []
   },
   "executed": [],
-  "top_scores": null,
-  "bottom_scores": null,
+  "top_scores": {
+    "AMGN": 0.745,
+    "PANW": 0.732,
+    "KO": 0.651,
+    "V": 0.646,
+    "LLY": 0.64,
+    "SBUX": 0.629,
+    "LIN": 0.627,
+    "COST": 0.6,
+    "MRK": 0.597,
+    "ABBV": 0.588
+  },
+  "bottom_scores": {
+    "NFLX": -0.753,
+    "ORCL": -0.748,
+    "ADBE": -0.697,
+    "NKE": -0.687,
+    "UBER": -0.682
+  },
   "stopped": [],
   "scorecard": {
-    "open": 1764,
-    "evaluated": 354,
+    "open": 1808,
+    "evaluated": 426,
+    "desk_h20": {
+      "n": 5,
+      "hit_rate": 1.0,
+      "avg_excess_up_calls": 0.0405,
+      "brier": 0.2363,
+      "n_prob": 5
+    },
+    "insider_cluster_h20": {
+      "n": 24,
+      "hit_rate": 0.208,
+      "avg_excess_up_calls": -0.0684
+    },
     "quant_h5": {
-      "n": 339,
-      "hit_rate": 0.578,
-      "avg_excess_up_calls": 0.0011
+      "n": 360,
+      "hit_rate": 0.589,
+      "avg_excess_up_calls": 0.0032
     },
     "quant_h20": {
-      "n": 15,
-      "hit_rate": 0.733,
-      "avg_excess_up_calls": 0.012
+      "n": 37,
+      "hit_rate": 0.73,
+      "avg_excess_up_calls": 0.0131
     }
   },
   "overlays": {
-    "insider_cluster": [],
+    "insider_cluster": [
+      {
+        "filing_date": "2026-12-08",
+        "trade_date": "2026-12-04",
+        "ticker": "SWZ",
+        "company": "Total Return Securities Fund",
+        "industry": "Closed-End Funds",
+        "insiders": 2,
+        "price": 5.74,
+        "value": 204347.0,
+        "delta_own": "+12%"
+      },
+      {
+        "filing_date": "2026-12-08",
+        "trade_date": "2026-11-25",
+        "ticker": "GLXY",
+        "company": "Galaxy Digital Inc.",
+        "industry": "Security Brokers, Dealers & Flotation Companies",
+        "insiders": 3,
+        "price": 11.62,
+        "value": 22348764.0,
+        "delta_own": "+184%"
+      },
+      {
+        "filing_date": "2026-12-07",
+        "trade_date": "2026-12-07",
+        "ticker": "GAM",
+        "company": "General American Investors Co Inc",
+        "industry": "Closed-End Funds",
+        "insiders": 5,
+        "price": 22.58,
+        "value": 1196790.0,
+        "delta_own": "+2%"
+      },
+      {
+        "filing_date": "2026-12-07",
+        "trade_date": "2026-12-04",
+        "ticker": "APC",
+        "company": "Arko Petroleum Corp.",
+        "industry": "Petroleum & Petroleum Products (No Bulk Stations)",
+        "insiders": 4,
+        "price": 13.58,
+        "value": 434680.0,
+        "delta_own": "+67%"
+      },
+      {
+        "filing_date": "2026-12-07",
+        "trade_date": "2026-12-03",
+        "ticker": "XRN",
+        "company": "Chiron Real Estate Inc.",
+        "industry": "Real Estate Investment Trusts",
+        "insiders": 4,
+        "price": 32.53,
+        "value": 1533924.0,
+        "delta_own": "+21%"
+      },
+      {
+        "filing_date": "2026-12-07",
+        "trade_date": "2026-12-03",
+        "ticker": "OTF",
+        "company": "Blue Owl Technology Finance Corp.",
+        "industry": "Closed-End Funds",
+        "insiders": 3,
+        "price": 9.2,
+        "value": 745353.0,
+        "delta_own": "+525%"
+      },
+      {
+        "filing_date": "2026-12-07",
+        "trade_date": "2026-12-03",
+        "ticker": "BPRE",
+        "company": "Bluerock Private Real Estate Fund",
+        "industry": "Closed-End Funds",
+        "insiders": 3,
+        "price": 12.55,
+        "value": 43657148.0,
+        "delta_own": ">999%"
+      },
+      {
+        "filing_date": "2026-12-07",
+        "trade_date": "2026-12-03",
+        "ticker": "TMS",
+        "company": "Teamshares Inc",
+        "industry": "Miscellaneous Retail",
+        "insiders": 4,
+        "price": 4.25,
+        "value": 2014259.0,
+        "delta_own": "+41%"
+      },
+      {
+        "filing_date": "2026-12-07",
+        "trade_date": "2026-12-04",
+        "ticker": "LUMN",
+        "company": "Lumen Technologies, Inc.",
+        "industry": "Telephone Communications (No Radiotelephone)",
+        "insiders": 4,
+        "price": 3.87,
+        "value": 699577.0,
+        "delta_own": "+1%"
+      },
+      {
+        "filing_date": "2026-12-04",
+        "trade_date": "2026-12-04",
+        "ticker": "FUN",
+        "company": "Six Flags Entertainment Corporation/New",
+        "industry": "Amusement & Recreation Services",
+        "insiders": 3,
+        "price": 11.01,
+        "value": 40872770.0,
+        "delta_own": "+72%"
+      },
+      {
+        "filing_date": "2026-12-04",
+        "trade_date": "2026-11-30",
+        "ticker": "RELY",
+        "company": "Remitly Global, Inc.",
+        "industry": "Business Services",
+        "insiders": 2,
+        "price": 21.86,
+        "value": 1188955.0,
+        "delta_own": "+7%"
+      },
+      {
+        "filing_date": "2026-12-04",
+        "trade_date": "2026-11-11",
+        "ticker": "CTEV",
+        "company": "Claritev Corp",
+        "industry": "Investment Advice",
+        "insiders": 2,
+        "price": 22.8,
+        "value": 18358203.0,
+        "delta_own": "+40%"
+      },
+      {
+        "filing_date": "2026-12-03",
+        "trade_date": "2026-12-01",
+        "ticker": "RMIX",
+        "company": "Suncrete, Inc.",
+        "industry": "Concrete Products, Except Block & Brick",
+        "insiders": 5,
+        "price": 6.34,
+        "value": 1965837.0,
+        "delta_own": "+13%"
+      },
+      {
+        "filing_date": "2026-12-03",
+        "trade_date": "2026-11-27",
+        "ticker": "FIVN",
+        "company": "Five9, Inc.",
+        "industry": "Computer Processing & Data Preparation",
+        "insiders": 2,
+        "price": 24.45,
+        "value": 1783772.0,
+        "delta_own": "+10%"
+      },
+      {
+        "filing_date": "2026-12-03",
+        "trade_date": "2026-12-03",
+        "ticker": "CGON",
+        "company": "Cg Oncology, Inc.",
+        "industry": "Biological Products, (No Diagnostic Substances)",
+        "insiders": 2,
+        "price": 81.34,
+        "value": 4371986.0,
+        "delta_own": "+27%"
+      },
+      {
+        "filing_date": "2026-12-03",
+        "trade_date": "2026-12-02",
+        "ticker": "BMNR",
+        "company": "Bitmine Immersion Technologies, Inc.",
+        "industry": "Finance Services",
+        "insiders": 2,
+        "price": 14.24,
+        "value": 198767.0,
+        "delta_own": "+2%"
+      },
+      {
+        "filing_date": "2026-12-03",
+        "trade_date": "2026-12-02",
+        "ticker": "GPRE",
+        "company": "Green Plains Inc.",
+        "industry": "Industrial Organic Chemicals",
+        "insiders": 5,
+        "price": 11.74,
+        "value": 437536.0,
+        "delta_own": "+7%"
+      },
+      {
+        "filing_date": "2026-12-02",
+        "trade_date": "2026-11-30",
+        "ticker": "UVV",
+        "company": "Universal Corp /Va/",
+        "industry": "Farm Product Raw Materials",
+        "insiders": 2,
+        "price": 32.98,
+        "value": 531483.0,
+        "delta_own": "+10%"
+      },
+      {
+        "filing_date": "2026-12-01",
+        "trade_date": "2026-11-27",
+        "ticker": "BHR",
+        "company": "Braemar Hotels & Resorts Inc.",
+        "industry": "Real Estate Investment Trusts",
+        "insiders": 3,
+        "price": 3.55,
+        "value": 377814.0,
+        "delta_own": "+9%"
+      },
+      {
+        "filing_date": "2026-12-01",
+        "trade_date": "2026-11-27",
+        "ticker": "BANC",
+        "company": "Banc of California, Inc.",
+        "industry": "National Commercial Banks",
+        "insiders": 2,
+        "price": 20.97,
+        "value": 199784.0,
+        "delta_own": "+2%"
+      },
+      {
+        "filing_date": "2026-12-01",
+        "trade_date": "2026-11-27",
+        "ticker": "APLD",
+        "company": "Applied Digital Corp.",
+        "industry": "Computer Processing & Data Preparation",
+        "insiders": 2,
+        "price": 17.47,
+        "value": 6902050.0,
+        "delta_own": "+14%"
+      },
+      {
+        "filing_date": "2026-12-01",
+        "trade_date": "2026-12-01",
+        "ticker": "BKD",
+        "company": "Brookdale Senior Living Inc.",
+        "industry": "Nursing & Personal Care Facilities",
+        "insiders": 3,
+        "price": 9.1,
+        "value": 914378.0,
+        "delta_own": "+36%"
+      },
+      {
+        "filing_date": "2026-11-30",
+        "trade_date": "2026-11-25",
+        "ticker": "MOBI",
+        "company": "Mobia Medical, Inc.",
+        "industry": "Surgical & Medical Instruments & Apparatus",
+        "insiders": 2,
+        "price": 13.54,
+        "value": 182841.0,
+        "delta_own": "+454%"
+      },
+      {
+        "filing_date": "2026-11-30",
+        "trade_date": "2026-11-25",
+        "ticker": "CLW",
+        "company": "Clearwater Paper Corp",
+        "industry": "Paperboard Mills",
+        "insiders": 2,
+        "price": 16.56,
+        "value": 155688.0,
+        "delta_own": "+36%"
+      },
+      {
+        "filing_date": "2026-11-30",
+        "trade_date": "2026-11-25",
+        "ticker": "COHR",
+        "company": "Coherent Corp.",
+        "industry": "Optical Instruments & Lenses",
+        "insiders": 3,
+        "price": 198.0,
+        "value": 53293153.0,
+        "delta_own": "+137%"
+      }
+    ],
     "congress_buy": null,
-    "logged": 0
+    "logged": 50
   },
   "positions": {
     "CVX": {
       "qty": 22,
       "avg_cost": 214.63,
-      "last": 212.29,
-      "pnl_pct": -0.0109,
+      "last": 212.45,
+      "pnl_pct": -0.0102,
       "since": "2026-11-09"
     },
     "UNP": {
       "qty": 20,
       "avg_cost": 300.74,
-      "last": 294.55,
-      "pnl_pct": -0.0206,
+      "last": 294.0,
+      "pnl_pct": -0.0224,
       "since": "2026-11-09"
     },
     "AMGN": {
       "qty": 9,
       "avg_cost": 468.89,
-      "last": 482.7,
-      "pnl_pct": 0.0294,
+      "last": 481.12,
+      "pnl_pct": 0.0261,
       "since": "2026-11-09"
     },
     "LLY": {
       "qty": 2,
       "avg_cost": 1366.08,
-      "last": 1429.4,
-      "pnl_pct": 0.0464,
+      "last": 1424.1,
+      "pnl_pct": 0.0425,
       "since": "2026-11-09"
     },
     "KO": {
       "qty": 67,
       "avg_cost": 96.22,
-      "last": 96.18,
-      "pnl_pct": -0.0005,
+      "last": 97.05,
+      "pnl_pct": 0.0086,
       "since": "2026-11-09"
     },
     "ABBV": {
       "qty": 16,
       "avg_cost": 291.47,
-      "last": 290.07,
-      "pnl_pct": -0.0048,
+      "last": 290.91,
+      "pnl_pct": -0.0019,
       "since": "2026-11-09"
     },
     "AAPL": {
       "qty": 14,
       "avg_cost": 347.14,
-      "last": 352.5,
-      "pnl_pct": 0.0154,
+      "last": 354.05,
+      "pnl_pct": 0.0199,
       "since": "2026-11-09"
     },
     "COP": {
       "qty": 21,
       "avg_cost": 136.5,
-      "last": 136.65,
-      "pnl_pct": 0.0011,
+      "last": 136.75,
+      "pnl_pct": 0.0018,
       "since": "2026-11-11"
     },
     "XLP": {
       "qty": 63,
       "avg_cost": 90.16,
-      "last": 91.87,
-      "pnl_pct": 0.0189,
+      "last": 91.98,
+      "pnl_pct": 0.0201,
       "since": "2026-11-23"
     },
     "V": {
       "qty": 14,
       "avg_cost": 420.91,
-      "last": 435.16,
-      "pnl_pct": 0.0339,
+      "last": 437.47,
+      "pnl_pct": 0.0393,
       "since": "2026-11-24"
     },
     "PG": {
       "qty": 34,
       "avg_cost": 172.04,
-      "last": 176.59,
-      "pnl_pct": 0.0265,
+      "last": 177.08,
+      "pnl_pct": 0.0293,
       "since": "2026-11-24"
     },
     "COST": {
       "qty": 5,
       "avg_cost": 1077.69,
-      "last": 1084.77,
-      "pnl_pct": 0.0066,
+      "last": 1085.86,
+      "pnl_pct": 0.0076,
       "since": "2026-11-24"
     },
     "SBUX": {
       "qty": 19,
       "avg_cost": 110.07,
-      "last": 108.28,
-      "pnl_pct": -0.0162,
+      "last": 108.55,
+      "pnl_pct": -0.0138,
       "since": "2026-12-02"
     },
     "LIN": {
       "qty": 11,
       "avg_cost": 526.12,
-      "last": 517.3,
-      "pnl_pct": -0.0168,
+      "last": 517.4,
+      "pnl_pct": -0.0166,
       "since": "2026-12-02"
     },
     "MA": {
       "qty": 3,
       "avg_cost": 676.26,
-      "last": 674.15,
-      "pnl_pct": -0.0031,
+      "last": 677.43,
+      "pnl_pct": 0.0017,
       "since": "2026-12-07"
     }
-  },
-  "day_moves": {
-    "CVX": 0.0013,
-    "UNP": -0.0157,
-    "AMGN": 0.003,
-    "LLY": 0.0006,
-    "KO": -0.0017,
-    "ABBV": 0.0024,
-    "AAPL": 0.0087,
-    "COP": 0.0047,
-    "XLP": -0.0063,
-    "V": 0.0037,
-    "PG": -0.001,
-    "COST": -0.0109,
-    "SBUX": -0.0088,
-    "LIN": -0.0093,
-    "MA": -0.0006
   },
   "events": []
 }
