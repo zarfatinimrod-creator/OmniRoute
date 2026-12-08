@@ -9,6 +9,8 @@
 - ההחלטה של 2026-12-07: risk_off, targets ריק, אין קנייה ואין מכירה (rebalance=false). equity 93,819.73 (‎-6.18%), dd_state normal.
 - אין כניסות ממתינות, ולכן לא נקראו כותרות.
 
+- **מילוי (01:07 UTC):** `verify` OK, `cycle --book crypto` rc=0. ההזמנה של 12-07 נסגרה בלי מילויים (targets ריק, risk_off; fill_source none). equity 93,819.73.
+
 ## קבצים ששונו
 `state/crypto/*`, `reports/crypto/2026-12-08.md`, הלוג הזה.
 
