@@ -1,26 +1,26 @@
 {
   "date": "2026-12-08",
-  "as_of_utc": "2026-12-08T14:52:47+00:00",
+  "as_of_utc": "2026-12-08T17:52:42+00:00",
   "market": {
     "is_open": true,
     "regular_start_utc": "2026-12-08T14:30:00+00:00",
     "regular_end_utc": "2026-12-08T21:00:00+00:00",
-    "last_trade_utc": "2026-12-08T14:52:43+00:00",
-    "price": 725.73
+    "last_trade_utc": "2026-12-08T17:52:39+00:00",
+    "price": 723.345
   },
-  "equity": 98155.98,
+  "equity": 98164.52,
   "cash": 28432.41,
-  "gross": 0.7103,
+  "gross": 0.7104,
   "return_since_start": -0.0184,
-  "shadow_return_since_start": -0.0155,
+  "shadow_return_since_start": -0.0152,
   "baselines": {
-    "spy_since_start": -0.0131,
-    "equal_weight_since_start": -0.0047
+    "spy_since_start": -0.0162,
+    "equal_weight_since_start": -0.0069
   },
   "started": "2026-11-06",
   "regime": "risk_on+defensive",
   "dd_state": "normal",
-  "drawdown": -0.0348,
+  "drawdown": -0.0347,
   "decided_now": false,
   "weights": {
     "tsmom": 0.25,
@@ -84,125 +84,125 @@
     "CVX": {
       "qty": 22,
       "avg_cost": 214.63,
-      "last": 212.16,
-      "pnl_pct": -0.0115,
+      "last": 212.29,
+      "pnl_pct": -0.0109,
       "since": "2026-11-09"
     },
     "UNP": {
       "qty": 20,
       "avg_cost": 300.74,
-      "last": 294.72,
-      "pnl_pct": -0.02,
+      "last": 294.55,
+      "pnl_pct": -0.0206,
       "since": "2026-11-09"
     },
     "AMGN": {
       "qty": 9,
       "avg_cost": 468.89,
-      "last": 478.54,
-      "pnl_pct": 0.0206,
+      "last": 482.7,
+      "pnl_pct": 0.0294,
       "since": "2026-11-09"
     },
     "LLY": {
       "qty": 2,
       "avg_cost": 1366.08,
-      "last": 1448.51,
-      "pnl_pct": 0.0603,
+      "last": 1429.4,
+      "pnl_pct": 0.0464,
       "since": "2026-11-09"
     },
     "KO": {
       "qty": 67,
       "avg_cost": 96.22,
-      "last": 95.99,
-      "pnl_pct": -0.0024,
+      "last": 96.18,
+      "pnl_pct": -0.0005,
       "since": "2026-11-09"
     },
     "ABBV": {
       "qty": 16,
       "avg_cost": 291.47,
-      "last": 287.6,
-      "pnl_pct": -0.0133,
+      "last": 290.07,
+      "pnl_pct": -0.0048,
       "since": "2026-11-09"
     },
     "AAPL": {
       "qty": 14,
       "avg_cost": 347.14,
-      "last": 353.33,
-      "pnl_pct": 0.0178,
+      "last": 352.5,
+      "pnl_pct": 0.0154,
       "since": "2026-11-09"
     },
     "COP": {
       "qty": 21,
       "avg_cost": 136.5,
-      "last": 136.19,
-      "pnl_pct": -0.0023,
+      "last": 136.65,
+      "pnl_pct": 0.0011,
       "since": "2026-11-11"
     },
     "XLP": {
       "qty": 63,
       "avg_cost": 90.16,
-      "last": 92.05,
-      "pnl_pct": 0.0209,
+      "last": 91.87,
+      "pnl_pct": 0.0189,
       "since": "2026-11-23"
     },
     "V": {
       "qty": 14,
       "avg_cost": 420.91,
-      "last": 435.17,
+      "last": 435.16,
       "pnl_pct": 0.0339,
       "since": "2026-11-24"
     },
     "PG": {
       "qty": 34,
       "avg_cost": 172.04,
-      "last": 176.43,
-      "pnl_pct": 0.0255,
+      "last": 176.59,
+      "pnl_pct": 0.0265,
       "since": "2026-11-24"
     },
     "COST": {
       "qty": 5,
       "avg_cost": 1077.69,
-      "last": 1090.8,
-      "pnl_pct": 0.0122,
+      "last": 1084.77,
+      "pnl_pct": 0.0066,
       "since": "2026-11-24"
     },
     "SBUX": {
       "qty": 19,
       "avg_cost": 110.07,
-      "last": 107.96,
-      "pnl_pct": -0.0191,
+      "last": 108.28,
+      "pnl_pct": -0.0162,
       "since": "2026-12-02"
     },
     "LIN": {
       "qty": 11,
       "avg_cost": 526.12,
-      "last": 517.94,
-      "pnl_pct": -0.0155,
+      "last": 517.3,
+      "pnl_pct": -0.0168,
       "since": "2026-12-02"
     },
     "MA": {
       "qty": 3,
       "avg_cost": 676.26,
-      "last": 675.12,
-      "pnl_pct": -0.0017,
+      "last": 674.15,
+      "pnl_pct": -0.0031,
       "since": "2026-12-07"
     }
   },
   "day_moves": {
-    "CVX": 0.0007,
-    "UNP": -0.0151,
-    "AMGN": -0.0057,
-    "LLY": 0.014,
-    "KO": -0.0036,
-    "ABBV": -0.0061,
-    "AAPL": 0.0111,
-    "COP": 0.0013,
-    "XLP": -0.0043,
+    "CVX": 0.0013,
+    "UNP": -0.0157,
+    "AMGN": 0.003,
+    "LLY": 0.0006,
+    "KO": -0.0017,
+    "ABBV": 0.0024,
+    "AAPL": 0.0087,
+    "COP": 0.0047,
+    "XLP": -0.0063,
     "V": 0.0037,
-    "PG": -0.0019,
-    "COST": -0.0054,
-    "SBUX": -0.0117,
-    "LIN": -0.0081,
-    "MA": 0.0009
+    "PG": -0.001,
+    "COST": -0.0109,
+    "SBUX": -0.0088,
+    "LIN": -0.0093,
+    "MA": -0.0006
   },
   "events": []
 }
