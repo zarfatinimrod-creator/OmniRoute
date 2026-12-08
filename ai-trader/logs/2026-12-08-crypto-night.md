@@ -19,7 +19,7 @@
   - `summary --book crypto --send`: rc=0, נמסר ב-ntfy, בלי פריטים דחופים.
   - לוח הבקרה רוענן: blob חדש da895164cd5516b007617d1956558764, dataset בגרסה 173, ה-blob הישן fa09808b נמחק, data/users/me ריק.
   - `postmortem`: אין הפסד שמחכה לתחקיר.
-  - הלוג נסגר ב-06:06 UTC.
+  - הלוג נסגר ב-06:05 UTC.
 
 ## קבצים ששונו
 `state/crypto/*`, `reports/crypto/2026-12-08.md`, הלוג הזה.
