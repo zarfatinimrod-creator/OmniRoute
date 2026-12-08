@@ -26546,3 +26546,4 @@
 {"key": "03d002963bb912ad", "symbol": "GS", "published": "2026-12-08T19:30:07+00:00", "first_seen": "2026-12-08T20:35:34.932605+00:00", "outcome": "stale"}
 {"key": "784bdfbb666770b3", "symbol": "BAC", "published": "2026-12-08T19:30:07+00:00", "first_seen": "2026-12-08T20:36:15.225211+00:00", "outcome": "stale"}
 {"key": "af2a620814096c30", "symbol": "MS", "published": "2026-12-08T19:30:07+00:00", "first_seen": "2026-12-08T20:36:15.225503+00:00", "outcome": "stale"}
+{"key": "a34156b469548fa4", "symbol": "COST", "published": "2026-12-08T20:31:34+00:00", "first_seen": "2026-12-08T20:38:15.091039+00:00", "outcome": "scored"}
