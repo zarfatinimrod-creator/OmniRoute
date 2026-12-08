@@ -26255,3 +26255,5 @@
 {"key": "fe66d4e96e7bac35", "symbol": "MSFT", "published": "2026-12-08T17:26:38+00:00", "first_seen": "2026-12-08T17:56:12.677299+00:00", "outcome": "scored"}
 {"key": "66c99caaf4496c0e", "symbol": "NVDA", "published": "2026-12-08T17:42:00+00:00", "first_seen": "2026-12-08T17:56:12.677337+00:00", "outcome": "scored"}
 {"key": "bfb899deb6b728c0", "symbol": "TSLA", "published": "2026-12-08T17:55:15+00:00", "first_seen": "2026-12-08T17:57:52.668934+00:00", "outcome": "scored"}
+{"key": "22f1fc3d3d05c962", "symbol": "NVDA", "published": "2026-12-08T17:47:38+00:00", "first_seen": "2026-12-08T17:58:12.683166+00:00", "outcome": "scored"}
+{"key": "75eae4c8f510bdc1", "symbol": "JPM", "published": "2026-12-08T17:48:32+00:00", "first_seen": "2026-12-08T17:58:12.683514+00:00", "outcome": "scored"}
