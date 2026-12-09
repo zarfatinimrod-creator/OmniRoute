@@ -1,12 +1,12 @@
 {
   "date": "2026-12-09",
-  "as_of_utc": "2026-12-09T01:08:17+00:00",
+  "as_of_utc": "2026-12-09T06:03:51+00:00",
   "market": {
     "is_open": true,
     "regular_start_utc": "2026-12-09T00:00:00+00:00",
     "regular_end_utc": "2026-12-09T23:59:00+00:00",
-    "last_trade_utc": "2026-12-09T01:08:10+00:00",
-    "price": 47312.5
+    "last_trade_utc": "2026-12-09T06:03:45+00:00",
+    "price": 47483.39
   },
   "equity": 93819.73,
   "cash": 93819.73,
@@ -14,14 +14,14 @@
   "return_since_start": -0.0618,
   "shadow_return_since_start": -0.0618,
   "baselines": {
-    "bench_since_start": -0.3582,
-    "equal_weight_since_start": -0.3582
+    "bench_since_start": -0.3559,
+    "equal_weight_since_start": -0.3559
   },
   "started": "2026-11-10",
   "regime": "risk_off",
   "dd_state": "normal",
   "drawdown": -0.0618,
-  "decided_now": true,
+  "decided_now": false,
   "weights": {
     "tsmom": 0.0,
     "xsmom": 0.0,
@@ -34,7 +34,7 @@
   },
   "pending": {
     "decision_date": "2026-12-08",
-    "status": "pending",
+    "status": "executed",
     "rebalance": false,
     "targets": {},
     "overrides": [],
@@ -42,12 +42,8 @@
     "preview_at_close": []
   },
   "executed": [],
-  "top_scores": {
-    "BTC-USD": -0.998
-  },
-  "bottom_scores": {
-    "BTC-USD": -0.998
-  },
+  "top_scores": null,
+  "bottom_scores": null,
   "stopped": [],
   "scorecard": {
     "open": 55,
@@ -66,10 +62,9 @@
   "positions": {},
   "day_moves": {},
   "alert_channels": [
-    "queued"
+    "ntfy"
   ],
   "events": [
-    "השורה היומית של 2026-12-08 ב-Yahoo ריקה - היום נבנה מ-24 נרות שעתיים של Yahoo (close BTC-USD 47,283.62)",
-    "סגירה מתוקנת: ההחלטה של 2026-12-07 השתמשה בסגירה שההיסטוריה שינתה - BTC-USD -70.0bp (סף 5bp). לבדוק את market.close_source (סגירת ההחלטה נבנתה מנרות שעתיים, backlog 70)"
+    "השורה היומית של 2026-12-08 ב-Yahoo ריקה - היום נבנה מ-24 נרות שעתיים של Yahoo (close BTC-USD 47,283.62)"
   ]
 }
