@@ -26575,3 +26575,4 @@
 {"key": "647999beda6f3418", "symbol": "PLTR", "published": "2026-12-08T20:53:32+00:00", "first_seen": "2026-12-08T21:04:35.668862+00:00", "outcome": "scored"}
 {"key": "246a8508e16b1930", "symbol": "CVX", "published": "2026-12-08T21:02:28+00:00", "first_seen": "2026-12-08T21:04:35.669426+00:00", "outcome": "scored"}
 {"key": "8d26e18f2d6e9fbe", "symbol": "MSFT", "published": "2026-12-08T21:00:54+00:00", "first_seen": "2026-12-08T21:04:55.681530+00:00", "outcome": "scored"}
+{"at": "2026-12-09T13:08:44+00:00", "outcome": "primed", "count": 1395}
