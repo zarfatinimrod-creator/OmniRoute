@@ -27192,3 +27192,13 @@
 {"key": "e6436b174cfc01ce", "symbol": "NVDA", "published": "2026-12-09T17:05:30+00:00", "first_seen": "2026-12-09T17:28:29.946931+00:00", "outcome": "scored"}
 {"key": "3d796d07d10e4ee4", "symbol": "AMD", "published": "2026-12-09T17:18:20+00:00", "first_seen": "2026-12-09T17:28:29.946965+00:00", "outcome": "scored"}
 {"key": "3e9df64d06011c8c", "symbol": "META", "published": "2026-12-09T17:22:03+00:00", "first_seen": "2026-12-09T17:28:29.947055+00:00", "outcome": "scored"}
+{"key": "af2d25b63657c2a9", "symbol": "GOOGL", "published": "2026-12-09T17:18:20+00:00", "first_seen": "2026-12-09T17:28:49.906029+00:00", "outcome": "scored"}
+{"key": "57d5ebab1fe63009", "symbol": "GOOGL", "published": "2026-12-09T17:17:18+00:00", "first_seen": "2026-12-09T17:28:49.906048+00:00", "outcome": "scored"}
+{"key": "e063752c195dc905", "symbol": "MCD", "published": "2026-12-09T17:12:45+00:00", "first_seen": "2026-12-09T17:29:09.968732+00:00", "outcome": "scored"}
+{"key": "01589d9417cc8850", "symbol": "MSFT", "published": "2026-12-09T17:20:56+00:00", "first_seen": "2026-12-09T17:30:30.014496+00:00", "outcome": "scored"}
+{"key": "b618100174e15cc0", "symbol": "JPM", "published": "2026-12-09T14:09:39+00:00", "first_seen": "2026-12-09T17:31:50.011543+00:00", "outcome": "stale"}
+{"key": "2f8b5b4d26680169", "symbol": "MSFT", "published": "2026-12-09T14:30:00+00:00", "first_seen": "2026-12-09T17:32:30.038878+00:00", "outcome": "stale"}
+{"key": "784646d15545dea7", "symbol": "PANW", "published": "2026-12-09T17:13:10+00:00", "first_seen": "2026-12-09T17:36:30.140801+00:00", "outcome": "scored"}
+{"key": "9940f761932415fe", "symbol": "NVDA", "published": "2026-12-09T16:47:00+00:00", "first_seen": "2026-12-09T17:37:30.213890+00:00", "outcome": "stale"}
+{"key": "9a5e66421a17d869", "symbol": "NVDA", "published": "2026-12-09T17:09:00+00:00", "first_seen": "2026-12-09T17:37:30.213865+00:00", "outcome": "scored"}
+{"key": "ef814a15c58f2884", "symbol": "AVGO", "published": "2026-12-09T17:09:00+00:00", "first_seen": "2026-12-09T17:37:30.214183+00:00", "outcome": "scored"}
