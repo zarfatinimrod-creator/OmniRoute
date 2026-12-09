@@ -26902,3 +26902,4 @@
 {"key": "d0b88baf998a1d94", "symbol": "MSFT", "published": "2026-12-09T14:36:59+00:00", "first_seen": "2026-12-09T15:06:33.822966+00:00", "outcome": "scored"}
 {"key": "13dc67f1d2ddd0f6", "symbol": "ORCL", "published": "2026-12-09T14:36:59+00:00", "first_seen": "2026-12-09T15:06:33.823025+00:00", "outcome": "scored"}
 {"key": "e388592e1a6229a9", "symbol": "GOOGL", "published": "2026-12-09T15:00:00+00:00", "first_seen": "2026-12-09T15:07:53.947957+00:00", "outcome": "scored"}
+{"key": "afd50ac7dd7f5c3b", "symbol": "AMZN", "published": "2026-12-09T14:37:45+00:00", "first_seen": "2026-12-09T15:08:13.929479+00:00", "outcome": "stale"}
