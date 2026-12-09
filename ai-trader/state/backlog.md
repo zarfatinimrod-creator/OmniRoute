@@ -466,7 +466,12 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     66 s per symbol on a hanging Yahoo) and the latency on a hanging Yahoo (up to about 66 s per symbol per
     run; the retry count would be the tunable); (e) when two daily rows are missing (D and D-1) only D is rebuilt
     and the decision runs on a history with a one-day hole; (f) expect a "סגירה מתוקנת" R6 alert after most rebuilt
-    days (1h close vs daily close measured 1.93-140.28 USD, about 0.3-19 bp; the alert is at 5 bp).
+    days (1h close vs daily close measured 1.93-140.28 USD, about 0.3-19 bp; the alert is at 5 bp); (g) new evidence
+    2026-12-09: Yahoo leaves late hourly bars null well after the UTC day ends, and the decision waits for a later run.
+    2026-12-06: the 23:00 bar was null from 00:13 to at least 01:08 UTC, and the decision came at 06:04 UTC. 2026-12-08:
+    the 20:00-23:00 bars were null at 00:13 UTC on 12-09 (state/crypto/skips.jsonl, logs/2026-12-07-crypto-night.md,
+    logs/2026-12-09-crypto-night.md). Two of the last three nights; a second source for the last day (Coinbase daily
+    candle, already used by the cross-check) would close it. Rule 4 (crypto decision data path).
 66. [news][rule 4] An engine whose lock call fails (not a held lock) runs unlocked and checks the stops, as before;
     the quant-critic (gate of 2026-11-11) recommends that such an engine opens no new position ("no_lock" in
     `_buys_blocked`), which removes a double-buy risk. A new check: log mode first, then rule 4 and the owner.
