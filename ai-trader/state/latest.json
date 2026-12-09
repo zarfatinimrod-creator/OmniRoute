@@ -1,27 +1,27 @@
 {
-  "date": "2026-12-08",
-  "as_of_utc": "2026-12-08T21:23:23+00:00",
+  "date": "2026-12-09",
+  "as_of_utc": "2026-12-09T14:52:50+00:00",
   "market": {
-    "is_open": false,
-    "regular_start_utc": "2026-12-08T14:30:00+00:00",
-    "regular_end_utc": "2026-12-08T21:00:00+00:00",
-    "last_trade_utc": "2026-12-08T21:00:00+00:00",
-    "price": 724.36
+    "is_open": true,
+    "regular_start_utc": "2026-12-09T14:30:00+00:00",
+    "regular_end_utc": "2026-12-09T21:00:00+00:00",
+    "last_trade_utc": "2026-12-09T14:52:44+00:00",
+    "price": 726.37
   },
-  "equity": 98309.31,
+  "equity": 98450.38,
   "cash": 28436.29,
-  "gross": 0.7107,
-  "return_since_start": -0.0169,
-  "shadow_return_since_start": -0.0137,
+  "gross": 0.7112,
+  "return_since_start": -0.0155,
+  "shadow_return_since_start": -0.0121,
   "baselines": {
-    "spy_since_start": -0.0149,
-    "equal_weight_since_start": -0.0051
+    "spy_since_start": -0.0122,
+    "equal_weight_since_start": -0.0012
   },
   "started": "2026-11-06",
   "regime": "risk_on+defensive",
   "dd_state": "normal",
-  "drawdown": -0.0333,
-  "decided_now": true,
+  "drawdown": -0.0319,
+  "decided_now": false,
   "weights": {
     "tsmom": 0.25,
     "xsmom": 0.25,
@@ -34,7 +34,7 @@
   },
   "pending": {
     "decision_date": "2026-12-08",
-    "status": "pending",
+    "status": "executed",
     "rebalance": false,
     "targets": {
       "CVX": 0.04754279880749702,
@@ -58,25 +58,8 @@
     "preview_at_close": []
   },
   "executed": [],
-  "top_scores": {
-    "AMGN": 0.745,
-    "PANW": 0.732,
-    "KO": 0.651,
-    "V": 0.646,
-    "LLY": 0.64,
-    "SBUX": 0.629,
-    "LIN": 0.627,
-    "COST": 0.6,
-    "MRK": 0.597,
-    "ABBV": 0.588
-  },
-  "bottom_scores": {
-    "NFLX": -0.753,
-    "ORCL": -0.748,
-    "ADBE": -0.697,
-    "NKE": -0.687,
-    "UBER": -0.682
-  },
+  "top_scores": null,
+  "bottom_scores": null,
   "stopped": [],
   "scorecard": {
     "open": 1808,
@@ -389,108 +372,125 @@
     "CVX": {
       "qty": 22,
       "avg_cost": 214.63,
-      "last": 212.45,
-      "pnl_pct": -0.0102,
+      "last": 213.85,
+      "pnl_pct": -0.0037,
       "since": "2026-11-09"
     },
     "UNP": {
       "qty": 20,
       "avg_cost": 300.74,
-      "last": 294.0,
-      "pnl_pct": -0.0224,
+      "last": 295.75,
+      "pnl_pct": -0.0166,
       "since": "2026-11-09"
     },
     "AMGN": {
       "qty": 9,
       "avg_cost": 468.89,
-      "last": 481.12,
-      "pnl_pct": 0.0261,
+      "last": 485.96,
+      "pnl_pct": 0.0364,
       "since": "2026-11-09"
     },
     "LLY": {
       "qty": 2,
       "avg_cost": 1366.08,
-      "last": 1424.1,
-      "pnl_pct": 0.0425,
+      "last": 1421.52,
+      "pnl_pct": 0.0406,
       "since": "2026-11-09"
     },
     "KO": {
       "qty": 67,
       "avg_cost": 96.22,
-      "last": 97.05,
-      "pnl_pct": 0.0086,
+      "last": 96.75,
+      "pnl_pct": 0.0055,
       "since": "2026-11-09"
     },
     "ABBV": {
       "qty": 16,
       "avg_cost": 291.47,
-      "last": 290.91,
-      "pnl_pct": -0.0019,
+      "last": 290.7,
+      "pnl_pct": -0.0027,
       "since": "2026-11-09"
     },
     "AAPL": {
       "qty": 14,
       "avg_cost": 347.14,
-      "last": 354.05,
-      "pnl_pct": 0.0199,
+      "last": 351.91,
+      "pnl_pct": 0.0137,
       "since": "2026-11-09"
     },
     "COP": {
       "qty": 21,
       "avg_cost": 136.5,
-      "last": 136.75,
-      "pnl_pct": 0.0018,
+      "last": 136.73,
+      "pnl_pct": 0.0017,
       "since": "2026-11-11"
     },
     "XLP": {
       "qty": 63,
       "avg_cost": 90.16,
-      "last": 91.98,
-      "pnl_pct": 0.0201,
+      "last": 91.93,
+      "pnl_pct": 0.0196,
       "since": "2026-11-23"
     },
     "V": {
       "qty": 14,
       "avg_cost": 420.91,
-      "last": 437.47,
-      "pnl_pct": 0.0393,
+      "last": 440.56,
+      "pnl_pct": 0.0467,
       "since": "2026-11-24"
     },
     "PG": {
       "qty": 34,
       "avg_cost": 172.04,
-      "last": 177.08,
-      "pnl_pct": 0.0293,
+      "last": 177.04,
+      "pnl_pct": 0.0291,
       "since": "2026-11-24"
     },
     "COST": {
       "qty": 5,
       "avg_cost": 1077.69,
-      "last": 1085.86,
-      "pnl_pct": 0.0076,
+      "last": 1084.82,
+      "pnl_pct": 0.0066,
       "since": "2026-11-24"
     },
     "SBUX": {
       "qty": 19,
       "avg_cost": 110.07,
-      "last": 108.55,
-      "pnl_pct": -0.0138,
+      "last": 108.36,
+      "pnl_pct": -0.0155,
       "since": "2026-12-02"
     },
     "LIN": {
       "qty": 11,
       "avg_cost": 526.12,
-      "last": 517.4,
-      "pnl_pct": -0.0166,
+      "last": 522.14,
+      "pnl_pct": -0.0076,
       "since": "2026-12-02"
     },
     "MA": {
       "qty": 3,
       "avg_cost": 676.26,
-      "last": 677.43,
-      "pnl_pct": 0.0017,
+      "last": 680.4,
+      "pnl_pct": 0.0061,
       "since": "2026-12-07"
     }
+  },
+  "day_moves": {
+    "CVX": 0.0066,
+    "UNP": 0.006,
+    "AMGN": 0.0101,
+    "LLY": -0.0018,
+    "KO": -0.0031,
+    "ABBV": -0.0007,
+    "AAPL": -0.006,
+    "COP": -0.0002,
+    "XLP": -0.0005,
+    "V": 0.0071,
+    "PG": -0.0002,
+    "COST": -0.001,
+    "SBUX": -0.0018,
+    "LIN": 0.0092,
+    "MA": 0.0044
   },
   "events": []
 }

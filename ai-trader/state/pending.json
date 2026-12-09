@@ -1,6 +1,6 @@
 {
   "decision_date": "2026-12-08",
-  "status": "pending",
+  "status": "executed",
   "rebalance": false,
   "exits_only": true,
   "targets": {
@@ -60,5 +60,27 @@
   "earnings_blackout": {},
   "preview_at_close": [],
   "new_entries": [],
-  "logged_at": "2026-12-08T21:23:19+00:00"
+  "logged_at": "2026-12-08T21:23:19+00:00",
+  "open_source": {
+    "one_minute": [
+      "AAPL",
+      "ABBV",
+      "AMGN",
+      "COP",
+      "COST",
+      "CVX",
+      "KO",
+      "LIN",
+      "LLY",
+      "MA",
+      "PG",
+      "SBUX",
+      "UNP",
+      "V",
+      "XLP"
+    ],
+    "daily_fallback": []
+  },
+  "executed_on": "2026-12-09",
+  "fills": []
 }

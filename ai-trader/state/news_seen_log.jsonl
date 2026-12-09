@@ -26868,3 +26868,4 @@
 {"key": "8ebf2efc22508afc", "symbol": "PG", "published": "2026-12-09T14:00:00+00:00", "first_seen": "2026-12-09T14:50:13.735360+00:00", "outcome": "stale"}
 {"key": "d6f5c702e323db68", "symbol": "AMZN", "published": "2026-12-09T14:36:47+00:00", "first_seen": "2026-12-09T14:50:33.360683+00:00", "outcome": "scored"}
 {"key": "ddce14649048130d", "symbol": "AMZN", "published": "2026-12-09T14:49:00+00:00", "first_seen": "2026-12-09T14:51:53.338684+00:00", "outcome": "scored"}
+{"key": "695220e7714b9379", "symbol": "MSFT", "published": "2026-12-09T14:44:00+00:00", "first_seen": "2026-12-09T14:52:53.418979+00:00", "outcome": "scored"}
