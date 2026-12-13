@@ -649,7 +649,7 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     2025-12-05 2:1, and SNEX 3:2 twice in 2026 (the shape of (a)). The feed also lists spin-off adjustments as
     fractional "splits" (HON 1.061 2025-10-30 and 0.9535 2026-06-29, CTVA 6.665 2026-10-01); check what the split code
     does with those before a held name gets one:
-    (a) REGRESSION of the 90 fix: two splits of one name inside one run window, where the first leaves a fractional share,
+    (a) DONE 2026-12-13 (merge fbb19515 of 280309a9, see Done). REGRESSION of the 90 fix: two splits of one name inside one run window, where the first leaves a fractional share,
         count one share too many (7 shares, 3:2 then 3:1 in one call: 31, the old code 30), on time or late. The
         `ca_qty` records keep the fraction, so the second split takes the "count changed" path. Fix: `math.floor(before
         + 1e-9)` at the two count lines, plus a test. Rule 4 (broker.py).
@@ -679,7 +679,33 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     disagree. Options for a later rule-4 look: grade such a call as a veto, or apply the band to the raw target
     before the shrink. Count the cases first (`decisions.jsonl` overrides vs fills).
 
+98. [stocks][small, pre-existing, from the 95(a) round-2 gate, 2026-12-13] The top-up of an already-paid dividend after
+    a split mixes units: broker.py `(now - was) * dv['amount']` uses the current listing's amount, already restated by
+    every split listed in this call, while `now` and `was` count shares in the basis of the split being applied. Wrong
+    only when two splits of one name are listed in one call and a dividend dated between them was paid before either was
+    listed. Example: 51 shares, 1:3 on 11-05, 1:2 on 11-09, $0.39 on 11-06: every version books -4.97 of dividend cash
+    where +4.97 is right. It explains all remaining in-order failures of the critic's fuzz (10 at seed 11, 17 at seed 23;
+    scratchpad critic_r2/harness/fuzz_all.py of 2026-12-13). Fix idea: scale the top-up by the product of the ratios of
+    the splits still pending in this call with ex >= the dividend date, or do the top-ups once after the last split.
+    Never hit live (no held name has a split). Rule 4 (broker.py).
+99. [stocks][small, pre-existing, from the same gate] A split listed after a later-dated split of the same name was
+    already applied (out-of-order listing) is wrong on every version (base about 40% of such fuzz cases; r2 changes
+    which ones, not the total: seed 11 dividend error $46.39 base vs $46.51 r2). Needs two splits a few days apart with
+    the earlier one listed later, implausible on the Yahoo feed. Fix idea: detect it (an unapplied split older than an
+    applied one) and write a note for repair by hand rather than guess.
+
 ## Done
+- 2026-12-13: backlog 95(a) done (merge fbb19515 of 280309a9 on 077c3573; weekly review of 2026-12-12, run late). Two splits
+  of one name in one call where the first leaves a fraction no longer count one share too many (7 shares, 3:2 then 3:1:
+  30, was 31; a 5-share fill between them: 45, was 46). ca_qty records dated before a split's ex-date keep the exact
+  fractional entitlement (pre-ex dividends stay exact), records on or after it are whole, and a [ex, whole] record is
+  inserted when none is dated ex. Round 1 (bbcb0815, floor every record) got a quant-critic HOLD: it under-paid a
+  dividend dated before a fractional split by up to one share's dividend; round 2 fixed it. Gates on 280309a9:
+  quant-critic PASS (incl. a differential fuzz of 9,547 scenarios: never worse than base or r1 on in-order listings),
+  live-path PASS (run_cycle propose on a copy of the live state: both books identical to base), sweep PASS (scratch
+  runs 2026-12-13-3b1c4081f0d5 base vs 2026-12-13-e92322518e9d r2: identical, 0 differences; the backtest never calls
+  apply_corporate_actions), unit suite 1038 OK in the worktree and again on the merged checkout. 7 new tests in
+  tests/test_ca_split_floor.py. Live impact today: none (no held name has a split). Follow-ups: 98, 99.
 - 2026-12-06: backlog 90, 91(a) and 93 done (merge 5ea1940b of a15dee1b on c4f44374). 90: splits are tracked one by one per
   position (`ca_splits`, `ca_split_since`), so a split the feed lists after its ex-date run is applied once, with the real
   share count after fills in the window; positions saved by the old code treat every split up to their date mark as

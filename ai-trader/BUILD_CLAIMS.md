@@ -5,12 +5,6 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
 
 ## Open
 
-- **2026-12-13 06:40 UTC - trader session (weekly review improvement, run late)** - files: `aitrader/broker.py`
-  (`apply_corporate_actions`, the split share-count lines only), new `tests/test_ca_split_floor.py`. Purpose: backlog 95(a),
-  a regression of the 90 fix: two splits of one name in one run window, the first leaving a fraction, count one share
-  too many. Rule 4: sweep before = the registered row 2026-12-06-b565e61d888d (a15dee1b; no code change since), sweep
-  after, quant-critic, live-path review, unit suite.
-
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
   `aitrader/notify.py`, `aitrader/supervise.py`, `aitrader/deadman.py`, `aitrader/ownerlines.py`,
   `aitrader/uptime.py`, `aitrader/slots.py`, `aitrader/watch.py`, `config.json`, `.gitignore`, `CLAUDE.md`,
@@ -52,6 +46,15 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
      exist; Nimrod was told by push, as the 08:00 slot asked.
 
 ## Done
+
+- **2026-12-13 06:40 UTC - trader session (weekly review improvement, run late)** - files: `aitrader/broker.py`
+  (`apply_corporate_actions`, the split share-count lines only), new `tests/test_ca_split_floor.py`. Purpose: backlog 95(a),
+  a regression of the 90 fix: two splits of one name in one run window, the first leaving a fraction, count one share
+  too many. Rule 4: sweep before = the registered row 2026-12-06-b565e61d888d (a15dee1b; no code change since), sweep
+  after, quant-critic, live-path review, unit suite.
+  Done 2026-12-13 07:55 UTC: merged fbb19515 (280309a9 on 077c3573), after a round-1 quant-critic HOLD (bbcb0815 under-paid
+  a pre-ex dividend) and a round-2 PASS of all gates: quant-critic, live-path, sweep identical in scratch (3b1c4081f0d5 vs
+  e92322518e9d), suite 1038 OK on the worktree and on the merged checkout. Registered after-row: see backlog Done 2026-12-13.
 
 - **2026-12-06 06:21 UTC - trader session** - files: `aitrader/broker.py`, `aitrader/cycle.py` (the two `mark` calls only, added 06:22), new `tests/test_ca_late_split.py`.
   Purpose: backlog 90 (a split the feed lists after its ex-date run is skipped for good: track applied splits one by
