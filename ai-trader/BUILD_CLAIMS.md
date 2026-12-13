@@ -54,7 +54,7 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
   after, quant-critic, live-path review, unit suite.
   Done 2026-12-13 07:55 UTC: merged fbb19515 (280309a9 on 077c3573), after a round-1 quant-critic HOLD (bbcb0815 under-paid
   a pre-ex dividend) and a round-2 PASS of all gates: quant-critic, live-path, sweep identical in scratch (3b1c4081f0d5 vs
-  e92322518e9d), suite 1038 OK on the worktree and on the merged checkout. Registered after-row: see backlog Done 2026-12-13.
+  e92322518e9d), suite 1038 OK on the worktree and on the merged checkout. Registered after-row 2026-12-13-0e877f3bcefb (fbb19515).
 
 - **2026-12-06 06:21 UTC - trader session** - files: `aitrader/broker.py`, `aitrader/cycle.py` (the two `mark` calls only, added 06:22), new `tests/test_ca_late_split.py`.
   Purpose: backlog 90 (a split the feed lists after its ex-date run is skipped for good: track applied splits one by

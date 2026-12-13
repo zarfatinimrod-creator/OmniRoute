@@ -705,7 +705,8 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
   live-path PASS (run_cycle propose on a copy of the live state: both books identical to base), sweep PASS (scratch
   runs 2026-12-13-3b1c4081f0d5 base vs 2026-12-13-e92322518e9d r2: identical, 0 differences; the backtest never calls
   apply_corporate_actions), unit suite 1038 OK in the worktree and again on the merged checkout. 7 new tests in
-  tests/test_ca_split_floor.py. Live impact today: none (no held name has a split). Follow-ups: 98, 99.
+  tests/test_ca_split_floor.py. Live impact today: none (no held name has a split). Follow-ups: 98, 99. Registered after-row
+  2026-12-13-0e877f3bcefb (fbb19515): base sharpe_med 0.370, DSR 0.549 at N=164, the same numbers as the scratch base run.
 - 2026-12-06: backlog 90, 91(a) and 93 done (merge 5ea1940b of a15dee1b on c4f44374). 90: splits are tracked one by one per
   position (`ca_splits`, `ca_split_since`), so a split the feed lists after its ex-date run is applied once, with the real
   share count after fills in the window; positions saved by the old code treat every split up to their date mark as
