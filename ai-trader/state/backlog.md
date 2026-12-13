@@ -671,6 +671,13 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     split when no split is listed. Covers what no corporate-action code can: a false stop decided on the ex-date close
     before the feed lists the split, and a late reverse split that lets a rebalance sell shares that do not exist (the
     probe invented about $34k of paper cash before the position was clamped to 0). Log mode first, through rule 4.
+97. [stocks][observation, rule interplay; no change now] A desk Hold (size x0.5) on a small new entry can fall under
+    `risk.rebalance_band_pct` (0.02) and then buys nothing, so the Hold acts as a veto. First case: BRK-B, decision
+    2026-12-11 (risk_off rebalance), raw target 0.0259 -> 0.0129 after the shrink, no order (state/pending.json,
+    logs/2026-12-11-close.md). It only reduces risk, so it is allowed under rule 3, but the desk record says Hold
+    (graded as a half-size up call) while the book holds none, so the desk's graded calls and the book's exposure
+    disagree. Options for a later rule-4 look: grade such a call as a veto, or apply the band to the raw target
+    before the shrink. Count the cases first (`decisions.jsonl` overrides vs fills).
 
 ## Done
 - 2026-12-06: backlog 90, 91(a) and 93 done (merge 5ea1940b of a15dee1b on c4f44374). 90: splits are tracked one by one per
