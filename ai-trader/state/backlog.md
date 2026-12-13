@@ -8,6 +8,8 @@ Owner's decision 2026-11-16 (research/2026-11-16-real-money-review.md): stock an
 the improvement effort goes to item 3 (opportunistic insider purchases, log-only book, sealed holdout, kill criterion
 written first) after defects; real-money gate = 6 months forward (CLAUDE.md hard rule 1).
 
+2026-12-13 (second session outage in 7 days, item 94): 94 is now the TOP item. It is a repeated ops defect and its fix
+(an outside watcher) waits only for the owner's yes, asked again 2026-12-13.
 First, from the MU loss review of 2026-11-10 (defects and owner decisions): 72 (crypto data defect, found 2026-11-14), 33, 44, 34, 35, 39, 40 - then the list below.
 2026-11-28 (weekly review): 84 moves up to right after 72. It is a live-path defect of the crypto book (an odd Coinbase
 reply can abort a decision, the same loss shape as the frozen exit of 2026-11-13, ops_defect -6,153.20), while the
@@ -629,6 +631,18 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     dead-man is needed: options are a separate scheduled task in a fresh session that reads the branch's last commit
     time and pushes when it is older than a slot gap, or an outside ping service (needs an account the owner opens
     himself). Question to the owner in the 2026-12-06 catch-up message.
+    SECOND EVENT 2026-12-09 19:37 UTC to 2026-12-13 06:03 UTC (about 82.5 h): the session processed no turn; all 74
+    scheduled firings report last_run SUCCEEDED (delivered) and reached the session together at 06:03 UTC 12-13
+    (list_triggers, ReadNotifications). Missed: stock decisions on the 12-09 and 12-10 closes (checked after with
+    `_decide` persist=False: 12-09 no orders; 12-10 was the risk_off rebalance, 11 trims that would have filled at the
+    12-11 open; marked to the 12-11 close that delay costs about $167.69 paper, final after the 12-14 open; no stop
+    breached on 12-09 or 12-10, CVX/COP/COST broke only on the 12-11 close), four crypto nights (12-09..12-11
+    decisions all cash, no impact), the news engine all of 12-10 and 12-11 (uptime 0.00% both days, exposed_s 0,
+    buys were on hold anyway), the TTWO watch 12-09..12-11 and the Saturday review. Nobody told the owner for 3.5
+    days. Two events in 7 days: this is now a repeated defect. Option (a) of the 12-06 question (a scheduled task
+    that starts a FRESH session each firing, reads the branch's last commit time and pushes the owner when it is
+    older than the slot gap) does not depend on this session's worker, so it would have caught both. Creating it is
+    an outward action: asked again 2026-12-13.
 95. [stocks][small, from the 90 gates, 2026-12-06] Split corners in `apply_corporate_actions`, none hit live (no held
     name has a split after its entry; AAPL 2020-08-31 is the only one in a held name). The universe does list recent
     splits (`.cache/*_events.json`): NFLX 2025-11-17 10:1, NOW 2025-12-18 5:1, BKNG 2026-04-06 25:1, five sector ETFs
