@@ -191,8 +191,8 @@ class PaperBroker:
                     peak_cap = peak_cap or (late and ratio < 1)
                 owed = [dv for dv in ca.get("dividends", []) if ex < dv["date"] and dv["date"] in done and self._usable(dv["amount"])]
                 paid = [([q for d, q in held if d < dv["date"]] or [held[0][1]])[-1] for dv in owed]
-                for rec in held:  # the feed restates older dividends per post-split share
-                    rec[1] = rec[1] * ratio if rec[0] < ex else max(0, rec[1] + before * (ratio - 1))
+                for rec in held:  # the feed restates older dividends per post-split share; whole, as qty (95a)
+                    rec[1] = math.floor((rec[1] * ratio if rec[0] < ex else max(0, rec[1] + before * (ratio - 1))) + 1e-9)
                 for dv, was in zip(owed, paid):  # paid per post-split share on the unsplit count: pay the rest
                     now = ([q for d, q in held if d < dv["date"]] or [held[0][1]])[-1]
                     self.state["cash"] += (now - was) * dv["amount"] * (1 - withholding)
