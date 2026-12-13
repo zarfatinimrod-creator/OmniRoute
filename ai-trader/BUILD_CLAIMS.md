@@ -5,6 +5,12 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
 
 ## Open
 
+- **2026-12-13 06:40 UTC - trader session (weekly review improvement, run late)** - files: `aitrader/broker.py`
+  (`apply_corporate_actions`, the split share-count lines only), new `tests/test_ca_split_floor.py`. Purpose: backlog 95(a),
+  a regression of the 90 fix: two splits of one name in one run window, the first leaving a fraction, count one share
+  too many. Rule 4: sweep before = the registered row 2026-12-06-b565e61d888d (a15dee1b; no code change since), sweep
+  after, quant-critic, live-path review, unit suite.
+
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
   `aitrader/notify.py`, `aitrader/supervise.py`, `aitrader/deadman.py`, `aitrader/ownerlines.py`,
   `aitrader/uptime.py`, `aitrader/slots.py`, `aitrader/watch.py`, `config.json`, `.gitignore`, `CLAUDE.md`,
