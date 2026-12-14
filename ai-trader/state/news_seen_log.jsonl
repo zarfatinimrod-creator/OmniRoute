@@ -28840,3 +28840,5 @@
 {"key": "bc7bb0dc580eabd3", "symbol": "CAT", "published": "2026-12-14T15:31:04+00:00", "first_seen": "2026-12-14T15:46:09.205668+00:00", "outcome": "scored"}
 {"key": "a27465775842e842", "symbol": "AMD", "published": "2026-12-14T15:42:00+00:00", "first_seen": "2026-12-14T15:46:29.289933+00:00", "outcome": "scored"}
 {"key": "4f6050f69ad36389", "symbol": "AVGO", "published": "2026-12-14T15:24:48+00:00", "first_seen": "2026-12-14T15:48:07.913851+00:00", "outcome": "scored"}
+{"key": "f4ac829a2fe12477", "symbol": "NVDA", "published": "2026-12-14T15:24:48+00:00", "first_seen": "2026-12-14T15:48:27.198437+00:00", "outcome": "scored"}
+{"key": "50c82c6012ae057a", "symbol": "TSLA", "published": "2026-12-14T15:35:02+00:00", "first_seen": "2026-12-14T15:48:27.198677+00:00", "outcome": "scored"}
