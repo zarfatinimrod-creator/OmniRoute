@@ -5996,3 +5996,9 @@
 {"t": "2026-12-09T21:05:00+00:00", "ev": "mark", "sup": 21268, "hb": 6.9, "stop": null, "n": 0, "open": false, "blind": [], "dm": null, "left": null}
 {"t": "2026-12-09T21:05:12+00:00", "ev": "exit", "sup": 21268, "child": 21273, "rc": 0, "signal": null, "ran_s": 6484.4, "why": "exit"}
 {"t": "2026-12-09T21:05:12+00:00", "ev": "sup_stop", "sup": 21268, "why": "end_of_day", "rc": 0}
+{"t": "2026-12-14T13:08:49+00:00", "ev": "sup_start", "sup": 503, "until": "16:05", "handover": true, "timeout_ms": 7200000, "prev_t": "2026-12-09T21:05:12+00:00", "prev_ev": "sup_stop", "gap_s": 403417, "cold": false}
+{"t": "2026-12-14T13:08:49+00:00", "ev": "mark", "sup": 503, "hb": null, "stop": null, "n": null, "open": null, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-14T13:08:49+00:00", "ev": "start", "sup": 503, "child": 508, "n": 1, "backoff_s": 0}
+{"t": "2026-12-14T13:08:50+00:00", "ev": "up", "sup": 503, "child": 508, "down_from": null, "down_s": null, "blind_s": 0, "handover_s": null, "held": {}, "blind": [], "commit": null, "dirty": null, "code_changed": null, "sold": []}
+{"t": "2026-12-14T13:08:50+00:00", "ev": "code", "sup": 503, "child": 508, "commit": "654ce567", "dirty": false, "code_changed": true}
+{"t": "2026-12-14T13:09:00+00:00", "ev": "mark", "sup": 503, "hb": 6.6, "stop": null, "n": 0, "open": false, "blind": [], "dm": null, "left": null}
