@@ -29370,3 +29370,15 @@
 {"key": "996f922a456f8388", "symbol": "NKE", "published": "2026-12-14T20:10:16+00:00", "first_seen": "2026-12-14T20:22:28.124701+00:00", "outcome": "scored"}
 {"key": "963588e136c3ee1e", "symbol": "JNJ", "published": "2026-12-14T20:10:16+00:00", "first_seen": "2026-12-14T20:22:28.124859+00:00", "outcome": "scored"}
 {"key": "745b2bc2f7b391bb", "symbol": "WMT", "published": "2026-12-14T05:01:00+00:00", "first_seen": "2026-12-14T20:35:08.488687+00:00", "outcome": "stale"}
+{"key": "9f9e959ea8aaf2f3", "symbol": "LMT", "published": "2026-12-14T20:35:02+00:00", "first_seen": "2026-12-14T20:40:08.557573+00:00", "outcome": "scored"}
+{"key": "469c840a509a2830", "symbol": "MRK", "published": "2026-12-14T19:48:00+00:00", "first_seen": "2026-12-14T20:40:28.569810+00:00", "outcome": "stale"}
+{"key": "2f993a8c2247ec8c", "symbol": "JNJ", "published": "2026-12-14T20:35:25+00:00", "first_seen": "2026-12-14T20:40:28.569787+00:00", "outcome": "scored"}
+{"key": "e59de06914850800", "symbol": "DIS", "published": "2026-12-14T19:08:00+00:00", "first_seen": "2026-12-14T20:40:48.563973+00:00", "outcome": "stale"}
+{"key": "e1ec9664f8df219c", "symbol": "AMZN", "published": "2026-12-14T20:17:00+00:00", "first_seen": "2026-12-14T20:40:48.564228+00:00", "outcome": "scored"}
+{"key": "ae6e8f9d63773947", "symbol": "GE", "published": "2026-12-14T20:35:02+00:00", "first_seen": "2026-12-14T20:40:48.564427+00:00", "outcome": "scored"}
+{"key": "59de85410be34ba9", "symbol": "META", "published": "2026-12-14T20:39:41+00:00", "first_seen": "2026-12-14T20:45:28.676697+00:00", "outcome": "scored"}
+{"key": "30159000a3896cff", "symbol": "NEE", "published": "2026-12-14T20:33:59+00:00", "first_seen": "2026-12-14T20:48:48.760527+00:00", "outcome": "scored"}
+{"key": "37a33deaad513271", "symbol": "MRK", "published": "2026-12-14T20:35:35+00:00", "first_seen": "2026-12-14T20:51:48.822926+00:00", "outcome": "scored"}
+{"key": "37509d1872f8c98a", "symbol": "LLY", "published": "2026-12-14T20:35:35+00:00", "first_seen": "2026-12-14T20:52:08.799519+00:00", "outcome": "scored"}
+{"key": "a9c8a15bf437f958", "symbol": "NVDA", "published": "2026-12-14T20:41:52+00:00", "first_seen": "2026-12-14T20:52:28.856511+00:00", "outcome": "scored"}
+{"key": "f00c41f16ed3e5dc", "symbol": "AMZN", "published": "2026-12-14T20:49:00+00:00", "first_seen": "2026-12-14T20:52:48.814391+00:00", "outcome": "scored"}
