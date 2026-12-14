@@ -28706,3 +28706,4 @@
 {"key": "3462ef03410b8142", "symbol": "MS", "published": "2026-12-14T14:30:00+00:00", "first_seen": "2026-12-14T14:51:47.969124+00:00", "outcome": "scored"}
 {"key": "8d66b463e31bac1b", "symbol": "WMT", "published": "2026-12-14T14:37:18+00:00", "first_seen": "2026-12-14T14:52:28.007581+00:00", "outcome": "scored"}
 {"key": "3a2563dd3b80782b", "symbol": "GE", "published": "2026-12-14T13:40:00+00:00", "first_seen": "2026-12-14T14:53:08.054267+00:00", "outcome": "stale"}
+{"key": "01195927081af2be", "symbol": "NVDA", "published": "2026-12-14T14:25:35+00:00", "first_seen": "2026-12-14T14:53:28.011184+00:00", "outcome": "scored"}
