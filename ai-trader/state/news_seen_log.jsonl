@@ -29325,3 +29325,16 @@
 {"key": "a5fb47f0ade627ad", "symbol": "WMT", "published": "2026-12-14T19:26:50+00:00", "first_seen": "2026-12-14T19:36:47.052967+00:00", "outcome": "scored"}
 {"key": "9d1b22a2d06bbb87", "symbol": "AVGO", "published": "2026-12-14T19:27:45+00:00", "first_seen": "2026-12-14T19:37:07.046535+00:00", "outcome": "scored"}
 {"key": "36fc03af63c55fb8", "symbol": "NVDA", "published": "2026-12-14T19:27:45+00:00", "first_seen": "2026-12-14T19:37:27.064902+00:00", "outcome": "scored"}
+{"key": "972c65262076e216", "symbol": "AMZN", "published": "2026-12-14T19:25:10+00:00", "first_seen": "2026-12-14T19:41:27.171802+00:00", "outcome": "scored"}
+{"key": "7cbeaf3048d49332", "symbol": "BRK-B", "published": "2026-12-14T19:42:26+00:00", "first_seen": "2026-12-14T19:43:27.174644+00:00", "outcome": "scored"}
+{"key": "d5a16af326d11f84", "symbol": "GE", "published": "2026-12-14T19:27:03+00:00", "first_seen": "2026-12-14T19:43:27.174827+00:00", "outcome": "scored"}
+{"key": "7c0a9efbab58e0ef", "symbol": "NVDA", "published": "2026-12-14T19:35:46+00:00", "first_seen": "2026-12-14T19:47:27.322436+00:00", "outcome": "scored"}
+{"key": "3ff7c31c66d46f29", "symbol": "GOOGL", "published": "2026-12-14T19:36:17+00:00", "first_seen": "2026-12-14T19:47:47.311983+00:00", "outcome": "scored"}
+{"key": "07d70cf846669a06", "symbol": "GOOGL", "published": "2026-12-14T19:35:46+00:00", "first_seen": "2026-12-14T19:47:47.312001+00:00", "outcome": "scored"}
+{"key": "220c0fa6af8fa75b", "symbol": "TSLA", "published": "2026-12-14T19:36:17+00:00", "first_seen": "2026-12-14T19:47:47.312059+00:00", "outcome": "scored"}
+{"key": "ac64e9f49d3bf45d", "symbol": "JNJ", "published": "2026-12-14T18:43:15+00:00", "first_seen": "2026-12-14T19:49:07.635621+00:00", "outcome": "stale"}
+{"key": "04cb2f653cdfaa96", "symbol": "META", "published": "2026-12-14T19:41:00+00:00", "first_seen": "2026-12-14T19:49:27.339356+00:00", "outcome": "scored"}
+{"key": "a314c233a3056782", "symbol": "NVDA", "published": "2026-12-14T19:44:46+00:00", "first_seen": "2026-12-14T19:51:47.462874+00:00", "outcome": "scored"}
+{"key": "85fbe02c58d2b2a8", "symbol": "BRK-B", "published": "2026-12-14T19:49:15+00:00", "first_seen": "2026-12-14T19:52:47.492467+00:00", "outcome": "scored"}
+{"key": "7d65ce8b34ccdc4c", "symbol": "NVDA", "published": "2026-12-14T19:46:23+00:00", "first_seen": "2026-12-14T19:55:07.532909+00:00", "outcome": "scored"}
+{"key": "8a83e487b7d478bf", "symbol": "BRK-B", "published": "2026-12-14T19:50:01+00:00", "first_seen": "2026-12-14T19:55:07.533266+00:00", "outcome": "scored"}
