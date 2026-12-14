@@ -29301,3 +29301,9 @@
 {"key": "bfb6167c71275171", "symbol": "CRM", "published": "2026-12-14T18:54:00+00:00", "first_seen": "2026-12-14T19:06:48.812257+00:00", "outcome": "scored"}
 {"key": "7c9a0b70b1b84811", "symbol": "BRK-B", "published": "2026-12-14T19:00:00+00:00", "first_seen": "2026-12-14T19:07:48.809111+00:00", "outcome": "scored"}
 {"key": "516e3d0406e9bdd0", "symbol": "MRK", "published": "2026-12-14T17:57:00+00:00", "first_seen": "2026-12-14T19:08:08.865506+00:00", "outcome": "stale"}
+{"key": "2c2df86fce2b5817", "symbol": "TSLA", "published": "2026-12-14T18:35:33+00:00", "first_seen": "2026-12-14T19:09:08.813618+00:00", "outcome": "stale"}
+{"key": "ab1a77fc1fb99696", "symbol": "NVDA", "published": "2026-12-14T19:05:02+00:00", "first_seen": "2026-12-14T19:10:08.856764+00:00", "outcome": "scored"}
+{"key": "ab3701389b5167de", "symbol": "ORCL", "published": "2026-12-14T18:58:14+00:00", "first_seen": "2026-12-14T19:10:08.856802+00:00", "outcome": "scored"}
+{"key": "f0a8fbc78310d531", "symbol": "MCD", "published": "2026-12-14T17:05:00+00:00", "first_seen": "2026-12-14T19:12:08.945693+00:00", "outcome": "stale"}
+{"key": "e5c1b63e70b4b187", "symbol": "PG", "published": "2026-12-14T19:03:53+00:00", "first_seen": "2026-12-14T19:14:28.990846+00:00", "outcome": "scored"}
+{"key": "eafb4cf45cff4a3b", "symbol": "NEE", "published": "2026-12-14T19:05:17+00:00", "first_seen": "2026-12-14T19:15:29.063452+00:00", "outcome": "scored"}
