@@ -29338,3 +29338,13 @@
 {"key": "85fbe02c58d2b2a8", "symbol": "BRK-B", "published": "2026-12-14T19:49:15+00:00", "first_seen": "2026-12-14T19:52:47.492467+00:00", "outcome": "scored"}
 {"key": "7d65ce8b34ccdc4c", "symbol": "NVDA", "published": "2026-12-14T19:46:23+00:00", "first_seen": "2026-12-14T19:55:07.532909+00:00", "outcome": "scored"}
 {"key": "8a83e487b7d478bf", "symbol": "BRK-B", "published": "2026-12-14T19:50:01+00:00", "first_seen": "2026-12-14T19:55:07.533266+00:00", "outcome": "scored"}
+{"key": "0ce8922ef9fb0a61", "symbol": "GE", "published": "2026-12-14T19:47:57+00:00", "first_seen": "2026-12-14T19:58:07.629707+00:00", "outcome": "scored"}
+{"key": "c65c5eed03367b19", "symbol": "AVGO", "published": "2026-12-14T19:27:45+00:00", "first_seen": "2026-12-14T19:58:27.579886+00:00", "outcome": "stale"}
+{"key": "710c0d4dbe27febb", "symbol": "NVDA", "published": "2026-12-14T19:27:45+00:00", "first_seen": "2026-12-14T19:58:47.575711+00:00", "outcome": "stale"}
+{"key": "f5d0843594629d47", "symbol": "TSLA", "published": "2026-12-14T19:46:57+00:00", "first_seen": "2026-12-14T19:58:47.576100+00:00", "outcome": "scored"}
+{"key": "00f83b7fb79a7f54", "symbol": "CRM", "published": "2026-12-14T18:41:43+00:00", "first_seen": "2026-12-14T20:00:27.644622+00:00", "outcome": "stale"}
+{"key": "c13c96531395aaea", "symbol": "KO", "published": "2026-12-14T18:41:43+00:00", "first_seen": "2026-12-14T20:00:27.645090+00:00", "outcome": "stale"}
+{"key": "83b8b923e2297715", "symbol": "NVDA", "published": "2026-12-14T19:52:22+00:00", "first_seen": "2026-12-14T20:02:47.665825+00:00", "outcome": "scored"}
+{"key": "3c26c1b0e452aecf", "symbol": "NVDA", "published": "2026-12-14T19:58:55+00:00", "first_seen": "2026-12-14T20:06:07.782134+00:00", "outcome": "scored"}
+{"key": "e6b6ca64b7e5261c", "symbol": "AVGO", "published": "2026-12-14T19:58:38+00:00", "first_seen": "2026-12-14T20:07:07.784823+00:00", "outcome": "scored"}
+{"key": "33e54346fcf9bdba", "symbol": "TXN", "published": "2026-12-14T19:58:38+00:00", "first_seen": "2026-12-14T20:07:27.775235+00:00", "outcome": "scored"}
