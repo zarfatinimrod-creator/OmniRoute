@@ -1,26 +1,26 @@
 {
   "date": "2026-12-14",
-  "as_of_utc": "2026-12-14T14:52:30+00:00",
+  "as_of_utc": "2026-12-14T17:52:42+00:00",
   "market": {
     "is_open": true,
     "regular_start_utc": "2026-12-14T14:30:00+00:00",
     "regular_end_utc": "2026-12-14T21:00:00+00:00",
-    "last_trade_utc": "2026-12-14T14:52:24+00:00",
-    "price": 711.07
+    "last_trade_utc": "2026-12-14T17:52:39+00:00",
+    "price": 701.62
   },
-  "equity": 96242.54,
+  "equity": 96189.67,
   "cash": 70311.29,
-  "gross": 0.2694,
-  "return_since_start": -0.0376,
-  "shadow_return_since_start": -0.037,
+  "gross": 0.269,
+  "return_since_start": -0.0381,
+  "shadow_return_since_start": -0.0375,
   "baselines": {
-    "spy_since_start": -0.0329,
-    "equal_weight_since_start": -0.0219
+    "spy_since_start": -0.0458,
+    "equal_weight_since_start": -0.0322
   },
   "started": "2026-11-06",
   "regime": "risk_off+defensive",
   "dd_state": "normal",
-  "drawdown": -0.0536,
+  "drawdown": -0.0542,
   "decided_now": false,
   "weights": {
     "tsmom": 0.25,
@@ -185,128 +185,7 @@
       }
     ]
   },
-  "executed": [
-    {
-      "date": "2026-12-14",
-      "symbol": "COST",
-      "side": "SELL",
-      "qty": 5,
-      "price": 1047.2161,
-      "value": 5236.08,
-      "realized_pnl": -152.37,
-      "reason": "stop"
-    },
-    {
-      "date": "2026-12-14",
-      "symbol": "CVX",
-      "side": "SELL",
-      "qty": 22,
-      "price": 198.6506,
-      "value": 4370.31,
-      "realized_pnl": -351.64,
-      "reason": "stop"
-    },
-    {
-      "date": "2026-12-14",
-      "symbol": "UNP",
-      "side": "SELL",
-      "qty": 15,
-      "price": 287.0564,
-      "value": 4305.85,
-      "realized_pnl": -205.19,
-      "reason": "trim"
-    },
-    {
-      "date": "2026-12-14",
-      "symbol": "V",
-      "side": "SELL",
-      "qty": 8,
-      "price": 429.2953,
-      "value": 3434.36,
-      "realized_pnl": 67.08,
-      "reason": "trim"
-    },
-    {
-      "date": "2026-12-14",
-      "symbol": "KO",
-      "side": "SELL",
-      "qty": 40,
-      "price": 94.3528,
-      "value": 3774.11,
-      "realized_pnl": -74.86,
-      "reason": "trim"
-    },
-    {
-      "date": "2026-12-14",
-      "symbol": "PG",
-      "side": "SELL",
-      "qty": 21,
-      "price": 174.6376,
-      "value": 3667.39,
-      "realized_pnl": 54.63,
-      "reason": "trim"
-    },
-    {
-      "date": "2026-12-14",
-      "symbol": "XLP",
-      "side": "SELL",
-      "qty": 40,
-      "price": 89.865,
-      "value": 3594.6,
-      "realized_pnl": -11.99,
-      "reason": "trim"
-    },
-    {
-      "date": "2026-12-14",
-      "symbol": "LIN",
-      "side": "SELL",
-      "qty": 6,
-      "price": 503.9079,
-      "value": 3023.45,
-      "realized_pnl": -133.28,
-      "reason": "trim"
-    },
-    {
-      "date": "2026-12-14",
-      "symbol": "AAPL",
-      "side": "SELL",
-      "qty": 9,
-      "price": 339.5551,
-      "value": 3056.0,
-      "realized_pnl": -68.24,
-      "reason": "trim"
-    },
-    {
-      "date": "2026-12-14",
-      "symbol": "COP",
-      "side": "SELL",
-      "qty": 21,
-      "price": 128.8455,
-      "value": 2705.76,
-      "realized_pnl": -160.71,
-      "reason": "stop"
-    },
-    {
-      "date": "2026-12-14",
-      "symbol": "ABBV",
-      "side": "SELL",
-      "qty": 8,
-      "price": 290.7346,
-      "value": 2325.88,
-      "realized_pnl": -5.88,
-      "reason": "trim"
-    },
-    {
-      "date": "2026-12-14",
-      "symbol": "AMGN",
-      "side": "SELL",
-      "qty": 5,
-      "price": 473.9129,
-      "value": 2369.56,
-      "realized_pnl": 25.11,
-      "reason": "trim"
-    }
-  ],
+  "executed": [],
   "top_scores": null,
   "bottom_scores": null,
   "stopped": [],
@@ -621,106 +500,101 @@
     "UNP": {
       "qty": 5,
       "avg_cost": 300.74,
-      "last": 285.2,
-      "pnl_pct": -0.0517,
+      "last": 284.79,
+      "pnl_pct": -0.053,
       "since": "2026-11-09"
     },
     "AMGN": {
       "qty": 4,
       "avg_cost": 468.89,
-      "last": 472.11,
-      "pnl_pct": 0.0069,
+      "last": 473.49,
+      "pnl_pct": 0.0098,
       "since": "2026-11-09"
     },
     "LLY": {
       "qty": 2,
       "avg_cost": 1366.08,
-      "last": 1364.2,
-      "pnl_pct": -0.0014,
+      "last": 1363.26,
+      "pnl_pct": -0.0021,
       "since": "2026-11-09"
     },
     "KO": {
       "qty": 27,
       "avg_cost": 96.22,
-      "last": 93.24,
-      "pnl_pct": -0.031,
+      "last": 93.45,
+      "pnl_pct": -0.0288,
       "since": "2026-11-09"
     },
     "ABBV": {
       "qty": 8,
       "avg_cost": 291.47,
-      "last": 289.35,
-      "pnl_pct": -0.0073,
+      "last": 287.72,
+      "pnl_pct": -0.0129,
       "since": "2026-11-09"
     },
     "AAPL": {
       "qty": 5,
       "avg_cost": 347.14,
-      "last": 339.25,
-      "pnl_pct": -0.0227,
+      "last": 333.29,
+      "pnl_pct": -0.0399,
       "since": "2026-11-09"
     },
     "XLP": {
       "qty": 23,
       "avg_cost": 90.16,
-      "last": 89.11,
-      "pnl_pct": -0.0118,
+      "last": 89.21,
+      "pnl_pct": -0.0106,
       "since": "2026-11-23"
     },
     "V": {
       "qty": 6,
       "avg_cost": 420.91,
-      "last": 430.99,
-      "pnl_pct": 0.0239,
+      "last": 429.14,
+      "pnl_pct": 0.0195,
       "since": "2026-11-24"
     },
     "PG": {
       "qty": 13,
       "avg_cost": 172.04,
-      "last": 172.71,
-      "pnl_pct": 0.0039,
+      "last": 173.04,
+      "pnl_pct": 0.0058,
       "since": "2026-11-24"
     },
     "SBUX": {
       "qty": 19,
       "avg_cost": 110.07,
-      "last": 103.57,
-      "pnl_pct": -0.059,
+      "last": 103.3,
+      "pnl_pct": -0.0615,
       "since": "2026-12-02"
     },
     "LIN": {
       "qty": 5,
       "avg_cost": 526.12,
-      "last": 505.01,
-      "pnl_pct": -0.0401,
+      "last": 506.9,
+      "pnl_pct": -0.0365,
       "since": "2026-12-02"
     },
     "MA": {
       "qty": 3,
       "avg_cost": 676.26,
-      "last": 662.1,
-      "pnl_pct": -0.0209,
+      "last": 656.4,
+      "pnl_pct": -0.0294,
       "since": "2026-12-07"
     }
   },
   "day_moves": {
-    "UNP": -0.0049,
-    "AMGN": -0.0004,
-    "LLY": -0.0078,
-    "KO": -0.01,
-    "ABBV": -0.0049,
-    "AAPL": 0.0018,
-    "XLP": -0.002,
-    "V": 0.0037,
-    "PG": -0.002,
-    "SBUX": 0.0079,
-    "LIN": 0.0009,
-    "MA": 0.0012
+    "UNP": -0.0063,
+    "AMGN": 0.0025,
+    "LLY": -0.0084,
+    "KO": -0.0078,
+    "ABBV": -0.0105,
+    "AAPL": -0.0158,
+    "XLP": -0.0008,
+    "V": -0.0006,
+    "PG": -0.0001,
+    "SBUX": 0.0053,
+    "LIN": 0.0046,
+    "MA": -0.0075
   },
-  "alert_channels": [
-    "ntfy"
-  ],
-  "events": [
-    "בוצע בפתיחה 2026-12-14: SELL 5 COST @ 1047.2161, SELL 22 CVX @ 198.6506, SELL 15 UNP @ 287.0564, SELL 8 V @ 429.2953, SELL 40 KO @ 94.3528, SELL 21 PG @ 174.6376, SELL 40 XLP @ 89.865, SELL 6 LIN @ 503.9079, SELL 9 AAPL @ 339.5551, SELL 21 COP @ 128.8455, SELL 8 ABBV @ 290.7346, SELL 5 AMGN @ 473.9129"
-  ]
+  "events": []
 }
