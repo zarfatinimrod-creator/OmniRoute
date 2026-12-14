@@ -638,7 +638,7 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     scheduled firings report last_run SUCCEEDED (delivered) and reached the session together at 06:03 UTC 12-13
     (list_triggers, ReadNotifications). Missed: stock decisions on the 12-09 and 12-10 closes (checked after with
     `_decide` persist=False: 12-09 no orders; 12-10 was the risk_off rebalance, 11 trims that would have filled at the
-    12-11 open; marked to the 12-11 close that delay costs about $167.69 paper, final after the 12-14 open; no stop
+    12-11 open; marked to the 12-11 close that delay cost about $167.69 paper; FINAL at the 12-14 open fills: $93.29; no stop
     breached on 12-09 or 12-10, CVX/COP/COST broke only on the 12-11 close), four crypto nights (12-09..12-11
     decisions all cash, no impact), the news engine all of 12-10 and 12-11 (uptime 0.00% both days, exposed_s 0,
     buys were on hold anyway), the TTWO watch 12-09..12-11 and the Saturday review. Nobody told the owner for 3.5

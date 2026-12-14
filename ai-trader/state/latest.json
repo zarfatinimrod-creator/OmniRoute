@@ -1,27 +1,27 @@
 {
-  "date": "2026-12-11",
-  "as_of_utc": "2026-12-13T06:16:49+00:00",
+  "date": "2026-12-14",
+  "as_of_utc": "2026-12-14T14:52:30+00:00",
   "market": {
-    "is_open": false,
-    "regular_start_utc": "2026-12-11T14:30:00+00:00",
-    "regular_end_utc": "2026-12-11T21:00:00+00:00",
-    "last_trade_utc": "2026-12-11T21:00:00+00:00",
-    "price": 705.29
+    "is_open": true,
+    "regular_start_utc": "2026-12-14T14:30:00+00:00",
+    "regular_end_utc": "2026-12-14T21:00:00+00:00",
+    "last_trade_utc": "2026-12-14T14:52:24+00:00",
+    "price": 711.07
   },
-  "equity": 96197.56,
-  "cash": 28447.94,
-  "gross": 0.7043,
-  "return_since_start": -0.038,
-  "shadow_return_since_start": -0.0374,
+  "equity": 96242.54,
+  "cash": 70311.29,
+  "gross": 0.2694,
+  "return_since_start": -0.0376,
+  "shadow_return_since_start": -0.037,
   "baselines": {
-    "spy_since_start": -0.0408,
-    "equal_weight_since_start": -0.0288
+    "spy_since_start": -0.0329,
+    "equal_weight_since_start": -0.0219
   },
   "started": "2026-11-06",
   "regime": "risk_off+defensive",
   "dd_state": "normal",
-  "drawdown": -0.0541,
-  "decided_now": true,
+  "drawdown": -0.0536,
+  "decided_now": false,
   "weights": {
     "tsmom": 0.25,
     "xsmom": 0.25,
@@ -34,7 +34,7 @@
   },
   "pending": {
     "decision_date": "2026-12-11",
-    "status": "pending",
+    "status": "executed",
     "rebalance": true,
     "targets": {
       "UNP": 0.01445030874483922,
@@ -185,31 +185,131 @@
       }
     ]
   },
-  "executed": [],
-  "top_scores": {
-    "PANW": 0.777,
-    "AMGN": 0.765,
-    "V": 0.681,
-    "LLY": 0.673,
-    "KO": 0.642,
-    "PG": 0.638,
-    "ABBV": 0.627,
-    "MA": 0.622,
-    "COST": 0.596,
-    "LMT": 0.592
-  },
-  "bottom_scores": {
-    "ORCL": -0.748,
-    "NFLX": -0.706,
-    "NKE": -0.703,
-    "ADBE": -0.681,
-    "MNDY": -0.627
-  },
-  "stopped": [
-    "CVX",
-    "COP",
-    "COST"
+  "executed": [
+    {
+      "date": "2026-12-14",
+      "symbol": "COST",
+      "side": "SELL",
+      "qty": 5,
+      "price": 1047.2161,
+      "value": 5236.08,
+      "realized_pnl": -152.37,
+      "reason": "stop"
+    },
+    {
+      "date": "2026-12-14",
+      "symbol": "CVX",
+      "side": "SELL",
+      "qty": 22,
+      "price": 198.6506,
+      "value": 4370.31,
+      "realized_pnl": -351.64,
+      "reason": "stop"
+    },
+    {
+      "date": "2026-12-14",
+      "symbol": "UNP",
+      "side": "SELL",
+      "qty": 15,
+      "price": 287.0564,
+      "value": 4305.85,
+      "realized_pnl": -205.19,
+      "reason": "trim"
+    },
+    {
+      "date": "2026-12-14",
+      "symbol": "V",
+      "side": "SELL",
+      "qty": 8,
+      "price": 429.2953,
+      "value": 3434.36,
+      "realized_pnl": 67.08,
+      "reason": "trim"
+    },
+    {
+      "date": "2026-12-14",
+      "symbol": "KO",
+      "side": "SELL",
+      "qty": 40,
+      "price": 94.3528,
+      "value": 3774.11,
+      "realized_pnl": -74.86,
+      "reason": "trim"
+    },
+    {
+      "date": "2026-12-14",
+      "symbol": "PG",
+      "side": "SELL",
+      "qty": 21,
+      "price": 174.6376,
+      "value": 3667.39,
+      "realized_pnl": 54.63,
+      "reason": "trim"
+    },
+    {
+      "date": "2026-12-14",
+      "symbol": "XLP",
+      "side": "SELL",
+      "qty": 40,
+      "price": 89.865,
+      "value": 3594.6,
+      "realized_pnl": -11.99,
+      "reason": "trim"
+    },
+    {
+      "date": "2026-12-14",
+      "symbol": "LIN",
+      "side": "SELL",
+      "qty": 6,
+      "price": 503.9079,
+      "value": 3023.45,
+      "realized_pnl": -133.28,
+      "reason": "trim"
+    },
+    {
+      "date": "2026-12-14",
+      "symbol": "AAPL",
+      "side": "SELL",
+      "qty": 9,
+      "price": 339.5551,
+      "value": 3056.0,
+      "realized_pnl": -68.24,
+      "reason": "trim"
+    },
+    {
+      "date": "2026-12-14",
+      "symbol": "COP",
+      "side": "SELL",
+      "qty": 21,
+      "price": 128.8455,
+      "value": 2705.76,
+      "realized_pnl": -160.71,
+      "reason": "stop"
+    },
+    {
+      "date": "2026-12-14",
+      "symbol": "ABBV",
+      "side": "SELL",
+      "qty": 8,
+      "price": 290.7346,
+      "value": 2325.88,
+      "realized_pnl": -5.88,
+      "reason": "trim"
+    },
+    {
+      "date": "2026-12-14",
+      "symbol": "AMGN",
+      "side": "SELL",
+      "qty": 5,
+      "price": 473.9129,
+      "value": 2369.56,
+      "realized_pnl": 25.11,
+      "reason": "trim"
+    }
   ],
+  "top_scores": null,
+  "bottom_scores": null,
+  "stopped": [],
   "scorecard": {
     "open": 1766,
     "evaluated": 585,
@@ -518,118 +618,109 @@
     "logged": 50
   },
   "positions": {
-    "CVX": {
-      "qty": 22,
-      "avg_cost": 214.63,
-      "last": 198.47,
-      "pnl_pct": -0.0753,
-      "since": "2026-11-09"
-    },
     "UNP": {
-      "qty": 20,
+      "qty": 5,
       "avg_cost": 300.74,
-      "last": 286.6,
-      "pnl_pct": -0.047,
+      "last": 285.2,
+      "pnl_pct": -0.0517,
       "since": "2026-11-09"
     },
     "AMGN": {
-      "qty": 9,
+      "qty": 4,
       "avg_cost": 468.89,
-      "last": 472.32,
-      "pnl_pct": 0.0073,
+      "last": 472.11,
+      "pnl_pct": 0.0069,
       "since": "2026-11-09"
     },
     "LLY": {
       "qty": 2,
       "avg_cost": 1366.08,
-      "last": 1374.86,
-      "pnl_pct": 0.0064,
+      "last": 1364.2,
+      "pnl_pct": -0.0014,
       "since": "2026-11-09"
     },
     "KO": {
-      "qty": 67,
+      "qty": 27,
       "avg_cost": 96.22,
-      "last": 94.18,
-      "pnl_pct": -0.0212,
+      "last": 93.24,
+      "pnl_pct": -0.031,
       "since": "2026-11-09"
     },
     "ABBV": {
-      "qty": 16,
+      "qty": 8,
       "avg_cost": 291.47,
-      "last": 290.78,
-      "pnl_pct": -0.0024,
+      "last": 289.35,
+      "pnl_pct": -0.0073,
       "since": "2026-11-09"
     },
     "AAPL": {
-      "qty": 14,
+      "qty": 5,
       "avg_cost": 347.14,
-      "last": 338.65,
-      "pnl_pct": -0.0245,
+      "last": 339.25,
+      "pnl_pct": -0.0227,
       "since": "2026-11-09"
     },
-    "COP": {
-      "qty": 21,
-      "avg_cost": 136.5,
-      "last": 128.37,
-      "pnl_pct": -0.0595,
-      "since": "2026-11-11"
-    },
     "XLP": {
-      "qty": 63,
+      "qty": 23,
       "avg_cost": 90.16,
-      "last": 89.28,
-      "pnl_pct": -0.0098,
+      "last": 89.11,
+      "pnl_pct": -0.0118,
       "since": "2026-11-23"
     },
     "V": {
-      "qty": 14,
+      "qty": 6,
       "avg_cost": 420.91,
-      "last": 429.4,
-      "pnl_pct": 0.0202,
+      "last": 430.99,
+      "pnl_pct": 0.0239,
       "since": "2026-11-24"
     },
     "PG": {
-      "qty": 34,
+      "qty": 13,
       "avg_cost": 172.04,
-      "last": 173.06,
-      "pnl_pct": 0.006,
-      "since": "2026-11-24"
-    },
-    "COST": {
-      "qty": 5,
-      "avg_cost": 1077.69,
-      "last": 1048.88,
-      "pnl_pct": -0.0267,
+      "last": 172.71,
+      "pnl_pct": 0.0039,
       "since": "2026-11-24"
     },
     "SBUX": {
       "qty": 19,
       "avg_cost": 110.07,
-      "last": 102.76,
-      "pnl_pct": -0.0664,
+      "last": 103.57,
+      "pnl_pct": -0.059,
       "since": "2026-12-02"
     },
     "LIN": {
-      "qty": 11,
+      "qty": 5,
       "avg_cost": 526.12,
-      "last": 504.56,
-      "pnl_pct": -0.041,
+      "last": 505.01,
+      "pnl_pct": -0.0401,
       "since": "2026-12-02"
     },
     "MA": {
       "qty": 3,
       "avg_cost": 676.26,
-      "last": 661.33,
-      "pnl_pct": -0.0221,
+      "last": 662.1,
+      "pnl_pct": -0.0209,
       "since": "2026-12-07"
     }
+  },
+  "day_moves": {
+    "UNP": -0.0049,
+    "AMGN": -0.0004,
+    "LLY": -0.0078,
+    "KO": -0.01,
+    "ABBV": -0.0049,
+    "AAPL": 0.0018,
+    "XLP": -0.002,
+    "V": 0.0037,
+    "PG": -0.002,
+    "SBUX": 0.0079,
+    "LIN": 0.0009,
+    "MA": 0.0012
   },
   "alert_channels": [
     "ntfy"
   ],
   "events": [
-    "מתוכנן לפתיחה הבאה: SELL 5 COST, SELL 22 CVX, SELL 15 UNP, SELL 9 V, SELL 40 KO, SELL 21 PG, SELL 40 XLP, SELL 6 LIN, SELL 9 AAPL, SELL 21 COP, SELL 8 ABBV, SELL 5 AMGN",
-    "סטופ-לוס (יבוצע בפתיחה): CVX, COP, COST",
-    "שינוי משטר שוק: risk_on+defensive -> risk_off+defensive"
+    "בוצע בפתיחה 2026-12-14: SELL 5 COST @ 1047.2161, SELL 22 CVX @ 198.6506, SELL 15 UNP @ 287.0564, SELL 8 V @ 429.2953, SELL 40 KO @ 94.3528, SELL 21 PG @ 174.6376, SELL 40 XLP @ 89.865, SELL 6 LIN @ 503.9079, SELL 9 AAPL @ 339.5551, SELL 21 COP @ 128.8455, SELL 8 ABBV @ 290.7346, SELL 5 AMGN @ 473.9129"
   ]
 }
