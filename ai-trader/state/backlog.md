@@ -646,6 +646,11 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     that starts a FRESH session each firing, reads the branch's last commit time and pushes the owner when it is
     older than the slot gap) does not depend on this session's worker, so it would have caught both. Creating it is
     an outward action: asked again 2026-12-13.
+    LOSS REVIEW WAITING ON THIS ITEM (2026-12-14 close): the 9 losing sales of the 12-14 open (decision 2026-12-11,
+    stocks:6ef5511b COST, c488d5e0 CVX, 8b0404c9 UNP, 27e7ab2e KO, fa88b46a XLP, 9f8e178e LIN, bb6a9efc AAPL,
+    6a665a35 COP, e198e33d ABBV; -$1,164.16 paper) are one review. Draft verdict ops_defect (inside rules yes, data ok
+    yes, the outage delayed the trims by $93.29), causes regime_trim, atr_stop_hit, engine_down. Not recorded: the
+    protocol records an ops_defect only after its fix is pushed, and the fix is this item, which waits for the owner.
 95. [stocks][small, from the 90 gates, 2026-12-06] Split corners in `apply_corporate_actions`, none hit live (no held
     name has a split after its entry; AAPL 2020-08-31 is the only one in a held name). The universe does list recent
     splits (`.cache/*_events.json`): NFLX 2025-11-17 10:1, NOW 2025-12-18 5:1, BKNG 2026-04-06 25:1, five sector ETFs

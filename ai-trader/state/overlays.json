@@ -1,6 +1,39 @@
 {
-  "date": "2026-12-11",
+  "date": "2026-12-14",
   "insider_cluster": [
+    {
+      "filing_date": "2026-12-14",
+      "trade_date": "2026-11-05",
+      "ticker": "MTDR",
+      "company": "Matador Resources Co",
+      "industry": "Crude Petroleum & Natural Gas",
+      "insiders": 7,
+      "price": 49.49,
+      "value": 579785.0,
+      "delta_own": "+2%"
+    },
+    {
+      "filing_date": "2026-12-14",
+      "trade_date": "2026-12-11",
+      "ticker": "BBT",
+      "company": "Beacon Financial Corp",
+      "industry": "Savings Institutions, Not Federally Chartered",
+      "insiders": 5,
+      "price": 30.0,
+      "value": 309920.0,
+      "delta_own": "+5%"
+    },
+    {
+      "filing_date": "2026-12-14",
+      "trade_date": "2026-12-10",
+      "ticker": "BZUN",
+      "company": "Baozun Inc.",
+      "industry": "Catalog & Mail-Order Houses",
+      "insiders": 2,
+      "price": 3.25,
+      "value": 221826.0,
+      "delta_own": "+3%"
+    },
     {
       "filing_date": "2026-12-11",
       "trade_date": "2026-12-11",
@@ -8,9 +41,9 @@
       "company": "General American Investors Co Inc",
       "industry": "Closed-End Funds",
       "insiders": 6,
-      "price": 22.55,
-      "value": 1227413.0,
-      "delta_own": "+3%"
+      "price": 22.41,
+      "value": 1107413.0,
+      "delta_own": "+2%"
     },
     {
       "filing_date": "2026-12-11",
@@ -102,17 +135,6 @@
     },
     {
       "filing_date": "2026-12-10",
-      "trade_date": "2026-11-05",
-      "ticker": "MTDR",
-      "company": "Matador Resources Co",
-      "industry": "Crude Petroleum & Natural Gas",
-      "insiders": 7,
-      "price": 49.96,
-      "value": 540365.0,
-      "delta_own": "+2%"
-    },
-    {
-      "filing_date": "2026-12-10",
       "trade_date": "2026-12-08",
       "ticker": "SCM",
       "company": "Stellus Capital Investment Corp",
@@ -143,17 +165,6 @@
       "price": 11.17,
       "value": 2416327.0,
       "delta_own": "+6%"
-    },
-    {
-      "filing_date": "2026-12-10",
-      "trade_date": "2026-12-08",
-      "ticker": "BZUN",
-      "company": "Baozun Inc.",
-      "industry": "Catalog & Mail-Order Houses",
-      "insiders": 2,
-      "price": 3.26,
-      "value": 182176.0,
-      "delta_own": "+3%"
     },
     {
       "filing_date": "2026-12-09",
@@ -264,17 +275,6 @@
       "price": 32.53,
       "value": 1533924.0,
       "delta_own": "+21%"
-    },
-    {
-      "filing_date": "2026-12-07",
-      "trade_date": "2026-12-03",
-      "ticker": "OTF",
-      "company": "Blue Owl Technology Finance Corp.",
-      "industry": "Closed-End Funds",
-      "insiders": 3,
-      "price": 9.2,
-      "value": 745353.0,
-      "delta_own": "+525%"
     }
   ],
   "congress_buy": null,
