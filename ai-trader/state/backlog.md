@@ -474,6 +474,9 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     the 20:00-23:00 bars were null at 00:13 UTC on 12-09 (state/crypto/skips.jsonl, logs/2026-12-07-crypto-night.md,
     logs/2026-12-09-crypto-night.md). Two of the last three nights; a second source for the last day (Coinbase daily
     candle, already used by the cross-check) would close it. Rule 4 (crypto decision data path).
+    2026-12-13 (third case): the 23:00 bar was null at 00:13 UTC on 12-14, so no 12-13 decision at the decide run
+    (Coinbase close 47,568.40; logs/2026-12-14-crypto-night.md). The 12-12 daily row was also empty but its 24 hourly
+    bars were complete. Three cases in eight nights.
 66. [news][rule 4] An engine whose lock call fails (not a held lock) runs unlocked and checks the stops, as before;
     the quant-critic (gate of 2026-11-11) recommends that such an engine opens no new position ("no_lock" in
     `_buys_blocked`), which removes a double-buy risk. A new check: log mode first, then rule 4 and the owner.
