@@ -1,26 +1,26 @@
 {
   "date": "2026-12-15",
-  "as_of_utc": "2026-12-15T14:52:49+00:00",
+  "as_of_utc": "2026-12-15T17:52:42+00:00",
   "market": {
     "is_open": true,
     "regular_start_utc": "2026-12-15T14:30:00+00:00",
     "regular_end_utc": "2026-12-15T21:00:00+00:00",
-    "last_trade_utc": "2026-12-15T14:52:43+00:00",
-    "price": 699.91
+    "last_trade_utc": "2026-12-15T17:52:38+00:00",
+    "price": 692.46
   },
-  "equity": 96078.94,
+  "equity": 95893.97,
   "cash": 78438.35,
-  "gross": 0.1836,
-  "return_since_start": -0.0392,
-  "shadow_return_since_start": -0.0388,
+  "gross": 0.182,
+  "return_since_start": -0.0411,
+  "shadow_return_since_start": -0.0408,
   "baselines": {
-    "spy_since_start": -0.0482,
-    "equal_weight_since_start": -0.0347
+    "spy_since_start": -0.0582,
+    "equal_weight_since_start": -0.0436
   },
   "started": "2026-11-06",
   "regime": "risk_off+defensive",
   "dd_state": "normal",
-  "drawdown": -0.0552,
+  "drawdown": -0.0571,
   "decided_now": false,
   "weights": {
     "tsmom": 0.25,
@@ -91,48 +91,7 @@
       }
     ]
   },
-  "executed": [
-    {
-      "date": "2026-12-15",
-      "symbol": "KO",
-      "side": "SELL",
-      "qty": 27,
-      "price": 93.4033,
-      "value": 2521.89,
-      "realized_pnl": -76.17,
-      "reason": "stop"
-    },
-    {
-      "date": "2026-12-15",
-      "symbol": "LIN",
-      "side": "SELL",
-      "qty": 5,
-      "price": 502.4686,
-      "value": 2512.34,
-      "realized_pnl": -118.26,
-      "reason": "stop"
-    },
-    {
-      "date": "2026-12-15",
-      "symbol": "AAPL",
-      "side": "SELL",
-      "qty": 5,
-      "price": 332.0439,
-      "value": 1660.22,
-      "realized_pnl": -75.47,
-      "reason": "stop"
-    },
-    {
-      "date": "2026-12-15",
-      "symbol": "UNP",
-      "side": "SELL",
-      "qty": 5,
-      "price": 284.6026,
-      "value": 1423.01,
-      "realized_pnl": -80.66,
-      "reason": "stop"
-    }
-  ],
+  "executed": [],
   "top_scores": null,
   "bottom_scores": null,
   "stopped": [],
@@ -447,72 +406,69 @@
     "AMGN": {
       "qty": 4,
       "avg_cost": 468.89,
-      "last": 469.92,
-      "pnl_pct": 0.0022,
+      "last": 465.37,
+      "pnl_pct": -0.0075,
       "since": "2026-11-09"
     },
     "LLY": {
       "qty": 2,
       "avg_cost": 1366.08,
-      "last": 1353.55,
-      "pnl_pct": -0.0092,
+      "last": 1344.66,
+      "pnl_pct": -0.0157,
       "since": "2026-11-09"
     },
     "ABBV": {
       "qty": 8,
       "avg_cost": 291.47,
-      "last": 283.95,
-      "pnl_pct": -0.0258,
+      "last": 278.95,
+      "pnl_pct": -0.043,
       "since": "2026-11-09"
     },
     "XLP": {
       "qty": 23,
       "avg_cost": 90.16,
-      "last": 89.11,
-      "pnl_pct": -0.0117,
+      "last": 88.14,
+      "pnl_pct": -0.0225,
       "since": "2026-11-23"
     },
     "V": {
       "qty": 6,
       "avg_cost": 420.91,
-      "last": 426.1,
-      "pnl_pct": 0.0123,
+      "last": 418.87,
+      "pnl_pct": -0.0048,
       "since": "2026-11-24"
     },
     "PG": {
       "qty": 13,
       "avg_cost": 172.04,
-      "last": 172.31,
-      "pnl_pct": 0.0016,
+      "last": 172.01,
+      "pnl_pct": -0.0002,
       "since": "2026-11-24"
     },
     "SBUX": {
       "qty": 19,
       "avg_cost": 110.07,
-      "last": 104.14,
-      "pnl_pct": -0.0538,
+      "last": 103.67,
+      "pnl_pct": -0.0581,
       "since": "2026-12-02"
     },
     "MA": {
       "qty": 3,
       "avg_cost": 676.26,
-      "last": 652.46,
-      "pnl_pct": -0.0352,
+      "last": 642.34,
+      "pnl_pct": -0.0502,
       "since": "2026-12-07"
     }
   },
   "day_moves": {
-    "AMGN": -0.0103,
-    "LLY": -0.0072,
-    "ABBV": -0.0092,
-    "XLP": 0.0007,
-    "V": -0.006,
-    "PG": -0.0024,
-    "SBUX": -0.0028,
-    "MA": -0.0064
+    "AMGN": -0.0199,
+    "LLY": -0.0137,
+    "ABBV": -0.0266,
+    "XLP": -0.0102,
+    "V": -0.0229,
+    "PG": -0.0041,
+    "SBUX": -0.0073,
+    "MA": -0.0218
   },
-  "alert_channels": [],
-  "events": [
-    "בוצע בפתיחה 2026-12-15: SELL 27 KO @ 93.4033, SELL 5 LIN @ 502.4686, SELL 5 AAPL @ 332.0439, SELL 5 UNP @ 284.6026"
-  ]
+  "events": []
 }
