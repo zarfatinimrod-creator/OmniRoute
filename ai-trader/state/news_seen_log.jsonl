@@ -30487,3 +30487,7 @@
 {"key": "f4e7993fca617757", "symbol": "NKE", "published": "2026-12-15T16:51:23+00:00", "first_seen": "2026-12-15T17:05:29.592879+00:00", "outcome": "scored"}
 {"key": "9cee85dc68e54750", "symbol": "ISRG", "published": "2026-12-15T16:01:00+00:00", "first_seen": "2026-12-15T17:07:29.692235+00:00", "outcome": "stale"}
 {"key": "eb12df54c975a51d", "symbol": "AMZN", "published": "2026-12-15T15:56:00+00:00", "first_seen": "2026-12-15T17:08:29.605122+00:00", "outcome": "stale"}
+{"key": "b033f96aec00a2c0", "symbol": "UNP", "published": "2026-12-15T15:56:00+00:00", "first_seen": "2026-12-15T17:08:49.672343+00:00", "outcome": "stale"}
+{"key": "db8a3e2a118dbf2a", "symbol": "ORCL", "published": "2026-12-15T17:05:55+00:00", "first_seen": "2026-12-15T17:08:49.671560+00:00", "outcome": "scored"}
+{"key": "f0f18003cb455da5", "symbol": "TSLA", "published": "2026-12-15T17:03:00+00:00", "first_seen": "2026-12-15T17:08:49.672025+00:00", "outcome": "scored"}
+{"key": "0d48c858dc485347", "symbol": "TMO", "published": "2026-12-15T17:02:00+00:00", "first_seen": "2026-12-15T17:08:49.672246+00:00", "outcome": "scored"}
