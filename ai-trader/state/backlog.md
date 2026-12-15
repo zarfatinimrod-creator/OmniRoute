@@ -430,7 +430,13 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     is now read before an expired_unfilled row and its urgent alert (all modes, seconds resolution); (f) on rebuilt
     nights the urgent "stop could not fill" alert can wait up to ~66 s per symbol behind the 5m fetch (exec_ts and orders
     unaffected); (g) test gaps: mode key absent on the audit path (M07), 3-decimal rounding of gap_5m_bp (M20),
-    first-vs-last audit row per date (M8).
+    first-vs-last audit row per date (M8); (h) 2026-12-15 crypto morning: final_5m is {close_5m: null, error:
+    KeyError} on EVERY flagged night so far (11-30 +19.7 bp, 12-07 +71.4 bp, 12-14 +13.4 bp) and filled on every clean
+    night since 11-28 (state/crypto/decisions.jsonl diag.close_xcheck). So the 5m probe tells nothing exactly on the
+    nights that matter: the provisional 23:00 1h bar comes with no 23:55 5m bar yet. Before enforce, either catch the
+    missing key as 'not final yet' (it is evidence, not an error) or drop the probe. Log-only, no trade effect.
+    Tally at 12-15 06:05 (xcheck-tally): rows 17, flags 5, caught 4, false_alarm 0, miss 0, clean 9, unaudited 3,
+    awaiting 1 (12-14: decided 45,763.90, Coinbase 45,702.56, the morning rebuild already reads 45,702.90).
     Bar for proposing enforce (written before the results): at least 20 decisions with an audit verdict and at least 4
     flags, no false alarm, misses split by cause (Coinbase missing / basis / not final), and a written rule for a
     decline that lasts past the fill time (a held position must never lose its exit to a decline: the 2026-11-13 loss).
