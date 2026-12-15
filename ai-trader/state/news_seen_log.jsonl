@@ -30204,3 +30204,5 @@
 {"key": "19f82bb33d85da7a", "symbol": "MSFT", "published": "2026-12-15T14:56:15+00:00", "first_seen": "2026-12-15T15:07:49.190575+00:00", "outcome": "scored"}
 {"key": "afdfc83e42378827", "symbol": "INTC", "published": "2026-12-15T15:02:00+00:00", "first_seen": "2026-12-15T15:08:09.297480+00:00", "outcome": "scored"}
 {"key": "8f17413b6402e951", "symbol": "MU", "published": "2026-12-15T15:01:00+00:00", "first_seen": "2026-12-15T15:08:29.167575+00:00", "outcome": "scored"}
+{"key": "70aac89d28f7fcf2", "symbol": "NVDA", "published": "2026-12-15T15:02:00+00:00", "first_seen": "2026-12-15T15:08:49.186818+00:00", "outcome": "scored"}
+{"key": "c1853b47c1be81ed", "symbol": "AMD", "published": "2026-12-15T15:02:00+00:00", "first_seen": "2026-12-15T15:08:49.186903+00:00", "outcome": "scored"}
