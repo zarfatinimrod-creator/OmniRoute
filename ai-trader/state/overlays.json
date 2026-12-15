@@ -1,15 +1,81 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "insider_cluster": [
     {
-      "filing_date": "2026-12-14",
+      "filing_date": "2026-12-15",
+      "trade_date": "2026-12-11",
+      "ticker": "TISI",
+      "company": "Team Inc",
+      "industry": "Miscellaneous Repair Services",
+      "insiders": 2,
+      "price": 25.33,
+      "value": 617120.0,
+      "delta_own": "+24%"
+    },
+    {
+      "filing_date": "2026-12-15",
+      "trade_date": "2026-12-15",
+      "ticker": "EQBK",
+      "company": "Equity Bancshares Inc",
+      "industry": "State Commercial Banks",
+      "insiders": 2,
+      "price": 43.95,
+      "value": 229883.0,
+      "delta_own": "+18%"
+    },
+    {
+      "filing_date": "2026-12-15",
+      "trade_date": "2026-12-11",
+      "ticker": "FRME",
+      "company": "First Merchants Corp",
+      "industry": "National Commercial Banks",
+      "insiders": 2,
+      "price": 44.3,
+      "value": 425581.0,
+      "delta_own": "+6%"
+    },
+    {
+      "filing_date": "2026-12-15",
       "trade_date": "2026-11-05",
       "ticker": "MTDR",
       "company": "Matador Resources Co",
       "industry": "Crude Petroleum & Natural Gas",
       "insiders": 7,
-      "price": 49.49,
-      "value": 579785.0,
+      "price": 49.11,
+      "value": 612200.0,
+      "delta_own": "+2%"
+    },
+    {
+      "filing_date": "2026-12-14",
+      "trade_date": "2026-12-10",
+      "ticker": "LOGC",
+      "company": "Contextlogic Holdings Inc.",
+      "industry": "Mining & Quarrying of Nonmetallic Minerals",
+      "insiders": 2,
+      "price": 14.69,
+      "value": 2287368.0,
+      "delta_own": "+24%"
+    },
+    {
+      "filing_date": "2026-12-14",
+      "trade_date": "2026-12-11",
+      "ticker": "MAA",
+      "company": "Mid America Apartment Communities Inc.",
+      "industry": "Real Estate Investment Trusts",
+      "insiders": 2,
+      "price": 117.64,
+      "value": 152227.0,
+      "delta_own": "+2%"
+    },
+    {
+      "filing_date": "2026-12-14",
+      "trade_date": "2026-12-10",
+      "ticker": "UPST",
+      "company": "Upstart Holdings, Inc.",
+      "industry": "Finance Services",
+      "insiders": 3,
+      "price": 17.97,
+      "value": 3954133.0,
       "delta_own": "+2%"
     },
     {
@@ -77,17 +143,6 @@
       "price": 5.19,
       "value": 127255.0,
       "delta_own": "+2%"
-    },
-    {
-      "filing_date": "2026-12-11",
-      "trade_date": "2026-12-09",
-      "ticker": "TISI",
-      "company": "Team Inc",
-      "industry": "Miscellaneous Repair Services",
-      "insiders": 2,
-      "price": 25.09,
-      "value": 521408.0,
-      "delta_own": "+20%"
     },
     {
       "filing_date": "2026-12-11",
@@ -220,61 +275,6 @@
       "price": 3.94,
       "value": 867500.0,
       "delta_own": "+1%"
-    },
-    {
-      "filing_date": "2026-12-08",
-      "trade_date": "2026-12-04",
-      "ticker": "TMS",
-      "company": "Teamshares Inc",
-      "industry": "Miscellaneous Retail",
-      "insiders": 4,
-      "price": 4.25,
-      "value": 2147225.0,
-      "delta_own": "+44%"
-    },
-    {
-      "filing_date": "2026-12-08",
-      "trade_date": "2026-12-04",
-      "ticker": "SWZ",
-      "company": "Total Return Securities Fund",
-      "industry": "Closed-End Funds",
-      "insiders": 2,
-      "price": 5.74,
-      "value": 204347.0,
-      "delta_own": "+12%"
-    },
-    {
-      "filing_date": "2026-12-08",
-      "trade_date": "2026-11-25",
-      "ticker": "GLXY",
-      "company": "Galaxy Digital Inc.",
-      "industry": "Security Brokers, Dealers & Flotation Companies",
-      "insiders": 3,
-      "price": 11.62,
-      "value": 22348764.0,
-      "delta_own": "+184%"
-    },
-    {
-      "filing_date": "2026-12-07",
-      "trade_date": "2026-12-04",
-      "ticker": "APC",
-      "company": "Arko Petroleum Corp.",
-      "industry": "Petroleum & Petroleum Products (No Bulk Stations)",
-      "insiders": 4,
-      "price": 13.58,
-      "value": 434680.0,
-      "delta_own": "+67%"
-    },
-    {
-      "filing_date": "2026-12-07",
-      "trade_date": "2026-12-03",
-      "ticker": "XRN",
-      "company": "Chiron Real Estate Inc.",
-      "industry": "Real Estate Investment Trusts",
-      "insiders": 4,
-      "price": 32.53,
-      "value": 1533924.0,
-      "delta_own": "+21%"
     }
   ],
   "congress_buy": null,
