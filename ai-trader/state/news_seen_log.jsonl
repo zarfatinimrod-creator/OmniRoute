@@ -30289,3 +30289,5 @@
 {"key": "350d9c642ef4af1a", "symbol": "META", "published": "2026-12-15T15:23:38+00:00", "first_seen": "2026-12-15T15:35:30.051213+00:00", "outcome": "scored"}
 {"key": "0c1c1040f2ec52bf", "symbol": "AAPL", "published": "2026-12-15T15:35:00+00:00", "first_seen": "2026-12-15T15:37:10.096294+00:00", "outcome": "scored"}
 {"key": "5a77023c518ebcbb", "symbol": "GOOGL", "published": "2026-12-15T15:35:00+00:00", "first_seen": "2026-12-15T15:37:10.096541+00:00", "outcome": "scored"}
+{"key": "8185ba5b45acd7f1", "symbol": "META", "published": "2026-12-15T15:35:00+00:00", "first_seen": "2026-12-15T15:37:30.081489+00:00", "outcome": "scored"}
+{"key": "d81299778b49a49b", "symbol": "AMZN", "published": "2026-12-15T15:35:00+00:00", "first_seen": "2026-12-15T15:37:30.081548+00:00", "outcome": "scored"}
