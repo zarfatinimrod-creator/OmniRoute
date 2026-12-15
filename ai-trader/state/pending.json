@@ -1,6 +1,6 @@
 {
   "decision_date": "2026-12-14",
-  "status": "pending",
+  "status": "executed",
   "rebalance": false,
   "exits_only": true,
   "targets": {
@@ -95,5 +95,66 @@
     }
   ],
   "new_entries": [],
-  "logged_at": "2026-12-14T21:22:55+00:00"
+  "logged_at": "2026-12-14T21:22:55+00:00",
+  "open_source": {
+    "one_minute": [
+      "AAPL",
+      "ABBV",
+      "AMGN",
+      "BRK-B",
+      "KO",
+      "LIN",
+      "LLY",
+      "MA",
+      "PG",
+      "SBUX",
+      "UNP",
+      "V",
+      "XLP"
+    ],
+    "daily_fallback": []
+  },
+  "executed_on": "2026-12-15",
+  "fills": [
+    {
+      "date": "2026-12-15",
+      "symbol": "KO",
+      "side": "SELL",
+      "qty": 27,
+      "price": 93.4033,
+      "value": 2521.89,
+      "realized_pnl": -76.17,
+      "reason": "stop"
+    },
+    {
+      "date": "2026-12-15",
+      "symbol": "LIN",
+      "side": "SELL",
+      "qty": 5,
+      "price": 502.4686,
+      "value": 2512.34,
+      "realized_pnl": -118.26,
+      "reason": "stop"
+    },
+    {
+      "date": "2026-12-15",
+      "symbol": "AAPL",
+      "side": "SELL",
+      "qty": 5,
+      "price": 332.0439,
+      "value": 1660.22,
+      "realized_pnl": -75.47,
+      "reason": "stop"
+    },
+    {
+      "date": "2026-12-15",
+      "symbol": "UNP",
+      "side": "SELL",
+      "qty": 5,
+      "price": 284.6026,
+      "value": 1423.01,
+      "realized_pnl": -80.66,
+      "reason": "stop"
+    }
+  ]
 }
