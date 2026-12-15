@@ -30675,3 +30675,8 @@
 {"key": "73172331cf2f8c2c", "symbol": "CSCO", "published": "2026-12-15T17:32:00+00:00", "first_seen": "2026-12-15T18:35:49.912973+00:00", "outcome": "stale"}
 {"key": "38234b2990b60a2c", "symbol": "TSLA", "published": "2026-12-15T17:33:00+00:00", "first_seen": "2026-12-15T18:35:49.913322+00:00", "outcome": "stale"}
 {"key": "af7c7c59ceaf5f45", "symbol": "TSLA", "published": "2026-12-15T18:11:16+00:00", "first_seen": "2026-12-15T18:36:49.951416+00:00", "outcome": "scored"}
+{"key": "71d2751fd71f3df6", "symbol": "AAPL", "published": "2026-12-15T17:30:06+00:00", "first_seen": "2026-12-15T18:37:50.098399+00:00", "outcome": "stale"}
+{"key": "ef34595f11a514b2", "symbol": "MSFT", "published": "2026-12-15T17:30:06+00:00", "first_seen": "2026-12-15T18:37:50.098980+00:00", "outcome": "stale"}
+{"key": "0934a6435c6dc4ba", "symbol": "NVDA", "published": "2026-12-15T17:30:06+00:00", "first_seen": "2026-12-15T18:37:50.099114+00:00", "outcome": "stale"}
+{"key": "27d13efa1ac63f61", "symbol": "PLTR", "published": "2026-12-15T17:30:06+00:00", "first_seen": "2026-12-15T18:37:50.099379+00:00", "outcome": "stale"}
+{"key": "e9a7f47488fba91a", "symbol": "META", "published": "2026-12-15T17:30:06+00:00", "first_seen": "2026-12-15T18:37:50.099552+00:00", "outcome": "stale"}
