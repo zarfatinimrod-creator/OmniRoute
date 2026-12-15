@@ -30161,3 +30161,5 @@
 {"key": "fb7030fe18cded3c", "symbol": "MSFT", "published": "2026-12-15T14:48:00+00:00", "first_seen": "2026-12-15T14:52:28.769037+00:00", "outcome": "scored"}
 {"key": "f390bdd803e332fb", "symbol": "MSFT", "published": "2026-12-15T14:47:00+00:00", "first_seen": "2026-12-15T14:52:28.769054+00:00", "outcome": "scored"}
 {"key": "6b468ad1529b03f2", "symbol": "MSFT", "published": "2026-12-15T14:46:00+00:00", "first_seen": "2026-12-15T14:52:28.769058+00:00", "outcome": "scored"}
+{"key": "52f0f96fbd1eb3ed", "symbol": "META", "published": "2026-12-15T13:42:00+00:00", "first_seen": "2026-12-15T14:53:28.814334+00:00", "outcome": "stale"}
+{"key": "eef1763983e884e1", "symbol": "JNJ", "published": "2026-12-15T13:47:00+00:00", "first_seen": "2026-12-15T14:53:28.814789+00:00", "outcome": "stale"}
