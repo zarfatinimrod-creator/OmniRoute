@@ -1,6 +1,6 @@
 {
-  "decision_date": "2026-12-14",
-  "status": "executed",
+  "decision_date": "2026-12-15",
+  "status": "pending",
   "rebalance": false,
   "exits_only": true,
   "targets": {},
@@ -12,28 +12,24 @@
   "earnings_blackout": {},
   "preview_at_close": [],
   "new_entries": [],
-  "logged_at": "2026-12-15T00:12:43+00:00",
-  "exec_ts": "2026-12-15T01:00:00+00:00",
+  "logged_at": "2026-12-16T06:03:55+00:00",
+  "exec_ts": "2026-12-16T07:00:00+00:00",
   "decision_close": {
-    "BTC-USD": 45763.8984375
+    "BTC-USD": 44235.05859375
   },
   "hourly_rebuild": {
-    "bar": "2026-12-14",
+    "bar": "2026-12-15",
     "source": "yahoo_1h",
     "hours": 24,
     "inserted": true,
     "symbols": {
       "BTC-USD": {
-        "open": 47576.78125,
-        "high": 47988.98046875,
-        "low": 45055.640625,
-        "close": 45763.8984375,
-        "volume": 10255527936.0
+        "open": 45699.44140625,
+        "high": 46093.21875,
+        "low": 43633.1796875,
+        "close": 44235.05859375,
+        "volume": 14081728512.0
       }
     }
-  },
-  "executed_on": "2026-12-15",
-  "fills": [],
-  "fill_source": "none",
-  "fill_ts": "2026-12-15T01:00:00+00:00"
+  }
 }
