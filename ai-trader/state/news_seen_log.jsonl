@@ -31210,3 +31210,15 @@
 {"key": "3d371e2f104fdfcf", "symbol": "INTC", "published": "2026-12-16T12:55:00+00:00", "first_seen": "2026-12-16T13:08:56.528643+00:00", "outcome": "scored"}
 {"key": "33cd525903e455ff", "symbol": "MU", "published": "2026-12-16T13:02:25+00:00", "first_seen": "2026-12-16T13:08:56.528782+00:00", "outcome": "scored"}
 {"key": "01dae40834999cfb", "symbol": "MU", "published": "2026-12-16T12:43:41+00:00", "first_seen": "2026-12-16T13:08:56.528787+00:00", "outcome": "scored"}
+{"key": "e6e7fdd0424808bb", "symbol": "GOOGL", "published": "2026-12-16T13:06:47+00:00", "first_seen": "2026-12-16T13:08:56.530603+00:00", "outcome": "scored"}
+{"key": "78e01039a90fbfef", "symbol": "GOOGL", "published": "2026-12-16T13:02:25+00:00", "first_seen": "2026-12-16T13:08:56.530608+00:00", "outcome": "scored"}
+{"key": "64523f877cc95634", "symbol": "GOOGL", "published": "2026-12-16T12:47:38+00:00", "first_seen": "2026-12-16T13:08:56.530610+00:00", "outcome": "scored"}
+{"key": "4e499f14d4579829", "symbol": "META", "published": "2026-12-16T12:59:33+00:00", "first_seen": "2026-12-16T13:08:56.532397+00:00", "outcome": "scored"}
+{"key": "e59b343e27a9d53a", "symbol": "META", "published": "2026-12-16T12:45:00+00:00", "first_seen": "2026-12-16T13:08:56.532402+00:00", "outcome": "scored"}
+{"key": "e11e3eefbc359dda", "symbol": "META", "published": "2026-12-16T13:06:47+00:00", "first_seen": "2026-12-16T13:08:56.532670+00:00", "outcome": "scored"}
+{"key": "1f15800e708fd04f", "symbol": "META", "published": "2026-12-16T13:02:25+00:00", "first_seen": "2026-12-16T13:08:56.532675+00:00", "outcome": "scored"}
+{"key": "fc7e04db3bab8f1a", "symbol": "AMZN", "published": "2026-12-16T12:59:33+00:00", "first_seen": "2026-12-16T13:08:56.533522+00:00", "outcome": "scored"}
+{"key": "24bbace4eb200329", "symbol": "AMZN", "published": "2026-12-16T13:02:25+00:00", "first_seen": "2026-12-16T13:08:56.534497+00:00", "outcome": "scored"}
+{"key": "ddc2df451c910fa8", "symbol": "TSLA", "published": "2026-12-16T12:45:00+00:00", "first_seen": "2026-12-16T13:08:56.534503+00:00", "outcome": "scored"}
+{"key": "80a06097bc1e0783", "symbol": "NKE", "published": "2026-12-16T13:00:00+00:00", "first_seen": "2026-12-16T13:08:56.535633+00:00", "outcome": "scored"}
+{"key": "15214b0d54f8dee7", "symbol": "BRK-B", "published": "2026-12-16T13:00:49+00:00", "first_seen": "2026-12-16T13:08:56.537307+00:00", "outcome": "scored"}
