@@ -31961,3 +31961,5 @@
 {"key": "efa1b44b32ae71f2", "symbol": "UNP", "published": "2026-12-16T16:48:00+00:00", "first_seen": "2026-12-16T17:52:07.507515+00:00", "outcome": "stale"}
 {"key": "e146c1b584deeb56", "symbol": "ORCL", "published": "2026-12-16T17:37:19+00:00", "first_seen": "2026-12-16T17:52:27.525199+00:00", "outcome": "scored"}
 {"key": "90d24eb2fb2d76ee", "symbol": "COST", "published": "2026-12-16T17:47:00+00:00", "first_seen": "2026-12-16T17:52:27.525586+00:00", "outcome": "scored"}
+{"key": "b2bceb5f0f9cee5f", "symbol": "MRK", "published": "2026-12-16T17:32:57+00:00", "first_seen": "2026-12-16T17:53:07.517980+00:00", "outcome": "scored"}
+{"key": "8d1ecb48fbafd748", "symbol": "GOOGL", "published": "2026-12-16T17:25:00+00:00", "first_seen": "2026-12-16T17:53:27.536792+00:00", "outcome": "scored"}
