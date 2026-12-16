@@ -1,5 +1,5 @@
 {
-  "cash": 76773.56259388731,
+  "cash": 82892.50654288863,
   "positions": {
     "AMGN": {
       "qty": 4,
@@ -7,7 +7,7 @@
       "entry_date": "2026-11-09",
       "peak_close": 485.3500061035156,
       "last_price": 464.0799865722656,
-      "ca_applied_through": "2026-12-15",
+      "ca_applied_through": "2026-12-16",
       "ca_divs": [
         "2026-11-20"
       ],
@@ -31,7 +31,7 @@
       "entry_date": "2026-11-09",
       "peak_close": 1443.5,
       "last_price": 1347.47998046875,
-      "ca_applied_through": "2026-12-15",
+      "ca_applied_through": "2026-12-16",
       "ca_divs": [
         "2026-11-13"
       ],
@@ -45,35 +45,13 @@
       "ca_splits": [],
       "ca_split_since": "2026-12-04"
     },
-    "ABBV": {
-      "qty": 8,
-      "avg_cost": 291.4693007354736,
-      "entry_date": "2026-11-09",
-      "peak_close": 300.2799987792969,
-      "last_price": 280.5299987792969,
-      "ca_applied_through": "2026-12-15",
-      "ca_divs": [],
-      "ca_div_since": "2026-12-02",
-      "ca_qty": [
-        [
-          "2026-12-02",
-          22
-        ],
-        [
-          "2026-12-14",
-          8
-        ]
-      ],
-      "ca_splits": [],
-      "ca_split_since": "2026-12-04"
-    },
     "PG": {
       "qty": 13,
       "avg_cost": 169.22937403656005,
       "entry_date": "2026-11-23",
       "peak_close": 177.0800018310547,
       "last_price": 171.83999633789062,
-      "ca_applied_through": "2026-12-15",
+      "ca_applied_through": "2026-12-16",
       "ca_divs": [],
       "ca_div_since": "2026-12-02",
       "ca_qty": [
@@ -95,7 +73,7 @@
       "entry_date": "2026-11-23",
       "peak_close": 437.4700012207031,
       "last_price": 417.05999755859375,
-      "ca_applied_through": "2026-12-15",
+      "ca_applied_through": "2026-12-16",
       "ca_divs": [],
       "ca_div_since": "2026-12-02",
       "ca_qty": [
@@ -106,28 +84,6 @@
         [
           "2026-12-14",
           6
-        ]
-      ],
-      "ca_splits": [],
-      "ca_split_since": "2026-12-04"
-    },
-    "XLP": {
-      "qty": 23,
-      "avg_cost": 90.16489845221382,
-      "entry_date": "2026-11-23",
-      "peak_close": 92.68000030517578,
-      "last_price": 87.9000015258789,
-      "ca_applied_through": "2026-12-15",
-      "ca_divs": [],
-      "ca_div_since": "2026-12-02",
-      "ca_qty": [
-        [
-          "2026-12-02",
-          63
-        ],
-        [
-          "2026-12-14",
-          23
         ]
       ],
       "ca_splits": [],
@@ -151,31 +107,9 @@
           14
         ]
       ],
-      "ca_applied_through": "2026-12-15",
+      "ca_applied_through": "2026-12-16",
       "ca_splits": [],
       "ca_split_since": "2026-12-04"
-    },
-    "MA": {
-      "qty": 3,
-      "avg_cost": 676.2579429016113,
-      "entry_date": "2026-12-07",
-      "peak_close": 677.4299926757812,
-      "last_price": 639.8800048828125,
-      "ca_divs": [],
-      "ca_div_since": "2026-12-07",
-      "ca_splits": [],
-      "ca_split_since": "2026-12-07",
-      "ca_qty": [
-        [
-          "2026-12-07",
-          6
-        ],
-        [
-          "2026-12-14",
-          3
-        ]
-      ],
-      "ca_applied_through": "2026-12-15"
     },
     "BRK-B": {
       "qty": 4,
@@ -193,7 +127,7 @@
           4
         ]
       ],
-      "ca_applied_through": "2026-12-15"
+      "ca_applied_through": "2026-12-16"
     }
   },
   "peak_equity": 101770.54685771045,
@@ -205,7 +139,10 @@
     "KO": "2026-12-29",
     "LIN": "2026-12-29",
     "AAPL": "2026-12-29",
-    "UNP": "2026-12-29"
+    "UNP": "2026-12-29",
+    "ABBV": "2026-12-30",
+    "XLP": "2026-12-30",
+    "MA": "2026-12-30"
   },
   "last_mark": "2026-12-15",
   "last_rebalance": "2026-12-11"
