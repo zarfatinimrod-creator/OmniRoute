@@ -31380,3 +31380,4 @@
 {"key": "44208ef9b851e0ac", "symbol": "V", "published": "2026-12-16T14:00:00+00:00", "first_seen": "2026-12-16T14:07:01.817193+00:00", "outcome": "scored"}
 {"key": "a9c762db79810b19", "symbol": "LLY", "published": "2026-12-16T13:55:00+00:00", "first_seen": "2026-12-16T14:07:01.817306+00:00", "outcome": "scored"}
 {"key": "092bd1d693b64910", "symbol": "NVDA", "published": "2026-12-16T13:15:00+00:00", "first_seen": "2026-12-16T14:08:21.863839+00:00", "outcome": "stale"}
+{"key": "18767a9a3a90ff85", "symbol": "CAT", "published": "2026-12-16T13:40:34+00:00", "first_seen": "2026-12-16T14:08:41.993714+00:00", "outcome": "scored"}
