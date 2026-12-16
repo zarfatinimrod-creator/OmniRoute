@@ -1,124 +1,58 @@
 {
-  "decision_date": "2026-12-15",
-  "status": "executed",
+  "decision_date": "2026-12-16",
+  "status": "pending",
   "rebalance": false,
   "exits_only": true,
   "targets": {
-    "AMGN": 0.019361412011230095,
-    "LLY": 0.02810842509223052,
-    "V": 0.026099607868601164,
-    "PG": 0.02329977905201323,
-    "SBUX": 0.020391688006234306
+    "AMGN": 0.019499085798041358,
+    "V": 0.02624489758814799,
+    "PG": 0.023450812748421063
   },
   "targets_raw": {
-    "AMGN": 0.019361412011230095,
-    "LLY": 0.02810842509223052,
-    "V": 0.026099607868601164,
-    "PG": 0.02329977905201323,
-    "SBUX": 0.020391688006234306
+    "AMGN": 0.019499085798041358,
+    "V": 0.02624489758814799,
+    "PG": 0.023450812748421063
   },
   "stopped_shadow": [
-    "ABBV",
-    "XLP",
-    "MA"
+    "LLY",
+    "SBUX"
   ],
   "shadow_hold": {
-    "AMGN": 0.019355961076774664,
-    "LLY": 0.02810051155871684,
-    "ABBV": 0.02340082698823375,
-    "PG": 0.023293219325462047,
-    "V": 0.02609225988944956,
-    "XLP": 0.02108038932967615,
-    "SBUX": 0.015021224114104007,
-    "MA": 0.02001620328393992,
-    "BRK-B": 0.023116793951923217
+    "AMGN": 0.019488118655111835,
+    "LLY": 0.027779260600623294,
+    "PG": 0.023437622980557626,
+    "V": 0.026230136304157495,
+    "SBUX": 0.014697583368153948,
+    "BRK-B": 0.023297172413009094
   },
   "stopped": [
-    "ABBV",
-    "XLP",
-    "MA"
+    "LLY",
+    "SBUX"
   ],
   "overrides": [],
   "earnings_blackout": {},
   "preview_at_close": [
     {
-      "date": "2026-12-15",
-      "symbol": "ABBV",
+      "date": "2026-12-16",
+      "symbol": "LLY",
       "side": "SELL",
-      "qty": 8,
-      "price": 280.3897,
-      "value": 2243.12,
-      "realized_pnl": -88.64,
+      "qty": 2,
+      "price": 1330.4444,
+      "value": 2660.89,
+      "realized_pnl": -71.27,
       "reason": "stop"
     },
     {
-      "date": "2026-12-15",
-      "symbol": "XLP",
+      "date": "2026-12-16",
+      "symbol": "SBUX",
       "side": "SELL",
-      "qty": 23,
-      "price": 87.8561,
-      "value": 2020.69,
-      "realized_pnl": -53.1,
-      "reason": "stop"
-    },
-    {
-      "date": "2026-12-15",
-      "symbol": "MA",
-      "side": "SELL",
-      "qty": 3,
-      "price": 639.5601,
-      "value": 1918.68,
-      "realized_pnl": -110.09,
+      "qty": 19,
+      "price": 100.5597,
+      "value": 1910.63,
+      "realized_pnl": -180.6,
       "reason": "stop"
     }
   ],
   "new_entries": [],
-  "logged_at": "2026-12-15T21:23:13+00:00",
-  "open_source": {
-    "one_minute": [
-      "ABBV",
-      "AMGN",
-      "BRK-B",
-      "LLY",
-      "MA",
-      "PG",
-      "SBUX",
-      "V",
-      "XLP"
-    ],
-    "daily_fallback": []
-  },
-  "executed_on": "2026-12-16",
-  "fills": [
-    {
-      "date": "2026-12-16",
-      "symbol": "ABBV",
-      "side": "SELL",
-      "qty": 8,
-      "price": 277.1613,
-      "value": 2217.29,
-      "realized_pnl": -114.46,
-      "reason": "stop"
-    },
-    {
-      "date": "2026-12-16",
-      "symbol": "XLP",
-      "side": "SELL",
-      "qty": 23,
-      "price": 86.9665,
-      "value": 2000.23,
-      "realized_pnl": -73.56,
-      "reason": "stop"
-    },
-    {
-      "date": "2026-12-16",
-      "symbol": "MA",
-      "side": "SELL",
-      "qty": 3,
-      "price": 633.8079,
-      "value": 1901.42,
-      "realized_pnl": -127.35,
-      "reason": "stop"
-    }
-  ]
+  "logged_at": "2026-12-16T21:23:19+00:00"
 }
