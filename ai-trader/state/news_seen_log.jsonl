@@ -31524,3 +31524,13 @@
 {"key": "d5cc25e151ee19f7", "symbol": "HON", "published": "2026-12-16T14:44:00+00:00", "first_seen": "2026-12-16T14:50:48.611149+00:00", "outcome": "scored"}
 {"key": "76469d566cda1732", "symbol": "AAPL", "published": "2026-12-16T14:50:02+00:00", "first_seen": "2026-12-16T14:52:48.725006+00:00", "outcome": "scored"}
 {"key": "1b0267e2759be417", "symbol": "GOOGL", "published": "2026-12-16T14:50:02+00:00", "first_seen": "2026-12-16T14:53:08.692321+00:00", "outcome": "scored"}
+{"key": "e81cbf0257849108", "symbol": "NVDA", "published": "2026-12-16T14:50:02+00:00", "first_seen": "2026-12-16T14:53:28.763881+00:00", "outcome": "scored"}
+{"key": "a27759fde5dabaa7", "symbol": "NVDA", "published": "2026-12-16T14:50:02+00:00", "first_seen": "2026-12-16T14:53:28.763900+00:00", "outcome": "scored"}
+{"key": "ef430fb75cfd911d", "symbol": "MU", "published": "2026-12-16T14:37:45+00:00", "first_seen": "2026-12-16T14:55:29.207509+00:00", "outcome": "scored"}
+{"key": "7fa29f197ca3f245", "symbol": "AVGO", "published": "2026-12-16T14:45:29+00:00", "first_seen": "2026-12-16T14:56:28.756031+00:00", "outcome": "scored"}
+{"key": "a13ca65deea363b3", "symbol": "TXN", "published": "2026-12-16T14:44:54+00:00", "first_seen": "2026-12-16T14:56:28.756174+00:00", "outcome": "scored"}
+{"key": "2f1f82a16b4d18a0", "symbol": "GOOGL", "published": "2026-12-16T14:45:29+00:00", "first_seen": "2026-12-16T14:56:28.756263+00:00", "outcome": "scored"}
+{"key": "b1fac9e0c468f1fe", "symbol": "NVDA", "published": "2026-12-16T14:37:45+00:00", "first_seen": "2026-12-16T14:56:48.850318+00:00", "outcome": "scored"}
+{"key": "1264bda44e10196f", "symbol": "NVDA", "published": "2026-12-16T14:55:45+00:00", "first_seen": "2026-12-16T14:56:48.850338+00:00", "outcome": "scored"}
+{"key": "ae86e59a5690b952", "symbol": "MS", "published": "2026-12-16T14:47:12+00:00", "first_seen": "2026-12-16T14:56:48.850974+00:00", "outcome": "scored"}
+{"key": "5331301f26ed3c34", "symbol": "GS", "published": "2026-12-16T04:36:48+00:00", "first_seen": "2026-12-16T14:57:08.791381+00:00", "outcome": "stale"}
