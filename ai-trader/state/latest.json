@@ -1,26 +1,26 @@
 {
   "date": "2026-12-16",
-  "as_of_utc": "2026-12-16T14:52:40+00:00",
+  "as_of_utc": "2026-12-16T17:52:37+00:00",
   "market": {
     "is_open": true,
     "regular_start_utc": "2026-12-16T14:30:00+00:00",
     "regular_end_utc": "2026-12-16T21:00:00+00:00",
-    "last_trade_utc": "2026-12-16T14:52:36+00:00",
-    "price": 688.99
+    "last_trade_utc": "2026-12-16T17:52:33+00:00",
+    "price": 693.91
   },
-  "equity": 95712.69,
+  "equity": 95870.0,
   "cash": 84568.01,
-  "gross": 0.1164,
-  "return_since_start": -0.0429,
-  "shadow_return_since_start": -0.0427,
+  "gross": 0.1179,
+  "return_since_start": -0.0413,
+  "shadow_return_since_start": -0.0408,
   "baselines": {
-    "spy_since_start": -0.063,
-    "equal_weight_since_start": -0.0502
+    "spy_since_start": -0.0563,
+    "equal_weight_since_start": -0.0441
   },
   "started": "2026-11-06",
   "regime": "risk_off+defensive",
   "dd_state": "normal",
-  "drawdown": -0.0588,
+  "drawdown": -0.0573,
   "decided_now": false,
   "weights": {
     "tsmom": 0.25,
@@ -78,38 +78,7 @@
       }
     ]
   },
-  "executed": [
-    {
-      "date": "2026-12-16",
-      "symbol": "ABBV",
-      "side": "SELL",
-      "qty": 8,
-      "price": 277.1613,
-      "value": 2217.29,
-      "realized_pnl": -114.46,
-      "reason": "stop"
-    },
-    {
-      "date": "2026-12-16",
-      "symbol": "XLP",
-      "side": "SELL",
-      "qty": 23,
-      "price": 86.9665,
-      "value": 2000.23,
-      "realized_pnl": -73.56,
-      "reason": "stop"
-    },
-    {
-      "date": "2026-12-16",
-      "symbol": "MA",
-      "side": "SELL",
-      "qty": 3,
-      "price": 633.8079,
-      "value": 1901.42,
-      "realized_pnl": -127.35,
-      "reason": "stop"
-    }
-  ],
+  "executed": [],
   "top_scores": null,
   "bottom_scores": null,
   "stopped": [],
@@ -424,48 +393,45 @@
     "AMGN": {
       "qty": 4,
       "avg_cost": 468.89,
-      "last": 462.1,
-      "pnl_pct": -0.0145,
+      "last": 471.41,
+      "pnl_pct": 0.0054,
       "since": "2026-11-09"
     },
     "LLY": {
       "qty": 2,
       "avg_cost": 1366.08,
-      "last": 1326.07,
-      "pnl_pct": -0.0293,
+      "last": 1339.06,
+      "pnl_pct": -0.0198,
       "since": "2026-11-09"
     },
     "V": {
       "qty": 6,
       "avg_cost": 420.91,
-      "last": 414.63,
-      "pnl_pct": -0.0149,
+      "last": 421.03,
+      "pnl_pct": 0.0003,
       "since": "2026-11-24"
     },
     "PG": {
       "qty": 13,
       "avg_cost": 172.04,
-      "last": 171.58,
-      "pnl_pct": -0.0027,
+      "last": 174.81,
+      "pnl_pct": 0.0161,
       "since": "2026-11-24"
     },
     "SBUX": {
       "qty": 19,
       "avg_cost": 110.07,
-      "last": 101.36,
-      "pnl_pct": -0.0791,
+      "last": 102.08,
+      "pnl_pct": -0.0725,
       "since": "2026-12-02"
     }
   },
   "day_moves": {
-    "AMGN": -0.0043,
-    "LLY": -0.0159,
-    "V": -0.0058,
-    "PG": -0.0015,
-    "SBUX": -0.015
+    "AMGN": 0.0158,
+    "LLY": -0.0062,
+    "V": 0.0095,
+    "PG": 0.0173,
+    "SBUX": -0.008
   },
-  "alert_channels": [],
-  "events": [
-    "בוצע בפתיחה 2026-12-16: SELL 8 ABBV @ 277.1613, SELL 23 XLP @ 86.9665, SELL 3 MA @ 633.8079"
-  ]
+  "events": []
 }
