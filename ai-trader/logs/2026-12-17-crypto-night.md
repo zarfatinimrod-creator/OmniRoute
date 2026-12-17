@@ -42,3 +42,18 @@
 - `cycle --book crypto` (rc=0): עדיין אין החלטה ל-2026-12-16, כי נר 23:00 ב-Yahoo עדיין null.
 - אין הזמנה ממתינה, ולכן לא היה מה למלא ואין fill_source. הספר במזומן.
 - equity ‏93,819.73 (-6.18%), זהה לתיק הצל. סיכום הבוקר ינסה שוב.
+
+## בוקר (משימת סיכום הבוקר, נורתה 06:03:47 UTC)
+- סנכרון: merge-tree יצא 0.
+- `cycle --book crypto` (rc=0): ההחלטה ל-2026-12-16 התקבלה סוף סוף ב-06:04:05 UTC.
+  - השורה היומית ב-Yahoo הייתה ריקה, ולכן היום נבנה מ-24 נרות שעתיים (yahoo_1h).
+  - close BTC-USD 43,982.33. Coinbase 43,982.33, פער 0.0bp. בדיקת 5 דקות: 0.0bp. would_decline ריק.
+  - regime risk_off (BTC 43,982 מול SMA 69,268). ההחלטה היא מזומן, בלי יעדים ובלי הזמנה למלא.
+- `xcheck-tally`: rows 19, flags 5, caught 5, false_alarm 0, miss 0, clean 10, unaudited 3, awaiting 1.
+- `summary --book crypto --send` החזיר exit 3, כלומר לא נמסר: ntfy HTTP 429, מכסה יומית.
+  - urgent: "2 skipped runs in 24 h (last: null_value)" (ריצות 00:12 ו-01:07).
+  - נשלח PushNotification עם כסף נייר ועם "אין יתרון מוכח" (DSR 0.2938 < 0.95). אחר כך `--ack 2026-12-17T01:07:43+00:00` (acked 2).
+- דשבורד: blob חדש 21c664b95a8a5e4bb442f76d7c4c487f, ‏datasets/snapshot גרסה 216. ה-blob הישן 1d7d5082 נמחק. data/users/me ריק.
+- `postmortem`: אין הפסדי קריפטו. ממתינים רק 9 ההפסדים של ספר המניות מ-12-14 (-1,164.16), שתלויים ב-backlog 94.
+- equity ‏93,819.73 (-6.18%), זהה לתיק הצל.
+- הלילה נסגר. ההחלטה נדחתה כי נר 23:00 היה null, המקרה החמישי (backlog 71 g). הגיבוי משעתיים עבד בבוקר.
