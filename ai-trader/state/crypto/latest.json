@@ -1,12 +1,12 @@
 {
   "date": "2026-12-17",
-  "as_of_utc": "2026-12-17T00:12:46+00:00",
+  "as_of_utc": "2026-12-17T01:07:43+00:00",
   "market": {
     "is_open": true,
     "regular_start_utc": "2026-12-17T00:00:00+00:00",
     "regular_end_utc": "2026-12-17T23:59:00+00:00",
-    "last_trade_utc": "2026-12-17T00:12:42+00:00",
-    "price": 43969.89
+    "last_trade_utc": "2026-12-17T01:07:40+00:00",
+    "price": 44679.39
   },
   "equity": 93819.73,
   "cash": 93819.73,
@@ -14,8 +14,8 @@
   "return_since_start": -0.0618,
   "shadow_return_since_start": -0.0618,
   "baselines": {
-    "bench_since_start": -0.4036,
-    "equal_weight_since_start": -0.4036
+    "bench_since_start": -0.3939,
+    "equal_weight_since_start": -0.3939
   },
   "started": "2026-11-10",
   "regime": "risk_off",
