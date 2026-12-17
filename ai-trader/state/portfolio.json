@@ -1,5 +1,5 @@
 {
-  "cash": 84579.55149255547,
+  "cash": 89123.35844676003,
   "positions": {
     "AMGN": {
       "qty": 4,
@@ -7,7 +7,7 @@
       "entry_date": "2026-11-09",
       "peak_close": 485.3500061035156,
       "last_price": 466.9100036621094,
-      "ca_applied_through": "2026-12-16",
+      "ca_applied_through": "2026-12-17",
       "ca_divs": [
         "2026-11-20"
       ],
@@ -25,33 +25,13 @@
       "ca_splits": [],
       "ca_split_since": "2026-12-04"
     },
-    "LLY": {
-      "qty": 2,
-      "avg_cost": 1366.0777170410156,
-      "entry_date": "2026-11-09",
-      "peak_close": 1443.5,
-      "last_price": 1331.1099853515625,
-      "ca_applied_through": "2026-12-16",
-      "ca_divs": [
-        "2026-11-13"
-      ],
-      "ca_div_since": "2026-12-02",
-      "ca_qty": [
-        [
-          "2026-12-02",
-          2
-        ]
-      ],
-      "ca_splits": [],
-      "ca_split_since": "2026-12-04"
-    },
     "V": {
       "qty": 6,
       "avg_cost": 420.91035785130094,
       "entry_date": "2026-11-24",
       "peak_close": 437.4700012207031,
       "last_price": 418.9599914550781,
-      "ca_applied_through": "2026-12-16",
+      "ca_applied_through": "2026-12-17",
       "ca_divs": [],
       "ca_div_since": "2026-12-02",
       "ca_qty": [
@@ -73,7 +53,7 @@
       "entry_date": "2026-11-24",
       "peak_close": 177.0800018310547,
       "last_price": 172.77999877929688,
-      "ca_applied_through": "2026-12-16",
+      "ca_applied_through": "2026-12-17",
       "ca_divs": [],
       "ca_div_since": "2026-12-02",
       "ca_qty": [
@@ -86,24 +66,6 @@
           13
         ]
       ],
-      "ca_splits": [],
-      "ca_split_since": "2026-12-04"
-    },
-    "SBUX": {
-      "qty": 19,
-      "avg_cost": 110.06500713729858,
-      "entry_date": "2026-12-02",
-      "peak_close": 110.01000213623047,
-      "last_price": 100.61000061035156,
-      "ca_divs": [],
-      "ca_div_since": "2026-12-02",
-      "ca_qty": [
-        [
-          "2026-12-02",
-          19
-        ]
-      ],
-      "ca_applied_through": "2026-12-16",
       "ca_splits": [],
       "ca_split_since": "2026-12-04"
     }
@@ -119,7 +81,9 @@
     "UNP": "2026-12-29",
     "ABBV": "2026-12-30",
     "XLP": "2026-12-30",
-    "MA": "2026-12-30"
+    "MA": "2026-12-30",
+    "LLY": "2026-12-31",
+    "SBUX": "2026-12-31"
   },
   "created": "2026-11-06",
   "last_mark": "2026-12-16",

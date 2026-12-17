@@ -1,6 +1,6 @@
 {
   "decision_date": "2026-12-16",
-  "status": "pending",
+  "status": "executed",
   "rebalance": false,
   "exits_only": true,
   "targets": {
@@ -54,5 +54,39 @@
     }
   ],
   "new_entries": [],
-  "logged_at": "2026-12-16T21:23:19+00:00"
+  "logged_at": "2026-12-16T21:23:19+00:00",
+  "open_source": {
+    "one_minute": [
+      "AMGN",
+      "BRK-B",
+      "LLY",
+      "PG",
+      "SBUX",
+      "V"
+    ],
+    "daily_fallback": []
+  },
+  "executed_on": "2026-12-17",
+  "fills": [
+    {
+      "date": "2026-12-17",
+      "symbol": "LLY",
+      "side": "SELL",
+      "qty": 2,
+      "price": 1319.34,
+      "value": 2638.68,
+      "realized_pnl": -93.48,
+      "reason": "stop"
+    },
+    {
+      "date": "2026-12-17",
+      "symbol": "SBUX",
+      "side": "SELL",
+      "qty": 19,
+      "price": 100.2698,
+      "value": 1905.13,
+      "realized_pnl": -186.11,
+      "reason": "stop"
+    }
+  ]
 }
