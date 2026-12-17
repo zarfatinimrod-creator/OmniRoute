@@ -32831,3 +32831,4 @@
 {"key": "dd3e7f2381c53051", "symbol": "LMT", "published": "2026-12-17T14:00:00+00:00", "first_seen": "2026-12-17T14:08:22.544736+00:00", "outcome": "scored"}
 {"key": "3d337ae0083f938f", "symbol": "MU", "published": "2026-12-17T13:58:46+00:00", "first_seen": "2026-12-17T14:08:42.239168+00:00", "outcome": "scored"}
 {"key": "847804b8cfdaf76c", "symbol": "MNDY", "published": "2026-12-17T14:00:00+00:00", "first_seen": "2026-12-17T14:08:42.239460+00:00", "outcome": "scored"}
+{"key": "15a1bcacf6ec6d20", "symbol": "PANW", "published": "2026-12-17T12:51:11+00:00", "first_seen": "2026-12-17T14:09:02.302305+00:00", "outcome": "stale"}
