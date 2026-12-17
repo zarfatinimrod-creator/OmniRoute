@@ -1,26 +1,26 @@
 {
   "date": "2026-12-17",
-  "as_of_utc": "2026-12-17T14:52:37+00:00",
+  "as_of_utc": "2026-12-17T17:52:27+00:00",
   "market": {
     "is_open": true,
     "regular_start_utc": "2026-12-17T14:30:00+00:00",
     "regular_end_utc": "2026-12-17T21:00:00+00:00",
-    "last_trade_utc": "2026-12-17T14:52:33+00:00",
-    "price": 709.701
+    "last_trade_utc": "2026-12-17T17:52:24+00:00",
+    "price": 716.61
   },
-  "equity": 95738.59,
+  "equity": 95787.38,
   "cash": 89123.36,
-  "gross": 0.0691,
-  "return_since_start": -0.0426,
-  "shadow_return_since_start": -0.042,
+  "gross": 0.0696,
+  "return_since_start": -0.0421,
+  "shadow_return_since_start": -0.0414,
   "baselines": {
-    "spy_since_start": -0.0349,
-    "equal_weight_since_start": -0.0298
+    "spy_since_start": -0.0254,
+    "equal_weight_since_start": -0.0208
   },
   "started": "2026-11-06",
   "regime": "risk_off+defensive",
   "dd_state": "normal",
-  "drawdown": -0.0586,
+  "drawdown": -0.0581,
   "decided_now": false,
   "weights": {
     "tsmom": 0.25,
@@ -66,28 +66,7 @@
       }
     ]
   },
-  "executed": [
-    {
-      "date": "2026-12-17",
-      "symbol": "LLY",
-      "side": "SELL",
-      "qty": 2,
-      "price": 1319.34,
-      "value": 2638.68,
-      "realized_pnl": -93.48,
-      "reason": "stop"
-    },
-    {
-      "date": "2026-12-17",
-      "symbol": "SBUX",
-      "side": "SELL",
-      "qty": 19,
-      "price": 100.2698,
-      "value": 1905.13,
-      "realized_pnl": -186.11,
-      "reason": "stop"
-    }
-  ],
+  "executed": [],
   "top_scores": null,
   "bottom_scores": null,
   "stopped": [],
@@ -402,32 +381,29 @@
     "AMGN": {
       "qty": 4,
       "avg_cost": 468.89,
-      "last": 467.03,
-      "pnl_pct": -0.004,
+      "last": 472.77,
+      "pnl_pct": 0.0083,
       "since": "2026-11-09"
     },
     "V": {
       "qty": 6,
       "avg_cost": 420.91,
-      "last": 419.7,
-      "pnl_pct": -0.0029,
+      "last": 423.17,
+      "pnl_pct": 0.0054,
       "since": "2026-11-24"
     },
     "PG": {
       "qty": 13,
       "avg_cost": 172.04,
-      "last": 171.46,
-      "pnl_pct": -0.0034,
+      "last": 171.84,
+      "pnl_pct": -0.0011,
       "since": "2026-11-24"
     }
   },
   "day_moves": {
-    "AMGN": 0.0003,
-    "V": 0.0018,
-    "PG": -0.0077
+    "AMGN": 0.0126,
+    "V": 0.01,
+    "PG": -0.0054
   },
-  "alert_channels": [],
-  "events": [
-    "בוצע בפתיחה 2026-12-17: SELL 2 LLY @ 1319.34, SELL 19 SBUX @ 100.2698"
-  ]
+  "events": []
 }
