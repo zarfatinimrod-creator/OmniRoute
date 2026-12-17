@@ -33319,3 +33319,6 @@
 {"key": "16f56beb8c42db13", "symbol": "ORCL", "published": "2026-12-17T16:10:00+00:00", "first_seen": "2026-12-17T16:37:30.978264+00:00", "outcome": "scored"}
 {"key": "389c1c38afbb5f8d", "symbol": "AMD", "published": "2026-12-17T16:30:58+00:00", "first_seen": "2026-12-17T16:37:30.978298+00:00", "outcome": "scored"}
 {"key": "b8883e7ea169f319", "symbol": "MU", "published": "2026-12-17T16:10:00+00:00", "first_seen": "2026-12-17T16:37:30.978371+00:00", "outcome": "scored"}
+{"key": "85fce09f8bc32f6f", "symbol": "INTC", "published": "2026-12-17T15:30:17+00:00", "first_seen": "2026-12-17T16:37:50.991737+00:00", "outcome": "stale"}
+{"key": "701d66841cbf981a", "symbol": "MS", "published": "2026-12-17T15:13:00+00:00", "first_seen": "2026-12-17T16:37:50.992367+00:00", "outcome": "stale"}
+{"key": "3f10989c7f6d00ba", "symbol": "AXP", "published": "2026-12-17T16:10:00+00:00", "first_seen": "2026-12-17T16:37:50.992518+00:00", "outcome": "scored"}
