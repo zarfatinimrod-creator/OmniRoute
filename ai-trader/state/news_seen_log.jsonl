@@ -33755,3 +33755,8 @@
 {"key": "e35baee9815dd2fd", "symbol": "MU", "published": "2026-12-17T20:49:21+00:00", "first_seen": "2026-12-17T20:51:50.471582+00:00", "outcome": "scored"}
 {"key": "2a14ff3499f3a306", "symbol": "NVDA", "published": "2026-12-17T20:48:01+00:00", "first_seen": "2026-12-17T20:55:10.535452+00:00", "outcome": "scored"}
 {"key": "93826f9332482511", "symbol": "PEP", "published": "2026-12-17T20:48:01+00:00", "first_seen": "2026-12-17T20:55:30.566596+00:00", "outcome": "scored"}
+{"key": "8db277a6fab31437", "symbol": "DIS", "published": "2026-12-17T20:47:04+00:00", "first_seen": "2026-12-17T20:58:31.055894+00:00", "outcome": "scored"}
+{"key": "bd3646c9c4d1368b", "symbol": "NKE", "published": "2026-12-17T20:52:35+00:00", "first_seen": "2026-12-17T20:59:10.715404+00:00", "outcome": "scored"}
+{"key": "fa15cacc34e035d4", "symbol": "MRK", "published": "2026-12-17T20:46:04+00:00", "first_seen": "2026-12-17T20:59:30.719050+00:00", "outcome": "scored"}
+{"key": "91e62c1391cdec74", "symbol": "NKE", "published": "2026-12-17T09:15:48+00:00", "first_seen": "2026-12-17T21:01:12.328018+00:00", "outcome": "stale"}
+{"key": "860c7873d7e2e407", "symbol": "NFLX", "published": "2026-12-17T00:37:00+00:00", "first_seen": "2026-12-17T21:01:30.777966+00:00", "outcome": "stale"}
