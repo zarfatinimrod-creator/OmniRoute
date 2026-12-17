@@ -1,16 +1,104 @@
 {
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "insider_cluster": [
     {
-      "filing_date": "2026-12-16",
-      "trade_date": "2026-12-16",
+      "filing_date": "2026-12-17",
+      "trade_date": "2026-12-17",
       "ticker": "FISI",
       "company": "Financial Institutions Inc",
       "industry": "National Commercial Banks",
       "insiders": 5,
-      "price": 37.08,
-      "value": 262371.0,
+      "price": 36.82,
+      "value": 297311.0,
       "delta_own": "+3%"
+    },
+    {
+      "filing_date": "2026-12-17",
+      "trade_date": "2026-12-15",
+      "ticker": "EQBK",
+      "company": "Equity Bancshares Inc",
+      "industry": "State Commercial Banks",
+      "insiders": 3,
+      "price": 43.39,
+      "value": 291998.0,
+      "delta_own": "+17%"
+    },
+    {
+      "filing_date": "2026-12-17",
+      "trade_date": "2026-12-10",
+      "ticker": "CMCL",
+      "company": "Caledonia Mining Corp Plc",
+      "industry": "Gold & Silver Ores",
+      "insiders": 4,
+      "price": 17.73,
+      "value": 473527.0,
+      "delta_own": "+1%"
+    },
+    {
+      "filing_date": "2026-12-16",
+      "trade_date": "2026-12-15",
+      "ticker": "CE",
+      "company": "Celanese Corp",
+      "industry": "Plastic Material, Synth Resin/Rubber, Cellulos (No Glass)",
+      "insiders": 2,
+      "price": 41.52,
+      "value": 174369.0,
+      "delta_own": "+7%"
+    },
+    {
+      "filing_date": "2026-12-16",
+      "trade_date": "2026-12-14",
+      "ticker": "LOGC",
+      "company": "Contextlogic Holdings Inc.",
+      "industry": "Mining & Quarrying of Nonmetallic Minerals",
+      "insiders": 2,
+      "price": 14.72,
+      "value": 3255177.0,
+      "delta_own": "+35%"
+    },
+    {
+      "filing_date": "2026-12-16",
+      "trade_date": "2026-12-07",
+      "ticker": "BUSE",
+      "company": "First Busey Corp /Nv/",
+      "industry": "State Commercial Banks",
+      "insiders": 2,
+      "price": 24.38,
+      "value": 146300.0,
+      "delta_own": "+5%"
+    },
+    {
+      "filing_date": "2026-12-16",
+      "trade_date": "2026-12-11",
+      "ticker": "OXM",
+      "company": "Oxford Industries Inc",
+      "industry": "Men's & Boys' Furnishgs, Work Clothg, & Allied Garments",
+      "insiders": 2,
+      "price": 25.13,
+      "value": 393271.0,
+      "delta_own": "+9%"
+    },
+    {
+      "filing_date": "2026-12-16",
+      "trade_date": "2026-12-16",
+      "ticker": "AOMC",
+      "company": "Odyssey Marine Exploration Inc",
+      "industry": "Water Transportation",
+      "insiders": 2,
+      "price": 7.3,
+      "value": 174813.0,
+      "delta_own": "+1%"
+    },
+    {
+      "filing_date": "2026-12-16",
+      "trade_date": "2026-12-16",
+      "ticker": "GAM",
+      "company": "General American Investors Co Inc",
+      "industry": "Closed-End Funds",
+      "insiders": 5,
+      "price": 22.15,
+      "value": 1050527.0,
+      "delta_own": "+2%"
     },
     {
       "filing_date": "2026-12-16",
@@ -91,17 +179,6 @@
     },
     {
       "filing_date": "2026-12-15",
-      "trade_date": "2026-12-15",
-      "ticker": "EQBK",
-      "company": "Equity Bancshares Inc",
-      "industry": "State Commercial Banks",
-      "insiders": 2,
-      "price": 43.95,
-      "value": 229883.0,
-      "delta_own": "+18%"
-    },
-    {
-      "filing_date": "2026-12-15",
       "trade_date": "2026-12-11",
       "ticker": "FRME",
       "company": "First Merchants Corp",
@@ -121,17 +198,6 @@
       "price": 49.11,
       "value": 612200.0,
       "delta_own": "+2%"
-    },
-    {
-      "filing_date": "2026-12-14",
-      "trade_date": "2026-12-10",
-      "ticker": "LOGC",
-      "company": "Contextlogic Holdings Inc.",
-      "industry": "Mining & Quarrying of Nonmetallic Minerals",
-      "insiders": 2,
-      "price": 14.69,
-      "value": 2287368.0,
-      "delta_own": "+24%"
     },
     {
       "filing_date": "2026-12-14",
@@ -165,17 +231,6 @@
       "price": 30.0,
       "value": 309920.0,
       "delta_own": "+5%"
-    },
-    {
-      "filing_date": "2026-12-11",
-      "trade_date": "2026-12-11",
-      "ticker": "GAM",
-      "company": "General American Investors Co Inc",
-      "industry": "Closed-End Funds",
-      "insiders": 6,
-      "price": 22.41,
-      "value": 1107413.0,
-      "delta_own": "+2%"
     },
     {
       "filing_date": "2026-12-11",
@@ -220,61 +275,6 @@
       "price": 3.53,
       "value": 138931.0,
       "delta_own": "+3%"
-    },
-    {
-      "filing_date": "2026-12-11",
-      "trade_date": "2026-10-05",
-      "ticker": "AGMB",
-      "company": "Agomab Therapeutics Nv",
-      "industry": "Biological Products, (No Diagnostic Substances)",
-      "insiders": 3,
-      "price": 7.39,
-      "value": 672644.0,
-      "delta_own": "+201%"
-    },
-    {
-      "filing_date": "2026-12-10",
-      "trade_date": "2026-12-09",
-      "ticker": "BKV",
-      "company": "Bkv Corp",
-      "industry": "Crude Petroleum & Natural Gas",
-      "insiders": 2,
-      "price": 11.62,
-      "value": 1083323.0,
-      "delta_own": "+4%"
-    },
-    {
-      "filing_date": "2026-12-10",
-      "trade_date": "2026-12-08",
-      "ticker": "MOBI",
-      "company": "Mobia Medical, Inc.",
-      "industry": "Surgical & Medical Instruments & Apparatus",
-      "insiders": 2,
-      "price": 14.48,
-      "value": 253441.0,
-      "delta_own": "+588%"
-    },
-    {
-      "filing_date": "2026-12-10",
-      "trade_date": "2026-12-10",
-      "ticker": "BFC",
-      "company": "Bank First Corp",
-      "industry": "National Commercial Banks",
-      "insiders": 2,
-      "price": 139.34,
-      "value": 109245.0,
-      "delta_own": "+3%"
-    },
-    {
-      "filing_date": "2026-12-09",
-      "trade_date": "2026-12-07",
-      "ticker": "BPRE",
-      "company": "Bluerock Private Real Estate Fund",
-      "industry": "Closed-End Funds",
-      "insiders": 3,
-      "price": 12.49,
-      "value": 46716153.0,
-      "delta_own": ">999%"
     }
   ],
   "congress_buy": null,

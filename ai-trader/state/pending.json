@@ -1,92 +1,110 @@
 {
-  "decision_date": "2026-12-16",
-  "status": "executed",
-  "rebalance": false,
-  "exits_only": true,
+  "decision_date": "2026-12-17",
+  "status": "pending",
+  "rebalance": true,
+  "exits_only": false,
   "targets": {
-    "AMGN": 0.019499085798041358,
-    "V": 0.02624489758814799,
-    "PG": 0.023450812748421063
+    "AMGN": 0.07112091229246856,
+    "V": 0.07053622487923343,
+    "PG": 0.07921281351215842,
+    "XLV": 0.06514358409365127,
+    "XLRE": 0.06754554175761217,
+    "XLE": 0.03721716924773968
   },
   "targets_raw": {
-    "AMGN": 0.019499085798041358,
-    "V": 0.02624489758814799,
-    "PG": 0.023450812748421063
+    "AMGN": 0.07112091229246856,
+    "V": 0.07053622487923343,
+    "PG": 0.07921281351215842,
+    "XLV": 0.06514358409365127,
+    "XLRE": 0.06754554175761217,
+    "XLE": 0.03721716924773968
   },
-  "stopped_shadow": [
-    "LLY",
-    "SBUX"
-  ],
+  "stopped_shadow": [],
   "shadow_hold": {
-    "AMGN": 0.019488118655111835,
-    "LLY": 0.027779260600623294,
-    "PG": 0.023437622980557626,
-    "V": 0.026230136304157495,
-    "SBUX": 0.014697583368153948,
-    "BRK-B": 0.023297172413009094
+    "AMGN": 0.019687353245624338,
+    "PG": 0.023305077655443675,
+    "V": 0.026508158920355886,
+    "BRK-B": 0.02363650325537551
   },
-  "stopped": [
-    "LLY",
-    "SBUX"
-  ],
+  "stopped": [],
   "overrides": [],
-  "earnings_blackout": {},
+  "earnings_blackout": {
+    "CSCO": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
+    "TMO": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
+    "BRK-B": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
+    "MRK": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
+    "LMT": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
+    "DIS": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
+    "TEVA": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
+    "JNJ": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
+    "DE": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21"
+  },
   "preview_at_close": [
     {
-      "date": "2026-12-16",
-      "symbol": "LLY",
-      "side": "SELL",
-      "qty": 2,
-      "price": 1330.4444,
-      "value": 2660.89,
-      "realized_pnl": -71.27,
-      "reason": "stop"
+      "date": "2026-12-17",
+      "symbol": "XLE",
+      "side": "BUY",
+      "qty": 60,
+      "price": 58.7193,
+      "value": 3523.16,
+      "realized_pnl": 0.0,
+      "reason": "entry"
     },
     {
-      "date": "2026-12-16",
-      "symbol": "SBUX",
-      "side": "SELL",
-      "qty": 19,
-      "price": 100.5597,
-      "value": 1910.63,
-      "realized_pnl": -180.6,
-      "reason": "stop"
+      "date": "2026-12-17",
+      "symbol": "V",
+      "side": "BUY",
+      "qty": 9,
+      "price": 423.8518,
+      "value": 3814.67,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-17",
+      "symbol": "AMGN",
+      "side": "BUY",
+      "qty": 10,
+      "price": 472.186,
+      "value": 4721.86,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-17",
+      "symbol": "PG",
+      "side": "BUY",
+      "qty": 31,
+      "price": 171.9859,
+      "value": 5331.56,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-17",
+      "symbol": "XLV",
+      "side": "BUY",
+      "qty": 35,
+      "price": 177.8889,
+      "value": 6226.11,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    },
+    {
+      "date": "2026-12-17",
+      "symbol": "XLRE",
+      "side": "BUY",
+      "qty": 146,
+      "price": 44.2321,
+      "value": 6457.89,
+      "realized_pnl": 0.0,
+      "reason": "entry"
     }
   ],
-  "new_entries": [],
-  "logged_at": "2026-12-16T21:23:19+00:00",
-  "open_source": {
-    "one_minute": [
-      "AMGN",
-      "BRK-B",
-      "LLY",
-      "PG",
-      "SBUX",
-      "V"
-    ],
-    "daily_fallback": []
-  },
-  "executed_on": "2026-12-17",
-  "fills": [
-    {
-      "date": "2026-12-17",
-      "symbol": "LLY",
-      "side": "SELL",
-      "qty": 2,
-      "price": 1319.34,
-      "value": 2638.68,
-      "realized_pnl": -93.48,
-      "reason": "stop"
-    },
-    {
-      "date": "2026-12-17",
-      "symbol": "SBUX",
-      "side": "SELL",
-      "qty": 19,
-      "price": 100.2698,
-      "value": 1905.13,
-      "realized_pnl": -186.11,
-      "reason": "stop"
-    }
-  ]
+  "new_entries": [
+    "XLE",
+    "XLV",
+    "XLRE"
+  ],
+  "logged_at": "2026-12-17T21:29:06+00:00"
 }

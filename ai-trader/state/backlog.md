@@ -715,6 +715,16 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     the earlier one listed later, implausible on the Yahoo feed. Fix idea: detect it (an unapplied split older than an
     applied one) and write a note for repair by hand rather than guess.
 
+100. [stocks][data source][knowledge, log-only first] The earnings calendar has one source (Nasdaq public API,
+    `data.earnings_on`). At the 2026-12-17 close (a rebalance day, regime flip to risk_on) all six days
+    2026-12-16..21 came back None: the proxy connected, then api.nasdaq.com sent 0 bytes in 25 s (curl, HTTP/1.1 and
+    HTTP/2 both). The day before it worked (state/earnings.json dated 2026-12-16). The code failed closed as written
+    (`cycle._earnings_blackout` sets "*"), so 9 new stock candidates (CSCO, TMO, BRK-B, MRK, LMT, DIS, TEVA, JNJ, DE)
+    were blocked and the money stays in cash; only ETFs and adds to held names went through. This only reduces risk,
+    so it is not a defect. Cost: on a rebalance day one dead source removes every new stock entry for ~20 sessions.
+    Fix idea: a second calendar (e.g. Yahoo quoteSummary calendarEvents per candidate) consulted only when Nasdaq
+    fails, entered log-only first with its agreement rate vs Nasdaq, then through rule 4.
+
 ## Done
 - 2026-12-13: backlog 95(a) done (merge fbb19515 of 280309a9 on 077c3573; weekly review of 2026-12-12, run late). Two splits
   of one name in one call where the first leaves a fraction no longer count one share too many (7 shares, 3:2 then 3:1:

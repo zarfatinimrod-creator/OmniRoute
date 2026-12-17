@@ -1,12 +1,12 @@
 {
-  "cash": 86946.28102536668,
+  "cash": 86958.1511852302,
   "positions": {
     "AMGN": {
       "qty": 4,
       "avg_cost": 468.8915551757812,
       "entry_date": "2026-11-09",
       "peak_close": 485.3500061035156,
-      "last_price": 466.9100036621094,
+      "last_price": 471.9500122070313,
       "ca_applied_through": "2026-12-17",
       "ca_divs": [
         "2026-11-20"
@@ -30,7 +30,7 @@
       "avg_cost": 169.22937403656005,
       "entry_date": "2026-11-23",
       "peak_close": 177.0800018310547,
-      "last_price": 172.77999877929688,
+      "last_price": 171.89999389648438,
       "ca_applied_through": "2026-12-17",
       "ca_divs": [],
       "ca_div_since": "2026-12-02",
@@ -52,7 +52,7 @@
       "avg_cost": 406.7082573852539,
       "entry_date": "2026-11-23",
       "peak_close": 437.4700012207031,
-      "last_price": 418.9599914550781,
+      "last_price": 423.6400146484375,
       "ca_applied_through": "2026-12-17",
       "ca_divs": [],
       "ca_div_since": "2026-12-02",
@@ -73,8 +73,8 @@
       "qty": 4,
       "avg_cost": 563.2814999999999,
       "entry_date": "2026-12-14",
-      "peak_close": 563.0,
-      "last_price": 558.1699829101562,
+      "peak_close": 566.6199951171875,
+      "last_price": 566.6199951171875,
       "ca_divs": [],
       "ca_div_since": "2026-12-14",
       "ca_splits": [],
@@ -103,6 +103,6 @@
     "LLY": "2026-12-31",
     "SBUX": "2026-12-31"
   },
-  "last_mark": "2026-12-16",
+  "last_mark": "2026-12-17",
   "last_rebalance": "2026-12-11"
 }

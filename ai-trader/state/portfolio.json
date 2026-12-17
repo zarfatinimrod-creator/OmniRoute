@@ -1,12 +1,12 @@
 {
-  "cash": 89123.35844676003,
+  "cash": 89135.52582758255,
   "positions": {
     "AMGN": {
       "qty": 4,
       "avg_cost": 468.8915551757812,
       "entry_date": "2026-11-09",
       "peak_close": 485.3500061035156,
-      "last_price": 466.9100036621094,
+      "last_price": 471.9500122070313,
       "ca_applied_through": "2026-12-17",
       "ca_divs": [
         "2026-11-20"
@@ -30,7 +30,7 @@
       "avg_cost": 420.91035785130094,
       "entry_date": "2026-11-24",
       "peak_close": 437.4700012207031,
-      "last_price": 418.9599914550781,
+      "last_price": 423.6400146484375,
       "ca_applied_through": "2026-12-17",
       "ca_divs": [],
       "ca_div_since": "2026-12-02",
@@ -52,7 +52,7 @@
       "avg_cost": 172.035977334864,
       "entry_date": "2026-11-24",
       "peak_close": 177.0800018310547,
-      "last_price": 172.77999877929688,
+      "last_price": 171.89999389648438,
       "ca_applied_through": "2026-12-17",
       "ca_divs": [],
       "ca_div_since": "2026-12-02",
@@ -86,7 +86,7 @@
     "SBUX": "2026-12-31"
   },
   "created": "2026-11-06",
-  "last_mark": "2026-12-16",
+  "last_mark": "2026-12-17",
   "start_prices": {
     "SPY": 735.2899780273438,
     "QQQ": 656.0999755859375,
@@ -182,7 +182,7 @@
     "WIX": 76.08999633789062,
     "MNDY": 87.93000030517578
   },
-  "regime": "risk_off+defensive",
+  "regime": "risk_on",
   "dd_state": "normal",
   "last_rebalance": "2026-12-11"
 }
