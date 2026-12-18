@@ -34874,3 +34874,4 @@
 {"key": "aad10ba8900fa0f6", "symbol": "DE", "published": "2026-12-18T16:28:00+00:00", "first_seen": "2026-12-18T17:33:08.464496+00:00", "outcome": "stale"}
 {"key": "0223f3c3a5a72449", "symbol": "MSFT", "published": "2026-12-18T16:27:00+00:00", "first_seen": "2026-12-18T17:33:29.045046+00:00", "outcome": "stale"}
 {"key": "1920bc7448596c6b", "symbol": "MCD", "published": "2026-12-18T17:17:04+00:00", "first_seen": "2026-12-18T17:35:08.557115+00:00", "outcome": "scored"}
+{"key": "8c28917930348aee", "symbol": "KO", "published": "2026-12-18T17:30:50+00:00", "first_seen": "2026-12-18T17:37:28.512302+00:00", "outcome": "scored"}
