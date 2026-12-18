@@ -34856,3 +34856,7 @@
 {"key": "d72f0f1912e50cfa", "symbol": "AAPL", "published": "2026-12-18T17:03:32+00:00", "first_seen": "2026-12-18T17:24:40.659623+00:00", "outcome": "scored"}
 {"key": "177d79ff03db0a50", "symbol": "KO", "published": "2026-12-18T17:17:07+00:00", "first_seen": "2026-12-18T17:26:20.697301+00:00", "outcome": "scored"}
 {"key": "0cf2a9bbf4d488e5", "symbol": "PEP", "published": "2026-12-18T17:17:07+00:00", "first_seen": "2026-12-18T17:26:40.688204+00:00", "outcome": "scored"}
+{"key": "8e5e72bf777e2d0b", "symbol": "NVDA", "published": "2026-12-18T17:15:50+00:00", "first_seen": "2026-12-18T17:28:09.178398+00:00", "outcome": "symbol_mismatch"}
+{"key": "2b0cd5ba8c968670", "symbol": "NVDA", "published": "2026-12-18T17:20:02+00:00", "first_seen": "2026-12-18T17:28:09.178424+00:00", "outcome": "symbol_mismatch"}
+{"key": "6d0efc035a6699c3", "symbol": "MU", "published": "2026-12-18T17:15:50+00:00", "first_seen": "2026-12-18T17:28:09.178580+00:00", "outcome": "symbol_mismatch"}
+{"key": "3addb36f5408fcbe", "symbol": "AMZN", "published": "2026-12-18T17:20:02+00:00", "first_seen": "2026-12-18T17:28:09.178692+00:00", "outcome": "symbol_mismatch"}
