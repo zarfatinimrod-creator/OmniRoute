@@ -1,27 +1,27 @@
 {
   "date": "2026-12-18",
-  "as_of_utc": "2026-12-18T17:52:40+00:00",
+  "as_of_utc": "2026-12-18T21:26:51+00:00",
   "market": {
-    "is_open": true,
+    "is_open": false,
     "regular_start_utc": "2026-12-18T14:30:00+00:00",
     "regular_end_utc": "2026-12-18T21:00:00+00:00",
-    "last_trade_utc": "2026-12-18T17:52:36+00:00",
-    "price": 725.38
+    "last_trade_utc": "2026-12-18T21:00:00+00:00",
+    "price": 727.39
   },
-  "equity": 96041.34,
-  "cash": 58945.39,
-  "gross": 0.3862,
-  "return_since_start": -0.0396,
-  "shadow_return_since_start": -0.0386,
+  "equity": 96005.87,
+  "cash": 58953.44,
+  "gross": 0.3859,
+  "return_since_start": -0.0399,
+  "shadow_return_since_start": -0.0389,
   "baselines": {
-    "spy_since_start": -0.0134,
-    "equal_weight_since_start": -0.0068
+    "spy_since_start": -0.0107,
+    "equal_weight_since_start": -0.0051
   },
   "started": "2026-11-06",
   "regime": "risk_on",
   "dd_state": "normal",
-  "drawdown": -0.0556,
-  "decided_now": false,
+  "drawdown": -0.056,
+  "decided_now": true,
   "weights": {
     "tsmom": 0.25,
     "xsmom": 0.25,
@@ -33,99 +33,45 @@
     "lowvol": 0.0
   },
   "pending": {
-    "decision_date": "2026-12-17",
-    "status": "executed",
-    "rebalance": true,
+    "decision_date": "2026-12-18",
+    "status": "pending",
+    "rebalance": false,
     "targets": {
-      "AMGN": 0.07112091229246856,
-      "V": 0.07053622487923343,
-      "PG": 0.07921281351215842,
-      "XLV": 0.06514358409365127,
-      "XLRE": 0.06754554175761217,
-      "XLE": 0.03721716924773968
+      "AMGN": 0.06934534788404713,
+      "V": 0.06690372364192577,
+      "PG": 0.07987345285756627,
+      "XLE": 0.03754145619159093,
+      "XLV": 0.06490644872067587,
+      "XLRE": 0.06736879956934134
     },
     "overrides": [],
-    "earnings_blackout": {
-      "CSCO": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
-      "TMO": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
-      "BRK-B": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
-      "MRK": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
-      "LMT": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
-      "DIS": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
-      "TEVA": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
-      "JNJ": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
-      "DE": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21"
-    },
-    "preview_at_close": [
-      {
-        "date": "2026-12-17",
-        "symbol": "XLE",
-        "side": "BUY",
-        "qty": 60,
-        "price": 58.7193,
-        "value": 3523.16,
-        "realized_pnl": 0.0,
-        "reason": "entry"
-      },
-      {
-        "date": "2026-12-17",
-        "symbol": "V",
-        "side": "BUY",
-        "qty": 9,
-        "price": 423.8518,
-        "value": 3814.67,
-        "realized_pnl": 0.0,
-        "reason": "add"
-      },
-      {
-        "date": "2026-12-17",
-        "symbol": "AMGN",
-        "side": "BUY",
-        "qty": 10,
-        "price": 472.186,
-        "value": 4721.86,
-        "realized_pnl": 0.0,
-        "reason": "add"
-      },
-      {
-        "date": "2026-12-17",
-        "symbol": "PG",
-        "side": "BUY",
-        "qty": 31,
-        "price": 171.9859,
-        "value": 5331.56,
-        "realized_pnl": 0.0,
-        "reason": "add"
-      },
-      {
-        "date": "2026-12-17",
-        "symbol": "XLV",
-        "side": "BUY",
-        "qty": 35,
-        "price": 177.8889,
-        "value": 6226.11,
-        "realized_pnl": 0.0,
-        "reason": "entry"
-      },
-      {
-        "date": "2026-12-17",
-        "symbol": "XLRE",
-        "side": "BUY",
-        "qty": 146,
-        "price": 44.2321,
-        "value": 6457.89,
-        "realized_pnl": 0.0,
-        "reason": "entry"
-      }
-    ]
+    "earnings_blackout": {},
+    "preview_at_close": []
   },
   "executed": [],
-  "top_scores": null,
-  "bottom_scores": null,
+  "top_scores": {
+    "PANW": 0.771,
+    "AMGN": 0.667,
+    "TXN": 0.659,
+    "AMD": 0.596,
+    "CSCO": 0.585,
+    "KO": 0.577,
+    "V": 0.558,
+    "LLY": 0.558,
+    "ABBV": 0.554,
+    "PG": 0.553
+  },
+  "bottom_scores": {
+    "NKE": -0.799,
+    "NOW": -0.771,
+    "ADBE": -0.733,
+    "NFLX": -0.706,
+    "MNDY": -0.599
+  },
   "stopped": [],
   "scorecard": {
-    "open": 1938,
-    "evaluated": 817,
+    "open": 1971,
+    "evaluated": 888,
     "claude_h20": {
       "n": 1,
       "hit_rate": 1.0,
@@ -141,23 +87,89 @@
       "n_prob": 6
     },
     "insider_cluster_h20": {
-      "n": 195,
-      "hit_rate": 0.446,
-      "avg_excess_up_calls": -0.0089
+      "n": 220,
+      "hit_rate": 0.455,
+      "avg_excess_up_calls": -0.0037
     },
     "quant_h5": {
-      "n": 425,
-      "hit_rate": 0.562,
-      "avg_excess_up_calls": 0.0018
+      "n": 447,
+      "hit_rate": 0.546,
+      "avg_excess_up_calls": 0.0002
     },
     "quant_h20": {
-      "n": 190,
-      "hit_rate": 0.532,
-      "avg_excess_up_calls": -0.0041
+      "n": 214,
+      "hit_rate": 0.519,
+      "avg_excess_up_calls": -0.0031
     }
   },
   "overlays": {
     "insider_cluster": [
+      {
+        "filing_date": "2026-12-18",
+        "trade_date": "2026-12-16",
+        "ticker": "SCM",
+        "company": "Stellus Capital Investment Corp",
+        "industry": "Closed-End Funds",
+        "insiders": 2,
+        "price": 6.12,
+        "value": 657218.0,
+        "delta_own": "+12%"
+      },
+      {
+        "filing_date": "2026-12-18",
+        "trade_date": "2026-12-17",
+        "ticker": "LIS",
+        "company": "Lis Technologies Inc",
+        "industry": "Industrial Inorganic Chemicals",
+        "insiders": 2,
+        "price": 6.0,
+        "value": 492000.0,
+        "delta_own": "+1%"
+      },
+      {
+        "filing_date": "2026-12-18",
+        "trade_date": "2026-12-16",
+        "ticker": "BZUN",
+        "company": "Baozun Inc.",
+        "industry": "Catalog & Mail-Order Houses",
+        "insiders": 2,
+        "price": 3.24,
+        "value": 301045.0,
+        "delta_own": "+5%"
+      },
+      {
+        "filing_date": "2026-12-17",
+        "trade_date": "2026-12-15",
+        "ticker": "BPRE",
+        "company": "Bluerock Private Real Estate Fund",
+        "industry": "Closed-End Funds",
+        "insiders": 3,
+        "price": 12.43,
+        "value": 50255877.0,
+        "delta_own": ">999%"
+      },
+      {
+        "filing_date": "2026-12-17",
+        "trade_date": "2026-12-17",
+        "ticker": "XPRO",
+        "company": "Expro Ltd",
+        "industry": "Oil & Gas Field Services",
+        "insiders": 2,
+        "price": 10.28,
+        "value": 359714.0,
+        "delta_own": "+5%"
+      },
+      {
+        "filing_date": "2026-12-17",
+        "trade_date": "2026-12-17",
+        "ticker": "TCBX",
+        "company": "Third Coast Bancshares, Inc.",
+        "industry": "Savings Institutions, Not Federally Chartered",
+        "insiders": 3,
+        "price": 35.24,
+        "value": 140311.0,
+        "delta_own": "+1%"
+      },
       {
         "filing_date": "2026-12-17",
         "trade_date": "2026-12-17",
@@ -269,17 +281,6 @@
         "delta_own": "+7%"
       },
       {
-        "filing_date": "2026-12-16",
-        "trade_date": "2026-12-14",
-        "ticker": "BZUN",
-        "company": "Baozun Inc.",
-        "industry": "Catalog & Mail-Order Houses",
-        "insiders": 2,
-        "price": 3.25,
-        "value": 261454.0,
-        "delta_own": "+4%"
-      },
-      {
         "filing_date": "2026-12-15",
         "trade_date": "2026-10-27",
         "ticker": "FLG",
@@ -300,17 +301,6 @@
         "price": 6.7,
         "value": 603336.0,
         "delta_own": "+2%"
-      },
-      {
-        "filing_date": "2026-12-15",
-        "trade_date": "2026-12-11",
-        "ticker": "SCM",
-        "company": "Stellus Capital Investment Corp",
-        "industry": "Closed-End Funds",
-        "insiders": 2,
-        "price": 6.18,
-        "value": 601418.0,
-        "delta_own": "+11%"
       },
       {
         "filing_date": "2026-12-15",
@@ -388,50 +378,6 @@
         "price": 30.0,
         "value": 309920.0,
         "delta_own": "+5%"
-      },
-      {
-        "filing_date": "2026-12-11",
-        "trade_date": "2026-11-17",
-        "ticker": "AROW",
-        "company": "Arrow Financial Corp",
-        "industry": "National Commercial Banks",
-        "insiders": 2,
-        "price": 36.77,
-        "value": 184066.0,
-        "delta_own": "+14%"
-      },
-      {
-        "filing_date": "2026-12-11",
-        "trade_date": "2026-12-08",
-        "ticker": "PFLT",
-        "company": "Pennantpark Floating Rate Capital Ltd.",
-        "industry": "Closed-End Funds",
-        "insiders": 2,
-        "price": 6.52,
-        "value": 691225.0,
-        "delta_own": "+15%"
-      },
-      {
-        "filing_date": "2026-12-11",
-        "trade_date": "2026-12-11",
-        "ticker": "UEC",
-        "company": "Uranium Energy Corp",
-        "industry": "Miscellaneous Metal Ores",
-        "insiders": 2,
-        "price": 5.19,
-        "value": 127255.0,
-        "delta_own": "+2%"
-      },
-      {
-        "filing_date": "2026-12-11",
-        "trade_date": "2026-12-09",
-        "ticker": "YPF",
-        "company": "Ypf Sociedad Anonima",
-        "industry": "Petroleum Refining",
-        "insiders": 2,
-        "price": 3.53,
-        "value": 138931.0,
-        "delta_own": "+3%"
       }
     ],
     "congress_buy": null,
@@ -441,53 +387,45 @@
     "AMGN": {
       "qty": 14,
       "avg_cost": 473.93,
-      "last": 474.66,
-      "pnl_pct": 0.0015,
+      "last": 475.54,
+      "pnl_pct": 0.0034,
       "since": "2026-11-09"
     },
     "V": {
       "qty": 15,
       "avg_cost": 423.78,
-      "last": 429.9,
-      "pnl_pct": 0.0144,
+      "last": 428.21,
+      "pnl_pct": 0.0105,
       "since": "2026-11-24"
     },
     "PG": {
       "qty": 44,
       "avg_cost": 172.2,
-      "last": 174.21,
-      "pnl_pct": 0.0117,
+      "last": 174.28,
+      "pnl_pct": 0.0121,
       "since": "2026-11-24"
     },
     "XLE": {
       "qty": 60,
       "avg_cost": 59.25,
-      "last": 59.92,
-      "pnl_pct": 0.0112,
+      "last": 60.07,
+      "pnl_pct": 0.0138,
       "since": "2026-12-18"
     },
     "XLV": {
       "qty": 35,
       "avg_cost": 178.3,
-      "last": 178.17,
-      "pnl_pct": -0.0007,
+      "last": 178.04,
+      "pnl_pct": -0.0015,
       "since": "2026-12-18"
     },
     "XLRE": {
       "qty": 146,
       "avg_cost": 44.27,
-      "last": 44.56,
-      "pnl_pct": 0.0065,
+      "last": 44.3,
+      "pnl_pct": 0.0006,
       "since": "2026-12-18"
     }
-  },
-  "day_moves": {
-    "AMGN": 0.0057,
-    "V": 0.0148,
-    "PG": 0.0135,
-    "XLE": 0.0209,
-    "XLV": 0.0021,
-    "XLRE": 0.0079
   },
   "events": []
 }

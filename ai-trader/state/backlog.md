@@ -724,6 +724,8 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     so it is not a defect. Cost: on a rebalance day one dead source removes every new stock entry for ~20 sessions.
     Fix idea: a second calendar (e.g. Yahoo quoteSummary calendarEvents per candidate) consulted only when Nasdaq
     fails, entered log-only first with its agreement rate vs Nasdaq, then through rule 4.
+    Second day: the 2026-12-18 close also found the calendar unavailable (12-17..12-22). No rebalance that day, so
+    nothing was blocked; the next rebalance is the one that would lose its stock entries.
 
 ## Done
 - 2026-12-13: backlog 95(a) done (merge fbb19515 of 280309a9 on 077c3573; weekly review of 2026-12-12, run late). Two splits

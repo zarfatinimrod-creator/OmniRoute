@@ -1,12 +1,12 @@
 {
-  "cash": 59044.834546535436,
+  "cash": 59052.895519551384,
   "positions": {
     "AMGN": {
       "qty": 14,
       "avg_cost": 473.93176322937006,
       "entry_date": "2026-11-09",
       "peak_close": 485.3500061035156,
-      "last_price": 471.9500122070313,
+      "last_price": 475.5400085449219,
       "ca_applied_through": "2026-12-18",
       "ca_divs": [
         "2026-11-20"
@@ -34,7 +34,7 @@
       "avg_cost": 171.36887330252213,
       "entry_date": "2026-11-23",
       "peak_close": 177.0800018310547,
-      "last_price": 171.89999389648438,
+      "last_price": 174.27999877929688,
       "ca_applied_through": "2026-12-18",
       "ca_divs": [],
       "ca_div_since": "2026-12-02",
@@ -60,7 +60,7 @@
       "avg_cost": 418.0989535491943,
       "entry_date": "2026-11-23",
       "peak_close": 437.4700012207031,
-      "last_price": 423.6400146484375,
+      "last_price": 428.2099914550781,
       "ca_applied_through": "2026-12-18",
       "ca_divs": [],
       "ca_div_since": "2026-12-02",
@@ -85,8 +85,8 @@
       "qty": 60,
       "avg_cost": 59.24961122131347,
       "entry_date": "2026-12-18",
-      "peak_close": 59.220001220703125,
-      "last_price": 59.220001220703125,
+      "peak_close": 60.06999969482422,
+      "last_price": 60.06999969482422,
       "ca_divs": [],
       "ca_div_since": "2026-12-18",
       "ca_splits": [],
@@ -104,7 +104,7 @@
       "avg_cost": 178.29911171722412,
       "entry_date": "2026-12-18",
       "peak_close": 178.2100067138672,
-      "last_price": 178.2100067138672,
+      "last_price": 178.0399932861328,
       "ca_divs": [],
       "ca_div_since": "2026-12-18",
       "ca_splits": [],
@@ -121,8 +121,8 @@
       "qty": 146,
       "avg_cost": 44.272124999999996,
       "entry_date": "2026-12-18",
-      "peak_close": 44.25,
-      "last_price": 44.25,
+      "peak_close": 44.29999923706055,
+      "last_price": 44.29999923706055,
       "ca_divs": [],
       "ca_div_since": "2026-12-18",
       "ca_splits": [],
@@ -151,6 +151,6 @@
     "LLY": "2026-12-31",
     "SBUX": "2026-12-31"
   },
-  "last_mark": "2026-12-17",
+  "last_mark": "2026-12-18",
   "last_rebalance": "2026-12-17"
 }

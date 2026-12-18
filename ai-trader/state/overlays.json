@@ -1,6 +1,72 @@
 {
-  "date": "2026-12-17",
+  "date": "2026-12-18",
   "insider_cluster": [
+    {
+      "filing_date": "2026-12-18",
+      "trade_date": "2026-12-16",
+      "ticker": "SCM",
+      "company": "Stellus Capital Investment Corp",
+      "industry": "Closed-End Funds",
+      "insiders": 2,
+      "price": 6.12,
+      "value": 657218.0,
+      "delta_own": "+12%"
+    },
+    {
+      "filing_date": "2026-12-18",
+      "trade_date": "2026-12-17",
+      "ticker": "LIS",
+      "company": "Lis Technologies Inc",
+      "industry": "Industrial Inorganic Chemicals",
+      "insiders": 2,
+      "price": 6.0,
+      "value": 492000.0,
+      "delta_own": "+1%"
+    },
+    {
+      "filing_date": "2026-12-18",
+      "trade_date": "2026-12-16",
+      "ticker": "BZUN",
+      "company": "Baozun Inc.",
+      "industry": "Catalog & Mail-Order Houses",
+      "insiders": 2,
+      "price": 3.24,
+      "value": 301045.0,
+      "delta_own": "+5%"
+    },
+    {
+      "filing_date": "2026-12-17",
+      "trade_date": "2026-12-15",
+      "ticker": "BPRE",
+      "company": "Bluerock Private Real Estate Fund",
+      "industry": "Closed-End Funds",
+      "insiders": 3,
+      "price": 12.43,
+      "value": 50255877.0,
+      "delta_own": ">999%"
+    },
+    {
+      "filing_date": "2026-12-17",
+      "trade_date": "2026-12-17",
+      "ticker": "XPRO",
+      "company": "Expro Ltd",
+      "industry": "Oil & Gas Field Services",
+      "insiders": 2,
+      "price": 10.28,
+      "value": 359714.0,
+      "delta_own": "+5%"
+    },
+    {
+      "filing_date": "2026-12-17",
+      "trade_date": "2026-12-17",
+      "ticker": "TCBX",
+      "company": "Third Coast Bancshares, Inc.",
+      "industry": "Savings Institutions, Not Federally Chartered",
+      "insiders": 3,
+      "price": 35.24,
+      "value": 140311.0,
+      "delta_own": "+1%"
+    },
     {
       "filing_date": "2026-12-17",
       "trade_date": "2026-12-17",
@@ -112,17 +178,6 @@
       "delta_own": "+7%"
     },
     {
-      "filing_date": "2026-12-16",
-      "trade_date": "2026-12-14",
-      "ticker": "BZUN",
-      "company": "Baozun Inc.",
-      "industry": "Catalog & Mail-Order Houses",
-      "insiders": 2,
-      "price": 3.25,
-      "value": 261454.0,
-      "delta_own": "+4%"
-    },
-    {
       "filing_date": "2026-12-15",
       "trade_date": "2026-10-27",
       "ticker": "FLG",
@@ -143,17 +198,6 @@
       "price": 6.7,
       "value": 603336.0,
       "delta_own": "+2%"
-    },
-    {
-      "filing_date": "2026-12-15",
-      "trade_date": "2026-12-11",
-      "ticker": "SCM",
-      "company": "Stellus Capital Investment Corp",
-      "industry": "Closed-End Funds",
-      "insiders": 2,
-      "price": 6.18,
-      "value": 601418.0,
-      "delta_own": "+11%"
     },
     {
       "filing_date": "2026-12-15",
@@ -231,50 +275,6 @@
       "price": 30.0,
       "value": 309920.0,
       "delta_own": "+5%"
-    },
-    {
-      "filing_date": "2026-12-11",
-      "trade_date": "2026-11-17",
-      "ticker": "AROW",
-      "company": "Arrow Financial Corp",
-      "industry": "National Commercial Banks",
-      "insiders": 2,
-      "price": 36.77,
-      "value": 184066.0,
-      "delta_own": "+14%"
-    },
-    {
-      "filing_date": "2026-12-11",
-      "trade_date": "2026-12-08",
-      "ticker": "PFLT",
-      "company": "Pennantpark Floating Rate Capital Ltd.",
-      "industry": "Closed-End Funds",
-      "insiders": 2,
-      "price": 6.52,
-      "value": 691225.0,
-      "delta_own": "+15%"
-    },
-    {
-      "filing_date": "2026-12-11",
-      "trade_date": "2026-12-11",
-      "ticker": "UEC",
-      "company": "Uranium Energy Corp",
-      "industry": "Miscellaneous Metal Ores",
-      "insiders": 2,
-      "price": 5.19,
-      "value": 127255.0,
-      "delta_own": "+2%"
-    },
-    {
-      "filing_date": "2026-12-11",
-      "trade_date": "2026-12-09",
-      "ticker": "YPF",
-      "company": "Ypf Sociedad Anonima",
-      "industry": "Petroleum Refining",
-      "insiders": 2,
-      "price": 3.53,
-      "value": 138931.0,
-      "delta_own": "+3%"
     }
   ],
   "congress_buy": null,
