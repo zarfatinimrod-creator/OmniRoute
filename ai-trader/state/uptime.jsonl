@@ -8110,3 +8110,19 @@
 {"t": "2026-12-18T14:07:00+00:00", "ev": "mark", "sup": 506, "hb": 4.2, "stop": null, "n": 0, "open": false, "blind": [], "dm": null, "left": null}
 {"t": "2026-12-18T14:08:00+00:00", "ev": "mark", "sup": 506, "hb": 0.7, "stop": null, "n": 0, "open": false, "blind": [], "dm": null, "left": null}
 {"t": "2026-12-18T14:09:00+00:00", "ev": "mark", "sup": 506, "hb": 4.5, "stop": null, "n": 0, "open": false, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-18T14:10:00+00:00", "ev": "mark", "sup": 506, "hb": 1.2, "stop": null, "n": 0, "open": false, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-18T14:11:00+00:00", "ev": "mark", "sup": 506, "hb": 3.9, "stop": null, "n": 0, "open": false, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-18T14:12:00+00:00", "ev": "mark", "sup": 506, "hb": 4.1, "stop": null, "n": 0, "open": false, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-18T14:13:00+00:00", "ev": "mark", "sup": 506, "hb": 4.1, "stop": null, "n": 0, "open": false, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-18T14:14:00+00:00", "ev": "mark", "sup": 506, "hb": 4.2, "stop": null, "n": 0, "open": false, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-18T14:15:00+00:00", "ev": "mark", "sup": 506, "hb": 4.2, "stop": null, "n": 0, "open": false, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-18T14:16:00+00:00", "ev": "mark", "sup": 506, "hb": 4.2, "stop": null, "n": 0, "open": false, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-18T14:17:00+00:00", "ev": "mark", "sup": 506, "hb": 1.0, "stop": null, "n": 0, "open": false, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-18T14:18:00+00:00", "ev": "mark", "sup": 506, "hb": 3.6, "stop": null, "n": 0, "open": false, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-18T14:18:01+00:00", "ev": "exit", "sup": 506, "child": 511, "rc": 143, "signal": null, "ran_s": 4158.4, "why": "planned"}
+{"t": "2026-12-18T14:18:01+00:00", "ev": "sup_stop", "sup": 506, "why": "handover", "rc": 76}
+{"t": "2026-12-18T14:18:05+00:00", "ev": "sup_start", "sup": 4440, "until": "16:05", "handover": true, "timeout_ms": 7200000, "prev_t": "2026-12-18T14:18:01+00:00", "prev_ev": "sup_stop", "gap_s": 5, "cold": false}
+{"t": "2026-12-18T14:18:05+00:00", "ev": "mark", "sup": 4440, "hb": null, "stop": null, "n": null, "open": null, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-18T14:18:05+00:00", "ev": "start", "sup": 4440, "child": 4445, "n": 1, "backoff_s": 0}
+{"t": "2026-12-18T14:18:06+00:00", "ev": "up", "sup": 4440, "child": 4445, "down_from": null, "down_s": null, "blind_s": 0, "handover_s": 5.0, "held": {}, "blind": [], "commit": null, "dirty": null, "code_changed": null, "sold": []}
+{"t": "2026-12-18T14:18:06+00:00", "ev": "code", "sup": 4440, "child": 4445, "commit": "8cb02a95", "dirty": false, "code_changed": true}
