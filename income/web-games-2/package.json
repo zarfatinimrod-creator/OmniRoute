@@ -1,0 +1,6 @@
+{
+  "name": "web-games-2",
+  "private": true,
+  "type": "commonjs",
+  "description": "Rootlace and Bargeway, two browser puzzle games. No npm dependencies; Playwright is used from the system install for build-time capture and checks."
+}

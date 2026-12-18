@@ -1,0 +1,40 @@
+{
+  "slug": "gig-1-hebrew-subtitles",
+  "title": "I will create Hebrew SRT subtitles for your video",
+  "category": "Video & Animation > Subtitles & Captions (first choice), or Writing & Translation > Translation if the subtitle category asks for something this gig cannot give",
+  "service_type": "Pick the closest option Fiverr offers for subtitles; pick Hebrew as the language where asked",
+  "description": "Hebrew subtitles that read correctly, delivered as a standard SRT file.\n\nWhat you get\n- Hebrew subtitles from Hebrew speech, or translated from English\n- Your timecodes kept exactly when you send an SRT\n- At most 42 characters and 2 lines per subtitle; reading speed checked\n- Direction marks added so the period or question mark stays at the end of the Hebrew line\n- Names and brand terms kept in English when you ask\n\nHow I work\nAI-assisted, every line checked by a native Hebrew speaker. Scripts check timing, line length and reading speed before delivery. If you need work done without AI tools, this gig is not the right fit.\n\nNot included: certified, legal or medical translation, and school assignments.\n\nFor a longer video, send a message with a sample and I will reply with a custom offer.",
+  "packages": [
+    {"name": "Short", "description": "Hebrew SRT subtitles for a video up to 3 minutes", "days": 3, "revisions": 1, "price": 15},
+    {"name": "Medium", "description": "Hebrew SRT subtitles for a video up to 7 minutes", "days": 4, "revisions": 2, "price": 25},
+    {"name": "Long", "description": "Hebrew SRT subtitles for a video up to 15 minutes", "days": 6, "revisions": 3, "price": 45}
+  ],
+  "extras": [
+    {"name": "Subtitles burned into the MP4", "description": "Your video with the Hebrew subtitles burned in, delivered as an MP4", "price": 10, "days": 1}
+  ],
+  "tags": ["hebrew subtitles", "hebrew srt", "subtitle translation", "hebrew captions", "srt translation"],
+  "faq": [
+    {"q": "What do you need from me?", "a": "The video file or a link, and the English script or SRT if you have one."},
+    {"q": "Do you translate from English or write down Hebrew speech?", "a": "Both. Hebrew speech becomes Hebrew subtitles, and English speech or an English SRT becomes Hebrew subtitles."},
+    {"q": "Will the subtitles keep my timing?", "a": "When you send an SRT, every timecode stays exactly as it is. Without an SRT, I make the timing from the audio."},
+    {"q": "Why does Hebrew punctuation jump to the wrong side?", "a": "Some players lay each line out left to right, so a period or question mark ends up at the start of the Hebrew sentence. I add invisible direction marks (RLM) that keep it at the end."},
+    {"q": "Which formats do you deliver?", "a": "SRT in UTF-8. WebVTT on request. Subtitles burned into an MP4 are an extra."},
+    {"q": "Do you also fix Hebrew in Word or PowerPoint files?", "a": "Not in this gig. My English to Hebrew translation gig has a right-to-left fix for .docx and .pptx files, or send a message before ordering."},
+    {"q": "Do you use AI?", "a": "Yes. AI tools help with the first draft and with checks, and a native Hebrew speaker reads every line before delivery. If you need work done without AI tools, please do not order this gig."},
+    {"q": "What happens to my files?", "a": "They are used only for your order and are processed with AI tools as part of the work. Please do not send files with ID numbers, bank details or other sensitive personal data."}
+  ],
+  "requirements": [
+    {"question": "Upload the video, or paste a link to it.", "type": "free text with attachment", "required": true},
+    {"question": "What should I do? Hebrew subtitles from Hebrew speech / Hebrew subtitles translated from English", "type": "multiple choice", "required": true},
+    {"question": "If you have an English script or SRT, please attach it.", "type": "free text with attachment", "required": false},
+    {"question": "Names, brand terms or words that must stay in English.", "type": "free text", "required": false},
+    {"question": "Your files will be processed with AI tools as part of the work, and a native Hebrew speaker checks the result. Do you agree? Yes / No, I will message first", "type": "multiple choice", "required": true},
+    {"question": "Would you like the subtitles burned into an MP4 for 10 USD more? Yes, send me a custom offer / No thanks", "type": "multiple choice", "required": false}
+  ],
+  "images": [
+    {"file": "image-1-hebrew-subtitles.png", "text": "Hebrew Subtitles SRT  English to Hebrew  שלום, ברוכים הבאים.", "gallery_tags": ["hebrew subtitles", "english to hebrew"]},
+    {"file": "image-2-punctuation.png", "text": "Correct punctuation  Before ?מה שלומך  After מה שלומך?", "gallery_tags": ["rtl punctuation", "hebrew srt"]},
+    {"file": "image-3-timecodes.png", "text": "Timecodes kept  EN 00:01:12,400 --> 00:01:15,000  HE 00:01:12,400 --> 00:01:15,000", "gallery_tags": ["srt timecodes", "subtitle translation"]}
+  ],
+  "video_gallery_tags": ["hebrew subtitles", "hebrew srt"]
+}

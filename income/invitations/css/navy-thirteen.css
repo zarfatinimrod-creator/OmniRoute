@@ -1,0 +1,26 @@
+/* navy-thirteen: deep navy, a huge outlined numeral behind the text, bold Heebo, gold details */
+body.tpl-navy-thirteen {
+  --paper: linear-gradient(160deg, #1a2a55 0%, #101c3c 55%, #0a1330 100%);
+  --ink: #f1ede4; --muted: #aab3c9; --accent: #d4b06a; --hero: #ffffff;
+  --s-name: 150; --s-title: 34; --s-invite: 34; --s-opening: 28;
+}
+.tpl-navy-thirteen .glow { background: radial-gradient(70% 45% at 50% 40%, rgba(120,150,230,.16) 0%, rgba(0,0,0,0) 70%); }
+.tpl-navy-thirteen .bignum { display: flex; align-items: center; justify-content: center; }
+.tpl-navy-thirteen .bignum span {
+  font-family: var(--f-display); font-weight: 800; font-size: calc(var(--u) * 820); line-height: 1; letter-spacing: -.04em;
+  color: transparent; -webkit-text-stroke: calc(var(--u) * 2.4) rgba(212,176,106,.26);
+}
+.tpl-navy-thirteen .name { font-weight: 800; letter-spacing: -.01em; color: var(--hero); }
+.tpl-navy-thirteen .title { font-weight: 300; letter-spacing: .3em; color: var(--accent); }
+.tpl-navy-thirteen .invite, .tpl-navy-thirteen .opening, .tpl-navy-thirteen .address { font-weight: 300; }
+.tpl-navy-thirteen .bsd { font-weight: 300; }
+.tpl-navy-thirteen .subtitle { font-weight: 300; }
+.tpl-navy-thirteen .weekday { font-weight: 600; }
+.tpl-navy-thirteen .date { font-weight: 300; letter-spacing: .12em; }
+.tpl-navy-thirteen .time { font-weight: 600; }
+.tpl-navy-thirteen .label { font-weight: 300; }
+.tpl-navy-thirteen .venue { font-weight: 700; }
+.tpl-navy-thirteen .host { font-weight: 300; }
+.tpl-navy-thirteen .host .hk { font-weight: 600; color: var(--accent); }
+.tpl-navy-thirteen .closing { font-weight: 600; }
+.fmt-print.tpl-navy-thirteen .bignum span { -webkit-text-stroke: 0; color: rgba(212,176,106,.09); }

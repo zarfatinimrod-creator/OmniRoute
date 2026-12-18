@@ -1,0 +1,21 @@
+/* noir-gold: black and gold art-deco frame with a fan, big numeral, Bellefair + Heebo */
+body.tpl-noir-gold {
+  --paper: #0e0d0c; --ink: #efe6d6; --muted: #a9a090; --accent: #cfae6b; --hero: #f3e7cd;
+  --s-name: 124; --s-age: 250; --s-invite: 34; --s-opening: 28; --s-subtitle: 34;
+}
+.tpl-noir-gold .glow { background: radial-gradient(75% 55% at 50% 45%, #2a2318 0%, #16130f 55%, #0b0a09 100%); }
+.tpl-noir-gold .age {
+  font-weight: 400; line-height: 1.05; color: #d9b977;
+  background: linear-gradient(170deg, #fff0c8 0%, #e3c27e 35%, #b48a45 70%, #e9cf96 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.tpl-noir-gold .name { font-weight: 400; color: var(--hero); letter-spacing: .01em; }
+.tpl-noir-gold .invite, .tpl-noir-gold .opening { font-weight: 300; letter-spacing: .02em; }
+.tpl-noir-gold .subtitle { font-family: var(--f-label); font-weight: 300; letter-spacing: .14em; color: var(--accent); }
+.tpl-noir-gold .title { font-weight: 300; letter-spacing: .2em; }
+.tpl-noir-gold .weekday { font-weight: 300; }
+.tpl-noir-gold .date { font-weight: 300; letter-spacing: .14em; }
+.tpl-noir-gold .time { font-weight: 400; }
+.tpl-noir-gold .label, .tpl-noir-gold .address, .tpl-noir-gold .host { font-weight: 300; }
+.tpl-noir-gold .venue { font-family: var(--f-display); color: var(--hero); }
+.tpl-noir-gold .closing { font-family: var(--f-display); }

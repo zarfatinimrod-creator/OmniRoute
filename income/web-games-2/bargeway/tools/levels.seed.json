@@ -1,0 +1,290 @@
+{
+  "format": 1,
+  "game": "bargeway",
+  "baseSeed": "bargeway-levels-v1",
+  "chapters": [
+    {
+      "name": "Harbour",
+      "pools": [
+        {
+          "n": 5,
+          "barges": [
+            3,
+            4
+          ],
+          "long": 0.15,
+          "par": [
+            1,
+            2
+          ],
+          "count": 1,
+          "candidates": 6
+        },
+        {
+          "n": 5,
+          "barges": [
+            4,
+            6
+          ],
+          "long": 0.2,
+          "par": [
+            2,
+            5
+          ],
+          "count": 5,
+          "candidates": 14
+        },
+        {
+          "n": 6,
+          "barges": [
+            6,
+            9
+          ],
+          "long": 0.25,
+          "par": [
+            4,
+            7
+          ],
+          "count": 6,
+          "candidates": 14
+        }
+      ]
+    },
+    {
+      "name": "Busy basin",
+      "pools": [
+        {
+          "n": 6,
+          "barges": [
+            8,
+            11
+          ],
+          "long": 0.25,
+          "posts": [
+            1,
+            3
+          ],
+          "par": [
+            8,
+            14
+          ],
+          "minPieces": 3,
+          "count": 12,
+          "candidates": 24
+        }
+      ]
+    },
+    {
+      "name": "Ferries",
+      "pools": [
+        {
+          "n": 6,
+          "barges": [
+            8,
+            10
+          ],
+          "long": 0.25,
+          "ferries": [
+            1,
+            2
+          ],
+          "posts": [
+            0,
+            2
+          ],
+          "par": [
+            10,
+            18
+          ],
+          "minPieces": 3,
+          "maxStates": 60000,
+          "count": 12,
+          "candidates": 22
+        }
+      ]
+    },
+    {
+      "name": "Winch",
+      "pools": [
+        {
+          "n": 6,
+          "barges": [
+            8,
+            11
+          ],
+          "long": 0.25,
+          "ferries": [
+            0,
+            1
+          ],
+          "posts": [
+            0,
+            2
+          ],
+          "winch": true,
+          "par": [
+            12,
+            22
+          ],
+          "minPieces": 3,
+          "maxStates": 60000,
+          "count": 12,
+          "candidates": 22
+        }
+      ]
+    },
+    {
+      "name": "Long haul",
+      "pools": [
+        {
+          "n": 7,
+          "barges": [
+            14,
+            17
+          ],
+          "long": 0.45,
+          "posts": [
+            0,
+            2
+          ],
+          "par": [
+            16,
+            28
+          ],
+          "minPieces": 3,
+          "maxStates": 60000,
+          "count": 12,
+          "candidates": 20
+        }
+      ]
+    },
+    {
+      "name": "Night shift",
+      "pools": [
+        {
+          "n": 7,
+          "barges": [
+            14,
+            16
+          ],
+          "long": 0.4,
+          "ferries": [
+            0,
+            1
+          ],
+          "posts": [
+            1,
+            2
+          ],
+          "par": [
+            22,
+            40
+          ],
+          "minPieces": 3,
+          "maxStates": 60000,
+          "count": 6,
+          "candidates": 12
+        },
+        {
+          "n": 7,
+          "barges": [
+            13,
+            16
+          ],
+          "long": 0.4,
+          "ferries": [
+            0,
+            1
+          ],
+          "posts": [
+            1,
+            2
+          ],
+          "winch": true,
+          "par": [
+            22,
+            40
+          ],
+          "minPieces": 3,
+          "maxStates": 60000,
+          "count": 6,
+          "candidates": 12
+        }
+      ]
+    }
+  ],
+  "picks": [
+    { "ch": 0, "pool": 0, "seed": "bargeway-levels-v1:0:0:3", "attempt": 0 },
+    { "ch": 0, "pool": 1, "seed": "bargeway-levels-v1:0:1:1", "attempt": 0 },
+    { "ch": 0, "pool": 1, "seed": "bargeway-levels-v1:0:1:0", "attempt": 0 },
+    { "ch": 0, "pool": 1, "seed": "bargeway-levels-v1:0:1:6", "attempt": 0 },
+    { "ch": 0, "pool": 1, "seed": "bargeway-levels-v1:0:1:10", "attempt": 1 },
+    { "ch": 0, "pool": 1, "seed": "bargeway-levels-v1:0:1:5", "attempt": 0 },
+    { "ch": 0, "pool": 2, "seed": "bargeway-levels-v1:0:2:10", "attempt": 0 },
+    { "ch": 0, "pool": 2, "seed": "bargeway-levels-v1:0:2:9", "attempt": 0 },
+    { "ch": 0, "pool": 2, "seed": "bargeway-levels-v1:0:2:5", "attempt": 0 },
+    { "ch": 0, "pool": 2, "seed": "bargeway-levels-v1:0:2:6", "attempt": 1 },
+    { "ch": 0, "pool": 2, "seed": "bargeway-levels-v1:0:2:13", "attempt": 2 },
+    { "ch": 0, "pool": 2, "seed": "bargeway-levels-v1:0:2:8", "attempt": 0 },
+    { "ch": 1, "pool": 0, "seed": "bargeway-levels-v1:1:0:18", "attempt": 3 },
+    { "ch": 1, "pool": 0, "seed": "bargeway-levels-v1:1:0:22", "attempt": 3 },
+    { "ch": 1, "pool": 0, "seed": "bargeway-levels-v1:1:0:4", "attempt": 2 },
+    { "ch": 1, "pool": 0, "seed": "bargeway-levels-v1:1:0:11", "attempt": 17 },
+    { "ch": 1, "pool": 0, "seed": "bargeway-levels-v1:1:0:2", "attempt": 2 },
+    { "ch": 1, "pool": 0, "seed": "bargeway-levels-v1:1:0:6", "attempt": 8 },
+    { "ch": 1, "pool": 0, "seed": "bargeway-levels-v1:1:0:15", "attempt": 0 },
+    { "ch": 1, "pool": 0, "seed": "bargeway-levels-v1:1:0:9", "attempt": 2 },
+    { "ch": 1, "pool": 0, "seed": "bargeway-levels-v1:1:0:17", "attempt": 6 },
+    { "ch": 1, "pool": 0, "seed": "bargeway-levels-v1:1:0:3", "attempt": 23 },
+    { "ch": 1, "pool": 0, "seed": "bargeway-levels-v1:1:0:14", "attempt": 4 },
+    { "ch": 1, "pool": 0, "seed": "bargeway-levels-v1:1:0:21", "attempt": 0 },
+    { "ch": 2, "pool": 0, "seed": "bargeway-levels-v1:2:0:3", "attempt": 14 },
+    { "ch": 2, "pool": 0, "seed": "bargeway-levels-v1:2:0:7", "attempt": 4 },
+    { "ch": 2, "pool": 0, "seed": "bargeway-levels-v1:2:0:5", "attempt": 17 },
+    { "ch": 2, "pool": 0, "seed": "bargeway-levels-v1:2:0:4", "attempt": 14 },
+    { "ch": 2, "pool": 0, "seed": "bargeway-levels-v1:2:0:8", "attempt": 31 },
+    { "ch": 2, "pool": 0, "seed": "bargeway-levels-v1:2:0:12", "attempt": 21 },
+    { "ch": 2, "pool": 0, "seed": "bargeway-levels-v1:2:0:21", "attempt": 7 },
+    { "ch": 2, "pool": 0, "seed": "bargeway-levels-v1:2:0:9", "attempt": 4 },
+    { "ch": 2, "pool": 0, "seed": "bargeway-levels-v1:2:0:17", "attempt": 10 },
+    { "ch": 2, "pool": 0, "seed": "bargeway-levels-v1:2:0:1", "attempt": 34 },
+    { "ch": 2, "pool": 0, "seed": "bargeway-levels-v1:2:0:18", "attempt": 3 },
+    { "ch": 2, "pool": 0, "seed": "bargeway-levels-v1:2:0:19", "attempt": 54 },
+    { "ch": 3, "pool": 0, "seed": "bargeway-levels-v1:3:0:18", "attempt": 11 },
+    { "ch": 3, "pool": 0, "seed": "bargeway-levels-v1:3:0:20", "attempt": 16 },
+    { "ch": 3, "pool": 0, "seed": "bargeway-levels-v1:3:0:5", "attempt": 17 },
+    { "ch": 3, "pool": 0, "seed": "bargeway-levels-v1:3:0:2", "attempt": 41 },
+    { "ch": 3, "pool": 0, "seed": "bargeway-levels-v1:3:0:15", "attempt": 21 },
+    { "ch": 3, "pool": 0, "seed": "bargeway-levels-v1:3:0:17", "attempt": 21 },
+    { "ch": 3, "pool": 0, "seed": "bargeway-levels-v1:3:0:4", "attempt": 24 },
+    { "ch": 3, "pool": 0, "seed": "bargeway-levels-v1:3:0:8", "attempt": 36 },
+    { "ch": 3, "pool": 0, "seed": "bargeway-levels-v1:3:0:21", "attempt": 8 },
+    { "ch": 3, "pool": 0, "seed": "bargeway-levels-v1:3:0:0", "attempt": 19 },
+    { "ch": 3, "pool": 0, "seed": "bargeway-levels-v1:3:0:16", "attempt": 22 },
+    { "ch": 3, "pool": 0, "seed": "bargeway-levels-v1:3:0:9", "attempt": 25 },
+    { "ch": 4, "pool": 0, "seed": "bargeway-levels-v1:4:0:9", "attempt": 23 },
+    { "ch": 4, "pool": 0, "seed": "bargeway-levels-v1:4:0:5", "attempt": 16 },
+    { "ch": 4, "pool": 0, "seed": "bargeway-levels-v1:4:0:1", "attempt": 33 },
+    { "ch": 4, "pool": 0, "seed": "bargeway-levels-v1:4:0:11", "attempt": 9 },
+    { "ch": 4, "pool": 0, "seed": "bargeway-levels-v1:4:0:12", "attempt": 16 },
+    { "ch": 4, "pool": 0, "seed": "bargeway-levels-v1:4:0:15", "attempt": 2 },
+    { "ch": 4, "pool": 0, "seed": "bargeway-levels-v1:4:0:13", "attempt": 11 },
+    { "ch": 4, "pool": 0, "seed": "bargeway-levels-v1:4:0:17", "attempt": 151 },
+    { "ch": 4, "pool": 0, "seed": "bargeway-levels-v1:4:0:19", "attempt": 93 },
+    { "ch": 4, "pool": 0, "seed": "bargeway-levels-v1:4:0:2", "attempt": 28 },
+    { "ch": 4, "pool": 0, "seed": "bargeway-levels-v1:4:0:7", "attempt": 143 },
+    { "ch": 4, "pool": 0, "seed": "bargeway-levels-v1:4:0:16", "attempt": 164 },
+    { "ch": 5, "pool": 0, "seed": "bargeway-levels-v1:5:0:2", "attempt": 282 },
+    { "ch": 5, "pool": 0, "seed": "bargeway-levels-v1:5:0:7", "attempt": 39 },
+    { "ch": 5, "pool": 0, "seed": "bargeway-levels-v1:5:0:9", "attempt": 26 },
+    { "ch": 5, "pool": 0, "seed": "bargeway-levels-v1:5:0:8", "attempt": 103 },
+    { "ch": 5, "pool": 0, "seed": "bargeway-levels-v1:5:0:10", "attempt": 182 },
+    { "ch": 5, "pool": 0, "seed": "bargeway-levels-v1:5:0:4", "attempt": 709 },
+    { "ch": 5, "pool": 1, "seed": "bargeway-levels-v1:5:1:7", "attempt": 500 },
+    { "ch": 5, "pool": 1, "seed": "bargeway-levels-v1:5:1:5", "attempt": 428 },
+    { "ch": 5, "pool": 1, "seed": "bargeway-levels-v1:5:1:8", "attempt": 163 },
+    { "ch": 5, "pool": 1, "seed": "bargeway-levels-v1:5:1:1", "attempt": 90 },
+    { "ch": 5, "pool": 1, "seed": "bargeway-levels-v1:5:1:4", "attempt": 75 },
+    { "ch": 5, "pool": 1, "seed": "bargeway-levels-v1:5:1:9", "attempt": 14 }
+  ]
+}

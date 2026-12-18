@@ -1,0 +1,168 @@
+{
+  "decision_date": "2026-12-17",
+  "status": "pending",
+  "rebalance": true,
+  "exits_only": false,
+  "targets": {
+    "AMGN": 0.07112091229246877,
+    "V": 0.07053622487923322,
+    "PG": 0.07921281351215842,
+    "XLV": 0.06514358409365129,
+    "XLRE": 0.06754554175761246,
+    "XLE": 0.03721716924773957
+  },
+  "targets_raw": {
+    "AMGN": 0.07112091229246877,
+    "V": 0.07053622487923322,
+    "PG": 0.07921281351215842,
+    "XLV": 0.06514358409365129,
+    "XLRE": 0.06754554175761246,
+    "XLE": 0.03721716924773957
+  },
+  "stopped_shadow": [],
+  "shadow_hold": {
+    "AMGN": 0.019689790657975395,
+    "PG": 0.023307962963763744,
+    "V": 0.026511440789337978,
+    "BRK-B": 0.02363942959617164
+  },
+  "stopped": [],
+  "overrides": [],
+  "earnings_blackout": {
+    "CSCO": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
+    "TMO": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
+    "BRK-B": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
+    "MRK": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
+    "LMT": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
+    "DIS": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
+    "TEVA": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
+    "JNJ": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21",
+    "DE": "calendar unavailable: 2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-20,2026-12-21"
+  },
+  "preview_at_close": [
+    {
+      "date": "2026-12-17",
+      "symbol": "XLE",
+      "side": "BUY",
+      "qty": 60,
+      "price": 58.7193,
+      "value": 3523.16,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    },
+    {
+      "date": "2026-12-17",
+      "symbol": "V",
+      "side": "BUY",
+      "qty": 9,
+      "price": 423.8518,
+      "value": 3814.67,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-17",
+      "symbol": "AMGN",
+      "side": "BUY",
+      "qty": 10,
+      "price": 472.186,
+      "value": 4721.86,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-17",
+      "symbol": "PG",
+      "side": "BUY",
+      "qty": 31,
+      "price": 171.9859,
+      "value": 5331.56,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-17",
+      "symbol": "XLV",
+      "side": "BUY",
+      "qty": 35,
+      "price": 177.8889,
+      "value": 6226.11,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    },
+    {
+      "date": "2026-12-17",
+      "symbol": "XLRE",
+      "side": "BUY",
+      "qty": 146,
+      "price": 44.2321,
+      "value": 6457.89,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    }
+  ],
+  "new_entries": [
+    "XLE",
+    "XLV",
+    "XLRE"
+  ],
+  "diag": {
+    "date": "2026-12-17",
+    "n_scored": 93,
+    "n_eligible": 36,
+    "stopped": [],
+    "top_scores": {
+      "PANW": 0.737,
+      "AMGN": 0.69,
+      "KO": 0.634,
+      "PG": 0.611,
+      "TXN": 0.598,
+      "ABBV": 0.584,
+      "LLY": 0.584,
+      "AMD": 0.58,
+      "V": 0.559,
+      "CSCO": 0.552
+    },
+    "bottom_scores": {
+      "NOW": -0.754,
+      "NFLX": -0.73,
+      "NKE": -0.727,
+      "ADBE": -0.713,
+      "BKNG": -0.652
+    },
+    "regime": "risk_on",
+    "drawdown": -0.0581,
+    "dd_state": "normal",
+    "ex_ante_vol_unscaled": 0.1515,
+    "scale": 0.7921,
+    "gross": 0.7921,
+    "targets": {
+      "PG": 0.0792,
+      "BRK-B": 0.0792,
+      "AMGN": 0.0711,
+      "V": 0.0705,
+      "XLRE": 0.0675,
+      "XLV": 0.0651,
+      "DIS": 0.0511,
+      "TMO": 0.0465,
+      "MRK": 0.0449,
+      "JNJ": 0.0407,
+      "LMT": 0.0385,
+      "XLE": 0.0372,
+      "CSCO": 0.0362,
+      "TEVA": 0.0344,
+      "DE": 0.0298
+    }
+  },
+  "weights": {
+    "tsmom": 0.25,
+    "xsmom": 0.25,
+    "trend": 0.2,
+    "breakout": 0.2,
+    "high52": 0.03,
+    "reversal": 0.02,
+    "rsi2": 0.05,
+    "lowvol": 0.0
+  },
+  "logged_at": "2026-12-17T21:24:43+00:00"
+}

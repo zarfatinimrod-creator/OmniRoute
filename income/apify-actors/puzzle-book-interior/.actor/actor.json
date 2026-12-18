@@ -1,0 +1,18 @@
+{
+  "actorSpecification": 1,
+  "name": "puzzle-book-interior-generator",
+  "title": "Puzzle Book Interior Generator for KDP Authors",
+  "description": "Print-ready puzzle book interiors for KDP: sudoku graded by solving technique, word searches from your word lists and nonograms from your pictures, each proven to have one solution, with answer keys, KDP trim and gutter set from the page count. One PDF.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "defaultMemoryMbytes": 4096,
+  "minMemoryMbytes": 4096,
+  "maxMemoryMbytes": 8192,
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

@@ -1,0 +1,10 @@
+# build products of tools/vendor.py (copied from income/puzzle-books, common/ and the
+# system fonts before each deploy; tests/test_vendor.py checks them against the sources)
+*/src/puzzlebooks/
+*/src/common/
+*/src/fonts/
+*/src/VENDORED.json
+# local Apify storage from test runs
+storage/
+*/storage/
+__pycache__/

@@ -1,0 +1,59 @@
+{
+  "title": "KDP cover template and spine width calculator",
+  "description": "List your books. Each book gives one dataset row of cover and print numbers and, unless Numbers only is on, a template PDF and PNG with guides.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "books": {
+      "title": "Books",
+      "type": "array",
+      "editor": "json",
+      "minItems": 1,
+      "maxItems": 100,
+      "description": "Up to 100 books. Each book is an object with: trim (paperback: 5x8, 5.06x7.81, 5.25x8, 5.5x8.5, 6x9, 6.14x9.21, 6.69x9.61, 7x10, 7.44x9.69, 7.5x9.25, 8x10, 8.25x6, 8.25x8.25, 8.5x8.5, 8.5x11, 8.27x11.69; hardcover: 5.5x8.5, 6x9, 6.14x9.21, 7x10, 8.25x11), pages (whole number; odd counts are rounded up), paper (white, cream, standard-color or premium-color; hardcover: white or cream), binding (paperback or hardcover), and optionally label (text up to 80 characters, used in the file names, never drawn on the template) and listPriceUsd (to get the royalty).",
+      "prefill": [
+        {
+          "label": "Sample 6x9 paperback",
+          "trim": "6x9",
+          "pages": 120,
+          "paper": "white",
+          "binding": "paperback"
+        }
+      ]
+    },
+    "numbersOnly": {
+      "title": "Numbers only",
+      "type": "boolean",
+      "editor": "checkbox",
+      "default": false,
+      "description": "Return the numbers without template files. Charged as print-quote instead of cover-template."
+    },
+    "pngDpi": {
+      "title": "PNG resolution",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "300",
+        "150"
+      ],
+      "enumTitles": [
+        "300 DPI",
+        "150 DPI"
+      ],
+      "default": "300",
+      "description": "Resolution of the PNG template. The PDF template is vector and has no resolution."
+    },
+    "marketplaces": {
+      "title": "Marketplaces",
+      "type": "array",
+      "editor": "stringList",
+      "default": [
+        "US"
+      ],
+      "description": "Marketplace codes for the printing cost and lowest list price in local currency: US, UK, DE, FR, ES, IT, NL, IE, BE, PL, SE, JP, CA, AU."
+    }
+  },
+  "required": [
+    "books"
+  ]
+}

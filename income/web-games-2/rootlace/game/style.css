@@ -1,0 +1,20 @@
+/* Rootlace: a garden bed in cross-section. Dark soil, lighter square tiles, cream roots, gold and
+   violet light. Titles in Caladea Bold, everything else in Inter. No image files. */
+@font-face { font-family: "Caladea"; src: url("fonts/caladea-bold.woff") format("woff"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/inter-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/inter-semibold.woff") format("woff"); font-weight: 600; font-display: swap; }
+
+:root {
+  --bg: #3b2a20;
+  --bg-2: #4a3628;
+  --panel: #33241b;
+  --ink: #f1e7d4;
+  --ink-2: #c9b79c;
+  --line: #c9b79c;
+  --accent: #f2b64a;
+  --accent-ink: #2a1c13;
+  --mark: #f2b64a;
+  --veil: rgba(30, 20, 14, 0.62);
+  --title: "Caladea", Georgia, "Times New Roman", serif;
+  --title-weight: 700;
+}

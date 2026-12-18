@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App name stays in English in every language -->
+    <string name="app_name" translatable="false">Little Habits</string>
+    <string name="welcome_back">Welcome back, %1$s!</string>
+    <string name="today_summary">%1$d of %2$d habits done today</string>
+    <string name="tip_tap_hold">Tap and hold a habit to <b>edit</b> it.</string>
+    <string name="reminder_set">We\'ll remind you at %1$s.</string>
+    <string name="sync_error">Couldn\'t sync. Check your connection and try again.</string>
+    <!-- "two" is listed so languages with a dual form, such as Hebrew, can use it -->
+    <plurals name="streak_days">
+        <item quantity="one">%d day in a row</item>
+        <item quantity="two">%d days in a row</item>
+        <item quantity="other">%d days in a row</item>
+    </plurals>
+    <string-array name="week_days">
+        <item>Sunday</item>
+        <item>Monday</item>
+    </string-array>
+</resources>

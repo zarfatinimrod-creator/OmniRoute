@@ -1,0 +1,197 @@
+{
+  "kind": "sudoku",
+  "title": "The Sudoku Ladder, Book 2",
+  "subtitle": "100 Large-Print Hard Puzzles Graded by Technique, from Skyscrapers to XY-Chains, with a Lesson Before Every Level",
+  "series": {"name": "The Sudoku Ladder", "number": 2},
+  "language": "English",
+  "trim_in": [8.5, 11],
+  "paper": "white",
+  "ink": "black",
+  "cover_finish": "matte",
+  "bleed": false,
+  "large_print": true,
+  "price_usd": 10.99,
+  "cover": "ladder2",
+  "cover_title": "The Sudoku Ladder",
+  "badge": "BOOK 2",
+  "spine_max_pt": 11,
+  "ladder_rungs": 10,
+  "cover_sample": {"level": 6, "clues": [20, 81]},
+  "notes_prompt": "Moves to remember, best times, puzzles to try again.",
+  "rungs": [
+    {
+      "level": 6,
+      "count": 20,
+      "clues": [20, 81],
+      "quota": {"skyscraper": 7, "two_string_kite": 7},
+      "name": "Skyscrapers and kites",
+      "lessons": [
+        {
+          "technique": "skyscraper",
+          "title": "Skyscrapers",
+          "paragraphs": [
+            "Take one digit and two rows in which it has exactly two marks each. If one mark of each row stands in the same column, those two marks cannot both be right, so one of the two other marks is. A cell that shares a row, column or box with both of those other marks cannot hold the digit. It works the same with two columns."
+          ]
+        },
+        {
+          "technique": "two_string_kite",
+          "title": "Two-string kites",
+          "paragraphs": [
+            "Take one digit, a row and a column in which it has exactly two marks each. One mark of the row and one mark of the column lie in the same box, in different cells, so at most one of them is right. Then one of the two far ends holds the digit: remove it from any cell that sees both far ends."
+          ]
+        }
+      ]
+    },
+    {
+      "level": 7,
+      "count": 20,
+      "clues": [20, 81],
+      "name": "Swordfish",
+      "lessons": [
+        {
+          "technique": "swordfish",
+          "title": "Swordfish",
+          "paragraphs": [
+            "An X-wing with three lines. Take one digit and three rows in which its marks stand only in the same three columns, two or three marks in each row. Each row takes the digit once, in a different one of those columns. So the three columns get their digit from these rows: remove it from the rest of the three columns."
+          ]
+        },
+        {
+          "technique": "swordfish",
+          "nth": 1,
+          "title": "Finding a swordfish",
+          "paragraphs": [
+            "Pick a digit with few marks left. For each row, note the columns of its marks. Three rows whose notes use only three columns between them make a swordfish, even when no row has all three. Swap rows and columns and the same holds: three columns, marks in only three rows, remove from the rest of those rows."
+          ]
+        }
+      ]
+    },
+    {
+      "level": 8,
+      "count": 20,
+      "clues": [20, 81],
+      "quota": {"xyz_wing": 6, "w_wing": 6},
+      "name": "XYZ-wings and W-wings",
+      "lessons": [
+        {
+          "technique": "xyz_wing",
+          "title": "XYZ-wings",
+          "paragraphs": [
+            "A Y-wing whose pivot has three marks, x, y and z. One pincer that sees the pivot holds x and z, the other holds y and z. If the pivot is x, the first pincer is z; if it is y, the second is z; or the pivot is z. One of the three cells is z, so a cell that sees all three cannot be z."
+          ]
+        },
+        {
+          "technique": "w_wing",
+          "title": "W-wings",
+          "paragraphs": [
+            "Two cells that do not see each other both hold the same two marks, x and y. Find a row, column or box where x has only two places, one seeing each cell. If the first cell is not y, it is x; then the place next to it is not x, the other place is, and the second cell is y. One of the two cells is y: remove y from cells that see both."
+          ]
+        }
+      ]
+    },
+    {
+      "level": 9,
+      "count": 20,
+      "clues": [20, 81],
+      "quota": {"color_wrap": 6, "color_trap": 6},
+      "name": "Simple coloring",
+      "lessons": [
+        {
+          "technique": "color_wrap",
+          "title": "Simple coloring: the wrap",
+          "paragraphs": [
+            "Take one digit. Where it has only two places in a row, column or box, exactly one of them is right: join them. The joins make a chain. Color its cells dark and light in turn. Either every dark cell is right or every light one. If two cells of the same color share a row, column or box, that color is wrong: remove the digit from all its cells."
+          ]
+        },
+        {
+          "technique": "color_trap",
+          "title": "Simple coloring: the trap",
+          "paragraphs": [
+            "Color the chain in the same way. One color holds the digit and the other does not, and you do not yet know which. A cell outside the chain that sees a dark cell and a light cell is trapped: whichever color is right, one of the two cells it sees takes the digit. Remove the digit from the trapped cell."
+          ]
+        }
+      ]
+    },
+    {
+      "level": 10,
+      "count": 20,
+      "clues": [20, 81],
+      "name": "XY-chains",
+      "lessons": [
+        {
+          "technique": "xy_chain",
+          "title": "XY-chains",
+          "paragraphs": [
+            "A chain of cells with exactly two marks each. Each cell sees the next and shares a digit with it, and the two end cells both hold z. If the first cell is not z, it is its other digit, which forces the next cell, and so on until the last cell is z. So one end is z: remove z from every cell that sees both ends."
+          ]
+        },
+        {
+          "technique": "xy_chain",
+          "nth": 1,
+          "title": "Following a chain",
+          "paragraphs": [
+            "Start at a cell with two marks and a digit z it holds. Suppose the cell is not z and follow what that forces, cell by cell, until a cell is forced to be z. A Y-wing is the shortest XY-chain, three cells long. The chains in this rung have four cells or more."
+          ]
+        }
+      ]
+    }
+  ],
+  "recap": [
+    ["Single candidate.", "A cell whose row, column and box already hold eight different digits gets the ninth."],
+    ["Hidden single.", "A digit with only one possible cell left in a row, column or box goes in that cell."],
+    ["Pointing.", "If a digit's marks in a box all lie in one row or column, remove it from the rest of that line."],
+    ["Claiming.", "If a digit's marks in a row or column all lie in one box, remove it from the rest of that box."],
+    ["Naked pair.", "Two cells of a row, column or box hold the same two marks only: remove those digits from its other cells."],
+    ["Hidden pair.", "Two digits have marks in only the same two cells of a row, column or box: clear all other marks from those cells."],
+    ["Naked triple.", "Three cells of a row, column or box hold only three digits between them: remove those digits from its other cells."],
+    ["Hidden triple.", "Three digits have marks in only three cells of a row, column or box: clear all other marks from those cells."],
+    ["X-wing.", "A digit has two marks in each of two rows, in the same two columns: remove it from the rest of those columns."],
+    ["Y-wing.", "A pivot with A and B sees one wing with A and C and another with B and C: a cell that sees both wings loses C."]
+  ],
+  "how_it_works": [
+    ["The ladder.", "The {puzzles} puzzles continue the ladder of Book 1 with rungs 6 to 10. Each rung needs one more kind of move than the rung below and opens with two pages of lessons on puzzles from this book."],
+    ["On each page.", "Under the puzzle number you will find the moves that solve the puzzle. Book 1 moves are the ten on the page before this one. One hint is printed upside down at the foot of the page."],
+    ["Diagrams.", "Only the pencil marks that matter are shown. Crossed-out marks are the ones the move removes. A solid line joins two marks of which one must be right; a dashed line joins two marks that cannot both be right."],
+    ["Solutions.", "They start on page {solutions_page}. The digits that were given are printed bold; the digits you had to find are lighter."]
+  ],
+  "copyright": [
+    "{title}",
+    "Copyright © {year} {author}. All rights reserved.",
+    "Independently published.",
+    "The puzzles in this book were made and checked by a computer program written for it. Each puzzle has exactly one solution, and each was solved by the program with the moves named on its page.",
+    "You may copy single pages for your own use. No part of this book may be sold or shared in any other form without permission."
+  ],
+  "back_cover": {
+    "headline": "Keep climbing.",
+    "paragraphs": [
+      "Book 1 ended with X-wings and Y-wings. This book starts there. {puzzles} hard puzzles climb five more rungs, 6 to 10, and every rung opens with lessons that show the new move on a real puzzle from this book.",
+      "Skyscrapers and two-string kites. Swordfish. XYZ-wings and W-wings. Simple coloring. XY-chains. Each puzzle page names the moves that solve it and hides one hint, upside down.",
+      "One puzzle to a page in large print. Every puzzle has exactly one solution and never needs a guess. Full solutions at the back."
+    ],
+    "sample_caption": "A rung {rung} puzzle to try. It is not one of the {puzzles} inside."
+  },
+  "description": [
+    "Book 1 ended with X-wings and Y-wings. This book starts there and keeps climbing.",
+    "{puzzles} large-print puzzles in five new rungs, numbered 6 to 10. Each rung opens with two pages of lessons that show the next technique on a real puzzle from this book: skyscrapers and two-string kites, swordfish, XYZ-wings and W-wings, simple coloring, and XY-chains.",
+    "Every puzzle names the technique it needs and has one optional hint printed upside down at the foot of the page.",
+    "Every puzzle has exactly one solution, checked by computer, and none needs guessing: each can be finished with the techniques taught up to its rung.",
+    "One puzzle per 8.5 x 11 page, big bold digits, room for pencil marks. Full solutions at the back, four to a page.",
+    "For solvers who already use pencil marks, pairs, triples, X-wings and Y-wings. New to those? Start with Book 1.",
+    "Inside: a one-page recap of the ten moves of Book 1, {lesson_pages} pages of lessons with worked examples, {puzzles} puzzles in 5 levels of {puzzles_per_rung}, and all the solutions. {pages} pages."
+  ],
+  "ai_images": "Yes. AI-generated: the cover's ladder design was laid out by an AI assistant as drawing code; the diagrams inside are drawn by program code from the puzzle data.",
+  "ai_text_parts": "the recap and the instructions, the {lesson_pages} lesson pages, the captions and hints on the puzzle pages, the back-cover text and the description",
+  "keywords": [
+    "hard sudoku large print",
+    "advanced sudoku techniques",
+    "learn hard sudoku",
+    "sudoku with lessons",
+    "expert sudoku puzzle book",
+    "sudoku swordfish xy chain",
+    "logic puzzles for adults"
+  ],
+  "categories": [
+    "Puzzles & Games > Sudoku",
+    "Puzzles & Games > Logic & Brain Teasers",
+    "Puzzles & Games > Puzzles"
+  ]
+}

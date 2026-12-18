@@ -1,0 +1,40 @@
+{
+  "id": "004-logic",
+  "number": 4,
+  "format": "logic",
+  "difficulty": "hard",
+  "headline": "WHO TELLS|*THE TRUTH?*",
+  "hook": "Who is telling the truth?",
+  "question_lines": [
+    "Three guards.",
+    "Each always lies, or never lies.",
+    {"text": "Red says exactly one of us lies.", "cue": "say:0"},
+    {"text": "Blue says exactly two.", "cue": "say:1"},
+    {"text": "Green says all three.", "cue": "say:2"}
+  ],
+  "puzzle": {
+    "people": [{"name": "Red"}, {"name": "Blue"}, {"name": "Green"}],
+    "statements": [
+      {"speaker": 0, "text": "Exactly one of us lies.", "claim": {"op": "liars_eq", "n": 1}},
+      {"speaker": 1, "text": "Exactly two of us lie.", "claim": {"op": "liars_eq", "n": 2}},
+      {"speaker": 2, "text": "All three of us lie.", "claim": {"op": "liars_eq", "n": 3}}
+    ],
+    "steps": [{"mark": [2]}, {"mark": [0]}, {"mark": [1]}]
+  },
+  "countdown_s": 7,
+  "answer": ["Blue"],
+  "answer_display": "BLUE",
+  "answer_say": "Only Blue tells the truth.",
+  "explanation_lines": [
+    {"text": "Green cannot be honest.", "step": 1},
+    "Honest guards never say: we all lie.",
+    {"text": "If Red is honest, only Green lies.", "cue": "if:0"},
+    "But then honest Blue says two lie.",
+    {"text": "So Red lies too.", "step": 2},
+    {"text": "Two liars. Blue was right.", "step": 3}
+  ],
+  "seed": 404,
+  "title": "Three guards, three claims: who tells the truth?",
+  "teaser": "Three guards. Each one always lies or never lies. Red: exactly one of us lies. Blue: exactly two. Green: all three. Who tells the truth?",
+  "proof": "All 8 honest/liar assignments are enumerated; only Red liar, Blue honest, Green liar is consistent. By hand: Green honest would make 'all three lie' true and Green a liar; Red honest means one liar (Green), so Blue is honest but says two lie; so Red and Green lie, exactly two, which is what Blue says."
+}

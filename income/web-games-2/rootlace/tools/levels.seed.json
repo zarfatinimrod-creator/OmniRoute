@@ -1,0 +1,145 @@
+{
+  "format": 1,
+  "game": "rootlace",
+  "baseSeed": "rootlace-levels-v1",
+  "budget": 60000,
+  "maxPinFrac": 0.15,
+  "candidates": 64,
+  "chapters": [
+    {
+      "name": "Sprout",
+      "pools": [
+        {
+          "w": 4,
+          "h": 4,
+          "seeds": 1,
+          "count": 12
+        }
+      ],
+      "window": [
+        0,
+        0.3
+      ]
+    },
+    {
+      "name": "Seedling",
+      "pools": [
+        {
+          "w": 5,
+          "h": 5,
+          "seeds": 1,
+          "count": 12
+        }
+      ],
+      "window": [
+        0,
+        0.7
+      ]
+    },
+    {
+      "name": "Pebble path",
+      "pools": [
+        {
+          "w": 5,
+          "h": 6,
+          "seeds": 1,
+          "pebbles": [
+            2,
+            4
+          ],
+          "count": 6
+        },
+        {
+          "w": 6,
+          "h": 6,
+          "seeds": 1,
+          "pebbles": [
+            3,
+            5
+          ],
+          "count": 6
+        }
+      ],
+      "window": [
+        0.35,
+        1.0
+      ]
+    },
+    {
+      "name": "Two seeds",
+      "pools": [
+        {
+          "w": 6,
+          "h": 6,
+          "seeds": 2,
+          "pebbles": [
+            0,
+            2
+          ],
+          "count": 12
+        }
+      ],
+      "window": [
+        0.3,
+        0.95
+      ]
+    },
+    {
+      "name": "Stone bridges",
+      "pools": [
+        {
+          "w": 6,
+          "h": 7,
+          "seeds": 1,
+          "bridges": [
+            1,
+            2
+          ],
+          "count": 4
+        },
+        {
+          "w": 6,
+          "h": 7,
+          "seeds": 2,
+          "bridges": [
+            1,
+            3
+          ],
+          "count": 8
+        }
+      ],
+      "window": [
+        0.55,
+        1.0
+      ]
+    },
+    {
+      "name": "Old garden",
+      "pools": [
+        {
+          "w": 7,
+          "h": 7,
+          "seeds": 2,
+          "pebbles": [
+            1,
+            3
+          ],
+          "bridges": [
+            1,
+            2
+          ],
+          "count": 12
+        }
+      ],
+      "window": [
+        0.6,
+        1.0
+      ]
+    }
+  ],
+  "firstLevels": {
+    "1": "n:3",
+    "2": "n:5",
+    "3": "frac:0.45"
+  }
+}
