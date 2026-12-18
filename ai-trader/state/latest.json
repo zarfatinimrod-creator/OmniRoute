@@ -1,27 +1,27 @@
 {
-  "date": "2026-12-17",
-  "as_of_utc": "2026-12-17T21:29:11+00:00",
+  "date": "2026-12-18",
+  "as_of_utc": "2026-12-18T14:52:37+00:00",
   "market": {
-    "is_open": false,
-    "regular_start_utc": "2026-12-17T14:30:00+00:00",
-    "regular_end_utc": "2026-12-17T21:00:00+00:00",
-    "last_trade_utc": "2026-12-17T21:00:00+00:00",
-    "price": 719.05
+    "is_open": true,
+    "regular_start_utc": "2026-12-18T14:30:00+00:00",
+    "regular_end_utc": "2026-12-18T21:00:00+00:00",
+    "last_trade_utc": "2026-12-18T14:52:34+00:00",
+    "price": 719.38
   },
-  "equity": 95799.87,
-  "cash": 89135.53,
-  "gross": 0.0696,
-  "return_since_start": -0.042,
-  "shadow_return_since_start": -0.0411,
+  "equity": 95765.3,
+  "cash": 58945.39,
+  "gross": 0.3845,
+  "return_since_start": -0.0423,
+  "shadow_return_since_start": -0.0414,
   "baselines": {
-    "spy_since_start": -0.0221,
-    "equal_weight_since_start": -0.0175
+    "spy_since_start": -0.0218,
+    "equal_weight_since_start": -0.0126
   },
   "started": "2026-11-06",
   "regime": "risk_on",
   "dd_state": "normal",
-  "drawdown": -0.058,
-  "decided_now": true,
+  "drawdown": -0.0583,
+  "decided_now": false,
   "weights": {
     "tsmom": 0.25,
     "xsmom": 0.25,
@@ -34,7 +34,7 @@
   },
   "pending": {
     "decision_date": "2026-12-17",
-    "status": "pending",
+    "status": "executed",
     "rebalance": true,
     "targets": {
       "AMGN": 0.07112091229246856,
@@ -119,26 +119,70 @@
       }
     ]
   },
-  "executed": [],
-  "top_scores": {
-    "PANW": 0.737,
-    "AMGN": 0.69,
-    "KO": 0.634,
-    "PG": 0.611,
-    "TXN": 0.598,
-    "ABBV": 0.584,
-    "LLY": 0.584,
-    "AMD": 0.58,
-    "V": 0.559,
-    "CSCO": 0.552
-  },
-  "bottom_scores": {
-    "NOW": -0.754,
-    "NFLX": -0.73,
-    "NKE": -0.727,
-    "ADBE": -0.713,
-    "BKNG": -0.652
-  },
+  "executed": [
+    {
+      "date": "2026-12-18",
+      "symbol": "XLE",
+      "side": "BUY",
+      "qty": 60,
+      "price": 59.2496,
+      "value": 3554.98,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    },
+    {
+      "date": "2026-12-18",
+      "symbol": "V",
+      "side": "BUY",
+      "qty": 9,
+      "price": 425.6928,
+      "value": 3831.23,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-18",
+      "symbol": "AMGN",
+      "side": "BUY",
+      "qty": 10,
+      "price": 475.9478,
+      "value": 4759.48,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-18",
+      "symbol": "PG",
+      "side": "BUY",
+      "qty": 31,
+      "price": 172.2661,
+      "value": 5340.25,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-18",
+      "symbol": "XLV",
+      "side": "BUY",
+      "qty": 35,
+      "price": 178.2991,
+      "value": 6240.47,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    },
+    {
+      "date": "2026-12-18",
+      "symbol": "XLRE",
+      "side": "BUY",
+      "qty": 146,
+      "price": 44.2721,
+      "value": 6463.73,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    }
+  ],
+  "top_scores": null,
+  "bottom_scores": null,
   "stopped": [],
   "scorecard": {
     "open": 1938,
@@ -456,32 +500,58 @@
   },
   "positions": {
     "AMGN": {
-      "qty": 4,
-      "avg_cost": 468.89,
-      "last": 471.95,
-      "pnl_pct": 0.0065,
+      "qty": 14,
+      "avg_cost": 473.93,
+      "last": 468.43,
+      "pnl_pct": -0.0116,
       "since": "2026-11-09"
     },
     "V": {
-      "qty": 6,
-      "avg_cost": 420.91,
-      "last": 423.64,
-      "pnl_pct": 0.0065,
+      "qty": 15,
+      "avg_cost": 423.78,
+      "last": 428.07,
+      "pnl_pct": 0.0101,
       "since": "2026-11-24"
     },
     "PG": {
-      "qty": 13,
-      "avg_cost": 172.04,
-      "last": 171.9,
-      "pnl_pct": -0.0008,
+      "qty": 44,
+      "avg_cost": 172.2,
+      "last": 172.8,
+      "pnl_pct": 0.0035,
       "since": "2026-11-24"
+    },
+    "XLE": {
+      "qty": 60,
+      "avg_cost": 59.25,
+      "last": 59.39,
+      "pnl_pct": 0.0024,
+      "since": "2026-12-18"
+    },
+    "XLV": {
+      "qty": 35,
+      "avg_cost": 178.3,
+      "last": 176.83,
+      "pnl_pct": -0.0082,
+      "since": "2026-12-18"
+    },
+    "XLRE": {
+      "qty": 146,
+      "avg_cost": 44.27,
+      "last": 44.42,
+      "pnl_pct": 0.0033,
+      "since": "2026-12-18"
     }
   },
-  "alert_channels": [
-    "ntfy"
-  ],
+  "day_moves": {
+    "AMGN": -0.0074,
+    "V": 0.0104,
+    "PG": 0.0052,
+    "XLE": 0.0119,
+    "XLV": -0.0055,
+    "XLRE": 0.0048
+  },
+  "alert_channels": [],
   "events": [
-    "מתוכנן לפתיחה הבאה: BUY 60 XLE, BUY 9 V, BUY 10 AMGN, BUY 31 PG, BUY 35 XLV, BUY 146 XLRE",
-    "שינוי משטר שוק: risk_off+defensive -> risk_on"
+    "בוצע בפתיחה 2026-12-18: BUY 60 XLE @ 59.2496, BUY 9 V @ 425.6928, BUY 10 AMGN @ 475.9478, BUY 31 PG @ 172.2661, BUY 35 XLV @ 178.2991, BUY 146 XLRE @ 44.2721"
   ]
 }

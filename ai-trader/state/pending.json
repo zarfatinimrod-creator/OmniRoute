@@ -1,6 +1,6 @@
 {
   "decision_date": "2026-12-17",
-  "status": "pending",
+  "status": "executed",
   "rebalance": true,
   "exits_only": false,
   "targets": {
@@ -106,5 +106,80 @@
     "XLV",
     "XLRE"
   ],
-  "logged_at": "2026-12-17T21:29:06+00:00"
+  "logged_at": "2026-12-17T21:29:06+00:00",
+  "open_source": {
+    "one_minute": [
+      "AMGN",
+      "BRK-B",
+      "PG",
+      "V",
+      "XLE",
+      "XLRE",
+      "XLV"
+    ],
+    "daily_fallback": []
+  },
+  "executed_on": "2026-12-18",
+  "fills": [
+    {
+      "date": "2026-12-18",
+      "symbol": "XLE",
+      "side": "BUY",
+      "qty": 60,
+      "price": 59.2496,
+      "value": 3554.98,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    },
+    {
+      "date": "2026-12-18",
+      "symbol": "V",
+      "side": "BUY",
+      "qty": 9,
+      "price": 425.6928,
+      "value": 3831.23,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-18",
+      "symbol": "AMGN",
+      "side": "BUY",
+      "qty": 10,
+      "price": 475.9478,
+      "value": 4759.48,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-18",
+      "symbol": "PG",
+      "side": "BUY",
+      "qty": 31,
+      "price": 172.2661,
+      "value": 5340.25,
+      "realized_pnl": 0.0,
+      "reason": "add"
+    },
+    {
+      "date": "2026-12-18",
+      "symbol": "XLV",
+      "side": "BUY",
+      "qty": 35,
+      "price": 178.2991,
+      "value": 6240.47,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    },
+    {
+      "date": "2026-12-18",
+      "symbol": "XLRE",
+      "side": "BUY",
+      "qty": 146,
+      "price": 44.2721,
+      "value": 6463.73,
+      "realized_pnl": 0.0,
+      "reason": "entry"
+    }
+  ]
 }
