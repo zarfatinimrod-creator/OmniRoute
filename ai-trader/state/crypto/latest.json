@@ -1,12 +1,12 @@
 {
   "date": "2026-12-18",
-  "as_of_utc": "2026-12-18T01:07:47+00:00",
+  "as_of_utc": "2026-12-18T06:03:34+00:00",
   "market": {
     "is_open": true,
     "regular_start_utc": "2026-12-18T00:00:00+00:00",
     "regular_end_utc": "2026-12-18T23:59:00+00:00",
-    "last_trade_utc": "2026-12-18T01:07:41+00:00",
-    "price": 45157.38
+    "last_trade_utc": "2026-12-18T06:03:31+00:00",
+    "price": 44905.09
   },
   "equity": 93819.73,
   "cash": 93819.73,
@@ -14,8 +14,8 @@
   "return_since_start": -0.0618,
   "shadow_return_since_start": -0.0618,
   "baselines": {
-    "bench_since_start": -0.3874,
-    "equal_weight_since_start": -0.3874
+    "bench_since_start": -0.3909,
+    "equal_weight_since_start": -0.3909
   },
   "started": "2026-11-10",
   "regime": "risk_off",
@@ -67,9 +67,9 @@
   "positions": {},
   "day_moves": {},
   "alert_channels": [
-    "queued"
+    "ntfy"
   ],
   "events": [
-    "השורה היומית של 2026-12-17 ב-Yahoo ריקה - היום נבנה מ-24 נרות שעתיים של Yahoo (close BTC-USD 45,052.45)"
+    "השורה היומית של 2026-12-17 ב-Yahoo ריקה - היום נבנה מ-24 נרות שעתיים של Yahoo (close BTC-USD 44,771.14)"
   ]
 }
