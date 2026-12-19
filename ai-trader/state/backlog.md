@@ -582,6 +582,14 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     state/trades.jsonl, state/equity.jsonl gross 0.54 -> 0.32 -> 0.45). The band is `risk.regime_band_mode` "offset";
     a "hysteresis" mode exists in strategy.regime_series. One live case, not proof, and the parameters are frozen
     (2026-11-16): evidence only, for rule 4 when the freeze allows. No new look at the history to tune it.
+    - Second live case (weekly review 2026-12-19): the 12-11 decision went risk_off+defensive (SPY close 705.29), the
+      12-14 open filled 3 stops and 9 trims, gross 0.7043 -> 0.2688, and 7 more ATR stops filled 12-15 to 12-17 (gross
+      0.0696 on 12-17). The 12-17 decision went back to risk_on (SPY 719.05, +1.95% from 12-11) and the 12-18 open
+      bought ~$30.19K (gross 0.3859). Names sold and bought back: V 8 sold at 429.2953, 9 bought at 425.6928; PG 21 at
+      174.6376, 31 at 172.2661; AMGN 5 at 473.9129, 10 at 475.9478 (state/trades.jsonl), so the round trip itself cost
+      little. The cost is the exposure: the week was -0.20% for the book (96,197.56 -> 96,005.87) against SPY +3.13%
+      (705.29 -> 727.39) and equal-weight +2.43% (state/equity.jsonl, .cache/*_10y.csv). Two cases in four weeks, still
+      not proof (one flip four days apart, one in one day), and the freeze holds.
 
 87. [research][new source][owner 2026-11-29: "what is this?" about a TikTok on Kronos] Kronos, an open-source
     foundation model for OHLCV candles (github.com/shiyu-coder/Kronos, MIT licence; arXiv 2508.02739, accepted at
