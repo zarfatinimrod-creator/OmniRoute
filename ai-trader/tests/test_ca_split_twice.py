@@ -487,6 +487,84 @@ class OutageFill(unittest.TestCase):
             self.assertEqual(len(notes), len(born), name)
 
 
+def two_at_one_date(ratios, px=50.0):
+    """Round 5, the shape of truth fuzz seed 53 #1754: a 2:1 that happened before the outage (the real price of the
+    fill date is 50) and a real 1:10 at EX, both listed at EX by the run after the outage. That feed divides every
+    close and open before EX by both ratios (50 / 0.2 = 250); EX and later are real (500, 505). The order of 11-04
+    fills at `px` on OUTAGE_FILL, then 11-12 is marked. Returns the broker after the fill and that feed's prices."""
+    feed = listing(*((EX, r) for r in ratios))
+    pre = 50.0 / math.prod(ratios)
+    prices = {"AAA": {"2026-11-04": pre, OUTAGE_FILL: pre, "2026-11-06": pre, EX: 500.0, "2026-11-10": 505.0,
+                      "2026-11-12": 505.0}}
+    b = PaperBroker(10000, slippage_bps=0)
+    b.state["last_mark"] = "2026-11-04"
+    assert b.apply_corporate_actions(feed, "2026-11-12", closes=prices, opens=prices) == []
+    b.rebalance({"AAA": 0.4}, {"AAA": px}, OUTAGE_FILL, band=0.0, min_trade_value=0)
+    b.mark({"AAA": 505.0}, "2026-11-12")
+    return b, feed, prices
+
+
+class TwoSplitsAtOneDate(unittest.TestCase):
+    """95(e), round 5: the raw-open guard of a fill multiplies EVERY split listed after the fill date, two at one
+    date included. Round 4 kept the listing by date, so a 1:10 then a 2:1 at one ex-date gave the guard 2:1 only:
+    the raw (pre-split) 1-minute open read as adjusted, the 80 shares were recorded as post-split and never split
+    (truth: 8; about $36,000 invented on a $10,000 book). Base splits them."""
+
+    def test_a_raw_fill_under_two_splits_at_one_date_is_split(self):
+        b, feed, prices = two_at_one_date((0.1, 2.0))
+        p = b.positions["AAA"]
+        self.assertEqual((p["qty"], p.get("ca_splits", [])), (80, []))  # 4,000 at the raw 50: pre-split shares
+        self.assertEqual(b.apply_corporate_actions(feed, "2026-11-13", closes=prices, opens=prices),
+                         ["split AAA 0.1:1 on 2026-11-09 (listed late)"])
+        p = finite(b).positions["AAA"]
+        self.assertEqual(p["qty"], 8)  # round 4: 80
+        self.assertAlmostEqual(p["avg_cost"], 500.0)
+        self.assertEqual(b.cash, 6000.0)
+        self.assertEqual(b.apply_corporate_actions(feed, "2026-11-16", closes=prices, opens=prices), [])
+        self.assertEqual(p["qty"], 8)
+
+    def test_either_listing_order_reads_the_fill_the_same(self):
+        # the guard is the product of the ratios, so the order of two listings at one date cannot change it. Which
+        # of the two the next run then applies does follow that order: ca_splits is keyed by date, so the second
+        # split listed at one date is never applied (base too; reversed here: 160 shares where the truth is 8)
+        for ratios in ((0.1, 2.0), (2.0, 0.1)):
+            raw, _, _ = two_at_one_date(ratios)
+            p = raw.positions["AAA"]
+            self.assertEqual((p["qty"], p.get("ca_splits", [])), (80, []), ratios)  # no split recorded as done
+            adjusted, feed, prices = two_at_one_date(ratios, px=250.0)  # the feed's own open: read as adjusted
+            self.assertEqual(adjusted.apply_corporate_actions(feed, "2026-11-13", closes=prices, opens=prices), [])
+            self.assertEqual(finite(adjusted).positions["AAA"]["qty"], 16, ratios)
+
+
+class AbsurdCloses(unittest.TestCase):
+    """_shows_split reads the feed's closes with math.log. A close that is not a finite positive number, or two
+    finite closes whose quotient under- or overflows, raised (ValueError: math domain error, or ZeroDivisionError)
+    and stopped the cycle. Such a close counts as missing, and such a pair as no evidence, as with a missing close."""
+
+    def test_shows_split_falls_back_as_with_a_missing_close(self):
+        good = {"2026-11-05": 104.0, EX: 26.0}
+        for bad in ({"2026-11-06": 0.0}, {"2026-11-06": -104.0}, {EX: 0.0}, {EX: -26.0}):
+            closes = {**good, **bad}
+            usable = {d: v for d, v in closes.items() if v > 0}
+            for ratio in (4.0, 0.25):
+                self.assertEqual(PaperBroker._shows_split(closes, EX, ratio, [], EX),
+                                 PaperBroker._shows_split(usable, EX, ratio, [], EX), (bad, ratio))
+        for pair in ((1e-300, 1e300), (1e300, 1e-300)):  # each close finite and positive, their quotient is not
+            closes = {"2026-11-06": pair[0], EX: pair[1]}
+            self.assertTrue(PaperBroker._shows_split(closes, EX, 4.0, [], EX), pair)
+            self.assertTrue(PaperBroker._shows_split(closes, EX, 4.0, [(EX, 2.0)], EX), pair)  # a ratio in between
+
+    def test_absurd_closes_never_stop_the_split_code(self):
+        # the cycle's path: an anchor the position never applied is read from the closes. With these the move of
+        # 11-06 -> EX underflows to 0: round 4 raised ValueError here. Now it reads as with no closes (153)
+        b = bought_on_the_ex_date()
+        absurd = {"AAA": {"2026-11-06": 1e-300, EX: 1e300, "2026-11-10": 1e300}}
+        notes = b.apply_corporate_actions(listing((EX, 4.0), ("2026-11-10", 4.0)), "2026-11-10", closes=absurd)
+        self.assertEqual(finite(b).positions["AAA"]["qty"], 153)
+        none = bought_on_the_ex_date()
+        self.assertEqual(none.apply_corporate_actions(listing((EX, 4.0), ("2026-11-10", 4.0)), "2026-11-10"), notes)
+
+
 class Window(unittest.TestCase):
     def test_the_cycle_passes_the_window_from_config(self):
         # hard rule 5: same_split_days is an assumption, so run_cycle reads it from the market block of config.json

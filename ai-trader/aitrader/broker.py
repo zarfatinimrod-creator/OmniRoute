@@ -19,6 +19,7 @@ class PaperBroker:
         self.fee = fee_bps / 1e4
         self.state = state or {"cash": float(cash), "positions": {}, "peak_equity": float(cash), "blocked": {}}
         self.ca_listed: dict = {}  # {symbol: {ex-date: ratio}} the splits the last apply_corporate_actions saw (95e)
+        self.ca_pairs: dict = {}  # {symbol: [(ex-date, ratio)]} the same, two splits at one date kept (95e)
         self.ca_opens: dict = {}  # {symbol: {date: open, else close}} of the feed it was given: a fill's basis (95e)
 
     # ---- views -------------------------------------------------------------------------------
@@ -200,8 +201,13 @@ class PaperBroker:
           the names its waiting order may buy. The live fill takes the 1-minute open first, which may not be
           adjusted yet: a fill price nearer the feed's open of the fill date times the ratios (the raw open) than
           that open bought pre-split shares (104 -> 38 shares), so those splits are left to apply as usual (152).
-          With no open of the fill date the feed's close of it is the basis (round 2 counted a raw fill as adjusted
-          there: 38 shares, never split).
+          The raw open multiplies every split listed after the fill date, two at one date both (ca_pairs; round 4
+          kept the last of them only: a 1:10 and a 2:1 at one date read a raw fill of 80 shares as adjusted, never
+          split, where the truth is 8: about $36,000 invented on a $10,000 book). With no open of the fill date the
+          feed's close of it is the basis (round 2 counted a raw fill as adjusted there: 38 shares, never split).
+          ponytail: ca_splits is keyed by date, so of two splits listed at one date only the first listed is ever
+          applied (base too: the 1:10 and 2:1 above listed 2:1 first make the 80 shares 160). Upgrade = key
+          ca_splits by date and ratio.
           ponytail: without the feed's open or close of the fill date the fill counts as adjusted; the opens are
           dividend-adjusted too, so dividends after the fill date worth more than half the ratio's gap (HON 1.061:
           about 3%) make an adjusted 1-minute price read as raw (the split is then applied to post-split shares).
@@ -243,8 +249,9 @@ class PaperBroker:
         recorded as done (backlog 91a): cash, qty and peak never become NaN, and a corrected listing still applies
         once."""
         notes = []
-        self.ca_listed = {s: {sp["date"]: sp["ratio"] for sp in (ca or {}).get("splits", []) if sp["date"] <= upto
-                              and self._usable(sp["ratio"])} for s, ca in actions.items()}  # for a fill after this call (95e)
+        self.ca_pairs = {s: [(sp["date"], sp["ratio"]) for sp in (ca or {}).get("splits", []) if sp["date"] <= upto
+                             and self._usable(sp["ratio"])] for s, ca in actions.items()}  # for a fill after this call (95e)
+        self.ca_listed = {s: dict(pairs) for s, pairs in self.ca_pairs.items()}
         self.ca_opens = {s: {d: v for f in (closes, opens) for d, v in ((f or {}).get(s) or {}).items() if self._usable(v)}
                          for s in set(closes or {}) | set(opens or {})}  # the open, else the close: as a fill price (95e)
         marked = self.state.get("last_mark") or ""  # the last bar a decision marked: peak_close knows no later close
@@ -369,12 +376,17 @@ class PaperBroker:
         date by its ratio, so the real move from the last close before d to the first close on or after it is the
         feed's move times the ratios it lists in between (listed: [(date, ratio)]). It shows the split when its log
         is nearer log(ratio) than 0. Closes after upto are never read (hard rule 7). Without a close on both sides:
-        yes."""
-        before, after = [k for k in closes if k < d], [k for k in closes if d <= k <= upto]
+        yes. A close that is not a finite positive number counts as missing, and so do two closes whose quotient
+        under- or overflows: a math error here would stop the cycle."""
+        usable = {k: v for k, v in closes.items() if PaperBroker._usable(v)}  # an absurd close counts as missing
+        before, after = [k for k in usable if k < d], [k for k in usable if d <= k <= upto]
         if not before or not after:
             return True
         b, a = max(before), min(after)
-        g = math.log(closes[b] / closes[a]) + sum(math.log(r) for x, r in listed if b < x <= a)
+        move = usable[b] / usable[a]
+        if not PaperBroker._usable(move):  # two finite closes whose quotient under- or overflows: no evidence either
+            return True
+        g = math.log(move) + sum(math.log(r) for x, r in listed if b < x <= a)
         return abs(g - math.log(ratio)) < abs(g)
 
     @staticmethod
@@ -492,7 +504,8 @@ class PaperBroker:
                 listed = self.ca_listed.get(sym, {})
                 born = {ex: r for ex, r in listed.items() if ex > date}
                 feed = (self.ca_opens.get(sym) or {}).get(date)  # the feed's open (else close) of the fill date: adjusted
-                raw = feed * math.prod(born.values()) if born and self._usable(feed) and self._usable(px) else None
+                every = math.prod(r for ex, r in self.ca_pairs.get(sym, []) if ex > date)  # two at one date: both
+                raw = feed * every if born and self._usable(feed) and self._usable(px) else None
                 if self._usable(raw) and abs(math.log(px / feed)) > abs(math.log(px / raw)):
                     born = {}  # nearer the raw open (an intraday bar not adjusted yet): pre-split shares, split as usual
                 if born:  # 95(e): priced at the feed's open, which this run's listing already divided: post-split shares
