@@ -697,6 +697,23 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     (e) Pre-existing (same in the old code): a pending order that fills after an outage at an open dated before the
         ex-date, when the split is already listed, is split again (153 shares became 612 in the probe). Fix: a position
         created in a run that already lists the split records it in `ca_splits`.
+    (c)+(e) IN WORK (weekly review 2026-12-19, claim in BUILD_CLAIMS.md), not merged yet:
+        - Round 1 (0bd386fe, branch trader/backlog-95ce): same-event rule (a same-ratio split within 10 calendar days
+          of a recorded one is that split at a moved date) and born splits for outage fills. 1053 tests OK, live path
+          identical, sweep identical to base (runs 2026-12-19-6dd6f37fe6d6 vs 2026-12-19-e2a4434e9a4f, scratch only).
+          quant-critic HOLD: a position holding post-split shares from entry (entry on or after the ex-date, or exit
+          and re-entry) was still split again when the feed moved the split past the entry (153 -> 612).
+        - Round 2 (0c24c17d): anchors for splits at or before the entry, a raw-open guard for outage fills. 1063 tests
+          OK, live path identical apart from an XLE anchor key, sweep identical (2026-12-19-fb84cd2621fd vs
+          2026-12-19-f746de40b57e). quant-critic HOLD, a regression: a split the feed lists too early (on or before
+          a purchase at the real pre-split price) and later corrects is applied zero times (forward 4:1: 38 shares,
+          not 152; reverse 1:10: 400, not 40, $36,000 invented on a $10,000 book); base and round 1 get it right.
+          Truth fuzz of the critic (3000 cases, seed 5): wrong cases base 1032, round 2 488; round 2 wrong where base
+          is right 21.
+        - Lesson so far: every rule that guesses "same split, moved" from dates and ratios alone has a mirror case it
+          gets wrong; the feed's own closes are what tells a moved listing from a corrected one. Round 3 (critic's
+          variant: an unapplied anchor counts only while the closes still drop by the ratio at it) and the
+          `market.same_split_days` key (hard rule 5) are in a workflow now.
     (f) A symbol with no closes in the feed keeps the late-split peak at old peak / ratio (looser stop until the next
         mark). Not reachable live for held names (ca_px comes from the universe panel); say so in the docstring.
     Evidence: quant-critic and live-path verdicts of workflow wf_297a114a-ef6, probes in the session scratchpad.
