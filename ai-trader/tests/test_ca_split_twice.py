@@ -220,6 +220,102 @@ class EarlyListingCorrected(unittest.TestCase):
         self.assertEqual(p["qty"], 40)
 
 
+def early_then_both_listed(ratio, pre, post):
+    """As early_then_corrected, but the run of REAL adds the real ex-date and keeps the early one. The feed divides
+    every close before a listed date by its ratio: the closes before EX twice, the close of EX (pre-split) once, and
+    REAL's post-split close not at all. Returns the broker, that run's notes and its closes."""
+    b = PaperBroker(10000, slippage_bps=0)
+    b.state["last_mark"] = "2026-11-06"
+    early = {"AAA": {"2026-11-05": pre / ratio, "2026-11-06": pre / ratio, EX: pre}}
+    assert b.apply_corporate_actions(listing((EX, ratio)), EX, closes=early, opens=early) == []
+    b.rebalance({"AAA": 0.4}, {"AAA": pre}, EX, band=0.0, min_trade_value=0)
+    b.mark({"AAA": pre}, EX)
+    both = {"AAA": {"2026-11-05": pre / ratio ** 2, "2026-11-06": pre / ratio ** 2, EX: pre / ratio, REAL: post}}
+    feed = listing((EX, ratio), (REAL, ratio))
+    return b, b.apply_corporate_actions(feed, REAL, closes=both, opens=both), both
+
+
+class EarlyListingKept(unittest.TestCase):
+    """95(c), round 4: the feed lists a split too early, a purchase is made at the real pre-split price, and the feed
+    then ADDS the real ex-date and keeps the early one. Round 3 took the early date for an anchor that the feed still
+    lists and skipped the real date as a duplicate of it, with no look at the closes: forward 4:1 kept 38 shares
+    instead of 152 (a false 75% loss and a false stop), reverse 1:10 kept 400 instead of 40 ($36,360 invented on a
+    $10,000 book). Base and round 1 split once. The closes tell it from a genuine duplicate (DuplicateKept below):
+    the early date over-adjusts them (the close before EX is divided twice, EX's own once), where a real split at a
+    listed date leaves no move once its listing is taken back out."""
+
+    def test_forward_four_to_one(self):
+        b, notes, both = early_then_both_listed(4.0, 104.0, 27.0)
+        p = finite(b).positions["AAA"]
+        self.assertEqual((p["qty"], p["avg_cost"]), (152, 26.0))  # round 3: 38
+        self.assertEqual(b.cash, 10000 - 38 * 104.0)
+        self.assertEqual(notes, ["split AAA 4:1 on 2026-11-10"])
+        b.mark({"AAA": 27.0}, REAL)
+        self.assertEqual(b.apply_corporate_actions(listing((EX, 4.0), (REAL, 4.0)), "2026-11-11", closes=both), [])
+        self.assertEqual(p["qty"], 152)
+
+    def test_reverse_one_to_ten(self):
+        b, notes, both = early_then_both_listed(0.1, 10.0, 101.0)
+        p = finite(b).positions["AAA"]
+        self.assertEqual(p["qty"], 40)  # round 3: 400
+        self.assertAlmostEqual(p["avg_cost"], 100.0)
+        self.assertEqual(b.cash, 6000.0)
+        self.assertEqual(notes, ["split AAA 0.1:1 on 2026-11-10"])
+        b.mark({"AAA": 101.0}, REAL)
+        self.assertEqual(b.apply_corporate_actions(listing((EX, 0.1), (REAL, 0.1)), "2026-11-11", closes=both), [])
+        self.assertEqual(p["qty"], 40)
+
+
+class DuplicateKept(unittest.TestCase):
+    """Guards for EarlyListingKept: a genuine split at the anchor's date that the feed lists a second time is still
+    the same split, with the closes that feed would show and with none."""
+
+    def test_a_duplicate_after_an_entry_on_the_ex_date(self):
+        b = bought_on_the_ex_date()  # 153 post-split shares at 26; the real 4:1 is at EX
+        dup = {"AAA": {**{d: v / 16 for d, v in RAW["AAA"].items()}, EX: 26.0 / 4, "2026-11-10": 27.0}}
+        notes = b.apply_corporate_actions(listing((EX, 4.0), ("2026-11-10", 4.0)), "2026-11-10", closes=dup)
+        p = finite(b).positions["AAA"]
+        self.assertEqual((p["qty"], p["avg_cost"]), (153, 26.0))  # base: 612
+        self.assertEqual(len(notes), 1)
+        self.assertIn("not applied", notes[0])
+
+    def test_a_duplicate_with_no_closes(self):
+        b = bought_on_the_ex_date()
+        b.apply_corporate_actions(listing((EX, 4.0), ("2026-11-10", 4.0)), "2026-11-10")
+        self.assertEqual(finite(b).positions["AAA"]["qty"], 153)  # the round-2 skip: no closes, no evidence
+
+    def test_another_split_listed_at_the_anchors_date(self):
+        # truth fuzz seed 23 #1408, the shape of it: a real 2:1 at EX, bought on EX in the post-split basis, then the
+        # feed moves the 2:1 to 11-10 and lists a 10:1 at EX. The anchor's date is still listed, but by the other
+        # split: its own ratio must come back out of the closes, not the anchor's (the round-3 fix as proposed split
+        # the 153 post-split shares again: 306)
+        b = PaperBroker(10000, slippage_bps=0)
+        b.state["last_mark"] = "2026-11-06"
+        two = {"AAA": {"2026-11-05": 26.0, "2026-11-06": 26.0, EX: 26.0}}  # 52 / 2 before EX
+        b.apply_corporate_actions(listing((EX, 2.0)), EX, closes=two, opens=two)
+        b.rebalance({"AAA": 0.4}, {"AAA": 26.0}, EX, band=0.0, min_trade_value=0)
+        b.mark({"AAA": 26.0}, EX)
+        later = {"AAA": {"2026-11-05": 52.0 / 20, "2026-11-06": 52.0 / 20, EX: 26.0 / 2, "2026-11-10": 27.0}}
+        b.apply_corporate_actions(listing((EX, 10.0), ("2026-11-10", 2.0)), "2026-11-10", closes=later)
+        self.assertEqual(finite(b).positions["AAA"]["qty"], 153)
+
+    def test_closes_after_upto_never_decide(self):
+        # hard rule 7: the split code reads the closes up to upto only. A caller that passes a longer series (here a
+        # bar after upto, and none from EX through upto) gets the state it gets with the series cut at upto
+        def run(extra):
+            b = PaperBroker(10000, slippage_bps=0)
+            b.state["last_mark"] = "2026-11-06"
+            early = {"AAA": {"2026-11-05": 26.0, "2026-11-06": 26.0, EX: 104.0}}
+            b.apply_corporate_actions(listing((EX, 4.0)), EX, closes=early, opens=early)
+            b.rebalance({"AAA": 0.4}, {"AAA": 104.0}, EX, band=0.0, min_trade_value=0)
+            b.mark({"AAA": 104.0}, EX)
+            cut = {"AAA": {"2026-11-05": 26.0, "2026-11-06": 26.0, **extra}}
+            b.apply_corporate_actions(listing((REAL, 4.0)), REAL, closes=cut)
+            return b.state
+
+        self.assertEqual(run({"2026-11-11": 27.0}), run({}))
+
+
 class SecondSplit(unittest.TestCase):
     """Guards: what the same-event rule must leave alone."""
 

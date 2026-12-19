@@ -141,11 +141,17 @@ class PaperBroker:
           shares were never split (4:1: 38 shares instead of 152, a false 75% loss and a false stop; 1:10: 400
           instead of 40, about $36,000 invented on a $10,000 book). The feed's closes tell the two apart: a listing
           adjusts every close before its date, so where the feed moved a real split away, the real drop still shows
-          in its closes at the old date, and where it corrected an early listing, nothing moves there. So an anchor
-          that is not in ca_splits, is dated on or before entry_date and is no longer listed matches only while the
-          feed's closes still show the split at it: the move from the last close before it to the first close on or
-          after it is nearer log(ratio) than 0 (_shows_split). An applied split, a date the feed still lists and an
-          anchor after entry_date (a position saved by the old code, held across it) match as before.
+          in its closes at the old date, and where it corrected an early listing, nothing moves there. The feed can
+          also keep the early date and add the real one (round 4): round 3 matched a date the feed still lists with
+          no look at the closes, and the same 38 and 400 came back. So an anchor that is not in ca_splits and is
+          dated on or before entry_date matches only while the feed's closes show a real split of its ratio at it,
+          listed there or not (_shows_split): the move from the last close before it to the first close on or after
+          it, times the ratios the feed lists in between (each of them divided the earlier close), is nearer
+          log(ratio) than 0. A real split at a date the feed lists twice leaves no move once its listing is taken
+          back out; a kept early date leaves the over-adjustment (-log(ratio)), so it reads as no split. Taking back
+          the ratios actually listed, not the anchor's own, keeps an anchor whose date now lists a split of another
+          ratio right (truth fuzz seed 23 #1408). An applied split and an anchor after entry_date (a position saved
+          by the old code, held across it) match as before.
           ponytail: same_split_days is config.json market.same_split_days, read by cycle.py (the default 10 here
           serves direct callers only). Ceilings: a feed that moves a split by more than that splits twice; a genuine
           second split of the same ratio within it is not applied (forward: a (1 - 1/ratio) drop, a false stop,
@@ -155,12 +161,14 @@ class PaperBroker:
           bought, to a date after the purchase, is applied to shares already post-split (the listing alone cannot
           tell). A split applied before ca_split_ratio existed has no ratio and is not matched.
           ponytail: the closes decide only for an anchor the position never applied. Without a close on both sides of
-          it, it matches (the round-2 skip; the cycle passes the feed's closes of every name it holds or buys that is
-          in its panel). A day's own move of half the ratio's log or more reads wrong, so the spin-off ratios (HON
-          1.061: about 3%) can be read either way. It also assumes the feed adjusts its closes by its own listing
-          (both come from one chart response, data.fetch_daily): a feed whose prices keep the real date while its
-          listing moves reads as a corrected early listing, and a position bought after the real split is split twice
-          again.
+          it up to upto, it matches (the round-2 skip; the cycle passes the feed's closes of every name it holds or
+          buys that is in its panel, which ends at upto). A day's own move of half the ratio's log or more reads
+          wrong, so the spin-off ratios (HON 1.061: about 3%) can be read either way. It also assumes the feed
+          adjusts its closes by its own listing (both come from one chart response, data.fetch_daily): a feed whose
+          prices keep the real date while its listing moves reads as a corrected early listing, and a position
+          bought after the real split is split twice again; a feed that keeps an early date beside the real one with
+          its closes adjusted once (by the real event), or not adjusted at all, reads as a duplicate, and the
+          pre-split shares stay unsplit (38 of 152; the round-3 result).
           ponytail: a listing this position applied at a wrong date and that the feed then corrects within the window
           is skipped as the same split, with no look at the closes: the count was split once, which is right for the
           shares held across both dates, and what the wrong date did stays. Between an early applied listing and its
@@ -170,11 +178,18 @@ class PaperBroker:
           early split also scales the book's equity by the ratio, so a rebalance trims after a forward split and adds
           after a reverse one, and both leave the count too large (value invented; the old code split the whole count
           again: larger). A listing dated after the real ex-date and applied on time paid its cash in lieu at
-          last_price / ratio, a price that was already post-split. Truth fuzz (seeds 5, 7, 11, 3000 cases each, error
-          over $150): 10, 6 and 7 cases wrong where the old code is right (round 2: 21, 25, 24), 0, 2 and 1 of them
-          invented money; most are two splits of one ratio inside the window, and the rest are these wrong-date
-          corrections, where the old code applied the correction too and its two errors cancelled. Upgrade = date
-          every fill in ca_qty with its price basis.
+          last_price / ratio, a price that was already post-split: for a reverse split up to (1/ratio - 1) times the
+          fraction's real value (truth fuzz modes K/D, seed 7 #1892: 1:10 on 7.9 shares, +$7,771 on a $10,000 book;
+          the old code pays the same, and its second split happened to cancel it). Truth fuzz (seeds 5, 7, 11, 13, 17,
+          23, 3000 cases each, error over $150): 10, 6, 6, 4, 9 and 2 cases wrong where the old code is right (round
+          3: 10, 6, 7, 4, 10, 2; round 2: 21, 25, 24, 16, 30, 19), 0, 2, 1, 1, 0 and 0 of them invented money; with
+          the feed also keeping an early date beside the real one or listing a split twice (modes K and D): 3, 7, 12,
+          4, 6 and 11 (round 3: 28, 34, 22, 26, 24, 31). Most are two splits of one ratio inside the window, and the
+          rest are these wrong-date corrections, where the old code applied the correction too and its two errors
+          cancelled. The closes could tell two genuine splits of one ratio from a moved applied one only by trusting
+          that the feed's prices follow its listing in the one place round 1 does not: a feed that lists a split
+          before its prices are adjusted would then split a moved split twice again. Upgrade = date every fill in
+          ca_qty with its price basis.
         - A position bought after this call holds the post-split shares of every split this call's feed lists
           with its ex-date after the fill date (backlog 95e): the fill was priced at the feed's open, which the
           same fetch already divided by the ratio. A pending order that fills after an outage at an open before
@@ -190,6 +205,8 @@ class PaperBroker:
           ponytail: without the feed's open or close of the fill date the fill counts as adjusted; the opens are
           dividend-adjusted too, so dividends after the fill date worth more than half the ratio's gap (HON 1.061:
           about 3%) make an adjusted 1-minute price read as raw (the split is then applied to post-split shares).
+          Where the close stands in for a missing open, the day's move from open to close adds to that noise the
+          same way (a 3% day can read HON's 1.061 either way).
           A split the feed lists only after the fill is applied as before. A position bought by the run's second
           fill (a decision made in the same run) was not in `actions`: it gets its anchors from the next run's
           listing.
@@ -245,7 +262,7 @@ class PaperBroker:
             entry, done = pos.get("entry_date", ""), pos["ca_divs"]
             entry_open = ((opens or {}).get(sym) or {}).get(entry)
             peak_from, peak_cap = "", False  # oldest split ex-date applied in this call; a late reverse split among them
-            listed = {sp["date"] for sp in ca.get("splits", [])}
+            listed = [(sp["date"], sp["ratio"]) for sp in ca.get("splits", []) if self._usable(sp["ratio"])]
             for sp in sorted(ca.get("splits", []), key=lambda x: x["date"]):  # oldest first: each ratio is on top of the last
                 ex, ratio = sp["date"], sp["ratio"]
                 seen = pos.setdefault("ca_split_ratio", {})
@@ -258,7 +275,7 @@ class PaperBroker:
                     continue
                 same = [d for d, r in seen.items() if math.isclose(r, ratio, rel_tol=1e-9)
                         and abs((datetime.date.fromisoformat(ex) - datetime.date.fromisoformat(d)).days) <= same_split_days
-                        and (d in pos["ca_splits"] or d in listed or d > entry or self._shows_split(px_by_date, d, r))]
+                        and (d in pos["ca_splits"] or d > entry or self._shows_split(px_by_date, d, r, listed, upto))]
                 pos["ca_splits"].append(ex)
                 seen[ex] = ratio
                 if same:  # 95(c): the feed moved a split this position has already: never split twice
@@ -347,13 +364,17 @@ class PaperBroker:
         return notes
 
     @staticmethod
-    def _shows_split(closes: dict, d: str, ratio: float) -> bool:
-        """Whether the feed's closes still show a split of `ratio` at d: the move from the last close before d to the
-        first close on or after it is nearer the ratio than no move at all. Without a close on both sides: yes."""
-        before, after = [k for k in closes if k < d], [k for k in closes if k >= d]
+    def _shows_split(closes: dict, d: str, ratio: float, listed: list, upto: str) -> bool:
+        """Whether the feed's closes show a real split of `ratio` at d. The feed divides every close before a listed
+        date by its ratio, so the real move from the last close before d to the first close on or after it is the
+        feed's move times the ratios it lists in between (listed: [(date, ratio)]). It shows the split when its log
+        is nearer log(ratio) than 0. Closes after upto are never read (hard rule 7). Without a close on both sides:
+        yes."""
+        before, after = [k for k in closes if k < d], [k for k in closes if d <= k <= upto]
         if not before or not after:
             return True
-        g = math.log(closes[max(before)] / closes[min(after)])
+        b, a = max(before), min(after)
+        g = math.log(closes[b] / closes[a]) + sum(math.log(r) for x, r in listed if b < x <= a)
         return abs(g - math.log(ratio)) < abs(g)
 
     @staticmethod
