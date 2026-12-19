@@ -5,6 +5,13 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
 
 ## Open
 
+- **2026-12-19 15:25 - trader session (weekly review of 2026-12-19)** - files: `aitrader/broker.py`, `aitrader/cycle.py`
+  (only if the 95(e) fix needs the run's corporate actions at fill time), new test file `tests/test_ca_split_twice.py`.
+  Purpose: backlog 95(c) (a feed that moves an applied split to another ex-date splits the position twice) and 95(e) (a
+  pending order filled after an outage at an open dated before the ex-date, with the split already listed, is split
+  again). Rule 4: quant-critic, unit suite, time machine sweep before and after (broker.py is on the list). Built in a
+  worktree; nothing reaches the live checkout before the gates pass.
+
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
   `aitrader/notify.py`, `aitrader/supervise.py`, `aitrader/deadman.py`, `aitrader/ownerlines.py`,
   `aitrader/uptime.py`, `aitrader/slots.py`, `aitrader/watch.py`, `config.json`, `.gitignore`, `CLAUDE.md`,
