@@ -5,6 +5,7 @@ State is a plain JSON-able dict so it can be committed to git and read by humans
 
 from __future__ import annotations
 
+import datetime
 import math
 
 
@@ -17,6 +18,7 @@ class PaperBroker:
         self.qty_step = 1 if self.whole else qty_step  # else fractional units (crypto)
         self.fee = fee_bps / 1e4
         self.state = state or {"cash": float(cash), "positions": {}, "peak_equity": float(cash), "blocked": {}}
+        self.ca_listed: dict = {}  # {symbol: {ex-date: ratio}} the splits the last apply_corporate_actions saw (95e)
 
     # ---- views -------------------------------------------------------------------------------
     @property
@@ -61,7 +63,7 @@ class PaperBroker:
         return eq
 
     def apply_corporate_actions(self, actions: dict, upto: str, withholding: float = 0.25, closes: dict | None = None,
-                                opens: dict | None = None) -> list[str]:
+                                opens: dict | None = None, same_split_days: int = 10) -> list[str]:
         """Apply splits and cash dividends with ex-date up to `upto` to held positions, each exactly once.
         Prices are split/dividend-adjusted by the data feed, so without this a 4:1 split would look like
         a 75% loss and trigger the stop. Dividends are credited net of US withholding (W-8BEN 25%).
@@ -119,6 +121,27 @@ class PaperBroker:
           nothing recorded which. Treating them all as applied can leave one missed split unsplit (a known miss
           that shows in the prices and is repaired by hand); applying them could split twice, which invents shares
           and money. So the mark wins: a position saved by the old code is never split twice.
+        - ca_split_ratio: {ex-date: ratio} of every ex-date in ca_splits (backlog 95c). The feed can move a split to
+          another ex-date, and a moved listing looks new to a list of dates: 40 shares at 100, 4:1, became 640
+          instead of 160. So a listed split of the same ratio as one in ca_split_ratio, at most same_split_days
+          calendar days from it, is that split at a moved date: it is recorded (here too, so a split that drifts
+          again is still caught) and not applied, with a note. A second split of the same ratio further away, or one
+          of another ratio, is applied as before. The position's own prices are not used to decide: after a late
+          split the peak and last_price are already post-split while the count is not, adds move avg_cost, and the
+          feed's spin-off "splits" (HON 1.061) are as small as a few days' price moves.
+          ponytail: same_split_days is a default argument, not a config.json key; ceiling = a feed that moves a split
+          by more than 10 days splits twice, and a genuine second split of the same ratio within 10 days is not
+          applied (it shows as a (1 - 1/ratio) drop and is repaired by hand; the feed's genuine repeats are months
+          apart: SNEX 3:2 2026-03-23 and 2026-07-20); a moved listing whose ratio was also corrected is applied
+          again. Upgrade = a market key in config.json passed by cycle.py. A split applied before ca_split_ratio
+          existed has no ratio and is not matched.
+        - A position bought after this call holds the post-split shares of every split this call's feed lists
+          with its ex-date after the fill date (backlog 95e): the fill was priced at the feed's open, which the
+          same fetch already divided by the ratio. A pending order that fills after an outage at an open before
+          the ex-date bought 153 shares that the next run made 612. So this call keeps the listing of every symbol
+          in `actions` (ca_listed), and the fill that creates a position records those splits as done (_fill);
+          the caller passes the names its waiting order may buy. A split the feed lists only after the fill is
+          applied as before.
 
         A split applied late (a decision already marked a bar on or after the ex-date):
         - only the shares held at the close before the ex-date are split (ca_qty). Every fill since then traded
@@ -152,6 +175,8 @@ class PaperBroker:
         recorded as done (backlog 91a): cash, qty and peak never become NaN, and a corrected listing still applies
         once."""
         notes = []
+        self.ca_listed = {s: {sp["date"]: sp["ratio"] for sp in (ca or {}).get("splits", []) if sp["date"] <= upto
+                              and self._usable(sp["ratio"])} for s, ca in actions.items()}  # for a fill after this call (95e)
         marked = self.state.get("last_mark") or ""  # the last bar a decision marked: peak_close knows no later close
         for sym, pos in list(self.positions.items()):
             ca = actions.get(sym) or {}
@@ -174,7 +199,14 @@ class PaperBroker:
                 if not self._usable(ratio):
                     notes.append(f"split {sym} on {ex} skipped: ratio {ratio!r} is not a finite positive number")
                     continue
+                rec = pos.setdefault("ca_split_ratio", {})
+                same = [d for d, r in rec.items() if math.isclose(r, ratio, rel_tol=1e-9)
+                        and abs((datetime.date.fromisoformat(ex) - datetime.date.fromisoformat(d)).days) <= same_split_days]
                 pos["ca_splits"].append(ex)
+                rec[ex] = ratio
+                if same:  # 95(c): the feed moved a split this position has already: never split twice
+                    notes.append(f"split {sym} {ratio:g}:1 on {ex} not applied: the split of {same[0]} at a moved date")
+                    continue
                 late = marked >= ex  # a decision marked a post-split bar already: last_price is in the new basis
                 before = ([q for d, q in held if d < ex] or [held[0][1]])[-1]  # held at the close before the ex-date
                 # every fill since the ex-date traded post-split shares, so only `before` is multiplied
@@ -369,6 +401,9 @@ class PaperBroker:
                 pos["qty"] = new_qty
             else:
                 self.positions[sym] = {"qty": qty, "avg_cost": fill_px, "entry_date": date, "peak_close": px, "last_price": px}
+                born = {ex: r for ex, r in self.ca_listed.get(sym, {}).items() if ex > date}
+                if born:  # 95(e): priced at the feed's open, which this run's listing already divided: post-split shares
+                    self.positions[sym].update(ca_splits=sorted(born), ca_split_since=date, ca_split_ratio=born)
         else:
             realized = (fill_px - pos["avg_cost"]) * (-qty) - fee
             pos["qty"] += qty
