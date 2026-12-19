@@ -5,7 +5,7 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
 
 ## Open
 
-- **2026-12-19 15:25 - trader session (weekly review of 2026-12-19)** - files: `aitrader/broker.py`, `aitrader/cycle.py`
+- **2026-12-19 15:18 - trader session (weekly review of 2026-12-19)** - files: `aitrader/broker.py`, `aitrader/cycle.py`
   (only if the 95(e) fix needs the run's corporate actions at fill time), new test file `tests/test_ca_split_twice.py`.
   Purpose: backlog 95(c) (a feed that moves an applied split to another ex-date splits the position twice) and 95(e) (a
   pending order filled after an outage at an open dated before the ex-date, with the split already listed, is split
