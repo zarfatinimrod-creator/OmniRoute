@@ -16,6 +16,8 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
   pin). The main session's claim of 2026-11-11 on config.json is older than 24 hours.
   Status 2026-12-19 21:07: rounds 1-4 held by quant-critic, nothing merged (branches trader/backlog-95ce, -r3, -r4,
   local). Round 5 (`aitrader/broker.py`, `tests/test_ca_split_twice.py` only) in workflow wf_2490ecc5-aa2.
+  Status 2026-12-19 22:40: round 5 (50a7a69e) held too, nothing merged. Round 6 (`aitrader/broker.py`,
+  `tests/test_ca_split_twice.py` only) in workflow wf_f5830ef5-ea4.
 
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
   `aitrader/notify.py`, `aitrader/supervise.py`, `aitrader/deadman.py`, `aitrader/ownerlines.py`,

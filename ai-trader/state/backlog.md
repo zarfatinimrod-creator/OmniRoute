@@ -730,8 +730,22 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
           cases to right. Accepted ceilings (documented in the docstring): 29 money-adding cases are two genuine
           same-ratio splits inside the 10-day window, identical in the data the broker reads to one split listed
           twice and adjusted once; 16 are errors base makes first and survives only through its own double split.
-        - Round 5 (the critic's fix, a math-domain guard in `_shows_split`, tests) is in workflow wf_2490ecc5-aa2 with
-          a fresh critic and a live/sweep gate, no repair round. Nothing lands without PASS.
+        - Round 5: 50a7a69e (branch trader/backlog-95ce-r5, local), 1076 OK. The critic's `ca_pairs` fix plus a
+          math-domain guard in `_shows_split`. Live path PASS; sweep identical to base (2026-12-19-3042ff8bb1c3 vs
+          2026-12-19-a8ddc2a94139, not registered). On the builder's 13 seeds r4 -> r5 moves exactly tf53 #1754 and
+          kd43 #469 to right. quant-critic HOLD (wf_2490ecc5-aa2), one BLOCKING found on 27 more seeds (40 in all,
+          240,000 cases): `_shows_split` takes a real split of ANOTHER ratio, listed where a stale anchor sits, as the
+          anchor's own split and skips it (tf seed 73 #1916 +$4,728, base -$23; standalone repro +$5,000 on $10,000;
+          forward variant a false 50% drop, -$2,500, that can fire a false stop). In the code since round 4. The
+          critic's verified 2-line fix counts the other listed ratios as an alternative explanation of the move;
+          it changes exactly 2 of 240,000 cases, both to base's value. LOW: `_fill`'s raw-open guard can still raise
+          a math domain error on absurd prices. Cumulative diff base..r5 kept in
+          `research/2026-12-19-backlog-95ce-r5.patch` (the branches are local to this container).
+        - Round 6 (the critic's fix, the `_fill` guard, tests) is in workflow wf_f5830ef5-ea4 with a fresh critic
+          (40 old seeds plus 20 new and a probe family of its own) and a live/sweep gate; one repair round only if
+          that critic holds with exactly one blocking finding and a verified fix. Nothing lands without PASS.
+        - Lesson from five rounds: each critic found the next failure class by searching where the last one did not
+          (more seeds, a new generator). A round's gate is only as wide as its search.
     (g) Pre-existing, from the round-4 build: a split the feed lists AFTER its real ex-date, applied on time, pays cash
         in lieu at `last_price / ratio`, a price already post-split. For a reverse split that overpays by up to
         (1/ratio - 1) x the fraction's value (extended fuzz kd seed 7 #1892: +$7,771 on $10,000; base's double split
