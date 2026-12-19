@@ -5,7 +5,11 @@ look new and split the position a second time: 40 shares at 100, 4:1, became 640
 and money). The old date mark did the same when the move showed on the next run.
 (e) A pending order that fills after an outage at an open dated before a split's ex-date, in a run whose feed
 already lists the split, buys at the feed's adjusted open: its shares are post-split shares already. The next run
-split them again (153 shares became 612 in the probe)."""
+split them again (153 shares became 612 in the probe).
+
+Where the closes decide (round 3: an anchor the position never applied), the tests give the closes that feed would
+show: a feed that lists a split at a date adjusts every close before that date, so a moved listing leaves the real
+split's drop in its closes at the real date, and a corrected early listing leaves none at the early date."""
 
 import copy
 import json
@@ -18,7 +22,7 @@ from pathlib import Path
 from aitrader import cycle
 from aitrader.broker import PaperBroker
 from golden_util import FIRST_BAR, frozen_env, load_panel
-from test_ca_late_split import ADJ, EX, NONE_YET, SPLIT, ex_date_run_without_listing, held, storable
+from test_ca_late_split import ADJ, EX, NONE_YET, RAW, SPLIT, ex_date_run_without_listing, held, storable
 from test_core import cfg_for
 
 
@@ -28,6 +32,9 @@ def listing(*splits):
 
 
 MOVED = listing(("2026-11-10", 4.0))  # the 4:1 of 2026-11-09, one day later
+# the closes of that feed: every close before 11-10 divided by 4, the real post-split close of EX too, so the drop
+# of the real split still shows at EX (26 -> 6.5)
+MOVED_ADJ = {"AAA": {**{d: v / 4 for d, v in RAW["AAA"].items()}, EX: 6.5, "2026-11-10": 27.0}}
 LATER = "2026-12-14"  # five weeks after EX
 
 
@@ -129,17 +136,17 @@ class MovedAfterAPostSplitEntry(unittest.TestCase):
         b = bought_on_the_ex_date()
         self.assertEqual(b.apply_corporate_actions(SPLIT, "2026-11-10", closes=ADJ), [])
         b.mark({"AAA": 26.5}, "2026-11-10")
-        notes = b.apply_corporate_actions(MOVED, "2026-11-11", closes=ADJ)
+        notes = b.apply_corporate_actions(MOVED, "2026-11-11", closes=MOVED_ADJ)
         self.assert_kept(b)  # round 1 and the old code: 612
         self.assertEqual(b.cash, 10000 - 153 * 26.0)
         self.assertEqual(len(notes), 1)
         self.assertIn("not applied", notes[0])
-        self.assertEqual(b.apply_corporate_actions(MOVED, "2026-11-12", closes=ADJ), [])
+        self.assertEqual(b.apply_corporate_actions(MOVED, "2026-11-12", closes=MOVED_ADJ), [])
         self.assert_kept(b)
 
     def test_moved_by_the_run_after_an_entry_on_the_ex_date(self):
         b = bought_on_the_ex_date()  # the next run's feed lists the split at 11-10 only: the fill's listing anchors it
-        b.apply_corporate_actions(MOVED, "2026-11-10", closes=ADJ)
+        b.apply_corporate_actions(MOVED, "2026-11-10", closes=MOVED_ADJ)
         self.assert_kept(b)  # round 1 and the old code: 612
 
     def test_entry_after_the_ex_date_then_both_dates_listed(self):
@@ -154,7 +161,8 @@ class MovedAfterAPostSplitEntry(unittest.TestCase):
         b.rebalance({}, {"AAA": 26.0}, "2026-11-10", band=0.0, min_trade_value=0)  # sold: 10,160 cash
         b.rebalance({"AAA": 0.4}, {"AAA": 26.0}, "2026-11-10", band=0.0, min_trade_value=0)  # bought back
         b.mark({"AAA": 26.0}, "2026-11-10")
-        b.apply_corporate_actions(listing(("2026-11-12", 4.0)), "2026-11-12")
+        moved = {"AAA": {**MOVED_ADJ["AAA"], "2026-11-10": 6.5, "2026-11-11": 6.6, "2026-11-12": 26.8}}  # moved to 11-12
+        b.apply_corporate_actions(listing(("2026-11-12", 4.0)), "2026-11-12", closes=moved)
         self.assert_kept(b, 156)  # round 1 and the old code: 624
 
     def test_a_genuine_second_split_after_a_post_split_entry(self):
@@ -162,6 +170,54 @@ class MovedAfterAPostSplitEntry(unittest.TestCase):
         b.mark({"AAA": 30.0}, "2026-12-11")
         self.assertEqual(b.apply_corporate_actions(listing((EX, 4.0), (LATER, 4.0)), LATER), ["split AAA 4:1 on 2026-12-14"])
         self.assert_kept(b, 612, 6.5)
+
+
+REAL = "2026-11-10"  # the real ex-date of a split the feed first lists a day early, at EX
+
+
+def early_then_corrected(ratio, pre, post):
+    """The run of EX sees the split listed a day early (dated EX, real ex-date REAL), so the feed's price of EX is the
+    real pre-split price `pre` (the feed takes EX for a post-split bar): 0.4 of 10,000 buys at it and EX is marked.
+    The run of REAL sees the listing corrected, with the corrected feed's closes: every close before REAL is in the
+    post-split basis (pre / ratio), so nothing moves at EX. Returns the broker, that run's notes and its closes."""
+    b = PaperBroker(10000, slippage_bps=0)
+    b.state["last_mark"] = "2026-11-06"
+    early = {"AAA": {"2026-11-05": pre / ratio, "2026-11-06": pre / ratio, EX: pre}}
+    assert b.apply_corporate_actions(listing((EX, ratio)), EX, closes=early, opens=early) == []
+    b.rebalance({"AAA": 0.4}, {"AAA": pre}, EX, band=0.0, min_trade_value=0)
+    b.mark({"AAA": pre}, EX)
+    fixed = {"AAA": {"2026-11-05": pre / ratio, "2026-11-06": pre / ratio, EX: pre / ratio, REAL: post}}
+    return b, b.apply_corporate_actions(listing((REAL, ratio)), REAL, closes=fixed, opens=fixed), fixed
+
+
+class EarlyListingCorrected(unittest.TestCase):
+    """95(c), round 3: the mirror of a moved split. The feed lists a split too early, dated on or before a purchase
+    made at the real pre-split price, then corrects it to the real, later ex-date: the shares bought are pre-split
+    and the corrected split is applied to them once. Round 2 took the early listing for an anchor and skipped the
+    correction as the same split moved: forward 4:1 kept 38 shares instead of 152 (a false 75% loss and a false
+    stop), reverse 1:10 kept 400 instead of 40 (about $36,000 invented on a $10,000 book). Base and round 1 split
+    once."""
+
+    def test_forward_four_to_one(self):
+        b, notes, fixed = early_then_corrected(4.0, 104.0, 27.0)
+        p = finite(b).positions["AAA"]
+        self.assertEqual((p["qty"], p["avg_cost"]), (152, 26.0))  # round 2: 38
+        self.assertEqual(b.cash, 10000 - 38 * 104.0)
+        self.assertEqual(notes, ["split AAA 4:1 on 2026-11-10"])
+        b.mark({"AAA": 27.0}, REAL)
+        self.assertEqual(b.apply_corporate_actions(listing((REAL, 4.0)), "2026-11-11", closes=fixed), [])
+        self.assertEqual(p["qty"], 152)
+
+    def test_reverse_one_to_ten(self):
+        b, notes, fixed = early_then_corrected(0.1, 10.0, 101.0)
+        p = finite(b).positions["AAA"]
+        self.assertEqual(p["qty"], 40)  # round 2: 400
+        self.assertAlmostEqual(p["avg_cost"], 100.0)
+        self.assertEqual(b.cash, 6000.0)
+        self.assertEqual(notes, ["split AAA 0.1:1 on 2026-11-10"])
+        b.mark({"AAA": 101.0}, REAL)
+        self.assertEqual(b.apply_corporate_actions(listing((REAL, 0.1)), "2026-11-11", closes=fixed), [])
+        self.assertEqual(p["qty"], 40)
 
 
 class SecondSplit(unittest.TestCase):
@@ -269,6 +325,18 @@ class OutageFill(unittest.TestCase):
         self.assertEqual((p["qty"], p["avg_cost"]), (152, 26.0))
         b.apply_corporate_actions(MOVED, "2026-11-17", closes=ADJ, opens=OPENS)  # and a move after it: still once
         self.assertEqual(p["qty"], 152)
+
+    def test_a_fill_at_a_raw_open_without_the_feed_open_is_split_once(self):
+        # the feed has no open for the fill date: its close of that date (26) is the basis instead, as for the fill
+        # price itself (1-minute open > daily open > close). Round 2 counted the fill as adjusted: 38, never split
+        b = outage_fill(SPLIT, 104.0, {"AAA": {}})
+        self.assertEqual(b.apply_corporate_actions(SPLIT, "2026-11-13", closes=ADJ),
+                         ["split AAA 4:1 on 2026-11-09 (listed late)"])
+        p = finite(b).positions["AAA"]
+        self.assertEqual((p["qty"], p["avg_cost"]), (152, 26.0))
+        adjusted = outage_fill(SPLIT, 26.0, {"AAA": {}})  # and the feed's own price is still post-split shares
+        self.assertEqual(adjusted.apply_corporate_actions(SPLIT, "2026-11-13", closes=ADJ), [])
+        self.assertEqual(finite(adjusted).positions["AAA"]["qty"], 153)
 
     def test_a_born_position_whose_split_the_feed_then_moves(self):
         b = outage_fill(SPLIT, 26.0)

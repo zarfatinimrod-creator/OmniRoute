@@ -22,6 +22,7 @@
     "earnings_blackout": true,
     "overlays": true,
     "corporate_actions": true,
+    "same_split_days": 10,
     "news_engine": true,
     "fill_regime_on_no_picks": false,
     "equity_mark_per_bar": false,

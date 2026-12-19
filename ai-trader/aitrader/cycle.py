@@ -932,7 +932,7 @@ def run_cycle(execute: bool = True, force_rebalance: bool = False, max_age_hours
         buys = set(waiting.get("targets_raw") or {}) | set(waiting.get("targets") or {}) if open_order else set()
         acts = {sym: corporate_actions(sym) for sym in set(main.positions) | set(shadow.positions) | buys}
         w_hold = cfg["account"].get("dividend_withholding", 0.25)
-        same = mk.get("same_split_days", 10)  # a same-ratio split this close to one already held is that split moved (95c)
+        same = mk["same_split_days"]  # a same-ratio split this close to one already held is that split moved (95c)
         # the feed's own closes, so a dividend moves the trailing-stop peak by the feed's adjustment (backlog 85)
         # and its opens: the entry bar's open bounds the peak of a position saved before backlog 89 (see the broker),
         # and the open of a fill date tells whether an outage fill was priced in the post-split basis (95e)

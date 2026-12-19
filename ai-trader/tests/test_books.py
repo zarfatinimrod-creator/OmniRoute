@@ -26,7 +26,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 STOCK_MARKET = {  # plan, planning decision 6: the stock column = today's behaviour
     "calendar": "nyse", "periods_per_year": 252, "history": "10y", "vix": True, "earnings_blackout": True,
-    "overlays": True, "corporate_actions": True, "news_engine": True, "fill_regime_on_no_picks": False,
+    "overlays": True, "corporate_actions": True, "same_split_days": 10,  # backlog 95(c): a moved split's window
+    "news_engine": True, "fill_regime_on_no_picks": False,
     "equity_mark_per_bar": False, "delete_proposal_on_decision": False, "grading": "excess",
     "stale_skips_run": False, "close_source": "yahoo", "coinbase_guard_pct": 0, "report_dir": "reports",
     "intraday_alert_pct": 0.06, "latest_max_age_hours": 30, "state_subdir": "",
@@ -44,6 +45,7 @@ CRYPTO_MARKET = {
     "revised_close_alert_bps": 5,  # ruling R6 (Task 6): crypto only
     "frozen_alert_runs": 2,  # inherited from the stock block (crypto skips a stale run instead of freezing)
     "fill_max_wait_hours": 24, "fill_urgent_after_hours": 3,  # final review items 6 and 5: crypto only
+    "same_split_days": 10,  # inherited from the stock block; unused (corporate_actions false)
 }
 SPEC_RISK_KEYS = {  # spec 3.3: the crypto risk block lists every key it uses (nothing inherited from stocks)
     "target_vol_annual", "max_gross", "max_position_pct", "max_position_pct_by_symbol", "max_sector_pct",
