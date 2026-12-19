@@ -11,6 +11,9 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
   pending order filled after an outage at an open dated before the ex-date, with the split already listed, is split
   again). Rule 4: quant-critic, unit suite, time machine sweep before and after (broker.py is on the list). Built in a
   worktree; nothing reaches the live checkout before the gates pass.
+  Extended 2026-12-19 17:49 for round 3 (hard rule 5, the critic's medium finding): `config.json` (one key,
+  `market.same_split_days`, in the stock and crypto market blocks only) and `tests/test_books.py` (its STOCK_MARKET
+  pin). The main session's claim of 2026-11-11 on config.json is older than 24 hours.
 
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
   `aitrader/notify.py`, `aitrader/supervise.py`, `aitrader/deadman.py`, `aitrader/ownerlines.py`,
