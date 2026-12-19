@@ -711,9 +711,32 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
           Truth fuzz of the critic (3000 cases, seed 5): wrong cases base 1032, round 2 488; round 2 wrong where base
           is right 21.
         - Lesson so far: every rule that guesses "same split, moved" from dates and ratios alone has a mirror case it
-          gets wrong; the feed's own closes are what tells a moved listing from a corrected one. Round 3 (critic's
-          variant: an unapplied anchor counts only while the closes still drop by the ratio at it) and the
-          `market.same_split_days` key (hard rule 5) are in a workflow now.
+          gets wrong; the feed's own closes are what tells a moved listing from a corrected one.
+        - Round 3 (48750479, branch trader/backlog-95ce-r3): an unapplied anchor dated on or before the entry counts
+          only while the feed's closes still show the split at it (`_shows_split`); `market.same_split_days: 10` in
+          config.json, read with no fallback. 1066 tests OK, live path identical apart from the XLE anchor, sweep
+          identical (2026-12-19-6ae12480fa9b vs 2026-12-19-32f6a50d4609). quant-critic HOLD: the same regression
+          when the feed ADDS the real date and keeps the early one (a still-listed anchor skipped the closes test):
+          forward 38 not 152, reverse 400 not 40. The fuzz never generated "add and keep"; the critic found it by
+          reasoning, then a probe.
+        - Round 4 (4c22e391, branch trader/backlog-95ce-r4): every unapplied anchor goes through one closes test that
+          takes back out every ratio the feed lists between the two closes. 1072 tests OK, live path identical, sweep
+          identical (2026-12-19-517600c4eb5d vs 2026-12-19-1d074269178a). Truth fuzz, 13 seeds x 3000 (critic):
+          wrong cases base 13,535 -> r4 6,298 (extended K/D fuzz 19,103 -> 7,824); all 36 named scenarios within $3.
+          quant-critic HOLD, one BLOCKING: the 95(e) raw-fill guard multiplies only the last split listed at a date
+          (`ca_listed` is keyed by date), so two splits listed at one ex-date make a raw outage fill read as adjusted:
+          80 shares instead of 8, +$36,000 on a $10,000 book (fuzz tf seed 53 #1754 +$50,632, base -$40). The
+          critic's 3-line fix (`ca_pairs`, every listed ratio after the fill date) moves exactly those 2 of 78,000
+          cases to right. Accepted ceilings (documented in the docstring): 29 money-adding cases are two genuine
+          same-ratio splits inside the 10-day window, identical in the data the broker reads to one split listed
+          twice and adjusted once; 16 are errors base makes first and survives only through its own double split.
+        - Round 5 (the critic's fix, a math-domain guard in `_shows_split`, tests) is in workflow wf_2490ecc5-aa2 with
+          a fresh critic and a live/sweep gate, no repair round. Nothing lands without PASS.
+    (g) Pre-existing, from the round-4 build: a split the feed lists AFTER its real ex-date, applied on time, pays cash
+        in lieu at `last_price / ratio`, a price already post-split. For a reverse split that overpays by up to
+        (1/ratio - 1) x the fraction's value (extended fuzz kd seed 7 #1892: +$7,771 on $10,000; base's double split
+        happened to cancel it). Same family as (b). Fix idea: price the fraction from the feed's close on the bar
+        before the ex-date. Never hit live (no held name has a split after entry). Rule 4 (broker.py).
     (f) A symbol with no closes in the feed keeps the late-split peak at old peak / ratio (looser stop until the next
         mark). Not reachable live for held names (ca_px comes from the universe panel); say so in the docstring.
     Evidence: quant-critic and live-path verdicts of workflow wf_297a114a-ef6, probes in the session scratchpad.
@@ -755,6 +778,8 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     fails, entered log-only first with its agreement rate vs Nasdaq, then through rule 4.
     Second day: the 2026-12-18 close also found the calendar unavailable (12-17..12-22). No rebalance that day, so
     nothing was blocked; the next rebalance is the one that would lose its stock entries.
+    Third day: every `cycle --propose` run of the 95(c)+(e) gates on Saturday 2026-12-19 printed "[earnings] calendar
+    unavailable ... new stock entries blocked this decision" (gate95ce_r3 and gate95ce_r4 logs, session scratchpad).
 
 ## Done
 - 2026-12-13: backlog 95(a) done (merge fbb19515 of 280309a9 on 077c3573; weekly review of 2026-12-12, run late). Two splits

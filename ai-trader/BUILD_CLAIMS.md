@@ -14,6 +14,8 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
   Extended 2026-12-19 17:49 for round 3 (hard rule 5, the critic's medium finding): `config.json` (one key,
   `market.same_split_days`, in the stock and crypto market blocks only) and `tests/test_books.py` (its STOCK_MARKET
   pin). The main session's claim of 2026-11-11 on config.json is older than 24 hours.
+  Status 2026-12-19 21:07: rounds 1-4 held by quant-critic, nothing merged (branches trader/backlog-95ce, -r3, -r4,
+  local). Round 5 (`aitrader/broker.py`, `tests/test_ca_split_twice.py` only) in workflow wf_2490ecc5-aa2.
 
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
   `aitrader/notify.py`, `aitrader/supervise.py`, `aitrader/deadman.py`, `aitrader/ownerlines.py`,
