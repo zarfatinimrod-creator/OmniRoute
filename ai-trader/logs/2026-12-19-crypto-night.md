@@ -35,3 +35,12 @@
 
 ## בזבוז טוקנים
 - נמוך.
+
+## מילוי (משימת המילוי, נורתה 01:07:30 UTC)
+- סנכרון: merge-tree יצא 0. `verify --book crypto`: ALL CHAINS OK.
+- `cycle --book crypto` (rc=0): ההחלטה ל-2026-12-18 התקבלה בריצה הזו, ב-01:07:47 UTC.
+  - נר 23:00 ב-Yahoo כבר קיים. close BTC-USD 45,699.07 מול Coinbase 45,696.65 (+0.5bp), בדיקת 5 דקות 0.0bp, would_decline ריק.
+  - regime risk_off (BTC 45,699 מול SMA 68,996), ולכן ההחלטה במזומן ובלי יעדים. אין מה למלא ואין fill_source.
+- `xcheck-tally`: rows 21, flags 6, caught 6 (הדגל של 12-17 נסגר כ-caught), false_alarm 0, miss 0.
+- equity ‏93,819.73 (-6.18%), זהה לתיק הצל.
+- התראה אחת נכנסה לתור של שעות השקט.
