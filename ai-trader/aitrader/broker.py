@@ -151,7 +151,13 @@ class PaperBroker:
           log(ratio) than 0. A real split at a date the feed lists twice leaves no move once its listing is taken
           back out; a kept early date leaves the over-adjustment (-log(ratio)), so it reads as no split. Taking back
           the ratios actually listed, not the anchor's own, keeps an anchor whose date now lists a split of another
-          ratio right (truth fuzz seed 23 #1408). An applied split and an anchor after entry_date (a position saved
+          ratio right (truth fuzz seed 23 #1408). A split of another ratio listed in between is also another
+          explanation of the move (round 6): the move must be nearer log(ratio), alone or with those ratios, than
+          0 or those ratios alone. An earlier wrong listing can leave an anchor at the date where the feed now
+          lists a real split of another ratio; round 5 read that real split as the anchor's and skipped the real
+          split of the anchor's ratio days later as the anchor moved (truth fuzz seed 73 #1916: 1:10 then 1:2,
+          5 shares where the truth is 2, about $5,000 invented on a $10,000 book; forward 10:1 then 2:1, 500 where
+          the truth is 1000, a false 50% drop). An applied split and an anchor after entry_date (a position saved
           by the old code, held across it) match as before.
           ponytail: same_split_days is config.json market.same_split_days, read by cycle.py (the default 10 here
           serves direct callers only). Ceilings: a feed that moves a split by more than that splits twice; a genuine
@@ -205,12 +211,15 @@ class PaperBroker:
           kept the last of them only: a 1:10 and a 2:1 at one date read a raw fill of 80 shares as adjusted, never
           split, where the truth is 8: about $36,000 invented on a $10,000 book). With no open of the fill date the
           feed's close of it is the basis (round 2 counted a raw fill as adjusted there: 38 shares, never split).
-          ponytail: ca_splits is keyed by date, so of two splits listed at one date only the first listed is ever
-          applied (base too: the 1:10 and 2:1 above listed 2:1 first make the 80 shares 160). Upgrade = key
-          ca_splits by date and ratio.
-          ponytail: without the feed's open or close of the fill date the fill counts as adjusted; the opens are
-          dividend-adjusted too, so dividends after the fill date worth more than half the ratio's gap (HON 1.061:
-          about 3%) make an adjusted 1-minute price read as raw (the split is then applied to post-split shares).
+          ponytail: ca_splits and ca_split_ratio are keyed by date, so of two splits listed at one date only the
+          first listed is ever applied (base too: the 1:10 and 2:1 above listed 2:1 first make the 80 shares 160),
+          and only one of them is kept as an anchor: a later move of the other is applied as another split.
+          Upgrade = key both by date and ratio.
+          ponytail: without the feed's open or close of the fill date the fill counts as adjusted, and so does a
+          fill price whose quotient with that open or with the raw open under- or overflows (absurd prices only:
+          math.log would stop the cycle); the opens are dividend-adjusted too, so dividends after the fill date worth
+          more than half the ratio's gap (HON 1.061: about 3%) make an adjusted 1-minute price read as raw (the split
+          is then applied to post-split shares).
           Where the close stands in for a missing open, the day's move from open to close adds to that noise the
           same way (a 3% day can read HON's 1.061 either way).
           A split the feed lists only after the fill is applied as before. A position bought by the run's second
@@ -374,10 +383,14 @@ class PaperBroker:
     def _shows_split(closes: dict, d: str, ratio: float, listed: list, upto: str) -> bool:
         """Whether the feed's closes show a real split of `ratio` at d. The feed divides every close before a listed
         date by its ratio, so the real move from the last close before d to the first close on or after it is the
-        feed's move times the ratios it lists in between (listed: [(date, ratio)]). It shows the split when its log
-        is nearer log(ratio) than 0. Closes after upto are never read (hard rule 7). Without a close on both sides:
-        yes. A close that is not a finite positive number counts as missing, and so do two closes whose quotient
-        under- or overflows: a math error here would stop the cycle."""
+        feed's move times the ratios it lists in between (listed: [(date, ratio)]). The splits of other ratios listed
+        in between are another explanation of that move (o: the sum of their logs). It shows the split when the
+        move's log is nearer log(ratio), or log(ratio) + o, than it is to 0 or to o. With no other ratio listed in
+        between that is: nearer log(ratio) than 0. Round 5 had only that test, so a real split of another ratio
+        listed at d passed for the split of `ratio` (truth fuzz seed 73 #1916: a 1:10 at the date of a stale 1:2
+        anchor, and the real 1:2 days later was skipped). Closes after upto are never read (hard rule 7). Without a
+        close on both sides: yes. A close that is not a finite positive number counts as missing, and so do two
+        closes whose quotient under- or overflows: a math error here would stop the cycle."""
         usable = {k: v for k, v in closes.items() if PaperBroker._usable(v)}  # an absurd close counts as missing
         before, after = [k for k in usable if k < d], [k for k in usable if d <= k <= upto]
         if not before or not after:
@@ -387,7 +400,8 @@ class PaperBroker:
         if not PaperBroker._usable(move):  # two finite closes whose quotient under- or overflows: no evidence either
             return True
         g = math.log(move) + sum(math.log(r) for x, r in listed if b < x <= a)
-        return abs(g - math.log(ratio)) < abs(g)
+        o = sum(math.log(r) for x, r in listed if b < x <= a and not math.isclose(r, ratio, rel_tol=1e-9))
+        return min(abs(g - math.log(ratio)), abs(g - math.log(ratio) - o)) < min(abs(g), abs(g - o))
 
     @staticmethod
     def _usable(v) -> bool:
@@ -506,7 +520,8 @@ class PaperBroker:
                 feed = (self.ca_opens.get(sym) or {}).get(date)  # the feed's open (else close) of the fill date: adjusted
                 every = math.prod(r for ex, r in self.ca_pairs.get(sym, []) if ex > date)  # two at one date: both
                 raw = feed * every if born and self._usable(feed) and self._usable(px) else None
-                if self._usable(raw) and abs(math.log(px / feed)) > abs(math.log(px / raw)):
+                if (self._usable(raw) and self._usable(px / feed) and self._usable(px / raw)
+                        and abs(math.log(px / feed)) > abs(math.log(px / raw))):
                     born = {}  # nearer the raw open (an intraday bar not adjusted yet): pre-split shares, split as usual
                 if born:  # 95(e): priced at the feed's open, which this run's listing already divided: post-split shares
                     self.positions[sym].update(ca_splits=sorted(born), ca_split_since=date)

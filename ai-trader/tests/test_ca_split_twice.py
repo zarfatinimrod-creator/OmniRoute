@@ -316,6 +316,55 @@ class DuplicateKept(unittest.TestCase):
         self.assertEqual(run({"2026-11-11": 27.0}), run({}))
 
 
+def two_listed_early(first, second, pre, mid, post):
+    """Round 6, the shape of truth fuzz seed 73 #1916: a real split `first` at 11-09 and a real split `second` of
+    another ratio at 11-14. Runs 11-06 to 11-10 list `first` early, at 11-06; the run of 11-11 also lists `second`
+    early, at 11-09; from the run of 11-12 both are listed at their real dates. Each run's closes and opens are the
+    real prices (pre before 11-09, mid to 11-13, post from 11-14) divided by the ratio of every split that run lists
+    after the bar. 0.5 of 10,000 buys on 11-09 at the real price mid. Returns the broker and the notes of each run
+    that had any."""
+    days = [f"2026-11-{i:02d}" for i in range(2, 18)]
+    real = {d: pre if d < "2026-11-09" else mid if d < "2026-11-14" else post for d in days}
+
+    def listed(run):
+        if run < "2026-11-11":
+            return [("2026-11-06", first)]
+        if run < "2026-11-12":
+            return [("2026-11-09", second), ("2026-11-06", first)]
+        return [("2026-11-14", second), ("2026-11-09", first)]
+
+    b, notes = PaperBroker(10000, slippage_bps=0), {}
+    for run in days[days.index("2026-11-06"):]:
+        prices = {"AAA": {d: real[d] / math.prod(r for x, r in listed(run) if d < x <= run) for d in days if d <= run}}
+        notes[run] = b.apply_corporate_actions(listing(*listed(run)), run, closes=prices, opens=prices)
+        if run == "2026-11-09":
+            b.rebalance({"AAA": 0.5}, {"AAA": prices["AAA"][run]}, run, band=0.0, min_trade_value=0)
+        b.mark({"AAA": prices["AAA"][run]}, run)
+    return b, {d: n for d, n in notes.items() if n}
+
+
+class OtherRatioAtAStaleAnchor(unittest.TestCase):
+    """95(c), round 6: an early listing of `second` at 11-09, a date on or before the purchase, leaves an anchor of
+    its ratio there. Once the feed corrects it, 11-09 lists `first`, and its real move is nearer the stale anchor's
+    ratio than 0, so round 5 read the anchor as shown and skipped the real `second` at 11-14 as the same split moved.
+    The other ratio the feed lists between the two closes is another explanation of that move, and it explains it
+    better. Base splits once."""
+
+    def test_reverse_one_to_ten_then_one_to_two(self):
+        b, notes = two_listed_early(0.1, 0.5, 100.0, 1000.0, 2000.0)  # 5 shares at 1000
+        p = finite(b).positions["AAA"]
+        self.assertEqual(p["qty"], 2)  # round 5: 5, about $5,000 invented on a $10,000 book
+        self.assertEqual(b.cash, 6000.0)  # the half share paid in lieu at 2000
+        self.assertEqual(notes, {"2026-11-14": ["split AAA 0.5:1 on 2026-11-14"]})
+
+    def test_forward_ten_to_one_then_two_to_one(self):
+        b, notes = two_listed_early(10.0, 2.0, 100.0, 10.0, 5.0)  # 500 shares at 10
+        p = finite(b).positions["AAA"]
+        self.assertEqual((p["qty"], p["avg_cost"]), (1000, 5.0))  # round 5: 500, a false 50% loss and a false stop
+        self.assertEqual(b.cash, 5000.0)
+        self.assertEqual(notes, {"2026-11-14": ["split AAA 2:1 on 2026-11-14"]})
+
+
 class SecondSplit(unittest.TestCase):
     """Guards: what the same-event rule must leave alone."""
 
@@ -563,6 +612,24 @@ class AbsurdCloses(unittest.TestCase):
         self.assertEqual(finite(b).positions["AAA"]["qty"], 153)
         none = bought_on_the_ex_date()
         self.assertEqual(none.apply_corporate_actions(listing((EX, 4.0), ("2026-11-10", 4.0)), "2026-11-10"), notes)
+
+
+class AbsurdFillPrice(unittest.TestCase):
+    """The raw-open guard of a fill (95e) compares math.log(px / feed) and math.log(px / raw). A fill price so far
+    below the feed's open that one quotient underflows to 0 raised ValueError (math domain error) and stopped the
+    cycle. Such a quotient is no evidence: the fill reads as with no feed price of the fill date (adjusted)."""
+
+    def test_an_underflowing_quotient_reads_as_no_feed_price(self):
+        for open_, px in ((1e200, 1e-200), (2e123, 1e-200)):  # px / feed is 0; px / feed is 5e-324, px / raw 0
+            born = {}
+            for opens in ({"AAA": {OUTAGE_FILL: open_}}, {}):
+                b = PaperBroker(10000, slippage_bps=0)
+                b.state["last_mark"] = "2026-11-04"
+                b.apply_corporate_actions(SPLIT, "2026-11-12", opens=opens)
+                b.rebalance({"AAA": 0.4}, {"AAA": px}, OUTAGE_FILL, band=0.0, min_trade_value=0)
+                born[bool(opens)] = b.positions["AAA"]
+            self.assertEqual(born[True], born[False], open_)
+            self.assertEqual(born[True]["ca_splits"], [EX])
 
 
 class Window(unittest.TestCase):
