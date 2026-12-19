@@ -12,6 +12,7 @@ import json
 import math
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from aitrader import cycle
@@ -105,6 +106,64 @@ class MovedSplit(unittest.TestCase):
         self.assertEqual(b.cash, 6000.0)
 
 
+def bought_on_the_ex_date(feed=SPLIT):
+    """Nothing held before EX; the ex-date run sees `feed`, buys 153 post-split shares at 26 and marks 26."""
+    b = PaperBroker(10000, slippage_bps=0)
+    b.state["last_mark"] = "2026-11-06"
+    assert b.apply_corporate_actions(feed, EX, closes=ADJ) == []
+    b.rebalance({"AAA": 0.4}, {"AAA": 26.0}, EX, band=0.0, min_trade_value=0)
+    b.mark({"AAA": 26.0}, EX)
+    return b
+
+
+class MovedAfterAPostSplitEntry(unittest.TestCase):
+    """95(c), round 2: a position that holds post-split shares from its entry (bought on or after the ex-date, also
+    after an exit) is never split by a move of that split to a date after the entry. Round 1 kept the ratio only of
+    the splits it applied, so nothing anchored the same-event rule for these (153 shares became 612)."""
+
+    def assert_kept(self, b, qty=153, avg=26.0):
+        p = finite(b).positions["AAA"]
+        self.assertEqual((p["qty"], p["avg_cost"]), (qty, avg))
+
+    def test_moved_after_an_entry_on_the_ex_date(self):
+        b = bought_on_the_ex_date()
+        self.assertEqual(b.apply_corporate_actions(SPLIT, "2026-11-10", closes=ADJ), [])
+        b.mark({"AAA": 26.5}, "2026-11-10")
+        notes = b.apply_corporate_actions(MOVED, "2026-11-11", closes=ADJ)
+        self.assert_kept(b)  # round 1 and the old code: 612
+        self.assertEqual(b.cash, 10000 - 153 * 26.0)
+        self.assertEqual(len(notes), 1)
+        self.assertIn("not applied", notes[0])
+        self.assertEqual(b.apply_corporate_actions(MOVED, "2026-11-12", closes=ADJ), [])
+        self.assert_kept(b)
+
+    def test_moved_by_the_run_after_an_entry_on_the_ex_date(self):
+        b = bought_on_the_ex_date()  # the next run's feed lists the split at 11-10 only: the fill's listing anchors it
+        b.apply_corporate_actions(MOVED, "2026-11-10", closes=ADJ)
+        self.assert_kept(b)  # round 1 and the old code: 612
+
+    def test_entry_after_the_ex_date_then_both_dates_listed(self):
+        b = PaperBroker(10000, slippage_bps=0)  # bought by a run that had not fetched the listing of AAA
+        b.rebalance({"AAA": 0.4}, {"AAA": 26.0}, "2026-11-11", band=0.0, min_trade_value=0)
+        b.mark({"AAA": 26.0}, "2026-11-11")
+        b.apply_corporate_actions(listing((EX, 4.0), ("2026-11-12", 4.0)), "2026-11-12")
+        self.assert_kept(b)  # round 1 and the old code: 612
+
+    def test_moved_after_an_exit_and_a_re_entry(self):
+        b = applied_on_time()  # 160 at 25 from EX
+        b.rebalance({}, {"AAA": 26.0}, "2026-11-10", band=0.0, min_trade_value=0)  # sold: 10,160 cash
+        b.rebalance({"AAA": 0.4}, {"AAA": 26.0}, "2026-11-10", band=0.0, min_trade_value=0)  # bought back
+        b.mark({"AAA": 26.0}, "2026-11-10")
+        b.apply_corporate_actions(listing(("2026-11-12", 4.0)), "2026-11-12")
+        self.assert_kept(b, 156)  # round 1 and the old code: 624
+
+    def test_a_genuine_second_split_after_a_post_split_entry(self):
+        b = bought_on_the_ex_date()
+        b.mark({"AAA": 30.0}, "2026-12-11")
+        self.assertEqual(b.apply_corporate_actions(listing((EX, 4.0), (LATER, 4.0)), LATER), ["split AAA 4:1 on 2026-12-14"])
+        self.assert_kept(b, 612, 6.5)
+
+
 class SecondSplit(unittest.TestCase):
     """Guards: what the same-event rule must leave alone."""
 
@@ -151,14 +210,15 @@ class SecondSplit(unittest.TestCase):
 
 
 OUTAGE_FILL = "2026-11-05"  # the open the pending order of 2026-11-04 fills at: before EX
+OPENS = {"AAA": {OUTAGE_FILL: ADJ["AAA"][OUTAGE_FILL]}}  # the feed's open of the fill date, adjusted: 104 / 4
 
 
-def outage_fill(feed, px):
+def outage_fill(feed, px, opens=None):
     """The order decided on 11-04 waits through an outage; the run of 11-12 applies `feed` (nothing is held yet),
     then fills the order at the 11-05 open `px` and marks 27."""
     b = PaperBroker(10000, slippage_bps=0)
     b.state["last_mark"] = "2026-11-04"
-    assert b.apply_corporate_actions(feed, "2026-11-12", closes=ADJ) == []
+    assert b.apply_corporate_actions(feed, "2026-11-12", closes=ADJ, opens=opens) == []
     b.rebalance({"AAA": 0.4}, {"AAA": px}, OUTAGE_FILL, band=0.0, min_trade_value=0)
     b.mark({"AAA": 27.0}, "2026-11-12")
     return b
@@ -192,14 +252,33 @@ class OutageFill(unittest.TestCase):
         self.assertEqual(b.apply_corporate_actions(SPLIT, "2026-11-13"), [])
         self.assertEqual(finite(b).positions["AAA"]["qty"], 153)
 
+    def test_a_fill_at_the_adjusted_open_with_the_feed_open_given(self):
+        b = outage_fill(SPLIT, 26.0, OPENS)  # the fill price is the feed's own open: post-split shares
+        self.assertEqual(b.apply_corporate_actions(SPLIT, "2026-11-13", closes=ADJ, opens=OPENS), [])
+        self.assertEqual(finite(b).positions["AAA"]["qty"], 153)
+
+    def test_a_fill_at_a_raw_open_is_split_once(self):
+        # the daily feed lists the split (its open of 11-05 is 26) while the 1-minute bar the fill used still has the
+        # raw 104: 38 pre-split shares. Round 1 recorded the split as done on them: a 75% false loss and a false stop
+        b = outage_fill(SPLIT, 104.0, OPENS)
+        self.assertEqual(b.positions["AAA"]["qty"], 38)
+        self.assertEqual(b.apply_corporate_actions(SPLIT, "2026-11-13", closes=ADJ, opens=OPENS),
+                         ["split AAA 4:1 on 2026-11-09 (listed late)"])
+        self.assertEqual(b.apply_corporate_actions(SPLIT, "2026-11-16", closes=ADJ, opens=OPENS), [])
+        p = finite(b).positions["AAA"]
+        self.assertEqual((p["qty"], p["avg_cost"]), (152, 26.0))
+        b.apply_corporate_actions(MOVED, "2026-11-17", closes=ADJ, opens=OPENS)  # and a move after it: still once
+        self.assertEqual(p["qty"], 152)
+
     def test_a_born_position_whose_split_the_feed_then_moves(self):
         b = outage_fill(SPLIT, 26.0)
         b.apply_corporate_actions(MOVED, "2026-11-13", closes=ADJ)
         self.assertEqual(finite(b).positions["AAA"]["qty"], 153)  # 95(c) and (e) together: never 612
 
-    def test_the_cycle_gives_the_fill_the_listing_of_the_names_it_buys(self):
-        # run_cycle fetched the corporate actions of held names only, so a name the pending order buys never saw
-        # the listing at its birth: decide, an outage of two bars, then the run that fills at the first open
+    def outage_cycle(self, one_minute):
+        """Decide, an outage of two bars, then the run that fills at the first open, whose feed lists a 4:1 split in
+        every name dated the bar after the fill. one_minute(full) -> the official_opens stand-in. Returns the born
+        positions of each book after the next run applied the same listing, and that run's notes."""
         full = load_panel()
         cfg = cfg_for(full)
         cfg["risk"]["min_score"] = -1.0  # something trades on synthetic data
@@ -213,16 +292,60 @@ class OutageFill(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp, frozen_env(tmp, None):
             cycle.load_config = lambda: cfg
+            cycle.official_opens = one_minute(full)
             run(FIRST_BAR)  # the decision; its order waits for the next open
             cycle.corporate_actions = lambda sym: split  # by the run after the outage the feed lists a split in every name
             run(FIRST_BAR + 3)  # fills at the open of FIRST_BAR, dated before the ex-date of FIRST_BAR + 1
             books = {f: json.loads(Path(tmp, f).read_text()) for f in ("portfolio.json", "shadow_portfolio.json")}
+        out = {}
         for name, state in books.items():
             born = {s: p["qty"] for s, p in state["positions"].items() if p["entry_date"] == fill_day}
             self.assertTrue(born, name)
             b = PaperBroker(10000, state=state)  # the next run
-            self.assertEqual(b.apply_corporate_actions({s: split for s in born}, nxt), [], name)
-            self.assertEqual({s: finite(b).positions[s]["qty"] for s in born}, born, name)
+            notes = b.apply_corporate_actions({s: split for s in born}, nxt)
+            out[name] = born, {s: finite(b).positions[s]["qty"] for s in born}, notes
+        return out
+
+    def test_the_cycle_gives_the_fill_the_listing_of_the_names_it_buys(self):
+        # run_cycle fetched the corporate actions of held names only, so a name the pending order buys never saw
+        # the listing at its birth. No 1-minute bar: the fill is at the feed's daily open, post-split already
+        for name, (born, after, notes) in self.outage_cycle(lambda full: lambda syms, day: {}).items():
+            self.assertEqual((after, notes), (born, []), name)
+
+    def test_a_cycle_fill_at_a_raw_one_minute_open_is_split_once(self):
+        # the 1-minute bars still have the raw (pre-split) opens: four times the feed's adjusted daily open
+        def raw(full):
+            return lambda syms, day: {s: 4 * float(full["open"].loc[day, s]) for s in syms
+                                      if s in full["open"].columns and full["open"].loc[day, s] > 0}
+
+        for name, (born, after, notes) in self.outage_cycle(raw).items():
+            self.assertEqual(after, {s: 4 * q for s, q in born.items()}, name)  # round 1: never split, a 75% false loss
+            self.assertEqual(len(notes), len(born), name)
+
+
+class Window(unittest.TestCase):
+    def test_the_cycle_passes_the_window_from_config(self):
+        # hard rule 5: same_split_days is an assumption, so run_cycle reads it from the market block of config.json
+        full = load_panel()
+        cfg = cfg_for(full)
+        cfg["market"]["same_split_days"] = 3
+        seen, real = [], PaperBroker.apply_corporate_actions
+
+        def spy(broker, *a, **k):
+            seen.append(k.get("same_split_days"))
+            return real(broker, *a, **k)
+
+        with tempfile.TemporaryDirectory() as tmp, frozen_env(tmp, None), \
+                mock.patch.object(PaperBroker, "apply_corporate_actions", spy):
+            cycle.load_config = lambda: cfg
+            cycle.load_market = lambda c, rng="10y", age=0.1: {k: v.iloc[:FIRST_BAR] for k, v in full.items()}
+            cycle.run_cycle()
+        self.assertEqual(seen, [3, 3])  # the main and the shadow book
+
+    def test_a_window_of_zero_days_applies_a_moved_split(self):
+        b = applied_on_time()  # the window is what decides: with none, the moved listing is another split
+        b.apply_corporate_actions(MOVED, "2026-11-10", closes=ADJ, same_split_days=0)
+        self.assertEqual(finite(b).positions["AAA"]["qty"], 640)
 
 
 if __name__ == "__main__":
