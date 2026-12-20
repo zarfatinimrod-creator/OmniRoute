@@ -43,3 +43,18 @@
 - `xcheck-tally`: rows 21, flags 6, caught 6, false_alarm 0, miss 0, awaiting 1 (12-18).
 - equity ‏93,819.73 (-6.18%), זהה לתיק הצל.
 - התראה אחת נכנסה לתור של שעות השקט.
+
+## בוקר (משימת סיכום הבוקר, נורתה 06:03:34 UTC)
+- סנכרון: merge-tree יצא 0, Already up to date.
+- `cycle --book crypto` (rc=0): **ההחלטה ל-2026-12-19 התקבלה בריצה הזו, ב-06:03:49 UTC.**
+  - השורה היומית של 12-19 ב-Yahoo ריקה, ולכן היום נבנה מ-24 נרות שעתיים של Yahoo: close BTC-USD 47,045.29. מול Coinbase ‎-0.0bp, בדיקת 5 דקות ‎+0.0bp, would_decline ריק.
+  - regime risk_off, ולכן ההחלטה במזומן ובלי יעדים. אין מה למלא.
+- `summary --book crypto --send`: **יציאה 3, לא נמסר.** ntfy החזיר HTTP 429 code 42908, כי המכסה היומית נגמרה (backlog 88).
+  - הטקסט נשלח ב-PushNotification עם "כסף נייר" ו"אין יתרון מוכח" (DSR 0.2938 ב-`state/crypto/dsr.json`). השעה הייתה 08:04 בישראל, אחרי שעות השקט.
+  - ack ל-newest 2026-12-20T01:07:35+00:00 (acked 2).
+  - URGENT: "2 skipped runs in 24 h (last: null_value)". אלה ריצות ההחלטה והמילוי של הלילה (backlog 71 g).
+- `xcheck-tally`: rows 22, flags 6, caught 6, false_alarm 0, miss 0, clean 12, unaudited 3, awaiting 1 (12-19).
+- דשבורד: blob חדש 9975887492c53a5282ca17fec03f4867, ‏datasets/snapshot גרסה 235. ה-blob הישן bb4db9b1 נמחק. data/users/me ריק.
+- `postmortem`: אין הפסדי קריפטו. ממתינים 9 ההפסדים של ספר המניות מ-12-14 (backlog 94).
+- equity ‏93,819.73 (-6.18%), זהה לתיק הצל.
+- הלילה נסגר.
