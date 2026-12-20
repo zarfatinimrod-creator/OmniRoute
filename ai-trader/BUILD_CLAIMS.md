@@ -18,7 +18,7 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
   local). Round 5 (`aitrader/broker.py`, `tests/test_ca_split_twice.py` only) in workflow wf_2490ecc5-aa2.
   Status 2026-12-19 22:40: round 5 (50a7a69e) held too, nothing merged. Round 6 (`aitrader/broker.py`,
   `tests/test_ca_split_twice.py` only) in workflow wf_f5830ef5-ea4.
-  Status 2026-12-20 00:05: round 6 (458d2e10) held too, nothing merged. Round 7 (`aitrader/broker.py`,
+  Status 2026-12-20 00:01: round 6 (458d2e10) held too, nothing merged. Round 7 (`aitrader/broker.py`,
   `tests/test_ca_split_twice.py` only) in workflow wf_dd32e28b-3bc, the last patch round (backlog 95 stop rule).
 
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
