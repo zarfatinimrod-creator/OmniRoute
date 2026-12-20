@@ -494,6 +494,9 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     cases in thirteen nights (12-06, 12-08, 12-13, 12-15, 12-16, 12-18). The 12-17 decision, made on time, used a
     provisional 23:00 bar (45,052.45) that Yahoo later revised to the Coinbase value (44,771.14 vs 44,770.85): the
     close cross-check flagged it (+62.9bp). Book in cash, risk_off; a later run retries.
+    2026-12-19 (seventh case, second night in a row): the 12-19 hourly rebuild failed with null_value at 00:12 UTC
+    on 12-20 (1 try). Seven cases in fourteen nights (12-06, 12-08, 12-13, 12-15, 12-16, 12-18, 12-19). Book in
+    cash, risk_off; the fill run retries.
 66. [news][rule 4] An engine whose lock call fails (not a held lock) runs unlocked and checks the stops, as before;
     the quant-critic (gate of 2026-11-11) recommends that such an engine opens no new position ("no_lock" in
     `_buys_blocked`), which removes a double-buy risk. A new check: log mode first, then rule 4 and the owner.
