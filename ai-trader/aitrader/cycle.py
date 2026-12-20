@@ -925,14 +925,21 @@ def run_cycle(execute: bool = True, force_rebalance: bool = False, max_age_hours
     if mk.get("corporate_actions", True):
         # Splits/dividends through the latest bar are applied BEFORE any fill: the feed is already adjusted, so a
         # fill on a split day must see the post-split share count. Idempotent (tracked per position).
-        acts = {sym: corporate_actions(sym) for sym in set(main.positions) | set(shadow.positions)}
+        # The listing of the names the waiting order may buy too (95e): a fill at an open before a listed split's
+        # ex-date is priced in the post-split basis, so the broker records that split as done on the new position.
+        waiting = journal.load_json("pending.json") or {}
+        open_order = waiting.get("status") == "pending"
+        buys = set(waiting.get("targets_raw") or {}) | set(waiting.get("targets") or {}) if open_order else set()
+        acts = {sym: corporate_actions(sym) for sym in set(main.positions) | set(shadow.positions) | buys}
         w_hold = cfg["account"].get("dividend_withholding", 0.25)
+        same = mk["same_split_days"]  # a same-ratio split this close to one already held is that split moved (95c)
         # the feed's own closes, so a dividend moves the trailing-stop peak by the feed's adjustment (backlog 85)
-        # and its opens: the entry bar's open bounds the peak of a position saved before backlog 89 (see the broker)
+        # and its opens: the entry bar's open bounds the peak of a position saved before backlog 89 (see the broker),
+        # and the open of a fill date tells whether an outage fill was priced in the post-split basis (95e)
         ca_px, ca_op = ({s: {str(d.date()): float(v) for d, v in panel[f][s].dropna().items()} for s in acts if s in panel[f].columns}
                         for f in ("close", "open"))
-        ca_notes = main.apply_corporate_actions(acts, str(last.date()), w_hold, ca_px, ca_op)
-        shadow.apply_corporate_actions(acts, str(last.date()), w_hold, ca_px, ca_op)
+        ca_notes = main.apply_corporate_actions(acts, str(last.date()), w_hold, ca_px, ca_op, same_split_days=same)
+        shadow.apply_corporate_actions(acts, str(last.date()), w_hold, ca_px, ca_op, same_split_days=same)
     if propose:  # what the next decision would be, for the trading desk; changes no state
         return _decide(panel, cfg, main, shadow, dec_bar, force_rebalance, False, events, frozen)
 
