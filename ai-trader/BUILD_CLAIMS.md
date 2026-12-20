@@ -65,7 +65,8 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
   Done 2026-12-20 01:56 UTC: merged f0d2b91e (c5c91b91, round 7 on 458d2e10). Rounds 1-6 held by quant-critic, each on a
   new failure class; round 7 passed all gates: quant-critic PASS (0 blocking, 888,000 fuzz cases), live path PASS, sweep
   identical in scratch (2026-12-20-00cf542895a4 vs 2026-12-20-0658f8ac543d), suite 1081 OK on the worktree and on the
-  merged checkout. Follow-ups: backlog 95(h) and 101.
+  merged checkout. Follow-ups: backlog 95(h) and 101. Registered after-row 2026-12-20-c801cf148601 (f0d2b91e): base
+  sharpe_med 0.371, DSR 0.501 at N=179, the same as the scratch runs.
 
 
 - **2026-12-13 06:40 UTC - trader session (weekly review improvement, run late)** - files: `aitrader/broker.py`

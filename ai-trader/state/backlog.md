@@ -873,6 +873,7 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
   sweep identical (scratch 2026-12-20-00cf542895a4 vs 2026-12-20-0658f8ac543d), suite 1081 OK on the worktree and on the
   merged checkout. Named scenarios: base off by -$4,278 to +$72,005 on 22 of 36, r7 right on all 36. Accepted ceilings and
   follow-ups: 95(h); redesign: 101. Diffs of the held rounds: research/2026-12-19-backlog-95ce-r5.patch, -r6.patch.
+  Registered after-row 2026-12-20-c801cf148601 (f0d2b91e): base sharpe_med 0.371, DSR 0.501 at N=179, as in scratch.
 - 2026-12-13: backlog 95(a) done (merge fbb19515 of 280309a9 on 077c3573; weekly review of 2026-12-12, run late). Two splits
   of one name in one call where the first leaves a fraction no longer count one share too many (7 shares, 3:2 then 3:1:
   30, was 31; a 5-share fill between them: 45, was 46). ca_qty records dated before a split's ex-date keep the exact
