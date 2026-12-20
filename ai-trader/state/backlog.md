@@ -700,7 +700,7 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     (e) Pre-existing (same in the old code): a pending order that fills after an outage at an open dated before the
         ex-date, when the split is already listed, is split again (153 shares became 612 in the probe). Fix: a position
         created in a run that already lists the split records it in `ca_splits`.
-    (c)+(e) IN WORK (weekly review 2026-12-19, claim in BUILD_CLAIMS.md), not merged yet:
+    (c)+(e) DONE 2026-12-20 (merge f0d2b91e of c5c91b91, round 7; see Done and (h), 101). The rounds:
         - Round 1 (0bd386fe, branch trader/backlog-95ce): same-event rule (a same-ratio split within 10 calendar days
           of a recorded one is that split at a moved date) and born splits for outage fills. 1053 tests OK, live path
           identical, sweep identical to base (runs 2026-12-19-6dd6f37fe6d6 vs 2026-12-19-e2a4434e9a4f, scratch only).
@@ -761,14 +761,26 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
           the next critic to accept or reject: the other split not listed at all when the anchor is matched (feed
           omits both its listing and its price adjustment then), +$5,051 to +$5,262 in its probe. Cumulative diff
           base..r6 kept in `research/2026-12-19-backlog-95ce-r6.patch`.
-        - Round 7 (the round-6 critic's fix and its two tests, nothing else) is in workflow wf_dd32e28b-3bc with a
-          fresh critic (who must also rule on the MEDIUM class and on the right-to-wrong cases) and a live/sweep
-          gate, no repair round. Stop rule: if round 7 holds, no round 8 of patches. The next step is
-          then a design review of the anchor approach (key anchors by date and ratio, or a different test than
-          reading the closes), before any more code.
-        - Lesson from six rounds: each critic found the next failure class by searching where the last one did not
-          (more seeds, a new generator). A round's gate is only as wide as its search. Patching one class per
-          round does not converge by itself; the stop rule above caps it.
+        - Round 7: c5c91b91 (the round-6 critic's fix exactly: each split of another ratio the feed lists at another
+          date is one more explanation of the move). 1081 OK. quant-critic PASS, 0 blocking (wf_dd32e28b-3bc). Its
+          fuzz: tf/kd 88 seeds each, mx 48, and two families of its own (lx 48: 2-4 splits close together, 0.9535 and
+          1.061 beside large ratios, listings late, gone and back, or never; ly 24: lx with the feed right at the end).
+          Wrong where base is right / invented among those / fixed: tf 769/165/49,729; kd 520/159/77,148; mx
+          2,281/846/29,254; lx 2,081/973/20,088; ly 1,261/615/15,416. Every invented case is in an accepted class
+          (A dominates: mx 698 of 846, lx 822 of 973); five large ones the classifier left open were traced in twin
+          worlds to the wrong-date ceiling with base right only through a cancelling double split (B'). Rulings:
+          the round-6 MEDIUM class is ACCEPTED as a ceiling (about 70 cases against 35,504 fixed in the families built
+          to provoke it, never in real data: 40 split events in 10 years, closest pair in one name 28 days apart),
+          but it can be large (ly3002 #1917 +$39,335 on $10,000, base +$47). The right-to-wrong cases are ACCEPTED:
+          48 of 311 changed cases, 44 equal to base, 3 better, 1 worse (lx2001 #2687 +$49,227 vs base +$5,490,
+          class W: a real 1:10 the feed never lists). Live path PASS (only the XLE anchor and the new broker
+          attributes differ), sweep PASS and identical (2026-12-20-00cf542895a4 vs 2026-12-20-0658f8ac543d, scratch).
+          Suite on the merged checkout: 1081 OK (384 s).
+        - Lesson from seven rounds: each critic found the next failure class by searching where the last one did not
+          (more seeds, a new generator). A round's gate is only as wide as its search. The anchor approach (reading
+          one date's close move against a list of explanations) does not converge to zero; round 7's critic says it
+          has reached diminishing returns. It is right on every single-split shape, the only shape seen in real
+          data; the rest goes to the redesign (101).
     (g) Pre-existing, from the round-4 build: a split the feed lists AFTER its real ex-date, applied on time, pays cash
         in lieu at `last_price / ratio`, a price already post-split. For a reverse split that overpays by up to
         (1/ratio - 1) x the fraction's value (extended fuzz kd seed 7 #1892: +$7,771 on $10,000; base's double split
@@ -776,6 +788,23 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
         before the ex-date. Never hit live (no held name has a split after entry). Rule 4 (broker.py).
     (f) A symbol with no closes in the feed keeps the late-split peak at old peak / ratio (looser stop until the next
         mark). Not reachable live for held names (ca_px comes from the universe panel); say so in the docstring.
+    (h) Follow-ups of the (c)+(e) landing (round-7 critic and builder, non-blocking):
+        - `far` in `_shows_split` has no time bound: every split the feed lists over its range is an explanation. On
+          real data (40 split events moved -3..+5 days) real anchors still read as shown: r6 155/170, r7 145/170; the
+          10 lost reads are all GE (2023-01-04 1.281 and 2024-04-02 1.253 read as each other), a moved spin-off split
+          applied twice (+25-28% of the position), the same as base. Bounding `far` to same_split_days restores
+          155/170 but adds 3 small losses in the fuzz (advisory diff in the session scratchpad, cr7). Decide in 101.
+        - Docstrings: state the direction and size of the accepted MEDIUM class (reverse: up to 1/ratio of the
+          position, ly3002 #1917 +$39,335) and of the 0.9535 reverse spin-off noise (up to about $640 per case, e.g.
+          lx2012 #1509 +$636); today they say only "can be read either way".
+        - mx1014 #2258 (+$5,158, base -$3, same in r5-r7): a 2:1 listed one day late meets an outage fill at the raw
+          open; base cancels it by applying a 1:2 twice. Class B' in effect; the classifier misses this pattern
+          (base's error cancelled to 0 before the two diverge). Same in lx/mx: teach the classifier this "B''".
+        - Untested ratio pairs: a far ratio whose log sits near the anchor's (a 4:1 anchor beside a far 3:1, with a
+          day move of about 13% or more) could turn a real anchor into a false "not shown". Not seen in any fuzz.
+        - Round-2 ceiling still there: with no closes on both sides of an anchor (a held name outside the universe
+          panel) an early listing corrected to the real date leaves pre-split shares unsplit (repro_b: reverse 400
+          where 40 is true, +$36,000 on $10,000). Not reachable for panel names.
     Evidence: quant-critic and live-path verdicts of workflow wf_297a114a-ef6, probes in the session scratchpad.
 96. [stocks][rule change, log mode first; from the 89 and 90 gates] Freeze a symbol on an overnight gap the size of a
     split when no split is listed. Covers what no corporate-action code can: a false stop decided on the ex-date close
@@ -817,8 +846,33 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     nothing was blocked; the next rebalance is the one that would lose its stock entries.
     Third day: every `cycle --propose` run of the 95(c)+(e) gates on Saturday 2026-12-19 printed "[earnings] calendar
     unavailable ... new stock entries blocked this decision" (gate95ce_r3 and gate95ce_r4 logs, session scratchpad).
+101. [stocks][design, rule 4; from the 95(c)+(e) round-7 critic, 2026-12-20] Replace the anchor inference with
+    located split dates. Today `_shows_split` guesses from one date's close move whether a stale listing was a real
+    split, and seven rounds showed it cannot converge (95). The critic's design: (1) a split is an event (ratio,
+    located real date): scan the feed's de-adjusted closes within +-same_split_days of every listed date of that ratio
+    for the one day whose move is within a tolerance of log(ratio) (the tolerance in config.json, e.g.
+    market.split_locate_tol), skipping days other listings already explain, and compare that date with the dated
+    fills (extend ca_qty with each fill's date and price basis); this also covers 95(e) and the wrong-date ceiling.
+    (2) When the date cannot be located (no candidate day or two; spin-off sized ratios inside about two daily sigmas;
+    no closes; another unlisted jump could explain it), do not guess: keep the count, write a note, alert, and block
+    new buys and adds in that name until a hand repair. Blocking only reduces risk (rule 3). (3) Key ca_splits and
+    ca_split_ratio by (date, ratio), which lifts the one-split-per-date ceiling (repro_sameday +$36,000). (4) Optional:
+    a second source of split dates as a tie-breaker. Cheaper interim steps measured by the critic: bound `far` to
+    same_split_days (95(h)); or require |g - log r| <= tau, which kills the 16 MEDIUM rows of its probe but reads a
+    real split with a large day move as not shown (as base does). Related: 96 (freeze on a split-sized gap). Not
+    urgent: no held name has a split after its entry. Spec first (superpowers:brainstorming), then rule 4.
 
 ## Done
+- 2026-12-20: backlog 95(c)+(e) done (merge f0d2b91e of c5c91b91; weekly review of 2026-12-19, round 7). A split the feed
+  moves to another ex-date is applied once (same-event rule within market.same_split_days = 10 calendar days, read from
+  config.json), a position that holds post-split shares from entry is not split again (anchors read from the feed's
+  closes), and a pending order filled after an outage at an open dated before an already-listed split records it as
+  applied (the raw-open guard multiplies every ratio listed after the fill date). Rounds 1-6 were held by quant-critic
+  (0bd386fe, 0c24c17d, 48750479, 4c22e391, 50a7a69e, 458d2e10), each on a new failure class; round 7 passed all gates:
+  quant-critic PASS (0 blocking; 888,000 fuzz cases in five families; rulings and numbers in 95), live path PASS,
+  sweep identical (scratch 2026-12-20-00cf542895a4 vs 2026-12-20-0658f8ac543d), suite 1081 OK on the worktree and on the
+  merged checkout. Named scenarios: base off by -$4,278 to +$72,005 on 22 of 36, r7 right on all 36. Accepted ceilings and
+  follow-ups: 95(h); redesign: 101. Diffs of the held rounds: research/2026-12-19-backlog-95ce-r5.patch, -r6.patch.
 - 2026-12-13: backlog 95(a) done (merge fbb19515 of 280309a9 on 077c3573; weekly review of 2026-12-12, run late). Two splits
   of one name in one call where the first leaves a fraction no longer count one share too many (7 shares, 3:2 then 3:1:
   30, was 31; a 5-share fill between them: 45, was 46). ca_qty records dated before a split's ex-date keep the exact

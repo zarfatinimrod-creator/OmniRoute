@@ -5,22 +5,6 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
 
 ## Open
 
-- **2026-12-19 15:18 - trader session (weekly review of 2026-12-19)** - files: `aitrader/broker.py`, `aitrader/cycle.py`
-  (only if the 95(e) fix needs the run's corporate actions at fill time), new test file `tests/test_ca_split_twice.py`.
-  Purpose: backlog 95(c) (a feed that moves an applied split to another ex-date splits the position twice) and 95(e) (a
-  pending order filled after an outage at an open dated before the ex-date, with the split already listed, is split
-  again). Rule 4: quant-critic, unit suite, time machine sweep before and after (broker.py is on the list). Built in a
-  worktree; nothing reaches the live checkout before the gates pass.
-  Extended 2026-12-19 17:49 for round 3 (hard rule 5, the critic's medium finding): `config.json` (one key,
-  `market.same_split_days`, in the stock and crypto market blocks only) and `tests/test_books.py` (its STOCK_MARKET
-  pin). The main session's claim of 2026-11-11 on config.json is older than 24 hours.
-  Status 2026-12-19 21:07: rounds 1-4 held by quant-critic, nothing merged (branches trader/backlog-95ce, -r3, -r4,
-  local). Round 5 (`aitrader/broker.py`, `tests/test_ca_split_twice.py` only) in workflow wf_2490ecc5-aa2.
-  Status 2026-12-19 22:40: round 5 (50a7a69e) held too, nothing merged. Round 6 (`aitrader/broker.py`,
-  `tests/test_ca_split_twice.py` only) in workflow wf_f5830ef5-ea4.
-  Status 2026-12-20 00:01: round 6 (458d2e10) held too, nothing merged. Round 7 (`aitrader/broker.py`,
-  `tests/test_ca_split_twice.py` only) in workflow wf_dd32e28b-3bc, the last patch round (backlog 95 stop rule).
-
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
   `aitrader/notify.py`, `aitrader/supervise.py`, `aitrader/deadman.py`, `aitrader/ownerlines.py`,
   `aitrader/uptime.py`, `aitrader/slots.py`, `aitrader/watch.py`, `config.json`, `.gitignore`, `CLAUDE.md`,
@@ -62,6 +46,27 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
      exist; Nimrod was told by push, as the 08:00 slot asked.
 
 ## Done
+
+- **2026-12-19 15:18 - trader session (weekly review of 2026-12-19)** - files: `aitrader/broker.py`, `aitrader/cycle.py`
+  (only if the 95(e) fix needs the run's corporate actions at fill time), new test file `tests/test_ca_split_twice.py`.
+  Purpose: backlog 95(c) (a feed that moves an applied split to another ex-date splits the position twice) and 95(e) (a
+  pending order filled after an outage at an open dated before the ex-date, with the split already listed, is split
+  again). Rule 4: quant-critic, unit suite, time machine sweep before and after (broker.py is on the list). Built in a
+  worktree; nothing reaches the live checkout before the gates pass.
+  Extended 2026-12-19 17:49 for round 3 (hard rule 5, the critic's medium finding): `config.json` (one key,
+  `market.same_split_days`, in the stock and crypto market blocks only) and `tests/test_books.py` (its STOCK_MARKET
+  pin). The main session's claim of 2026-11-11 on config.json is older than 24 hours.
+  Status 2026-12-19 21:07: rounds 1-4 held by quant-critic, nothing merged (branches trader/backlog-95ce, -r3, -r4,
+  local). Round 5 (`aitrader/broker.py`, `tests/test_ca_split_twice.py` only) in workflow wf_2490ecc5-aa2.
+  Status 2026-12-19 22:40: round 5 (50a7a69e) held too, nothing merged. Round 6 (`aitrader/broker.py`,
+  `tests/test_ca_split_twice.py` only) in workflow wf_f5830ef5-ea4.
+  Status 2026-12-20 00:01: round 6 (458d2e10) held too, nothing merged. Round 7 (`aitrader/broker.py`,
+  `tests/test_ca_split_twice.py` only) in workflow wf_dd32e28b-3bc, the last patch round (backlog 95 stop rule).
+  Done 2026-12-20 01:56 UTC: merged f0d2b91e (c5c91b91, round 7 on 458d2e10). Rounds 1-6 held by quant-critic, each on a
+  new failure class; round 7 passed all gates: quant-critic PASS (0 blocking, 888,000 fuzz cases), live path PASS, sweep
+  identical in scratch (2026-12-20-00cf542895a4 vs 2026-12-20-0658f8ac543d), suite 1081 OK on the worktree and on the
+  merged checkout. Follow-ups: backlog 95(h) and 101.
+
 
 - **2026-12-13 06:40 UTC - trader session (weekly review improvement, run late)** - files: `aitrader/broker.py`
   (`apply_corporate_actions`, the split share-count lines only), new `tests/test_ca_split_floor.py`. Purpose: backlog 95(a),
