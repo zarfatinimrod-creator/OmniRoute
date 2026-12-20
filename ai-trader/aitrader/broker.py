@@ -157,7 +157,11 @@ class PaperBroker:
           lists a real split of another ratio; round 5 read that real split as the anchor's and skipped the real
           split of the anchor's ratio days later as the anchor moved (truth fuzz seed 73 #1916: 1:10 then 1:2,
           5 shares where the truth is 2, about $5,000 invented on a $10,000 book; forward 10:1 then 2:1, 500 where
-          the truth is 1000, a false 50% drop). An applied split and an anchor after entry_date (a position saved
+          the truth is 1000, a false 50% drop). Each split of another ratio the feed lists at another date is one
+          more explanation (round 7): its listed date may be the wrong one, and round 6 read the same real 1:10,
+          listed at a wrong date, as the stale anchor's split. One the feed does not list at all when the anchor is
+          matched explains nothing, so a stale anchor at its date can still pass (the 1:2 then is skipped: a
+          ceiling). An applied split and an anchor after entry_date (a position saved
           by the old code, held across it) match as before.
           ponytail: same_split_days is config.json market.same_split_days, read by cycle.py (the default 10 here
           serves direct callers only). Ceilings: a feed that moves a split by more than that splits twice; a genuine
@@ -384,11 +388,17 @@ class PaperBroker:
         """Whether the feed's closes show a real split of `ratio` at d. The feed divides every close before a listed
         date by its ratio, so the real move from the last close before d to the first close on or after it is the
         feed's move times the ratios it lists in between (listed: [(date, ratio)]). The splits of other ratios listed
-        in between are another explanation of that move (o: the sum of their logs). It shows the split when the
-        move's log is nearer log(ratio), or log(ratio) + o, than it is to 0 or to o. With no other ratio listed in
-        between that is: nearer log(ratio) than 0. Round 5 had only that test, so a real split of another ratio
-        listed at d passed for the split of `ratio` (truth fuzz seed 73 #1916: a 1:10 at the date of a stale 1:2
-        anchor, and the real 1:2 days later was skipped). Closes after upto are never read (hard rule 7). Without a
+        in between are another explanation of that move (o: the sum of their logs), and so is each split of another
+        ratio the feed lists at another date (its date may be the wrong one; a ratio also listed in between is taken
+        as that same split listed twice). It shows the split when the move's log is nearer log(ratio), or
+        log(ratio) + o, than it is to 0, to o and to each of those. With no other ratio listed that is: nearer
+        log(ratio) than 0. Round 5 had only that test, so a real split of another ratio listed at d passed for the
+        split of `ratio` (truth fuzz seed 73 #1916: a 1:10 at the date of a stale 1:2 anchor, and the real 1:2 days
+        later was skipped); round 6 took only the ratios listed in between, so the same 1:10 listed at a wrong date
+        passed too (critic r6 mixed fuzz seeds 1012 #2337 and 1015 #1451, about $4,500 invented on a $10,000 book;
+        1024 #1116: log(ratio) + o of a 1:2 anchor and a 10:1 listed at its date read a real 4:1 as shown). A split
+        the feed does not list at all when the anchor is matched is no explanation: it reads as before (a ceiling).
+        Closes after upto are never read (hard rule 7). Without a
         close on both sides: yes. A close that is not a finite positive number counts as missing, and so do two
         closes whose quotient under- or overflows: a math error here would stop the cycle."""
         usable = {k: v for k, v in closes.items() if PaperBroker._usable(v)}  # an absurd close counts as missing
@@ -399,9 +409,12 @@ class PaperBroker:
         move = usable[b] / usable[a]
         if not PaperBroker._usable(move):  # two finite closes whose quotient under- or overflows: no evidence either
             return True
-        g = math.log(move) + sum(math.log(r) for x, r in listed if b < x <= a)
-        o = sum(math.log(r) for x, r in listed if b < x <= a and not math.isclose(r, ratio, rel_tol=1e-9))
-        return min(abs(g - math.log(ratio)), abs(g - math.log(ratio) - o)) < min(abs(g), abs(g - o))
+        inside = [r for x, r in listed if b < x <= a]
+        g = math.log(move) + sum(math.log(r) for r in inside)
+        o = sum(math.log(r) for r in inside if not math.isclose(r, ratio, rel_tol=1e-9))
+        far = [math.log(r) for x, r in listed  # a split of another ratio listed at another date: its date may be wrong
+               if not b < x <= a and not any(math.isclose(r, s, rel_tol=1e-9) for s in inside + [ratio])]
+        return min(abs(g - math.log(ratio)), abs(g - math.log(ratio) - o)) < min(abs(g - h) for h in [0.0, o] + far)
 
     @staticmethod
     def _usable(v) -> bool:

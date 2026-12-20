@@ -365,6 +365,48 @@ class OtherRatioAtAStaleAnchor(unittest.TestCase):
         self.assertEqual(notes, {"2026-11-14": ["split AAA 2:1 on 2026-11-14"]})
 
 
+def other_listed_elsewhere(first, second, pre, mid, post):
+    """Round 7: the shape of two_listed_early, but when `second` is corrected the feed still lists `first` at a
+    wrong date (11-05), so no other ratio is listed between the closes of the stale anchor at 11-09. `first` is
+    corrected to its real date only on the run of 11-16."""
+    days = [f"2026-11-{i:02d}" for i in range(2, 18)]
+    real = {d: pre if d < "2026-11-09" else mid if d < "2026-11-14" else post for d in days}
+
+    def listed(run):
+        if run < "2026-11-12":
+            return [("2026-11-09", second), ("2026-11-05", first)]
+        if run < "2026-11-16":
+            return [("2026-11-14", second), ("2026-11-05", first)]
+        return [("2026-11-14", second), ("2026-11-09", first)]
+
+    b, notes = PaperBroker(10000, slippage_bps=0), {}
+    for run in days[days.index("2026-11-06"):]:
+        prices = {"AAA": {d: real[d] / math.prod(r for x, r in listed(run) if d < x <= run) for d in days if d <= run}}
+        notes[run] = b.apply_corporate_actions(listing(*listed(run)), run, closes=prices, opens=prices)
+        if run == "2026-11-09":
+            b.rebalance({"AAA": 0.5}, {"AAA": prices["AAA"][run]}, run, band=0.0, min_trade_value=0)
+        b.mark({"AAA": prices["AAA"][run]}, run)
+    return b, {d: n for d, n in notes.items() if n}
+
+
+class OtherRatioListedElsewhere(unittest.TestCase):
+    """95(c), round 7: the real 1:10 at the stale anchor's date is listed at another date when the real 1:2 is
+    matched. It is still another explanation of the move there; round 6 kept the 5 shares (about $5,000 invented)."""
+
+    def test_reverse(self):
+        b, notes = other_listed_elsewhere(0.1, 0.5, 100.0, 1000.0, 2000.0)
+        self.assertEqual(finite(b).positions["AAA"]["qty"], 2)
+        self.assertEqual(b.cash, 6000.0)
+        self.assertEqual(notes, {"2026-11-14": ["split AAA 0.5:1 on 2026-11-14"]})
+
+    def test_forward(self):
+        b, notes = other_listed_elsewhere(10.0, 2.0, 100.0, 10.0, 5.0)
+        p = finite(b).positions["AAA"]
+        self.assertEqual((p["qty"], p["avg_cost"]), (1000, 5.0))
+        self.assertEqual(b.cash, 5000.0)
+        self.assertEqual(notes, {"2026-11-14": ["split AAA 2:1 on 2026-11-14"]})
+
+
 class SecondSplit(unittest.TestCase):
     """Guards: what the same-event rule must leave alone."""
 
