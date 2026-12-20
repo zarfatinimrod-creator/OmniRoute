@@ -34,3 +34,12 @@
 
 ## בזבוז טוקנים
 - נמוך.
+
+## מילוי (משימת המילוי, נורתה 01:07:26 UTC)
+- סנכרון: merge-tree יצא 0, Already up to date. `verify --book crypto`: ALL CHAINS OK.
+- `cycle --book crypto` (rc=0): **עדיין אין החלטה ל-2026-12-19.** נר 23:00 ב-Yahoo עדיין ריק (null_value, ניסיון 1).
+  - אין הזמנה ממתינה: ההחלטה של 12-18 כבר executed, עם יעדים ריקים. אין מה למלא ואין fill_source.
+  - הספר במזומן, risk_off (BTC 46,872.62 מול SMA קרוב ל-69,000), ולכן אין חשיפה בזמן ההמתנה. משימת הבוקר תנסה שוב.
+- `xcheck-tally`: rows 21, flags 6, caught 6, false_alarm 0, miss 0, awaiting 1 (12-18).
+- equity ‏93,819.73 (-6.18%), זהה לתיק הצל.
+- התראה אחת נכנסה לתור של שעות השקט.
