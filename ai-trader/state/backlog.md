@@ -741,11 +741,31 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
           it changes exactly 2 of 240,000 cases, both to base's value. LOW: `_fill`'s raw-open guard can still raise
           a math domain error on absurd prices. Cumulative diff base..r5 kept in
           `research/2026-12-19-backlog-95ce-r5.patch` (the branches are local to this container).
-        - Round 6 (the critic's fix, the `_fill` guard, tests) is in workflow wf_f5830ef5-ea4 with a fresh critic
-          (40 old seeds plus 20 new and a probe family of its own) and a live/sweep gate; one repair round only if
-          that critic holds with exactly one blocking finding and a verified fix. Nothing lands without PASS.
-        - Lesson from five rounds: each critic found the next failure class by searching where the last one did not
-          (more seeds, a new generator). A round's gate is only as wide as its search.
+        - Round 6: 458d2e10 (branch trader/backlog-95ce-r6, local), 1079 OK. Applies the round-5 fix and the `_fill`
+          guard (0 math domain errors in 20,000 absurd inputs, r5 had 263). On the 40 old seeds r5 -> r6 changes
+          exactly tf73 #1916 (to base, right) and kd11 #2130 (to base +$49,005: one anchor per date keeps the 2:1 of
+          two ratios listed at 11-25; documented ceiling, key by date and ratio to fix). Live path PASS, sweep
+          identical (2026-12-19-8e7f13369be3 vs 2026-12-19-3ac43b6c4bd4, not registered). quant-critic HOLD
+          (wf_f5830ef5-ea4), one BLOCKING: the round-5 class is half closed. When the real split of another ratio at
+          a stale anchor's date is listed at ANOTHER date, nothing in between explains the move and the anchor passes
+          again (standalone repro +$5,000 on $10,000, forward a false 50% drop; base $0). Found by the critic's own
+          mixed-ratio fuzz (24 seeds 1001-1024, 72,000 cases: base 30,048 wrong; r6 16,630 wrong, 1,166 of them
+          where base is right, 413 inventing money; 14,584 right where base is wrong): mx1012 #2337 +$4,491,
+          mx1015 #1451 +$4,564, mx1024 #1116 +$4,704 (new in r6); lost direction kd97 #554 -$3,517, kd163 #675
+          -$2,750. The critic's fix (each other ratio listed at another date is one more explanation) moves only
+          cases to right on 64 tf/kd seeds and 13 mx cases to right, but 4 mx cases from right to wrong, all where
+          base is wrong too (mx1006 #672 +$2,496 vs base +$9,977), so it was marked not verified. MEDIUM, left for
+          the next critic to accept or reject: the other split not listed at all when the anchor is matched (feed
+          omits both its listing and its price adjustment then), +$5,051 to +$5,262 in its probe. Cumulative diff
+          base..r6 kept in `research/2026-12-19-backlog-95ce-r6.patch`.
+        - Round 7 (the round-6 critic's fix and its two tests, nothing else) is in workflow wf_dd32e28b-3bc with a
+          fresh critic (who must also rule on the MEDIUM class and on the right-to-wrong cases) and a live/sweep
+          gate, no repair round. Stop rule: if round 7 holds, no round 8 of patches. The next step is
+          then a design review of the anchor approach (key anchors by date and ratio, or a different test than
+          reading the closes), before any more code.
+        - Lesson from six rounds: each critic found the next failure class by searching where the last one did not
+          (more seeds, a new generator). A round's gate is only as wide as its search. Patching one class per
+          round does not converge by itself; the stop rule above caps it.
     (g) Pre-existing, from the round-4 build: a split the feed lists AFTER its real ex-date, applied on time, pays cash
         in lieu at `last_price / ratio`, a price already post-split. For a reverse split that overpays by up to
         (1/ratio - 1) x the fraction's value (extended fuzz kd seed 7 #1892: +$7,771 on $10,000; base's double split
