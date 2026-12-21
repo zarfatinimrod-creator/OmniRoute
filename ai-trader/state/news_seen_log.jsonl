@@ -36292,3 +36292,5 @@
 {"key": "9dbfa744eff2d83b", "symbol": "JPM", "published": "2026-12-21T16:24:14+00:00", "first_seen": "2026-12-21T16:34:30.601907+00:00", "outcome": "scored"}
 {"key": "02a54867a2a84efe", "symbol": "AVGO", "published": "2026-12-21T16:24:14+00:00", "first_seen": "2026-12-21T16:35:10.678083+00:00", "outcome": "scored"}
 {"key": "6ff970e7cce5bb22", "symbol": "TMUS", "published": "2026-12-21T16:36:24+00:00", "first_seen": "2026-12-21T16:37:10.583347+00:00", "outcome": "scored"}
+{"key": "67b17532db41719d", "symbol": "CSCO", "published": "2026-12-21T16:20:08+00:00", "first_seen": "2026-12-21T16:37:30.649779+00:00", "outcome": "scored"}
+{"key": "f65c9386a0dc2f3d", "symbol": "AMZN", "published": "2026-12-21T16:27:00+00:00", "first_seen": "2026-12-21T16:37:30.650030+00:00", "outcome": "scored"}
