@@ -33,3 +33,10 @@
 
 ## בזבוז טוקנים
 - נמוך.
+
+## מילוי (משימת המילוי, נורתה 01:07:26 UTC)
+- סנכרון: merge-tree יצא 0. `verify --book crypto`: ALL CHAINS OK.
+- `cycle --book crypto` (rc=0): ההחלטה של 12-20 סומנה executed, עם יעדים ריקים. אין מה למלא ואין fill_source.
+- הספר במזומן, risk_off. equity ‏93,819.73 (-6.18%), זהה לתיק הצל.
+- `xcheck-tally`: rows 23, flags 7, caught 6, awaiting 1. הדגל של 12-20 (‎-6.1bp) עדיין awaiting.
+- התראה אחת נכנסה לתור של שעות השקט.
