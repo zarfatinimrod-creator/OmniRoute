@@ -77,3 +77,4 @@
 {"date": "2026-12-18", "logged_at": "2026-12-18T17:52:40+00:00", "equity": 96041.34, "shadow_equity": 96140.79, "cash": 58945.39, "gross": 0.3862, "bench_price": 725.4099731445312, "market_open": true, "decided": false}
 {"date": "2026-12-18", "logged_at": "2026-12-18T21:26:51+00:00", "equity": 96005.87, "shadow_equity": 96105.33, "cash": 58953.44, "gross": 0.3859, "bench_price": 727.3900146484375, "market_open": false, "decided": true}
 {"date": "2026-12-21", "logged_at": "2026-12-21T14:52:36+00:00", "equity": 95872.48, "shadow_equity": 95971.94, "cash": 58953.44, "gross": 0.3851, "bench_price": 730.3699951171875, "market_open": true, "decided": false}
+{"date": "2026-12-21", "logged_at": "2026-12-21T17:52:34+00:00", "equity": 95918.5, "shadow_equity": 96017.96, "cash": 58953.44, "gross": 0.3854, "bench_price": 730.5999755859375, "market_open": true, "decided": false}

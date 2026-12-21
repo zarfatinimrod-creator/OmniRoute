@@ -1,26 +1,26 @@
 {
   "date": "2026-12-21",
-  "as_of_utc": "2026-12-21T14:52:36+00:00",
+  "as_of_utc": "2026-12-21T17:52:34+00:00",
   "market": {
     "is_open": true,
     "regular_start_utc": "2026-12-21T14:30:00+00:00",
     "regular_end_utc": "2026-12-21T21:00:00+00:00",
-    "last_trade_utc": "2026-12-21T14:52:31+00:00",
-    "price": 730.35
+    "last_trade_utc": "2026-12-21T17:52:31+00:00",
+    "price": 730.57
   },
-  "equity": 95872.48,
+  "equity": 95918.5,
   "cash": 58953.44,
-  "gross": 0.3851,
-  "return_since_start": -0.0413,
-  "shadow_return_since_start": -0.0403,
+  "gross": 0.3854,
+  "return_since_start": -0.0408,
+  "shadow_return_since_start": -0.0398,
   "baselines": {
-    "spy_since_start": -0.0067,
-    "equal_weight_since_start": -0.0045
+    "spy_since_start": -0.0064,
+    "equal_weight_since_start": -0.0036
   },
   "started": "2026-11-06",
   "regime": "risk_on",
   "dd_state": "normal",
-  "drawdown": -0.0573,
+  "drawdown": -0.0568,
   "decided_now": false,
   "weights": {
     "tsmom": 0.25,
@@ -370,53 +370,53 @@
     "AMGN": {
       "qty": 14,
       "avg_cost": 473.93,
-      "last": 473.21,
-      "pnl_pct": -0.0015,
+      "last": 472.09,
+      "pnl_pct": -0.0039,
       "since": "2026-11-09"
     },
     "V": {
       "qty": 15,
       "avg_cost": 423.78,
-      "last": 430.2,
-      "pnl_pct": 0.0152,
+      "last": 431.99,
+      "pnl_pct": 0.0194,
       "since": "2026-11-24"
     },
     "PG": {
       "qty": 44,
       "avg_cost": 172.2,
-      "last": 173.55,
-      "pnl_pct": 0.0079,
+      "last": 172.99,
+      "pnl_pct": 0.0046,
       "since": "2026-11-24"
     },
     "XLE": {
       "qty": 60,
       "avg_cost": 59.25,
-      "last": 60.09,
-      "pnl_pct": 0.0142,
+      "last": 60.42,
+      "pnl_pct": 0.0198,
       "since": "2026-12-18"
     },
     "XLV": {
       "qty": 35,
       "avg_cost": 178.3,
-      "last": 176.81,
-      "pnl_pct": -0.0084,
+      "last": 177.61,
+      "pnl_pct": -0.0039,
       "since": "2026-12-18"
     },
     "XLRE": {
       "qty": 146,
       "avg_cost": 44.27,
-      "last": 43.91,
-      "pnl_pct": -0.0082,
+      "last": 43.99,
+      "pnl_pct": -0.0064,
       "since": "2026-12-18"
     }
   },
   "day_moves": {
-    "AMGN": -0.0049,
-    "V": 0.0047,
-    "PG": -0.0042,
-    "XLE": 0.0007,
-    "XLV": -0.0069,
-    "XLRE": -0.0088
+    "AMGN": -0.0073,
+    "V": 0.0088,
+    "PG": -0.0074,
+    "XLE": 0.0062,
+    "XLV": -0.0024,
+    "XLRE": -0.007
   },
   "events": []
 }
