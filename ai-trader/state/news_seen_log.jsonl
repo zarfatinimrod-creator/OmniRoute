@@ -36375,3 +36375,6 @@
 {"key": "8a07948a0b2472b5", "symbol": "HON", "published": "2026-12-21T16:14:00+00:00", "first_seen": "2026-12-21T17:27:11.891713+00:00", "outcome": "stale"}
 {"key": "c60cdccfdd9faec5", "symbol": "KO", "published": "2026-12-21T16:18:00+00:00", "first_seen": "2026-12-21T17:28:07.819845+00:00", "outcome": "stale"}
 {"key": "193456ac40988fac", "symbol": "PEP", "published": "2026-12-21T16:18:00+00:00", "first_seen": "2026-12-21T17:28:07.820133+00:00", "outcome": "stale"}
+{"key": "32ff179179d17e4f", "symbol": "TSLA", "published": "2026-12-21T17:16:00+00:00", "first_seen": "2026-12-21T17:28:27.045516+00:00", "outcome": "scored"}
+{"key": "bb0ea6bb789a2754", "symbol": "V", "published": "2026-12-21T17:23:14+00:00", "first_seen": "2026-12-21T17:28:27.045663+00:00", "outcome": "scored"}
+{"key": "f66969370a3466b3", "symbol": "LLY", "published": "2026-12-21T17:16:01+00:00", "first_seen": "2026-12-21T17:28:27.045723+00:00", "outcome": "scored"}
