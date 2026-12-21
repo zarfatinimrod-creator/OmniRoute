@@ -36429,3 +36429,17 @@
 {"key": "c7b71ddcb444ee48", "symbol": "NVDA", "published": "2026-12-21T17:20:32+00:00", "first_seen": "2026-12-21T17:51:27.638877+00:00", "outcome": "stale"}
 {"key": "b450ff8c5349d154", "symbol": "GOOGL", "published": "2026-12-21T17:20:35+00:00", "first_seen": "2026-12-21T17:51:27.639311+00:00", "outcome": "stale"}
 {"key": "669d3fd4487e5131", "symbol": "AMZN", "published": "2026-12-21T17:20:35+00:00", "first_seen": "2026-12-21T17:51:47.616255+00:00", "outcome": "stale"}
+{"key": "1d25cbcc630c1c6d", "symbol": "GOOGL", "published": "2026-12-21T17:48:00+00:00", "first_seen": "2026-12-21T17:53:47.699955+00:00", "outcome": "scored"}
+{"key": "e9f567025ce956e2", "symbol": "META", "published": "2026-12-21T17:48:00+00:00", "first_seen": "2026-12-21T17:54:07.693074+00:00", "outcome": "scored"}
+{"key": "b1457e413e9a7fe3", "symbol": "AMZN", "published": "2026-12-21T17:48:00+00:00", "first_seen": "2026-12-21T17:54:07.693111+00:00", "outcome": "scored"}
+{"key": "1fe308e8a815ff20", "symbol": "MSFT", "published": "2026-12-21T17:48:00+00:00", "first_seen": "2026-12-21T17:54:27.739488+00:00", "outcome": "scored"}
+{"key": "d6d742e09a57e47e", "symbol": "CRM", "published": "2026-12-21T17:48:00+00:00", "first_seen": "2026-12-21T17:54:27.739557+00:00", "outcome": "scored"}
+{"key": "df15fb3f774df637", "symbol": "WMT", "published": "2026-12-21T17:48:00+00:00", "first_seen": "2026-12-21T17:54:27.740025+00:00", "outcome": "scored"}
+{"key": "200ad7343f660bce", "symbol": "AMZN", "published": "2026-12-21T17:18:32+00:00", "first_seen": "2026-12-21T17:55:07.723698+00:00", "outcome": "stale"}
+{"key": "a827f39f4f2f67fe", "symbol": "MU", "published": "2026-12-21T17:40:04+00:00", "first_seen": "2026-12-21T17:55:27.708126+00:00", "outcome": "scored"}
+{"key": "80c8ad7376c61ecd", "symbol": "GOOGL", "published": "2026-12-21T17:38:49+00:00", "first_seen": "2026-12-21T17:55:47.749710+00:00", "outcome": "scored"}
+{"key": "abe9716b27fe3200", "symbol": "TSLA", "published": "2026-12-21T17:47:19+00:00", "first_seen": "2026-12-21T17:55:47.749773+00:00", "outcome": "scored"}
+{"key": "f1769fd25f5c9e00", "symbol": "UBER", "published": "2026-12-21T17:47:19+00:00", "first_seen": "2026-12-21T17:55:47.750065+00:00", "outcome": "scored"}
+{"key": "7f4c60a9beb30e0d", "symbol": "AMZN", "published": "2026-12-21T15:17:00+00:00", "first_seen": "2026-12-21T17:56:27.750429+00:00", "outcome": "stale"}
+{"key": "9caafacbd4e88f20", "symbol": "NFLX", "published": "2026-12-21T17:47:34+00:00", "first_seen": "2026-12-21T17:56:47.784142+00:00", "outcome": "scored"}
+{"key": "b01028ca53acae8a", "symbol": "NVDA", "published": "2026-12-21T17:52:20+00:00", "first_seen": "2026-12-21T17:57:47.764286+00:00", "outcome": "scored"}
