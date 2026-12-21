@@ -36626,3 +36626,6 @@
 {"key": "58ae409006e39c7c", "symbol": "CSCO", "published": "2026-12-21T19:50:06+00:00", "first_seen": "2026-12-21T20:06:48.736883+00:00", "outcome": "scored"}
 {"key": "20da4b04743df84e", "symbol": "TSLA", "published": "2026-12-21T19:50:06+00:00", "first_seen": "2026-12-21T20:06:48.737122+00:00", "outcome": "scored"}
 {"key": "c26ebcd936eb4f2d", "symbol": "NVDA", "published": "2026-12-21T20:06:18+00:00", "first_seen": "2026-12-21T20:07:28.699359+00:00", "outcome": "scored"}
+{"key": "67fd2fa9a4444f85", "symbol": "TMUS", "published": "2026-12-21T12:08:00+00:00", "first_seen": "2026-12-21T20:08:48.712832+00:00", "outcome": "stale"}
+{"key": "bc74ec43f1fd83a4", "symbol": "ABBV", "published": "2026-12-21T12:08:00+00:00", "first_seen": "2026-12-21T20:08:48.713235+00:00", "outcome": "stale"}
+{"key": "4370890754a246a1", "symbol": "GOOGL", "published": "2026-12-21T20:00:10+00:00", "first_seen": "2026-12-21T20:08:48.712783+00:00", "outcome": "scored"}
