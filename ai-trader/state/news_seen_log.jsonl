@@ -36052,3 +36052,4 @@
 {"key": "be6248cee825d76f", "symbol": "META", "published": "2026-12-21T14:45:10+00:00", "first_seen": "2026-12-21T14:51:50.988830+00:00", "outcome": "scored"}
 {"key": "84bcc95d9fcee297", "symbol": "AMZN", "published": "2026-12-21T14:45:10+00:00", "first_seen": "2026-12-21T14:51:50.988869+00:00", "outcome": "scored"}
 {"key": "f6d71ba965a97b3c", "symbol": "WMT", "published": "2026-12-21T13:41:00+00:00", "first_seen": "2026-12-21T14:52:51.016587+00:00", "outcome": "stale"}
+{"key": "30bd6c753c6f5e79", "symbol": "COST", "published": "2026-12-21T13:41:00+00:00", "first_seen": "2026-12-21T14:53:10.981422+00:00", "outcome": "stale"}
