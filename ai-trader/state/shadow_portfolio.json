@@ -7,7 +7,7 @@
       "entry_date": "2026-11-09",
       "peak_close": 485.3500061035156,
       "last_price": 475.5400085449219,
-      "ca_applied_through": "2026-12-18",
+      "ca_applied_through": "2026-12-21",
       "ca_divs": [
         "2026-11-20"
       ],
@@ -35,7 +35,7 @@
       "entry_date": "2026-11-23",
       "peak_close": 177.0800018310547,
       "last_price": 174.27999877929688,
-      "ca_applied_through": "2026-12-18",
+      "ca_applied_through": "2026-12-21",
       "ca_divs": [],
       "ca_div_since": "2026-12-02",
       "ca_qty": [
@@ -61,7 +61,7 @@
       "entry_date": "2026-11-23",
       "peak_close": 437.4700012207031,
       "last_price": 428.2099914550781,
-      "ca_applied_through": "2026-12-18",
+      "ca_applied_through": "2026-12-21",
       "ca_divs": [],
       "ca_div_since": "2026-12-02",
       "ca_qty": [
@@ -97,7 +97,10 @@
           60
         ]
       ],
-      "ca_applied_through": "2026-12-18"
+      "ca_applied_through": "2026-12-21",
+      "ca_split_ratio": {
+        "2025-12-05": 2.0
+      }
     },
     "XLV": {
       "qty": 35,
@@ -115,7 +118,7 @@
           35
         ]
       ],
-      "ca_applied_through": "2026-12-18"
+      "ca_applied_through": "2026-12-21"
     },
     "XLRE": {
       "qty": 146,
@@ -133,7 +136,7 @@
           146
         ]
       ],
-      "ca_applied_through": "2026-12-18"
+      "ca_applied_through": "2026-12-21"
     }
   },
   "peak_equity": 101770.54685771045,
