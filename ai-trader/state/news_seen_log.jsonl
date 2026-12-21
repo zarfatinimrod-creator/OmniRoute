@@ -36555,3 +36555,7 @@
 {"key": "9f306987afc02521", "symbol": "NVDA", "published": "2026-12-21T19:01:00+00:00", "first_seen": "2026-12-21T19:03:49.252063+00:00", "outcome": "scored"}
 {"key": "5bc3b4e0443ec920", "symbol": "AMZN", "published": "2026-12-21T19:04:04+00:00", "first_seen": "2026-12-21T19:08:29.395119+00:00", "outcome": "scored"}
 {"key": "fef6001f5e3e8309", "symbol": "UBER", "published": "2026-12-21T19:00:00+00:00", "first_seen": "2026-12-21T19:08:29.395530+00:00", "outcome": "scored"}
+{"key": "b81ed893670734ee", "symbol": "WMT", "published": "2026-12-21T16:59:00+00:00", "first_seen": "2026-12-21T19:10:09.434257+00:00", "outcome": "stale"}
+{"key": "1c78f15c8ee82e83", "symbol": "CVX", "published": "2026-12-21T19:03:01+00:00", "first_seen": "2026-12-21T19:13:09.488258+00:00", "outcome": "scored"}
+{"key": "6a867a365955648d", "symbol": "BRK-B", "published": "2026-12-21T19:03:01+00:00", "first_seen": "2026-12-21T19:13:49.484516+00:00", "outcome": "scored"}
+{"key": "8c5bc97eb615c2a5", "symbol": "KO", "published": "2026-12-21T19:03:01+00:00", "first_seen": "2026-12-21T19:14:09.502532+00:00", "outcome": "scored"}
