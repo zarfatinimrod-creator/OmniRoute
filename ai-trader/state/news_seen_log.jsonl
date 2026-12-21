@@ -36189,3 +36189,4 @@
 {"key": "141bf0ad0127eaa4", "symbol": "BLK", "published": "2026-12-21T15:29:00+00:00", "first_seen": "2026-12-21T15:43:32.543303+00:00", "outcome": "scored"}
 {"key": "961ec0344ef00118", "symbol": "NVDA", "published": "2026-12-21T15:35:01+00:00", "first_seen": "2026-12-21T15:46:12.177258+00:00", "outcome": "scored"}
 {"key": "bba33bb0932a0c18", "symbol": "NVDA", "published": "2026-12-21T15:04:32+00:00", "first_seen": "2026-12-21T15:48:10.356456+00:00", "outcome": "stale"}
+{"key": "17b723c49416b94a", "symbol": "LMT", "published": "2026-12-21T14:34:00+00:00", "first_seen": "2026-12-21T15:48:29.472946+00:00", "outcome": "stale"}
