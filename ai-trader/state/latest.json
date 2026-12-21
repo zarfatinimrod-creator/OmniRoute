@@ -1,27 +1,27 @@
 {
   "date": "2026-12-21",
-  "as_of_utc": "2026-12-21T17:52:34+00:00",
+  "as_of_utc": "2026-12-21T21:28:23+00:00",
   "market": {
-    "is_open": true,
+    "is_open": false,
     "regular_start_utc": "2026-12-21T14:30:00+00:00",
     "regular_end_utc": "2026-12-21T21:00:00+00:00",
-    "last_trade_utc": "2026-12-21T17:52:31+00:00",
-    "price": 730.57
+    "last_trade_utc": "2026-12-21T21:00:00+00:00",
+    "price": 731.48
   },
-  "equity": 95918.5,
-  "cash": 58953.44,
+  "equity": 95928.88,
+  "cash": 58961.48,
   "gross": 0.3854,
-  "return_since_start": -0.0408,
-  "shadow_return_since_start": -0.0398,
+  "return_since_start": -0.0407,
+  "shadow_return_since_start": -0.0397,
   "baselines": {
-    "spy_since_start": -0.0064,
-    "equal_weight_since_start": -0.0036
+    "spy_since_start": -0.0052,
+    "equal_weight_since_start": -0.002
   },
   "started": "2026-11-06",
   "regime": "risk_on",
   "dd_state": "normal",
-  "drawdown": -0.0568,
-  "decided_now": false,
+  "drawdown": -0.0567,
+  "decided_now": true,
   "weights": {
     "tsmom": 0.25,
     "xsmom": 0.25,
@@ -33,28 +33,45 @@
     "lowvol": 0.0
   },
   "pending": {
-    "decision_date": "2026-12-18",
-    "status": "executed",
+    "decision_date": "2026-12-21",
+    "status": "pending",
     "rebalance": false,
     "targets": {
-      "AMGN": 0.06934534788404713,
-      "V": 0.06690372364192577,
-      "PG": 0.07987345285756627,
-      "XLE": 0.03754145619159093,
-      "XLV": 0.06490644872067587,
-      "XLRE": 0.06736879956934134
+      "AMGN": 0.06861145238862724,
+      "V": 0.06765949838591094,
+      "PG": 0.07937796795110431,
+      "XLE": 0.037865550993026825,
+      "XLV": 0.06497313211291245,
+      "XLRE": 0.06687495487470899
     },
     "overrides": [],
     "earnings_blackout": {},
     "preview_at_close": []
   },
   "executed": [],
-  "top_scores": null,
-  "bottom_scores": null,
+  "top_scores": {
+    "PANW": 0.803,
+    "AMGN": 0.706,
+    "TXN": 0.651,
+    "KO": 0.602,
+    "AMD": 0.597,
+    "PG": 0.591,
+    "CSCO": 0.571,
+    "TMO": 0.568,
+    "ABBV": 0.555,
+    "V": 0.541
+  },
+  "bottom_scores": {
+    "NKE": -0.773,
+    "NOW": -0.737,
+    "ADBE": -0.729,
+    "NFLX": -0.692,
+    "MNDY": -0.617
+  },
   "stopped": [],
   "scorecard": {
-    "open": 1971,
-    "evaluated": 888,
+    "open": 2010,
+    "evaluated": 953,
     "claude_h20": {
       "n": 1,
       "hit_rate": 1.0,
@@ -70,23 +87,45 @@
       "n_prob": 6
     },
     "insider_cluster_h20": {
-      "n": 220,
-      "hit_rate": 0.455,
-      "avg_excess_up_calls": -0.0037
+      "n": 245,
+      "hit_rate": 0.469,
+      "avg_excess_up_calls": 0.0015
     },
     "quant_h5": {
-      "n": 447,
-      "hit_rate": 0.546,
-      "avg_excess_up_calls": 0.0002
+      "n": 467,
+      "hit_rate": 0.531,
+      "avg_excess_up_calls": -0.0018
     },
     "quant_h20": {
-      "n": 214,
-      "hit_rate": 0.519,
-      "avg_excess_up_calls": -0.0031
+      "n": 234,
+      "hit_rate": 0.5,
+      "avg_excess_up_calls": -0.0062
     }
   },
   "overlays": {
     "insider_cluster": [
+      {
+        "filing_date": "2026-12-21",
+        "trade_date": "2026-12-17",
+        "ticker": "BBT",
+        "company": "Beacon Financial Corp",
+        "industry": "Savings Institutions, Not Federally Chartered",
+        "insiders": 7,
+        "price": 29.52,
+        "value": 363975.0,
+        "delta_own": "+6%"
+      },
+      {
+        "filing_date": "2026-12-21",
+        "trade_date": "2026-12-17",
+        "ticker": "UEC",
+        "company": "Uranium Energy Corp",
+        "industry": "Miscellaneous Metal Ores",
+        "insiders": 3,
+        "price": 5.23,
+        "value": 227377.0,
+        "delta_own": "+2%"
+      },
       {
         "filing_date": "2026-12-18",
         "trade_date": "2026-12-16",
@@ -339,28 +378,6 @@
         "price": 117.64,
         "value": 152227.0,
         "delta_own": "+2%"
-      },
-      {
-        "filing_date": "2026-12-14",
-        "trade_date": "2026-12-10",
-        "ticker": "UPST",
-        "company": "Upstart Holdings, Inc.",
-        "industry": "Finance Services",
-        "insiders": 3,
-        "price": 17.97,
-        "value": 3954133.0,
-        "delta_own": "+2%"
-      },
-      {
-        "filing_date": "2026-12-14",
-        "trade_date": "2026-12-11",
-        "ticker": "BBT",
-        "company": "Beacon Financial Corp",
-        "industry": "Savings Institutions, Not Federally Chartered",
-        "insiders": 5,
-        "price": 30.0,
-        "value": 309920.0,
-        "delta_own": "+5%"
       }
     ],
     "congress_buy": null,
@@ -370,53 +387,45 @@
     "AMGN": {
       "qty": 14,
       "avg_cost": 473.93,
-      "last": 472.09,
-      "pnl_pct": -0.0039,
+      "last": 470.13,
+      "pnl_pct": -0.008,
       "since": "2026-11-09"
     },
     "V": {
       "qty": 15,
       "avg_cost": 423.78,
-      "last": 431.99,
-      "pnl_pct": 0.0194,
+      "last": 432.7,
+      "pnl_pct": 0.021,
       "since": "2026-11-24"
     },
     "PG": {
       "qty": 44,
       "avg_cost": 172.2,
-      "last": 172.99,
-      "pnl_pct": 0.0046,
+      "last": 173.06,
+      "pnl_pct": 0.005,
       "since": "2026-11-24"
     },
     "XLE": {
       "qty": 60,
       "avg_cost": 59.25,
-      "last": 60.42,
-      "pnl_pct": 0.0198,
+      "last": 60.54,
+      "pnl_pct": 0.0218,
       "since": "2026-12-18"
     },
     "XLV": {
       "qty": 35,
       "avg_cost": 178.3,
-      "last": 177.61,
-      "pnl_pct": -0.0039,
+      "last": 178.08,
+      "pnl_pct": -0.0012,
       "since": "2026-12-18"
     },
     "XLRE": {
       "qty": 146,
       "avg_cost": 44.27,
-      "last": 43.99,
-      "pnl_pct": -0.0064,
+      "last": 43.94,
+      "pnl_pct": -0.0075,
       "since": "2026-12-18"
     }
-  },
-  "day_moves": {
-    "AMGN": -0.0073,
-    "V": 0.0088,
-    "PG": -0.0074,
-    "XLE": 0.0062,
-    "XLV": -0.0024,
-    "XLRE": -0.007
   },
   "events": []
 }

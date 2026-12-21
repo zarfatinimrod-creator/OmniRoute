@@ -846,6 +846,8 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     nothing was blocked; the next rebalance is the one that would lose its stock entries.
     Third day: every `cycle --propose` run of the 95(c)+(e) gates on Saturday 2026-12-19 printed "[earnings] calendar
     unavailable ... new stock entries blocked this decision" (gate95ce_r3 and gate95ce_r4 logs, session scratchpad).
+    Fourth day: the 2026-12-21 close (`cycle --propose` and `cycle`) found it unavailable for 12-20..12-25. No
+    rebalance that day, so nothing was blocked (logs/2026-12-21-close.md).
 101. [stocks][design, rule 4; from the 95(c)+(e) round-7 critic, 2026-12-20] Replace the anchor inference with
     located split dates. Today `_shows_split` guesses from one date's close move whether a stale listing was a real
     split, and seven rounds showed it cannot converge (95). The critic's design: (1) a split is an event (ratio,

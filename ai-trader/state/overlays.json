@@ -1,6 +1,28 @@
 {
-  "date": "2026-12-18",
+  "date": "2026-12-21",
   "insider_cluster": [
+    {
+      "filing_date": "2026-12-21",
+      "trade_date": "2026-12-17",
+      "ticker": "BBT",
+      "company": "Beacon Financial Corp",
+      "industry": "Savings Institutions, Not Federally Chartered",
+      "insiders": 7,
+      "price": 29.52,
+      "value": 363975.0,
+      "delta_own": "+6%"
+    },
+    {
+      "filing_date": "2026-12-21",
+      "trade_date": "2026-12-17",
+      "ticker": "UEC",
+      "company": "Uranium Energy Corp",
+      "industry": "Miscellaneous Metal Ores",
+      "insiders": 3,
+      "price": 5.23,
+      "value": 227377.0,
+      "delta_own": "+2%"
+    },
     {
       "filing_date": "2026-12-18",
       "trade_date": "2026-12-16",
@@ -253,28 +275,6 @@
       "price": 117.64,
       "value": 152227.0,
       "delta_own": "+2%"
-    },
-    {
-      "filing_date": "2026-12-14",
-      "trade_date": "2026-12-10",
-      "ticker": "UPST",
-      "company": "Upstart Holdings, Inc.",
-      "industry": "Finance Services",
-      "insiders": 3,
-      "price": 17.97,
-      "value": 3954133.0,
-      "delta_own": "+2%"
-    },
-    {
-      "filing_date": "2026-12-14",
-      "trade_date": "2026-12-11",
-      "ticker": "BBT",
-      "company": "Beacon Financial Corp",
-      "industry": "Savings Institutions, Not Federally Chartered",
-      "insiders": 5,
-      "price": 30.0,
-      "value": 309920.0,
-      "delta_own": "+5%"
     }
   ],
   "congress_buy": null,
