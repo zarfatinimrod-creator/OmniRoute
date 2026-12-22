@@ -37302,3 +37302,6 @@
 {"key": "17be8b2d638cd8ef", "symbol": "GOOGL", "published": "2026-12-22T14:20:23+00:00", "first_seen": "2026-12-22T14:36:48.877679+00:00", "outcome": "scored"}
 {"key": "cc7a2a0a7894e57c", "symbol": "NVDA", "published": "2026-12-22T14:20:23+00:00", "first_seen": "2026-12-22T14:37:08.901192+00:00", "outcome": "scored"}
 {"key": "bc05f8a22949c587", "symbol": "PG", "published": "2026-12-22T14:11:16+00:00", "first_seen": "2026-12-22T14:37:08.901583+00:00", "outcome": "scored"}
+{"key": "15c97075cbc141a2", "symbol": "TSLA", "published": "2026-12-22T14:20:23+00:00", "first_seen": "2026-12-22T14:37:28.972260+00:00", "outcome": "scored"}
+{"key": "badea1a3faa945c2", "symbol": "WMT", "published": "2026-12-22T14:11:16+00:00", "first_seen": "2026-12-22T14:37:28.972356+00:00", "outcome": "scored"}
+{"key": "b7390e17b309097b", "symbol": "AVGO", "published": "2026-12-22T04:18:23+00:00", "first_seen": "2026-12-22T14:37:49.037789+00:00", "outcome": "stale"}
