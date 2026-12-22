@@ -1,6 +1,39 @@
 {
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "insider_cluster": [
+    {
+      "filing_date": "2026-12-22",
+      "trade_date": "2026-12-18",
+      "ticker": "XZO",
+      "company": "Exzeo Group, Inc.",
+      "industry": "Prepackaged Software",
+      "insiders": 3,
+      "price": 13.94,
+      "value": 453747.0,
+      "delta_own": "+3%"
+    },
+    {
+      "filing_date": "2026-12-21",
+      "trade_date": "2026-12-17",
+      "ticker": "BPRE",
+      "company": "Bluerock Private Real Estate Fund",
+      "industry": "Closed-End Funds",
+      "insiders": 3,
+      "price": 12.4,
+      "value": 52832712.0,
+      "delta_own": ">999%"
+    },
+    {
+      "filing_date": "2026-12-21",
+      "trade_date": "2026-12-17",
+      "ticker": "CRH",
+      "company": "Crh Public Ltd Co",
+      "industry": "Cement, Hydraulic",
+      "insiders": 3,
+      "price": 86.12,
+      "value": 6097503.0,
+      "delta_own": "+27%"
+    },
     {
       "filing_date": "2026-12-21",
       "trade_date": "2026-12-17",
@@ -55,17 +88,6 @@
       "price": 3.24,
       "value": 301045.0,
       "delta_own": "+5%"
-    },
-    {
-      "filing_date": "2026-12-17",
-      "trade_date": "2026-12-15",
-      "ticker": "BPRE",
-      "company": "Bluerock Private Real Estate Fund",
-      "industry": "Closed-End Funds",
-      "insiders": 3,
-      "price": 12.43,
-      "value": 50255877.0,
-      "delta_own": ">999%"
     },
     {
       "filing_date": "2026-12-17",
@@ -183,9 +205,9 @@
       "ticker": "GAM",
       "company": "General American Investors Co Inc",
       "industry": "Closed-End Funds",
-      "insiders": 5,
-      "price": 22.15,
-      "value": 1050527.0,
+      "insiders": 4,
+      "price": 22.11,
+      "value": 1004367.0,
       "delta_own": "+2%"
     },
     {
@@ -253,28 +275,6 @@
       "price": 44.3,
       "value": 425581.0,
       "delta_own": "+6%"
-    },
-    {
-      "filing_date": "2026-12-15",
-      "trade_date": "2026-11-05",
-      "ticker": "MTDR",
-      "company": "Matador Resources Co",
-      "industry": "Crude Petroleum & Natural Gas",
-      "insiders": 7,
-      "price": 49.11,
-      "value": 612200.0,
-      "delta_own": "+2%"
-    },
-    {
-      "filing_date": "2026-12-14",
-      "trade_date": "2026-12-11",
-      "ticker": "MAA",
-      "company": "Mid America Apartment Communities Inc.",
-      "industry": "Real Estate Investment Trusts",
-      "insiders": 2,
-      "price": 117.64,
-      "value": 152227.0,
-      "delta_own": "+2%"
     }
   ],
   "congress_buy": null,
