@@ -38003,3 +38003,14 @@
 {"key": "a91e46a76841a124", "symbol": "JNJ", "published": "2026-12-22T20:53:21+00:00", "first_seen": "2026-12-22T20:55:30.919885+00:00", "outcome": "scored"}
 {"key": "828de6195bc5c743", "symbol": "NKE", "published": "2026-12-22T20:45:16+00:00", "first_seen": "2026-12-22T20:56:30.866094+00:00", "outcome": "scored"}
 {"key": "8a3ed457c760cce1", "symbol": "GS", "published": "2026-12-22T20:47:00+00:00", "first_seen": "2026-12-22T20:56:30.866231+00:00", "outcome": "scored"}
+{"key": "ff084bc96fd56e3b", "symbol": "META", "published": "2026-12-22T20:47:00+00:00", "first_seen": "2026-12-22T20:58:31.527973+00:00", "outcome": "scored"}
+{"key": "a5175e00c2b4c902", "symbol": "AMZN", "published": "2026-12-22T20:47:00+00:00", "first_seen": "2026-12-22T20:58:31.528016+00:00", "outcome": "scored"}
+{"key": "b973437a4ed18992", "symbol": "MSFT", "published": "2026-12-22T20:47:00+00:00", "first_seen": "2026-12-22T20:59:10.915149+00:00", "outcome": "scored"}
+{"key": "d2f10612e8b39a21", "symbol": "NVDA", "published": "2026-12-22T20:50:02+00:00", "first_seen": "2026-12-22T21:01:11.121276+00:00", "outcome": "scored"}
+{"key": "d4fb633769dbf895", "symbol": "AVGO", "published": "2026-12-22T20:50:02+00:00", "first_seen": "2026-12-22T21:02:11.178642+00:00", "outcome": "scored"}
+{"key": "5bd1cadfbd9739c5", "symbol": "TSLA", "published": "2026-12-22T20:40:04+00:00", "first_seen": "2026-12-22T21:03:31.121825+00:00", "outcome": "scored"}
+{"key": "214b01da1406c70e", "symbol": "BRK-B", "published": "2026-12-22T20:40:04+00:00", "first_seen": "2026-12-22T21:03:31.121954+00:00", "outcome": "scored"}
+{"key": "3510651e9c94cd13", "symbol": "AAPL", "published": "2026-12-22T20:40:04+00:00", "first_seen": "2026-12-22T21:03:51.919622+00:00", "outcome": "scored"}
+{"key": "36c4c373db2f47f6", "symbol": "MU", "published": "2026-12-22T20:40:04+00:00", "first_seen": "2026-12-22T21:03:51.919850+00:00", "outcome": "scored"}
+{"key": "eceabb49d95cd1ac", "symbol": "META", "published": "2026-12-22T20:50:04+00:00", "first_seen": "2026-12-22T21:04:11.037070+00:00", "outcome": "scored"}
+{"key": "600f6670ac53c740", "symbol": "AVGO", "published": "2026-12-22T20:50:04+00:00", "first_seen": "2026-12-22T21:04:31.078818+00:00", "outcome": "scored"}
