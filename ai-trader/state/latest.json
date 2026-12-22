@@ -1,27 +1,27 @@
 {
-  "date": "2026-12-21",
-  "as_of_utc": "2026-12-21T21:28:23+00:00",
+  "date": "2026-12-22",
+  "as_of_utc": "2026-12-22T14:52:34+00:00",
   "market": {
-    "is_open": false,
-    "regular_start_utc": "2026-12-21T14:30:00+00:00",
-    "regular_end_utc": "2026-12-21T21:00:00+00:00",
-    "last_trade_utc": "2026-12-21T21:00:00+00:00",
-    "price": 731.48
+    "is_open": true,
+    "regular_start_utc": "2026-12-22T14:30:00+00:00",
+    "regular_end_utc": "2026-12-22T21:00:00+00:00",
+    "last_trade_utc": "2026-12-22T14:52:28+00:00",
+    "price": 727.795
   },
-  "equity": 95928.88,
-  "cash": 58961.48,
-  "gross": 0.3854,
-  "return_since_start": -0.0407,
-  "shadow_return_since_start": -0.0397,
+  "equity": 96366.55,
+  "cash": 59044.89,
+  "gross": 0.3873,
+  "return_since_start": -0.0363,
+  "shadow_return_since_start": -0.0353,
   "baselines": {
-    "spy_since_start": -0.0052,
-    "equal_weight_since_start": -0.002
+    "spy_since_start": -0.0102,
+    "equal_weight_since_start": -0.0046
   },
   "started": "2026-11-06",
   "regime": "risk_on",
   "dd_state": "normal",
-  "drawdown": -0.0567,
-  "decided_now": true,
+  "drawdown": -0.0524,
+  "decided_now": false,
   "weights": {
     "tsmom": 0.25,
     "xsmom": 0.25,
@@ -34,7 +34,7 @@
   },
   "pending": {
     "decision_date": "2026-12-21",
-    "status": "pending",
+    "status": "executed",
     "rebalance": false,
     "targets": {
       "AMGN": 0.06861145238862724,
@@ -49,25 +49,8 @@
     "preview_at_close": []
   },
   "executed": [],
-  "top_scores": {
-    "PANW": 0.803,
-    "AMGN": 0.706,
-    "TXN": 0.651,
-    "KO": 0.602,
-    "AMD": 0.597,
-    "PG": 0.591,
-    "CSCO": 0.571,
-    "TMO": 0.568,
-    "ABBV": 0.555,
-    "V": 0.541
-  },
-  "bottom_scores": {
-    "NKE": -0.773,
-    "NOW": -0.737,
-    "ADBE": -0.729,
-    "NFLX": -0.692,
-    "MNDY": -0.617
-  },
+  "top_scores": null,
+  "bottom_scores": null,
   "stopped": [],
   "scorecard": {
     "open": 2010,
@@ -387,45 +370,60 @@
     "AMGN": {
       "qty": 14,
       "avg_cost": 473.93,
-      "last": 470.13,
-      "pnl_pct": -0.008,
+      "last": 475.48,
+      "pnl_pct": 0.0033,
       "since": "2026-11-09"
     },
     "V": {
       "qty": 15,
       "avg_cost": 423.78,
-      "last": 432.7,
-      "pnl_pct": 0.021,
+      "last": 438.52,
+      "pnl_pct": 0.0348,
       "since": "2026-11-24"
     },
     "PG": {
       "qty": 44,
       "avg_cost": 172.2,
-      "last": 173.06,
-      "pnl_pct": 0.005,
+      "last": 174.47,
+      "pnl_pct": 0.0132,
       "since": "2026-11-24"
     },
     "XLE": {
       "qty": 60,
       "avg_cost": 59.25,
-      "last": 60.54,
-      "pnl_pct": 0.0218,
+      "last": 61.52,
+      "pnl_pct": 0.0383,
       "since": "2026-12-18"
     },
     "XLV": {
       "qty": 35,
       "avg_cost": 178.3,
-      "last": 178.08,
-      "pnl_pct": -0.0012,
+      "last": 179.32,
+      "pnl_pct": 0.0057,
       "since": "2026-12-18"
     },
     "XLRE": {
       "qty": 146,
       "avg_cost": 44.27,
-      "last": 43.94,
-      "pnl_pct": -0.0075,
+      "last": 44.13,
+      "pnl_pct": -0.0032,
       "since": "2026-12-18"
     }
   },
-  "events": []
+  "day_moves": {
+    "AMGN": 0.0114,
+    "V": 0.0135,
+    "PG": 0.0081,
+    "XLE": 0.016,
+    "XLV": 0.0071,
+    "XLRE": 0.0043
+  },
+  "alert_channels": [
+    "ntfy"
+  ],
+  "events": [
+    "dividend XLE 0.398/sh -> $17.91 net on 2026-12-21; peak_close 60.54 -> 60.54",
+    "dividend XLV 0.714/sh -> $18.74 net on 2026-12-21; peak_close 178.21 -> 178.06",
+    "dividend XLRE 0.427/sh -> $46.76 net on 2026-12-21; peak_close 44.30 -> 43.94"
+  ]
 }

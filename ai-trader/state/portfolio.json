@@ -1,5 +1,5 @@
 {
-  "cash": 58961.484099208305,
+  "cash": 59044.89309920831,
   "positions": {
     "AMGN": {
       "qty": 14,
@@ -7,7 +7,7 @@
       "entry_date": "2026-11-09",
       "peak_close": 485.3500061035156,
       "last_price": 470.1300048828125,
-      "ca_applied_through": "2026-12-21",
+      "ca_applied_through": "2026-12-22",
       "ca_divs": [
         "2026-11-20"
       ],
@@ -35,7 +35,7 @@
       "entry_date": "2026-11-24",
       "peak_close": 437.4700012207031,
       "last_price": 432.7000122070313,
-      "ca_applied_through": "2026-12-21",
+      "ca_applied_through": "2026-12-22",
       "ca_divs": [],
       "ca_div_since": "2026-12-02",
       "ca_qty": [
@@ -61,7 +61,7 @@
       "entry_date": "2026-11-24",
       "peak_close": 177.0800018310547,
       "last_price": 173.05999755859375,
-      "ca_applied_through": "2026-12-21",
+      "ca_applied_through": "2026-12-22",
       "ca_divs": [],
       "ca_div_since": "2026-12-02",
       "ca_qty": [
@@ -87,7 +87,9 @@
       "entry_date": "2026-12-18",
       "peak_close": 60.540000915527344,
       "last_price": 60.540000915527344,
-      "ca_divs": [],
+      "ca_divs": [
+        "2026-12-21"
+      ],
       "ca_div_since": "2026-12-18",
       "ca_splits": [],
       "ca_split_since": "2026-12-18",
@@ -97,7 +99,7 @@
           60
         ]
       ],
-      "ca_applied_through": "2026-12-21",
+      "ca_applied_through": "2026-12-22",
       "ca_split_ratio": {
         "2025-12-05": 2.0
       }
@@ -106,9 +108,11 @@
       "qty": 35,
       "avg_cost": 178.29911171722412,
       "entry_date": "2026-12-18",
-      "peak_close": 178.2100067138672,
+      "peak_close": 178.05999755859375,
       "last_price": 178.0800018310547,
-      "ca_divs": [],
+      "ca_divs": [
+        "2026-12-21"
+      ],
       "ca_div_since": "2026-12-18",
       "ca_splits": [],
       "ca_split_since": "2026-12-18",
@@ -118,15 +122,17 @@
           35
         ]
       ],
-      "ca_applied_through": "2026-12-21"
+      "ca_applied_through": "2026-12-22"
     },
     "XLRE": {
       "qty": 146,
       "avg_cost": 44.272124999999996,
       "entry_date": "2026-12-18",
-      "peak_close": 44.29999923706055,
+      "peak_close": 43.939998626708984,
       "last_price": 43.93999862670898,
-      "ca_divs": [],
+      "ca_divs": [
+        "2026-12-21"
+      ],
       "ca_div_since": "2026-12-18",
       "ca_splits": [],
       "ca_split_since": "2026-12-18",
@@ -136,7 +142,7 @@
           146
         ]
       ],
-      "ca_applied_through": "2026-12-21"
+      "ca_applied_through": "2026-12-22"
     }
   },
   "peak_equity": 101696.69194607032,
