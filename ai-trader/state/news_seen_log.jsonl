@@ -37716,3 +37716,12 @@
 {"key": "9f8ebef66551d994", "symbol": "MS", "published": "2026-12-22T17:10:50+00:00", "first_seen": "2026-12-22T17:27:11.455088+00:00", "outcome": "scored"}
 {"key": "b1ae6a245549db6e", "symbol": "SBUX", "published": "2026-12-21T21:23:00+00:00", "first_seen": "2026-12-22T17:28:10.135804+00:00", "outcome": "stale"}
 {"key": "e398bbc8ccf4a823", "symbol": "TMUS", "published": "2026-12-22T17:17:00+00:00", "first_seen": "2026-12-22T17:28:29.235563+00:00", "outcome": "scored"}
+{"key": "1e26aeeedd890fe4", "symbol": "META", "published": "2026-12-22T17:09:23+00:00", "first_seen": "2026-12-22T17:32:09.295896+00:00", "outcome": "scored"}
+{"key": "d40199a3d2f0c760", "symbol": "CSCO", "published": "2026-12-22T17:09:48+00:00", "first_seen": "2026-12-22T17:32:29.387260+00:00", "outcome": "scored"}
+{"key": "6f576fb5f4f1a903", "symbol": "IBM", "published": "2026-12-22T17:09:18+00:00", "first_seen": "2026-12-22T17:32:29.387309+00:00", "outcome": "scored"}
+{"key": "3a9d637a18c4434d", "symbol": "INTC", "published": "2026-12-22T17:10:05+00:00", "first_seen": "2026-12-22T17:32:29.387321+00:00", "outcome": "scored"}
+{"key": "19092d14cac7ab9d", "symbol": "AXP", "published": "2026-12-22T17:09:49+00:00", "first_seen": "2026-12-22T17:32:29.387536+00:00", "outcome": "scored"}
+{"key": "5c182f63a1f45d7f", "symbol": "NVDA", "published": "2026-12-22T17:24:35+00:00", "first_seen": "2026-12-22T17:32:49.309460+00:00", "outcome": "scored"}
+{"key": "560c3fc525a68da2", "symbol": "NVDA", "published": "2026-12-22T17:10:05+00:00", "first_seen": "2026-12-22T17:32:49.309479+00:00", "outcome": "scored"}
+{"key": "295a8835f942ced9", "symbol": "MU", "published": "2026-12-22T17:10:05+00:00", "first_seen": "2026-12-22T17:32:49.309697+00:00", "outcome": "scored"}
+{"key": "6fc7360484556b99", "symbol": "BAC", "published": "2026-12-22T16:24:54+00:00", "first_seen": "2026-12-22T17:33:49.382046+00:00", "outcome": "stale"}
