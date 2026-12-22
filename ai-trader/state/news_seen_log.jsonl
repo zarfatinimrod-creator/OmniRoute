@@ -37234,3 +37234,13 @@
 {"key": "8da3eeaabc998ddc", "symbol": "AAPL", "published": "2026-12-22T13:00:04+00:00", "first_seen": "2026-12-22T14:08:48.981287+00:00", "outcome": "stale"}
 {"key": "85c56eedce37174b", "symbol": "AMD", "published": "2026-12-22T13:34:00+00:00", "first_seen": "2026-12-22T14:08:48.981652+00:00", "outcome": "stale"}
 {"key": "877e0b48e866ced0", "symbol": "INTC", "published": "2026-12-22T13:34:00+00:00", "first_seen": "2026-12-22T14:08:48.981821+00:00", "outcome": "stale"}
+{"key": "801fb9d8d040c858", "symbol": "MU", "published": "2026-12-22T13:34:00+00:00", "first_seen": "2026-12-22T14:09:08.999140+00:00", "outcome": "stale"}
+{"key": "5a2c2c5ed03bed44", "symbol": "WMT", "published": "2026-12-22T14:03:00+00:00", "first_seen": "2026-12-22T14:11:29.127076+00:00", "outcome": "scored"}
+{"key": "19305a4446d22f49", "symbol": "META", "published": "2026-12-22T13:33:18+00:00", "first_seen": "2026-12-22T14:12:09.080469+00:00", "outcome": "stale"}
+{"key": "a64962799bfe0342", "symbol": "MU", "published": "2026-12-22T13:56:49+00:00", "first_seen": "2026-12-22T14:12:09.080399+00:00", "outcome": "scored"}
+{"key": "da2d2a049036066b", "symbol": "AMZN", "published": "2026-12-22T14:03:00+00:00", "first_seen": "2026-12-22T14:12:09.080821+00:00", "outcome": "scored"}
+{"key": "ca6b17af4e19b1fc", "symbol": "TSLA", "published": "2026-12-22T14:03:00+00:00", "first_seen": "2026-12-22T14:12:09.080878+00:00", "outcome": "scored"}
+{"key": "e7bc66a9fb762b3d", "symbol": "MCD", "published": "2026-12-22T13:47:54+00:00", "first_seen": "2026-12-22T14:13:29.094416+00:00", "outcome": "scored"}
+{"key": "99b2f6beecf87188", "symbol": "NVDA", "published": "2026-12-22T14:05:01+00:00", "first_seen": "2026-12-22T14:15:09.186402+00:00", "outcome": "scored"}
+{"key": "0f308e49e71f5533", "symbol": "XOM", "published": "2026-12-22T13:10:00+00:00", "first_seen": "2026-12-22T14:17:49.262529+00:00", "outcome": "stale"}
+{"key": "05e9ef5c27f77a9e", "symbol": "DIS", "published": "2026-12-22T13:04:00+00:00", "first_seen": "2026-12-22T14:18:09.344468+00:00", "outcome": "stale"}
