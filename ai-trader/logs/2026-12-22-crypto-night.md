@@ -44,3 +44,13 @@
 - `xcheck-tally`: rows 24, flags 7, caught 7, false_alarm 0, miss 0, awaiting 1 (12-21).
 - equity ‏93,819.73 (-6.18%), זהה לתיק הצל.
 - התראה אחת נכנסה לתור של שעות השקט.
+
+## בוקר (משימת סיכום הבוקר, נורתה 06:03:25 UTC)
+- סנכרון: merge-tree יצא 0. הקרנל חדש (fc-v4990), אבל הקבצים נשארו: ב-`~/.claude/skills` יש 19 סקילים, ולכן לא היה צריך להתקין.
+- `cycle --book crypto` (rc=0): ההחלטה של 12-21 executed, יעדים ריקים. הספר במזומן, risk_off.
+- `summary --book crypto --send`: יציאה 0, נמסר ב-ntfy. אין פריטים דחופים.
+- `xcheck-tally`: rows 24, flags 7, caught 7, false_alarm 0, miss 0, awaiting 1 (12-21).
+- דשבורד: blob חדש 8c147651feef4c2075206dc7fdce13e8, ‏datasets/snapshot גרסה 245. ה-blob הישן d8e374fd נמחק. data/users/me ריק.
+- `postmortem`: אין הפסדי קריפטו. ממתינים 9 ההפסדים של ספר המניות מ-12-14 (backlog 94).
+- equity ‏93,819.73 (-6.18%), זהה לתיק הצל.
+- הלילה נסגר.
