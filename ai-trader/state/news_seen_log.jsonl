@@ -37244,3 +37244,5 @@
 {"key": "99b2f6beecf87188", "symbol": "NVDA", "published": "2026-12-22T14:05:01+00:00", "first_seen": "2026-12-22T14:15:09.186402+00:00", "outcome": "scored"}
 {"key": "0f308e49e71f5533", "symbol": "XOM", "published": "2026-12-22T13:10:00+00:00", "first_seen": "2026-12-22T14:17:49.262529+00:00", "outcome": "stale"}
 {"key": "05e9ef5c27f77a9e", "symbol": "DIS", "published": "2026-12-22T13:04:00+00:00", "first_seen": "2026-12-22T14:18:09.344468+00:00", "outcome": "stale"}
+{"key": "c08b314542c05a68", "symbol": "CVX", "published": "2026-12-22T13:10:00+00:00", "first_seen": "2026-12-22T14:18:28.437191+00:00", "outcome": "stale"}
+{"key": "4307570a837fbc18", "symbol": "NVDA", "published": "2026-12-22T14:15:00+00:00", "first_seen": "2026-12-22T14:18:28.436670+00:00", "outcome": "scored"}
