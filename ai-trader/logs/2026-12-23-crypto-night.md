@@ -43,3 +43,16 @@
 - `xcheck-tally`: rows 24, flags 7, caught 7, false_alarm 0, miss 0, awaiting 1 (12-21).
 - equity ‏93,819.73 (-6.18%), זהה לתיק הצל. הספר במזומן, risk_off.
 - התראה אחת נכנסה לתור של שעות השקט.
+
+## בוקר (משימת סיכום הבוקר, נורתה 06:03:18 UTC)
+- סנכרון: merge-tree יצא 0.
+- `cycle --book crypto` (rc=0): **ההחלטה ל-2026-12-22 התקבלה רק בריצה הזו.**
+  - השורה היומית של 12-22 ב-Yahoo ריקה, ולכן היום נבנה מ-24 נרות שעתיים: close BTC-USD 47,971.75. מול Coinbase ‎-1.0bp, בדיקת 5 דקות ‎+0.0bp, would_decline ריק.
+  - regime risk_off, ולכן ההחלטה במזומן ובלי יעדים. אין מה למלא.
+- `summary --book crypto --send`: **יציאה 2**. נמסר ב-ntfy, עם פריט דחוף: "2 skipped runs in 24 h (last: null_value)", כלומר ההחלטה וגם המילוי בלילה דילגו. ההחלטה התקבלה בבוקר, והחשיפה לא השתנתה (מזומן). לא נשלחה PushNotification, כי ntfy מסר.
+- `xcheck-tally`: rows 25, flags 7, caught 7, false_alarm 0, miss 0, awaiting 1 (12-22). השורה של 12-21 נסגרה clean (history ‎-1.5bp).
+- דשבורד: blob חדש 76a9824a14b7fa42747169be52e63d54, ‏datasets/snapshot גרסה 254. ה-blob הישן bffef162 נמחק. data/users ריק.
+  - כלי ה-Artifact של הסשן הוחלפו בכלי claude-artifacts (upload_asset, db_get, db_write, delete_asset, db_list). הצעדים זהים. ל-db_list צריך לתת את מזהה המשתמש u_A3kAAXoiDeNSXqWuWDlBFA במקום me.
+- `postmortem`: אין הפסדי קריפטו. ממתינים 9 ההפסדים של ספר המניות מ-12-14 (backlog 94).
+- equity ‏93,819.73 (-6.18%), זהה לתיק הצל.
+- הלילה נסגר.
