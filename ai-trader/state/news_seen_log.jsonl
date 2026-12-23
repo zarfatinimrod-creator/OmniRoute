@@ -38938,3 +38938,8 @@
 {"key": "1f983767a75a42ac", "symbol": "MSFT", "published": "2026-12-23T17:41:54+00:00", "first_seen": "2026-12-23T17:45:38.507178+00:00", "outcome": "scored"}
 {"key": "45bbcae6709f0631", "symbol": "BLK", "published": "2026-12-23T05:01:00+00:00", "first_seen": "2026-12-23T17:50:38.603889+00:00", "outcome": "stale"}
 {"key": "4c7f0b8858b032d9", "symbol": "NVDA", "published": "2026-12-23T17:30:05+00:00", "first_seen": "2026-12-23T17:50:58.557342+00:00", "outcome": "scored"}
+{"key": "bf5d97adb727fae7", "symbol": "CSCO", "published": "2026-12-23T17:49:59+00:00", "first_seen": "2026-12-23T17:53:58.651500+00:00", "outcome": "scored"}
+{"key": "f7299f72876dbad1", "symbol": "DIS", "published": "2026-12-23T17:47:19+00:00", "first_seen": "2026-12-23T17:55:58.699996+00:00", "outcome": "scored"}
+{"key": "f136b37551556a2e", "symbol": "MS", "published": "2026-12-23T17:47:19+00:00", "first_seen": "2026-12-23T17:55:58.700327+00:00", "outcome": "scored"}
+{"key": "b62c260c208eb09a", "symbol": "TSLA", "published": "2026-12-23T17:49:01+00:00", "first_seen": "2026-12-23T17:56:38.834097+00:00", "outcome": "scored"}
+{"key": "92ed50d578d5f2e2", "symbol": "ORCL", "published": "2026-12-23T17:37:20+00:00", "first_seen": "2026-12-23T17:57:58.723095+00:00", "outcome": "scored"}
