@@ -16,6 +16,9 @@ PASS -> only then merge. Sources: research/2026-11-09-repo-sweep-take-list.md, r
     time-machine list, so critic + unit suite): never decide on a close older than the recorded decision date.
     Open after the fix: a stock panel with a missing final row (no hourly rebuild for stocks) still feeds the next
     decision across the gap; the close slot checks whether Yahoo refilled 12-22.
+    2026-12-23 close: Yahoo's 12-22 row still null (SPY 12-21 731.48, 12-22 None, 12-23 734.44, read 21:23Z). The
+    12-23 decision was made on the gapped panel (no rebalance, no stop, no entries). Grading also waits on it: no
+    prediction matured today, because the 12-22 row is one of the counted trading days.
     Critic follow-ups (nonblocking): (h1) `cycle --propose` still proposes on the older close and saves proposal.json
     dated D1, so a desk veto/shrink logged in that window would bind to no decision (cycle.py:915 skips the guard under
     propose; one condition change); (h2) a blocked run appends an event, so each slot notifies until a newer final
@@ -880,6 +883,7 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     Fourth day: the 2026-12-21 close (`cycle --propose` and `cycle`) found it unavailable for 12-20..12-25. No
     rebalance that day, so nothing was blocked (logs/2026-12-21-close.md).
     Fifth day: the 2026-12-22 close found it unavailable for 12-21..12-26; again no rebalance, nothing blocked.
+    Sixth day: the 2026-12-23 close found it unavailable for 12-22..12-27; again no rebalance, nothing blocked.
 101. [stocks][design, rule 4; from the 95(c)+(e) round-7 critic, 2026-12-20] Replace the anchor inference with
     located split dates. Today `_shows_split` guesses from one date's close move whether a stale listing was a real
     split, and seven rounds showed it cannot converge (95). The critic's design: (1) a split is an event (ratio,
