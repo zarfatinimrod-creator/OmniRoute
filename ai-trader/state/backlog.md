@@ -703,7 +703,7 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     6a665a35 COP, e198e33d ABBV; -$1,164.16 paper) are one review. Draft verdict ops_defect (inside rules yes, data ok
     yes, the outage delayed the trims by $93.29), causes regime_trim, atr_stop_hit, engine_down. Not recorded: the
     protocol records an ops_defect only after its fix is pushed, and the fix is this item, which waits for the owner.
-    OWNER'S ANSWER 2026-12-23 18:4x UTC (chat): "א" - option (a), the fresh-session scheduled watcher. Built the same
+    OWNER'S ANSWER 2026-12-23 about 18:50 UTC (chat): "א" - option (a), the fresh-session scheduled watcher. Built the same
     day: design and stored prompt in state/outside_watcher.md; the prompt and its rule replayed on the branch
     history by a separate Opus reviewer (wf_2a50e777-7f6) before the task is created.
 95. [stocks][small, from the 90 gates, 2026-12-06] Split corners in `apply_corporate_actions`, none hit live (no held

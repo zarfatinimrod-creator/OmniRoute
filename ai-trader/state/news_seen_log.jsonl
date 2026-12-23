@@ -39042,3 +39042,4 @@
 {"key": "a42e7497ca4d7472", "symbol": "GS", "published": "2026-12-23T18:37:32+00:00", "first_seen": "2026-12-23T18:46:59.918146+00:00", "outcome": "scored"}
 {"key": "057074f3acd69842", "symbol": "TSLA", "published": "2026-12-23T18:36:12+00:00", "first_seen": "2026-12-23T18:49:20.013694+00:00", "outcome": "scored"}
 {"key": "5eded818a6c8b33b", "symbol": "NVDA", "published": "2026-12-23T18:42:38+00:00", "first_seen": "2026-12-23T18:50:20.057837+00:00", "outcome": "scored"}
+{"key": "e58ef2b9c0538bbe", "symbol": "GOOGL", "published": "2026-12-23T17:50:38+00:00", "first_seen": "2026-12-23T18:53:00.056941+00:00", "outcome": "stale"}
