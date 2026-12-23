@@ -4,6 +4,7 @@ Every item: implement behind a config switch -> paired sweep before/after (strat
 PASS -> only then merge. Sources: research/2026-11-09-repo-sweep-take-list.md, research/*.md, critic notes.
 
 ## Open (priority order)
+2026-12-23 REPEATED CAUSE engine_down (reviews of 2026-11-10 MU and 2026-12-23 for the 12-14 sales): both fixed - the news engine death by the supervisor (11-11), the trader-session death by the outside watcher (backlog 94, done 12-23). The repeat counts of regime_trim and atr_stop_hit (9 each) come from that one ops_defect review covering 9 sales of one event; those exits worked as written, no defect.
 102. DONE 2026-12-23 (merged f84fa771 from 488eec3a; quant-critic PASS, 0 blocking; suite 1084 OK; red before the fix:
     'Lists differ: [D2, D1] != [D2]'). Follow-ups below stay open. [defect][stocks][live path, found 2026-12-23 open, no trade] The open run decided on an OLDER close than the
     decision already recorded. Yahoo's daily reply had a null 2026-12-22 row for SPY, AMGN, PG (and the rest; read
