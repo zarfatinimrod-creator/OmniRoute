@@ -38895,3 +38895,5 @@
 {"key": "86054c93097acfab", "symbol": "AMD", "published": "2026-12-23T16:50:39+00:00", "first_seen": "2026-12-23T17:25:55.935382+00:00", "outcome": "stale"}
 {"key": "48c8aec99cf6fd7b", "symbol": "CVX", "published": "2026-12-23T17:18:42+00:00", "first_seen": "2026-12-23T17:25:55.936387+00:00", "outcome": "scored"}
 {"key": "d0b0206cc21703f6", "symbol": "AMZN", "published": "2026-12-23T15:34:13+00:00", "first_seen": "2026-12-23T17:27:55.970941+00:00", "outcome": "stale"}
+{"key": "8dae1abe89ada72f", "symbol": "GOOGL", "published": "2026-12-23T17:27:44+00:00", "first_seen": "2026-12-23T17:28:38.040802+00:00", "outcome": "scored"}
+{"key": "c65424b68aa904f2", "symbol": "BAC", "published": "2026-12-23T17:20:16+00:00", "first_seen": "2026-12-23T17:28:38.041129+00:00", "outcome": "scored"}
