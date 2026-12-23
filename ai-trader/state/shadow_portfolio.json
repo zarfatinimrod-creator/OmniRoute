@@ -6,8 +6,8 @@
       "avg_cost": 473.93176322937006,
       "entry_date": "2026-11-09",
       "peak_close": 485.3500061035156,
-      "last_price": 466.9599914550781,
-      "ca_applied_through": "2026-12-22",
+      "last_price": 470.1300048828125,
+      "ca_applied_through": "2026-12-23",
       "ca_divs": [
         "2026-11-20"
       ],
@@ -34,8 +34,8 @@
       "avg_cost": 171.36887330252213,
       "entry_date": "2026-11-23",
       "peak_close": 177.0800018310547,
-      "last_price": 173.94000244140625,
-      "ca_applied_through": "2026-12-22",
+      "last_price": 173.05999755859375,
+      "ca_applied_through": "2026-12-23",
       "ca_divs": [],
       "ca_div_since": "2026-12-02",
       "ca_qty": [
@@ -60,8 +60,8 @@
       "avg_cost": 418.0989535491943,
       "entry_date": "2026-11-23",
       "peak_close": 438.7200012207031,
-      "last_price": 438.7200012207031,
-      "ca_applied_through": "2026-12-22",
+      "last_price": 432.70001220703125,
+      "ca_applied_through": "2026-12-23",
       "ca_divs": [],
       "ca_div_since": "2026-12-02",
       "ca_qty": [
@@ -86,7 +86,7 @@
       "avg_cost": 59.24961122131347,
       "entry_date": "2026-12-18",
       "peak_close": 61.45000076293945,
-      "last_price": 61.45000076293945,
+      "last_price": 60.54999923706055,
       "ca_divs": [
         "2026-12-21"
       ],
@@ -99,7 +99,7 @@
           60
         ]
       ],
-      "ca_applied_through": "2026-12-22",
+      "ca_applied_through": "2026-12-23",
       "ca_split_ratio": {
         "2025-12-05": 2.0
       }
@@ -109,7 +109,7 @@
       "avg_cost": 178.29911171722412,
       "entry_date": "2026-12-18",
       "peak_close": 178.5399932861328,
-      "last_price": 178.5399932861328,
+      "last_price": 178.05999755859375,
       "ca_divs": [
         "2026-12-21"
       ],
@@ -122,14 +122,14 @@
           35
         ]
       ],
-      "ca_applied_through": "2026-12-22"
+      "ca_applied_through": "2026-12-23"
     },
     "XLRE": {
       "qty": 146,
       "avg_cost": 44.272124999999996,
       "entry_date": "2026-12-18",
       "peak_close": 44.2400016784668,
-      "last_price": 44.2400016784668,
+      "last_price": 43.939998626708984,
       "ca_divs": [
         "2026-12-21"
       ],
@@ -142,7 +142,7 @@
           146
         ]
       ],
-      "ca_applied_through": "2026-12-22"
+      "ca_applied_through": "2026-12-23"
     }
   },
   "peak_equity": 101770.54685771045,
@@ -160,6 +160,6 @@
     "LLY": "2026-12-31",
     "SBUX": "2026-12-31"
   },
-  "last_mark": "2026-12-22",
+  "last_mark": "2026-12-21",
   "last_rebalance": "2026-12-17"
 }

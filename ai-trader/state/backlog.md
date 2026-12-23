@@ -4,6 +4,17 @@ Every item: implement behind a config switch -> paired sweep before/after (strat
 PASS -> only then merge. Sources: research/2026-11-09-repo-sweep-take-list.md, research/*.md, critic notes.
 
 ## Open (priority order)
+102. [defect][stocks][live path, found 2026-12-23 open, no trade] The open run decided on an OLDER close than the
+    decision already recorded. Yahoo's daily reply had a null 2026-12-22 row for SPY, AMGN, PG (and the rest; read
+    14:58Z: 12-21 731.48, 12-22 None, 12-23 intraday), the panel dropped it, so at 14:54Z last = 12-23 (not final) and
+    prev = 12-21. cycle.py re-decides whenever pending.decision_date != dec_bar, so it replaced the 12-22 decision
+    (close run 12-22 21:26Z) with a new 2026-12-21 record (decisions.jsonl, logged 2026-12-23T14:54:43Z) and filled it
+    again at today's open (exits_only, nothing traded: executed []). Harmless today (no rebalance, no stop); on a
+    rebalance or stop day it could trade on a stale close. The crypto branch already refuses this (backlog 68:
+    'never decide on an older close'); the stock branch has no such guard. Fix (rule 4; cycle.py is not on the
+    time-machine list, so critic + unit suite): never decide on a close older than the recorded decision date.
+    Open after the fix: a stock panel with a missing final row (no hourly rebuild for stocks) still feeds the next
+    decision across the gap; the close slot checks whether Yahoo refilled 12-22.
 Owner's decision 2026-11-16 (research/2026-11-16-real-money-review.md): stock and crypto strategy parameters FROZEN;
 the improvement effort goes to item 3 (opportunistic insider purchases, log-only book, sealed holdout, kill criterion
 written first) after defects; real-money gate = 6 months forward (CLAUDE.md hard rule 1).

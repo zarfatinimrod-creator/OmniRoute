@@ -5,6 +5,11 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
 
 ## Open
 
+- **2026-12-23 15:05 - trader session** - files: `aitrader/cycle.py`, new `tests/test_cycle_older_close.py`.
+  Purpose: backlog 102 (defect): the stock branch must never decide on a close older than the decision already
+  recorded (open of 2026-12-23 re-decided 12-21 after the 12-22 decision because Yahoo's 12-22 daily row was null).
+  Rule 4: quant-critic + unit suite (cycle.py is not on the time-machine list).
+
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
   `aitrader/notify.py`, `aitrader/supervise.py`, `aitrader/deadman.py`, `aitrader/ownerlines.py`,
   `aitrader/uptime.py`, `aitrader/slots.py`, `aitrader/watch.py`, `config.json`, `.gitignore`, `CLAUDE.md`,
