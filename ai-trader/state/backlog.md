@@ -680,7 +680,9 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     - The 89 fix pays no cash for ex-dates inside the old mark (paying twice is worse than the known miss).
     - A one-off credit needs Nimrod's answer (question sent 2026-12-02). Until then both books' returns understate
       by these amounts: about 0.13% main, 0.18% shadow.
-94. [ops][defect, Law 2 point 4; owner decision] The trader session itself died (worker restart loop) from about
+94. DONE 2026-12-23 23:18 UTC: the outside watcher runs as a fresh-session scheduled task, 7 checks a day outside quiet
+    hours, reading the trader's committed write times through raw.githubusercontent.com (state/outside_watcher.md).
+    First real check: ok. [ops][defect, Law 2 point 4; owner decision] The trader session itself died (worker restart loop) from about
     2026-12-02 17:30 UTC to 2026-12-06 06:04 UTC and nothing told the owner: no slot ran, and the news supervisor and
     every alert live inside the same container, so they died with it. Missed: stock decisions on the 12-02 and 12-03
     closes (checked after: no stop would have fired on 12-02, 12-03 or 12-04 closes), four crypto nights (book in cash,
