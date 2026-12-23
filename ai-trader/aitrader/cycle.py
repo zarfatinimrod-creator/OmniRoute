@@ -911,6 +911,10 @@ def run_cycle(execute: bool = True, force_rebalance: bool = False, max_age_hours
             events.append(f"אין עדיין שורת {(dec_bar + pd.Timedelta(days=1)).date()} - אין החלטה על {dec_bar.date()}, ריצה מאוחרת תנסה שוב")
             dec_bar = close.index[close.index < dec_bar][-1]
             last = close.index[-1]
+    rec = (journal.load_json("pending.json") or {}).get("decision_date") or ""
+    if not (no_decision or propose) and rec > str(dec_bar.date()):  # backlog 102: never decide on a close older than the recorded decision
+        no_decision = (f"הסגירה הסופית האחרונה בנתונים היא {dec_bar.date()}, ישנה מההחלטה הרשומה של {rec} (שורה יומית חסרה או לא"
+                       " סופית) - אין החלטה בריצה הזו, הזמנה ממתינה עדיין מתמלאת, ריצה מאוחרת תנסה שוב")
     if no_decision:
         if propose:
             return {"skipped": no_decision, "executed": [], "decided_now": False, "events": [no_decision]}
