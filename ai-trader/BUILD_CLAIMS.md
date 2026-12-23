@@ -5,11 +5,6 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
 
 ## Open
 
-- **2026-12-23 14:57 - trader session** - files: `aitrader/cycle.py`, new `tests/test_cycle_older_close.py`.
-  Purpose: backlog 102 (defect): the stock branch must never decide on a close older than the decision already
-  recorded (open of 2026-12-23 re-decided 12-21 after the 12-22 decision because Yahoo's 12-22 daily row was null).
-  Rule 4: quant-critic + unit suite (cycle.py is not on the time-machine list).
-
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
   `aitrader/notify.py`, `aitrader/supervise.py`, `aitrader/deadman.py`, `aitrader/ownerlines.py`,
   `aitrader/uptime.py`, `aitrader/slots.py`, `aitrader/watch.py`, `config.json`, `.gitignore`, `CLAUDE.md`,
@@ -51,6 +46,13 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
      exist; Nimrod was told by push, as the 08:00 slot asked.
 
 ## Done
+
+- **2026-12-23 14:57 - trader session** - files: `aitrader/cycle.py`, new `tests/test_cycle_older_close.py`.
+  Purpose: backlog 102 (defect): the stock branch must never decide on a close older than the decision already
+  recorded (open of 2026-12-23 re-decided 12-21 after the 12-22 decision because Yahoo's 12-22 daily row was null).
+  Rule 4: quant-critic + unit suite (cycle.py is not on the time-machine list).
+  Done 2026-12-23 15:20 UTC: merged f84fa771 (from 488eec3a); quant-critic PASS (0 blocking); suite 1084 OK; no sweep
+  (cycle.py is not on the time-machine list; critic confirmed). Follow-ups in backlog 102 (h1-h3).
 
 - **2026-12-19 15:18 - trader session (weekly review of 2026-12-19)** - files: `aitrader/broker.py`, `aitrader/cycle.py`
   (only if the 95(e) fix needs the run's corporate actions at fill time), new test file `tests/test_ca_split_twice.py`.

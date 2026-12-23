@@ -4,7 +4,8 @@ Every item: implement behind a config switch -> paired sweep before/after (strat
 PASS -> only then merge. Sources: research/2026-11-09-repo-sweep-take-list.md, research/*.md, critic notes.
 
 ## Open (priority order)
-102. [defect][stocks][live path, found 2026-12-23 open, no trade] The open run decided on an OLDER close than the
+102. DONE 2026-12-23 (merged f84fa771 from 488eec3a; quant-critic PASS, 0 blocking; suite 1084 OK; red before the fix:
+    'Lists differ: [D2, D1] != [D2]'). Follow-ups below stay open. [defect][stocks][live path, found 2026-12-23 open, no trade] The open run decided on an OLDER close than the
     decision already recorded. Yahoo's daily reply had a null 2026-12-22 row for SPY, AMGN, PG (and the rest; read
     about 14:56Z: 12-21 731.48, 12-22 None, 12-23 intraday), the panel dropped it, so at 14:54Z last = 12-23 (not final) and
     prev = 12-21. cycle.py re-decides whenever pending.decision_date != dec_bar, so it replaced the 12-22 decision
@@ -15,6 +16,11 @@ PASS -> only then merge. Sources: research/2026-11-09-repo-sweep-take-list.md, r
     time-machine list, so critic + unit suite): never decide on a close older than the recorded decision date.
     Open after the fix: a stock panel with a missing final row (no hourly rebuild for stocks) still feeds the next
     decision across the gap; the close slot checks whether Yahoo refilled 12-22.
+    Critic follow-ups (nonblocking): (h1) `cycle --propose` still proposes on the older close and saves proposal.json
+    dated D1, so a desk veto/shrink logged in that window would bind to no decision (cycle.py:915 skips the guard under
+    propose; one condition change); (h2) a blocked run appends an event, so each slot notifies until a newer final
+    close (as backlog 68 does); (h3) the message says the waiting order fills also when nothing waits (cosmetic).
+    The extra 2026-12-21 record logged 14:54:43Z stays in decisions.jsonl (append-only chain); it traded nothing.
 Owner's decision 2026-11-16 (research/2026-11-16-real-money-review.md): stock and crypto strategy parameters FROZEN;
 the improvement effort goes to item 3 (opportunistic insider purchases, log-only book, sealed holdout, kill criterion
 written first) after defects; real-money gate = 6 months forward (CLAUDE.md hard rule 1).

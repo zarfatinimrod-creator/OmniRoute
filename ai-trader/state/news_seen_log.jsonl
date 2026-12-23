@@ -38645,3 +38645,5 @@
 {"key": "c8e91c5f8558fc35", "symbol": "ORCL", "published": "2026-12-23T15:04:58+00:00", "first_seen": "2026-12-23T15:14:35.042057+00:00", "outcome": "scored"}
 {"key": "ea8dbe68b8a2c8a7", "symbol": "ADBE", "published": "2026-12-23T12:00:00+00:00", "first_seen": "2026-12-23T15:18:35.087819+00:00", "outcome": "stale"}
 {"key": "6041e7564734000a", "symbol": "SBUX", "published": "2026-12-23T15:07:47+00:00", "first_seen": "2026-12-23T15:19:15.111385+00:00", "outcome": "scored"}
+{"key": "acbdeff03d08319a", "symbol": "MSFT", "published": "2026-12-23T15:08:13+00:00", "first_seen": "2026-12-23T15:19:55.119983+00:00", "outcome": "scored"}
+{"key": "b6ad578564e38186", "symbol": "XOM", "published": "2026-12-23T15:07:42+00:00", "first_seen": "2026-12-23T15:19:55.120572+00:00", "outcome": "scored"}
