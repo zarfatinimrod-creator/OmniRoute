@@ -38542,3 +38542,5 @@
 {"key": "d80a0c622b5ba5ef", "symbol": "NVDA", "published": "2026-12-23T14:22:46+00:00", "first_seen": "2026-12-23T14:36:34.137062+00:00", "outcome": "scored"}
 {"key": "70286601ab446cde", "symbol": "DIS", "published": "2026-12-23T14:22:46+00:00", "first_seen": "2026-12-23T14:36:34.137363+00:00", "outcome": "scored"}
 {"key": "e19a8dc3ef66e63d", "symbol": "MRK", "published": "2026-12-23T13:30:03+00:00", "first_seen": "2026-12-23T14:37:34.108322+00:00", "outcome": "stale"}
+{"key": "5f1eebc97782a410", "symbol": "MSFT", "published": "2026-12-23T13:26:00+00:00", "first_seen": "2026-12-23T14:37:54.124358+00:00", "outcome": "stale"}
+{"key": "9d982521930ed89e", "symbol": "AMZN", "published": "2026-12-23T13:26:00+00:00", "first_seen": "2026-12-23T14:37:54.124994+00:00", "outcome": "stale"}
