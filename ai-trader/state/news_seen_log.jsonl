@@ -38652,3 +38652,6 @@
 {"key": "12ed7588370fc0e3", "symbol": "NVDA", "published": "2026-12-23T15:07:42+00:00", "first_seen": "2026-12-23T15:20:15.174715+00:00", "outcome": "scored"}
 {"key": "ca376856d3ed31e6", "symbol": "GOOGL", "published": "2026-12-23T15:08:13+00:00", "first_seen": "2026-12-23T15:20:15.175208+00:00", "outcome": "scored"}
 {"key": "7b28a8a6cd96a820", "symbol": "GOOGL", "published": "2026-12-23T15:07:42+00:00", "first_seen": "2026-12-23T15:20:15.175220+00:00", "outcome": "scored"}
+{"key": "064f921cbf79a3a1", "symbol": "INTC", "published": "2026-12-23T14:06:00+00:00", "first_seen": "2026-12-23T15:20:35.128738+00:00", "outcome": "stale"}
+{"key": "87c2bd5e91af260c", "symbol": "PLTR", "published": "2026-12-23T15:15:00+00:00", "first_seen": "2026-12-23T15:20:35.129094+00:00", "outcome": "scored"}
+{"key": "abc7a83c57f56a03", "symbol": "JNJ", "published": "2026-12-23T15:14:00+00:00", "first_seen": "2026-12-23T15:20:35.129292+00:00", "outcome": "scored"}
