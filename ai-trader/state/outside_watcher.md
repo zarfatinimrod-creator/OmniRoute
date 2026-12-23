@@ -48,6 +48,13 @@ alone with a stdlib script (no clone needed). Dry run here 2026-12-23 19:0x UTC:
 - The run's model was not Opus: create_trigger takes no model. Not changed without the owner.
 - Fix 19:10 UTC (update_trigger): when `gh` fails, the script reads GitHub's public API (the repository is public)
   and raw.githubusercontent.com. Tested here with a `gh` that fails: result ok, via api.
+- First scheduled run 2026-12-23 19:19 UTC: W0 again (a second false alert to the owner; ntfy=delivered,
+  PushNotification=sent). So a fresh session with no repository attached cannot reach GitHub at all (gh, the public
+  API and raw.githubusercontent.com all failed), while ntfy.sh is reachable. The task was DISABLED at 19:23 UTC so it
+  does not send a false alert every hour.
+- Fix needs the owner: attach this repository to the task on its page in claude.ai (routines). Then `gh` has access
+  and the check reads the branch. Alternative without him: the trader publishes a heartbeat to a second ntfy topic and
+  the watcher reads it from ntfy.sh (a code change through rule 4).
 
 ## Stored prompt
 

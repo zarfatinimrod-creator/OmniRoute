@@ -706,6 +706,10 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     OWNER'S ANSWER 2026-12-23 about 18:50 UTC (chat): "א" - option (a), the fresh-session scheduled watcher. Built the same
     day: design and stored prompt in state/outside_watcher.md; the prompt and its rule replayed on the branch
     history by a separate Opus reviewer (wf_2a50e777-7f6) before the task is created.
+    2026-12-23 19:23 UTC: task created at 19:08, but both runs (19:08 drill, 19:19 scheduled) sent a false W0: a fresh
+    session with no repository attached cannot reach GitHub. Task disabled. Waiting on the owner to attach the
+    repository to the task (or the ntfy-heartbeat alternative). The 12-14 loss review stays unrecorded until the
+    watcher passes a real check. Details: state/outside_watcher.md.
 95. [stocks][small, from the 90 gates, 2026-12-06] Split corners in `apply_corporate_actions`, none hit live (no held
     name has a split after its entry; AAPL 2020-08-31 is the only one in a held name). The universe does list recent
     splits (`.cache/*_events.json`): NFLX 2025-11-17 10:1, NOW 2025-12-18 5:1, BKNG 2026-04-06 25:1, five sector ETFs
