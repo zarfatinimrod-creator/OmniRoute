@@ -39070,3 +39070,6 @@
 {"key": "5d3bbbb59184616a", "symbol": "NVDA", "published": "2026-12-23T18:54:47+00:00", "first_seen": "2026-12-23T19:17:34.148101+00:00", "outcome": "scored"}
 {"key": "f7ebd76c9ca6710c", "symbol": "NKE", "published": "2026-12-23T19:14:49+00:00", "first_seen": "2026-12-23T19:17:55.336984+00:00", "outcome": "scored"}
 {"key": "7ba8482309e2e1ed", "symbol": "NVDA", "published": "2026-12-23T19:17:00+00:00", "first_seen": "2026-12-23T19:21:54.233486+00:00", "outcome": "scored"}
+{"key": "a39f739cbe2953ff", "symbol": "COST", "published": "2026-12-23T13:18:37+00:00", "first_seen": "2026-12-23T19:24:14.289107+00:00", "outcome": "stale"}
+{"key": "0c50a586771dd7b5", "symbol": "NVDA", "published": "2026-12-23T19:20:02+00:00", "first_seen": "2026-12-23T19:24:14.288766+00:00", "outcome": "scored"}
+{"key": "1cbfbbab7f53f8d7", "symbol": "BRK-B", "published": "2026-12-23T13:18:37+00:00", "first_seen": "2026-12-23T19:24:34.345329+00:00", "outcome": "stale"}
