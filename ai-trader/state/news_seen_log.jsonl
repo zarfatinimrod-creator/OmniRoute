@@ -38593,3 +38593,8 @@
 {"key": "f977352e06976025", "symbol": "LMT", "published": "2026-12-23T14:53:00+00:00", "first_seen": "2026-12-23T14:57:14.590346+00:00", "outcome": "scored"}
 {"key": "5f82452fdd34dbbc", "symbol": "LMT", "published": "2026-12-23T14:50:00+00:00", "first_seen": "2026-12-23T14:57:14.590379+00:00", "outcome": "scored"}
 {"key": "0cf95f868d7cb33a", "symbol": "LMT", "published": "2026-12-23T14:48:00+00:00", "first_seen": "2026-12-23T14:57:14.590384+00:00", "outcome": "scored"}
+{"key": "bf0024318da02355", "symbol": "CSCO", "published": "2026-12-23T14:50:00+00:00", "first_seen": "2026-12-23T14:57:34.672062+00:00", "outcome": "scored"}
+{"key": "e8e313d41ac2049b", "symbol": "PLTR", "published": "2026-12-23T14:53:00+00:00", "first_seen": "2026-12-23T14:57:34.672144+00:00", "outcome": "scored"}
+{"key": "e1519b0cf76a40f2", "symbol": "WMT", "published": "2026-12-23T14:47:43+00:00", "first_seen": "2026-12-23T14:57:54.639276+00:00", "outcome": "scored"}
+{"key": "7d4a1991435a030b", "symbol": "LLY", "published": "2026-12-23T13:50:00+00:00", "first_seen": "2026-12-23T14:58:14.654365+00:00", "outcome": "stale"}
+{"key": "8ff59621e6adfc10", "symbol": "LMT", "published": "2026-12-23T13:47:00+00:00", "first_seen": "2026-12-23T14:58:14.654839+00:00", "outcome": "stale"}
