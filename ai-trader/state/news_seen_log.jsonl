@@ -38590,3 +38590,6 @@
 {"key": "810721f841789636", "symbol": "AVGO", "published": "2026-12-23T05:30:49+00:00", "first_seen": "2026-12-23T14:54:34.522480+00:00", "outcome": "stale"}
 {"key": "36f1673e1fb55121", "symbol": "AMD", "published": "2026-12-23T05:30:49+00:00", "first_seen": "2026-12-23T14:54:54.577446+00:00", "outcome": "stale"}
 {"key": "fa7488489404fe53", "symbol": "NVDA", "published": "2026-12-23T14:53:49+00:00", "first_seen": "2026-12-23T14:56:14.633443+00:00", "outcome": "scored"}
+{"key": "f977352e06976025", "symbol": "LMT", "published": "2026-12-23T14:53:00+00:00", "first_seen": "2026-12-23T14:57:14.590346+00:00", "outcome": "scored"}
+{"key": "5f82452fdd34dbbc", "symbol": "LMT", "published": "2026-12-23T14:50:00+00:00", "first_seen": "2026-12-23T14:57:14.590379+00:00", "outcome": "scored"}
+{"key": "0cf95f868d7cb33a", "symbol": "LMT", "published": "2026-12-23T14:48:00+00:00", "first_seen": "2026-12-23T14:57:14.590384+00:00", "outcome": "scored"}
