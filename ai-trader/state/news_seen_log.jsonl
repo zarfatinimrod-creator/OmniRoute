@@ -40021,3 +40021,5 @@
 {"key": "44c55dff398837a4", "symbol": "UNP", "published": "2026-12-24T18:31:00+00:00", "first_seen": "2026-12-24T19:36:34.984472+00:00", "outcome": "stale"}
 {"key": "4e56420b4693425a", "symbol": "NEE", "published": "2026-12-24T18:31:00+00:00", "first_seen": "2026-12-24T19:36:51.524948+00:00", "outcome": "stale"}
 {"key": "6650a9de98949af9", "symbol": "MU", "published": "2026-12-24T19:17:57+00:00", "first_seen": "2026-12-24T19:37:12.561214+00:00", "outcome": "scored"}
+{"key": "b7581faa0d14f8ce", "symbol": "NVDA", "published": "2026-12-24T19:35:01+00:00", "first_seen": "2026-12-24T19:42:31.644533+00:00", "outcome": "scored"}
+{"key": "3541ceff56b13654", "symbol": "BRK-B", "published": "2026-12-24T19:35:01+00:00", "first_seen": "2026-12-24T19:42:51.642419+00:00", "outcome": "scored"}
