@@ -41,3 +41,14 @@
 - `xcheck-tally`: rows 26, flags 7, caught 7, false_alarm 0, miss 0, awaiting 1 (12-23).
 - equity ‏93,819.73 (-6.18%), זהה לתיק הצל. risk_off.
 - התראה אחת נכנסה לתור של שעות השקט.
+
+## בוקר (משימת סיכום הבוקר, נורתה 06:03:26 UTC)
+- סנכרון: merge-tree יצא 0.
+- `cycle --book crypto` (rc=0): ההחלטה של 12-23 כבר executed, בלי יעדים. הספר במזומן, risk_off.
+  - בנייה מחדש מנרות שעתיים נתנה הפעם close BTC-USD 47,002.86. בהחלטה נעשה שימוש ב-47,021.23, כך ש-Yahoo תיקן את הנרות השעתיים ב-‎-3.9bp. בדיקת ה-xcheck תבדוק את זה; ההחלטה הייתה מזומן ממילא.
+- `summary --book crypto --send`: יציאה 0, נמסר ב-ntfy. אין פריטים דחופים.
+- `xcheck-tally`: rows 26, flags 7, caught 7, false_alarm 0, miss 0, awaiting 1 (12-23).
+- דשבורד: blob חדש ec6663801c9f9f79b8954110fdcf31f2, ‏datasets/snapshot גרסה 263. ה-blob הישן e9c33649 נמחק. data/users ריק.
+- `postmortem`: אין הפסדים שממתינים.
+- equity ‏93,819.73 (-6.18%), זהה לתיק הצל.
+- הלילה נסגר.
