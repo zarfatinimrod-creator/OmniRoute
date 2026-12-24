@@ -8580,3 +8580,4 @@
 {"t": "2026-12-24T13:09:03+00:00", "ev": "start", "sup": 22397, "child": 22410, "n": 1, "backoff_s": 0}
 {"t": "2026-12-24T13:09:03+00:00", "ev": "up", "sup": 22397, "child": 22410, "down_from": null, "down_s": null, "blind_s": 0, "handover_s": null, "held": {}, "blind": [], "commit": null, "dirty": null, "code_changed": null, "sold": []}
 {"t": "2026-12-24T13:09:04+00:00", "ev": "code", "sup": 22397, "child": 22410, "commit": "6edba185", "dirty": false, "code_changed": true}
+{"t": "2026-12-24T13:10:00+00:00", "ev": "mark", "sup": 22397, "hb": 5.4, "stop": null, "n": 0, "open": false, "blind": [], "dm": null, "left": null}
