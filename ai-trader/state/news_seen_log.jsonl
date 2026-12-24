@@ -39937,3 +39937,8 @@
 {"key": "938e9e47df62b69a", "symbol": "AVGO", "published": "2026-12-24T17:40:05+00:00", "first_seen": "2026-12-24T17:52:31.522428+00:00", "outcome": "scored"}
 {"key": "793a2c21b7c81311", "symbol": "AMZN", "published": "2026-12-24T16:19:59+00:00", "first_seen": "2026-12-24T17:53:31.534263+00:00", "outcome": "stale"}
 {"key": "076aca5dd71b8dcc", "symbol": "CSCO", "published": "2026-12-24T17:47:39+00:00", "first_seen": "2026-12-24T17:55:11.671188+00:00", "outcome": "scored"}
+{"key": "ef214e9981d971fd", "symbol": "GOOGL", "published": "2026-12-24T17:56:02+00:00", "first_seen": "2026-12-24T18:02:31.768961+00:00", "outcome": "scored"}
+{"key": "7afd50243078f161", "symbol": "MA", "published": "2026-12-24T18:00:00+00:00", "first_seen": "2026-12-24T18:02:51.722073+00:00", "outcome": "scored"}
+{"key": "47702b93d7b38914", "symbol": "NVDA", "published": "2026-12-24T17:56:02+00:00", "first_seen": "2026-12-24T18:03:31.729674+00:00", "outcome": "scored"}
+{"key": "31b078d623a897a0", "symbol": "V", "published": "2026-12-24T18:00:00+00:00", "first_seen": "2026-12-24T18:03:51.769441+00:00", "outcome": "scored"}
+{"key": "44ae671b6f3e976b", "symbol": "TSLA", "published": "2026-12-24T17:55:46+00:00", "first_seen": "2026-12-24T18:06:51.796132+00:00", "outcome": "scored"}
