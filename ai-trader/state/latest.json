@@ -1,27 +1,27 @@
 {
   "date": "2026-12-24",
-  "as_of_utc": "2026-12-24T17:52:43+00:00",
+  "as_of_utc": "2026-12-24T21:28:13+00:00",
   "market": {
-    "is_open": true,
+    "is_open": false,
     "regular_start_utc": "2026-12-24T14:30:00+00:00",
     "regular_end_utc": "2026-12-24T18:00:00+00:00",
-    "last_trade_utc": "2026-12-24T17:52:39+00:00",
-    "price": 739.44
+    "last_trade_utc": "2026-12-24T18:00:00+00:00",
+    "price": 740.23
   },
-  "equity": 96837.58,
-  "cash": 59061.02,
-  "gross": 0.3901,
-  "return_since_start": -0.0316,
-  "shadow_return_since_start": -0.0306,
+  "equity": 96887.37,
+  "cash": 59069.08,
+  "gross": 0.3903,
+  "return_since_start": -0.0311,
+  "shadow_return_since_start": -0.0301,
   "baselines": {
-    "spy_since_start": 0.0057,
-    "equal_weight_since_start": 0.0112
+    "spy_since_start": 0.0067,
+    "equal_weight_since_start": 0.0118
   },
   "started": "2026-11-06",
   "regime": "risk_on",
   "dd_state": "normal",
-  "drawdown": -0.0478,
-  "decided_now": false,
+  "drawdown": -0.0473,
+  "decided_now": true,
   "weights": {
     "tsmom": 0.25,
     "xsmom": 0.25,
@@ -33,28 +33,55 @@
     "lowvol": 0.0
   },
   "pending": {
-    "decision_date": "2026-12-23",
-    "status": "executed",
-    "rebalance": false,
+    "decision_date": "2026-12-24",
+    "status": "pending",
+    "rebalance": true,
     "targets": {
-      "AMGN": 0.06873995943606659,
-      "V": 0.06850248001334786,
-      "PG": 0.07984102206950454,
-      "XLE": 0.03825172355215633,
-      "XLV": 0.0651889434208307,
-      "XLRE": 0.067528932955488
+      "AMGN": 0.06883735973924623,
+      "V": 0.06759825841475636,
+      "PG": 0.08123838553342903,
+      "XLE": 0.04290619406593805,
+      "XLV": 0.06409342742837923,
+      "XLRE": 0.0793843498968484
     },
     "overrides": [],
-    "earnings_blackout": {},
+    "earnings_blackout": {
+      "TMO": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28",
+      "CSCO": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28",
+      "BRK-B": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28",
+      "LMT": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28",
+      "DIS": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28",
+      "TEVA": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28",
+      "MRK": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28",
+      "DE": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28",
+      "WMT": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28"
+    },
     "preview_at_close": []
   },
   "executed": [],
-  "top_scores": null,
-  "bottom_scores": null,
+  "top_scores": {
+    "PANW": 0.814,
+    "AMGN": 0.748,
+    "PG": 0.646,
+    "ABBV": 0.619,
+    "TXN": 0.618,
+    "KO": 0.601,
+    "TMO": 0.595,
+    "V": 0.594,
+    "COST": 0.576,
+    "CSCO": 0.57
+  },
+  "bottom_scores": {
+    "NOW": -0.767,
+    "NKE": -0.734,
+    "ADBE": -0.729,
+    "NFLX": -0.648,
+    "BKNG": -0.635
+  },
   "stopped": [],
   "scorecard": {
-    "open": 2086,
-    "evaluated": 1085,
+    "open": 2129,
+    "evaluated": 1146,
     "claude_h20": {
       "n": 1,
       "hit_rate": 1.0,
@@ -70,23 +97,34 @@
       "n_prob": 14
     },
     "insider_cluster_h20": {
-      "n": 295,
-      "hit_rate": 0.492,
-      "avg_excess_up_calls": 0.0009
+      "n": 320,
+      "hit_rate": 0.494,
+      "avg_excess_up_calls": 0.0013
     },
     "quant_h5": {
-      "n": 500,
-      "hit_rate": 0.518,
-      "avg_excess_up_calls": -0.0031
+      "n": 515,
+      "hit_rate": 0.515,
+      "avg_excess_up_calls": -0.0032
     },
     "quant_h20": {
-      "n": 275,
-      "hit_rate": 0.465,
-      "avg_excess_up_calls": -0.0052
+      "n": 296,
+      "hit_rate": 0.449,
+      "avg_excess_up_calls": -0.0062
     }
   },
   "overlays": {
     "insider_cluster": [
+      {
+        "filing_date": "2026-12-23",
+        "trade_date": "2026-12-21",
+        "ticker": "BPRE",
+        "company": "Bluerock Private Real Estate Fund",
+        "industry": "Closed-End Funds",
+        "insiders": 3,
+        "price": 12.36,
+        "value": 55315518.0,
+        "delta_own": ">999%"
+      },
       {
         "filing_date": "2026-12-23",
         "trade_date": "2026-12-17",
@@ -185,17 +223,6 @@
         "price": 13.94,
         "value": 453747.0,
         "delta_own": "+3%"
-      },
-      {
-        "filing_date": "2026-12-21",
-        "trade_date": "2026-12-17",
-        "ticker": "BPRE",
-        "company": "Bluerock Private Real Estate Fund",
-        "industry": "Closed-End Funds",
-        "insiders": 3,
-        "price": 12.4,
-        "value": 52832712.0,
-        "delta_own": ">999%"
       },
       {
         "filing_date": "2026-12-21",
@@ -370,53 +397,45 @@
     "AMGN": {
       "qty": 14,
       "avg_cost": 473.93,
-      "last": 476.78,
-      "pnl_pct": 0.006,
+      "last": 476.44,
+      "pnl_pct": 0.0053,
       "since": "2026-11-09"
     },
     "V": {
       "qty": 15,
       "avg_cost": 423.78,
-      "last": 446.57,
-      "pnl_pct": 0.0538,
+      "last": 447.41,
+      "pnl_pct": 0.0558,
       "since": "2026-11-24"
     },
     "PG": {
       "qty": 44,
       "avg_cost": 172.2,
-      "last": 176.05,
-      "pnl_pct": 0.0224,
+      "last": 176.49,
+      "pnl_pct": 0.0249,
       "since": "2026-11-24"
     },
     "XLE": {
       "qty": 60,
       "avg_cost": 59.25,
-      "last": 62.03,
-      "pnl_pct": 0.0468,
+      "last": 62.08,
+      "pnl_pct": 0.0478,
       "since": "2026-12-18"
     },
     "XLV": {
       "qty": 35,
       "avg_cost": 178.3,
-      "last": 181.3,
-      "pnl_pct": 0.0168,
+      "last": 181.48,
+      "pnl_pct": 0.0178,
       "since": "2026-12-18"
     },
     "XLRE": {
       "qty": 146,
       "avg_cost": 44.27,
-      "last": 45.13,
-      "pnl_pct": 0.0195,
+      "last": 45.17,
+      "pnl_pct": 0.0203,
       "since": "2026-12-18"
     }
-  },
-  "day_moves": {
-    "AMGN": 0.0061,
-    "V": 0.0132,
-    "PG": 0.0053,
-    "XLE": 0.0079,
-    "XLV": 0.0086,
-    "XLRE": 0.0111
   },
   "events": []
 }

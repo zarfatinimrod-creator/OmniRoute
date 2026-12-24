@@ -1,6 +1,17 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "insider_cluster": [
+    {
+      "filing_date": "2026-12-23",
+      "trade_date": "2026-12-21",
+      "ticker": "BPRE",
+      "company": "Bluerock Private Real Estate Fund",
+      "industry": "Closed-End Funds",
+      "insiders": 3,
+      "price": 12.36,
+      "value": 55315518.0,
+      "delta_own": ">999%"
+    },
     {
       "filing_date": "2026-12-23",
       "trade_date": "2026-12-17",
@@ -99,17 +110,6 @@
       "price": 13.94,
       "value": 453747.0,
       "delta_own": "+3%"
-    },
-    {
-      "filing_date": "2026-12-21",
-      "trade_date": "2026-12-17",
-      "ticker": "BPRE",
-      "company": "Bluerock Private Real Estate Fund",
-      "industry": "Closed-End Funds",
-      "insiders": 3,
-      "price": 12.4,
-      "value": 52832712.0,
-      "delta_own": ">999%"
     },
     {
       "filing_date": "2026-12-21",
