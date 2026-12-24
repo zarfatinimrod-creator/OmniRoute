@@ -887,8 +887,8 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     rebalance that day, so nothing was blocked (logs/2026-12-21-close.md).
     Fifth day: the 2026-12-22 close found it unavailable for 12-21..12-26; again no rebalance, nothing blocked.
     Sixth day: the 2026-12-23 close found it unavailable for 12-22..12-27; again no rebalance, nothing blocked.
-    Seventh day, first real cost: the 2026-12-24 close was a rebalance (decision 2026-12-24, filled at the 12-26
-    open) and the calendar was unavailable for 12-23..12-28, so all 9 would-be new stock entries were blocked
+    Seventh day, second rebalance to pay this cost (the first was 2026-12-17, paragraph above): the 2026-12-24 close
+    was a rebalance (decision 2026-12-24, filled at the next open, Monday 2026-12-28; 12-25 is a holiday) and the calendar was unavailable for 12-23..12-28, so all 9 would-be new stock entries were blocked
     (BRK-B, CSCO, DE, DIS, LMT, MRK, TEVA, TMO, WMT; state/latest.json pending.earnings_blackout). The book stays in
     its 6 holdings at 40.4% target gross (latest.json pending.targets) until the next rebalance. Fail-closed as
     written, so no trade broke a rule. Diagnosis 21:35 UTC: from this container api.nasdaq.com accepts the
