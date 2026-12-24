@@ -33,3 +33,11 @@
 
 ## בזבוז טוקנים
 - נמוך.
+
+## מילוי (משימת המילוי, נורתה 01:07:35 UTC)
+- סנכרון: merge-tree יצא 0. `verify --book crypto`: ALL CHAINS OK.
+  - בהרצה הראשונה העברתי בטעות את הפלט ל-`head`, והתקבל BrokenPipe עם exit 1. הרצתי שוב בלי pipe וקיבלתי exit 0. הכלל "Never pipe verify" נכון, והשרשראות תקינות.
+- `cycle --book crypto` (rc=0): ההחלטה של 12-23 (מזומן, בלי יעדים) עברה ל-executed. אין מילוי ואין fill_source.
+- `xcheck-tally`: rows 26, flags 7, caught 7, false_alarm 0, miss 0, awaiting 1 (12-23).
+- equity ‏93,819.73 (-6.18%), זהה לתיק הצל. risk_off.
+- התראה אחת נכנסה לתור של שעות השקט.
