@@ -39742,3 +39742,16 @@
 {"key": "531530e9f4ad75c3", "symbol": "AMZN", "published": "2026-12-24T15:07:21+00:00", "first_seen": "2026-12-24T15:37:31.100240+00:00", "outcome": "stale"}
 {"key": "d7e2fd60deab16a3", "symbol": "NKE", "published": "2026-12-24T15:07:21+00:00", "first_seen": "2026-12-24T15:37:31.100393+00:00", "outcome": "stale"}
 {"key": "0c12f0a041b4db71", "symbol": "AAPL", "published": "2026-12-24T15:07:21+00:00", "first_seen": "2026-12-24T15:37:51.083509+00:00", "outcome": "stale"}
+{"key": "6f731ad96bedc399", "symbol": "CSCO", "published": "2026-12-24T15:07:21+00:00", "first_seen": "2026-12-24T15:38:11.101056+00:00", "outcome": "stale"}
+{"key": "6fa080b65e198efe", "symbol": "PANW", "published": "2026-12-24T15:25:04+00:00", "first_seen": "2026-12-24T15:40:31.211333+00:00", "outcome": "scored"}
+{"key": "9b855518d7909d57", "symbol": "RTX", "published": "2026-12-24T15:35:02+00:00", "first_seen": "2026-12-24T15:40:31.211609+00:00", "outcome": "scored"}
+{"key": "f8edfadf6500422a", "symbol": "GE", "published": "2026-12-24T15:20:27+00:00", "first_seen": "2026-12-24T15:40:51.145096+00:00", "outcome": "scored"}
+{"key": "71ef9bc1e2a7ab35", "symbol": "LMT", "published": "2026-12-24T15:35:02+00:00", "first_seen": "2026-12-24T15:40:51.145152+00:00", "outcome": "scored"}
+{"key": "9dc37b7674b122bf", "symbol": "RTX", "published": "2026-12-24T15:20:27+00:00", "first_seen": "2026-12-24T15:41:31.225620+00:00", "outcome": "scored"}
+{"key": "b375b0d09fb0c696", "symbol": "LMT", "published": "2026-12-24T15:20:27+00:00", "first_seen": "2026-12-24T15:41:51.232724+00:00", "outcome": "scored"}
+{"key": "30bf6f7e29c51e9f", "symbol": "PLTR", "published": "2026-12-24T15:27:37+00:00", "first_seen": "2026-12-24T15:42:31.223170+00:00", "outcome": "scored"}
+{"key": "8205de094445d465", "symbol": "NVDA", "published": "2026-12-24T15:27:37+00:00", "first_seen": "2026-12-24T15:43:11.222076+00:00", "outcome": "scored"}
+{"key": "5ab2a4e61d04353b", "symbol": "NVDA", "published": "2026-12-24T15:30:18+00:00", "first_seen": "2026-12-24T15:43:11.222100+00:00", "outcome": "scored"}
+{"key": "91b68418c7aef35a", "symbol": "JPM", "published": "2026-12-24T14:29:00+00:00", "first_seen": "2026-12-24T15:44:51.251625+00:00", "outcome": "stale"}
+{"key": "4ceff919f3b35007", "symbol": "GS", "published": "2026-12-24T14:29:00+00:00", "first_seen": "2026-12-24T15:45:11.341162+00:00", "outcome": "stale"}
+{"key": "2c7d7b8853aec4af", "symbol": "MS", "published": "2026-12-24T14:29:00+00:00", "first_seen": "2026-12-24T15:45:11.341598+00:00", "outcome": "stale"}
