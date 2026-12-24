@@ -40037,3 +40037,14 @@
 {"key": "61651d903706f925", "symbol": "AAPL", "published": "2026-12-24T20:04:46+00:00", "first_seen": "2026-12-24T20:21:13.029803+00:00", "outcome": "scored"}
 {"key": "8b9777d6f4c7a792", "symbol": "MRK", "published": "2026-12-24T20:20:02+00:00", "first_seen": "2026-12-24T20:25:52.640760+00:00", "outcome": "scored"}
 {"key": "c7e65a28ba4568ca", "symbol": "JNJ", "published": "2026-12-24T20:20:02+00:00", "first_seen": "2026-12-24T20:26:33.108003+00:00", "outcome": "scored"}
+{"key": "b145a68a2281b16c", "symbol": "AMGN", "published": "2026-12-24T20:17:12+00:00", "first_seen": "2026-12-24T20:40:13.049029+00:00", "outcome": "scored"}
+{"key": "4c4bad49c656fba3", "symbol": "GOOGL", "published": "2026-12-24T20:16:50+00:00", "first_seen": "2026-12-24T20:40:53.013841+00:00", "outcome": "scored"}
+{"key": "95af85f3dc05e442", "symbol": "RTX", "published": "2026-12-24T20:17:09+00:00", "first_seen": "2026-12-24T20:40:53.014300+00:00", "outcome": "scored"}
+{"key": "f21eda9b6408bf54", "symbol": "NEE", "published": "2026-12-24T20:17:37+00:00", "first_seen": "2026-12-24T20:41:13.031126+00:00", "outcome": "scored"}
+{"key": "f76093f87c9863dd", "symbol": "HON", "published": "2026-12-24T20:35:01+00:00", "first_seen": "2026-12-24T20:47:13.165843+00:00", "outcome": "scored"}
+{"key": "a63f653ff118a289", "symbol": "UBER", "published": "2026-12-24T20:47:00+00:00", "first_seen": "2026-12-24T20:48:33.151063+00:00", "outcome": "scored"}
+{"key": "89b456e12a2e7bee", "symbol": "NVDA", "published": "2026-12-24T20:36:18+00:00", "first_seen": "2026-12-24T20:53:13.729725+00:00", "outcome": "scored"}
+{"key": "3b6688eb4e018733", "symbol": "AMD", "published": "2026-12-24T20:36:18+00:00", "first_seen": "2026-12-24T20:53:13.729809+00:00", "outcome": "scored"}
+{"key": "0c39b1dfec79829d", "symbol": "UBER", "published": "2026-12-24T20:39:00+00:00", "first_seen": "2026-12-24T20:53:13.730110+00:00", "outcome": "scored"}
+{"key": "b0357cfa5327c930", "symbol": "MU", "published": "2026-12-24T20:36:18+00:00", "first_seen": "2026-12-24T20:53:53.261839+00:00", "outcome": "scored"}
+{"key": "de8e7e8315e79be6", "symbol": "ABBV", "published": "2026-12-24T20:44:50+00:00", "first_seen": "2026-12-24T20:53:53.262221+00:00", "outcome": "scored"}
