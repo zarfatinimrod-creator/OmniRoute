@@ -20,6 +20,9 @@ PASS -> only then merge. Sources: research/2026-11-09-repo-sweep-take-list.md, r
     2026-12-23 close: Yahoo's 12-22 row still null (SPY 12-21 731.48, 12-22 None, 12-23 734.44, read 21:23Z). The
     12-23 decision was made on the gapped panel (no rebalance, no stop, no entries). Grading also waits on it: no
     prediction matured today, because the 12-22 row is one of the counted trading days.
+    2026-12-24: Yahoo refilled the 12-22 row (SPY 728.70, TTWO 212.19, read 21:42Z). The 12-24 close graded 127
+    predictions, among them the ones that had waited at 12-23 (eval_date 2026-12-23 in state/grades.jsonl). The gap
+    lasted two closes (12-22 decision on 12-21's panel blocked by the guard; 12-23 decision on the gapped panel).
     Critic follow-ups (nonblocking): (h1) `cycle --propose` still proposes on the older close and saves proposal.json
     dated D1, so a desk veto/shrink logged in that window would bind to no decision (cycle.py:915 skips the guard under
     propose; one condition change); (h2) a blocked run appends an event, so each slot notifies until a newer final
