@@ -40027,3 +40027,13 @@
 {"key": "4e5a9b31df7ab81b", "symbol": "GOOGL", "published": "2026-12-24T19:45:15+00:00", "first_seen": "2026-12-24T20:02:32.124611+00:00", "outcome": "scored"}
 {"key": "8d0251ba7432eb85", "symbol": "WMT", "published": "2026-12-24T20:00:00+00:00", "first_seen": "2026-12-24T20:03:32.126589+00:00", "outcome": "scored"}
 {"key": "990d62667a80f23d", "symbol": "AMZN", "published": "2026-12-24T20:00:00+00:00", "first_seen": "2026-12-24T20:04:12.179376+00:00", "outcome": "scored"}
+{"key": "6d90da655157c719", "symbol": "NVDA", "published": "2026-12-24T20:02:34+00:00", "first_seen": "2026-12-24T20:09:12.341296+00:00", "outcome": "scored"}
+{"key": "b2273d6b4ecad890", "symbol": "NVDA", "published": "2026-12-24T19:00:00+00:00", "first_seen": "2026-12-24T20:10:12.359024+00:00", "outcome": "stale"}
+{"key": "6fbc35dd1c6c150e", "symbol": "SBUX", "published": "2026-12-24T19:07:07+00:00", "first_seen": "2026-12-24T20:12:52.340972+00:00", "outcome": "stale"}
+{"key": "abb88c42be28550b", "symbol": "MU", "published": "2026-12-24T20:11:01+00:00", "first_seen": "2026-12-24T20:15:32.446636+00:00", "outcome": "scored"}
+{"key": "5de262066291f036", "symbol": "NFLX", "published": "2026-12-24T20:11:01+00:00", "first_seen": "2026-12-24T20:15:52.904575+00:00", "outcome": "scored"}
+{"key": "ec1274f83fd256c8", "symbol": "NVDA", "published": "2026-12-24T18:11:46+00:00", "first_seen": "2026-12-24T20:20:12.595511+00:00", "outcome": "stale"}
+{"key": "71299f51f239a9e0", "symbol": "MU", "published": "2026-12-24T20:04:46+00:00", "first_seen": "2026-12-24T20:20:52.557844+00:00", "outcome": "scored"}
+{"key": "61651d903706f925", "symbol": "AAPL", "published": "2026-12-24T20:04:46+00:00", "first_seen": "2026-12-24T20:21:13.029803+00:00", "outcome": "scored"}
+{"key": "8b9777d6f4c7a792", "symbol": "MRK", "published": "2026-12-24T20:20:02+00:00", "first_seen": "2026-12-24T20:25:52.640760+00:00", "outcome": "scored"}
+{"key": "c7e65a28ba4568ca", "symbol": "JNJ", "published": "2026-12-24T20:20:02+00:00", "first_seen": "2026-12-24T20:26:33.108003+00:00", "outcome": "scored"}
