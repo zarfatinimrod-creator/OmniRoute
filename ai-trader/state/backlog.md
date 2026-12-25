@@ -528,6 +528,9 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     12-22). Book in cash, risk_off. The fill run at 01:07 failed too; the 12-22 decision was made only at the
     06:03 morning run, from 24 hourly bars (daily row still null; close 47,971.75, Coinbase -1.0bp). The summary
     flagged it as urgent: '2 skipped runs in 24 h'.
+    2026-12-24 (tenth case): the 12-24 hourly rebuild failed with null_value at 00:12 UTC on 12-25 (1 try, 0.1 s;
+    the 12-23 night had decided on time). Ten cases in nineteen nights (12-06..12-24). Book in cash, risk_off, no
+    entries waiting; the 01:07 fill run and the 06:03 morning run retry (logs/2026-12-25-crypto-night.md).
 66. [news][rule 4] An engine whose lock call fails (not a held lock) runs unlocked and checks the stops, as before;
     the quant-critic (gate of 2026-11-11) recommends that such an engine opens no new position ("no_lock" in
     `_buys_blocked`), which removes a double-buy risk. A new check: log mode first, then rule 4 and the owner.
