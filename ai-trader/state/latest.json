@@ -1,6 +1,6 @@
 {
   "date": "2026-12-24",
-  "as_of_utc": "2026-12-24T21:28:13+00:00",
+  "as_of_utc": "2026-12-25T14:52:51+00:00",
   "market": {
     "is_open": false,
     "regular_start_utc": "2026-12-24T14:30:00+00:00",
@@ -21,7 +21,7 @@
   "regime": "risk_on",
   "dd_state": "normal",
   "drawdown": -0.0473,
-  "decided_now": true,
+  "decided_now": false,
   "weights": {
     "tsmom": 0.25,
     "xsmom": 0.25,
@@ -59,25 +59,8 @@
     "preview_at_close": []
   },
   "executed": [],
-  "top_scores": {
-    "PANW": 0.814,
-    "AMGN": 0.748,
-    "PG": 0.646,
-    "ABBV": 0.619,
-    "TXN": 0.618,
-    "KO": 0.601,
-    "TMO": 0.595,
-    "V": 0.594,
-    "COST": 0.576,
-    "CSCO": 0.57
-  },
-  "bottom_scores": {
-    "NOW": -0.767,
-    "NKE": -0.734,
-    "ADBE": -0.729,
-    "NFLX": -0.648,
-    "BKNG": -0.635
-  },
+  "top_scores": null,
+  "bottom_scores": null,
   "stopped": [],
   "scorecard": {
     "open": 2129,
