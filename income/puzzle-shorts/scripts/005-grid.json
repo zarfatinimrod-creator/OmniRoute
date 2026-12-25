@@ -1,0 +1,42 @@
+{
+  "id": "005-grid",
+  "number": 5,
+  "format": "grid",
+  "difficulty": "medium",
+  "headline": "WHICH TILE|*FITS?*",
+  "hook": "Which tile completes the grid?",
+  "question_lines": [
+    {"text": "Every row follows the same rule.", "cue": "rows"},
+    "So does every column.",
+    "Pick one of the four."
+  ],
+  "puzzle": {
+    "rule": "xor",
+    "cells": [
+      [["top", "right", "bottom", "left"], ["top", "bottom", "diag_up"], ["left", "right", "diag_up"]],
+      [["mid_h", "mid_v"], ["diag_down", "diag_up"], ["mid_h", "mid_v", "diag_down", "diag_up"]],
+      [["top", "right", "bottom", "left", "mid_h", "mid_v"], ["top", "bottom", "diag_down"], null]
+    ],
+    "options": [
+      ["top", "right", "bottom", "left", "mid_h", "mid_v", "diag_down"],
+      ["left", "right", "mid_h", "mid_v", "diag_down"],
+      ["left", "right", "mid_h", "mid_v", "diag_up"],
+      ["top", "bottom", "mid_h", "mid_v", "diag_down"]
+    ]
+  },
+  "countdown_s": 7,
+  "answer": "B",
+  "answer_display": "TILE B",
+  "answer_say": "The answer is tile B.",
+  "explanation_lines": [
+    {"text": "Look at the top row.", "step": 1},
+    {"text": "Lines in both tiles cancel out.", "step": 2},
+    "The rest make the third tile.",
+    {"text": "Do the same in the bottom row.", "step": 3},
+    {"text": "What is left is tile B.", "step": 4}
+  ],
+  "seed": 505,
+  "title": "Which tile completes the grid?",
+  "teaser": "Nine tiles of lines, one missing. Every row and every column follows the same rule. Which of the four tiles fits?",
+  "proof": "In every complete row and column the third tile holds exactly the lines that appear in one of the first two tiles but not in both. Row 3 and column 3 give the same missing tile (left, right, both middle lines, the falling diagonal), and of the rules 'cancel', 'keep all' and 'keep shared' only 'cancel' fits every filled line. Exactly one option matches."
+}

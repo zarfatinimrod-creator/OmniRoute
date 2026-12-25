@@ -1,0 +1,121 @@
+{
+  "kind": "nonogram",
+  "title": "Garden Nonograms",
+  "subtitle": "100 Large-Print Picture Logic Puzzles of Flowers, Vegetables, Tools and Garden Wildlife, Graded from 10 x 10 to 20 x 20, Each One Solvable Without Guessing",
+  "language": "English",
+  "trim_in": [8.5, 11],
+  "paper": "white",
+  "ink": "black",
+  "cover_finish": "matte",
+  "bleed": false,
+  "large_print": true,
+  "price_usd": 9.99,
+  "cover": "garden",
+  "spine_max_pt": 9,
+  "demo_pictures": "garden-demo-pictures.json",
+  "max_empty_lines": {"10": 2, "15": 3, "20": 3},
+  "notes_prompt": "Favourite pictures, times, notes from the garden.",
+  "levels": [
+    {
+      "level": 1, "size": 10, "count": 20, "name": "First beds, 10 x 10",
+      "lesson": {
+        "kind": "overlap",
+        "title": "Counting from both ends",
+        "paragraphs": [
+          "Push a line's blocks as far left as they go, one empty square between blocks, then as far right. A square that the same block covers both times is shaded either way: shade it.",
+          "A clue that fills the whole line, like 10, or 4 5 in ten squares, decides every square at once. A clue of 0 means the whole line is empty."
+        ]
+      }
+    },
+    {
+      "level": 2, "size": 15, "count": 20, "name": "Wider beds, 15 x 15",
+      "lesson": {
+        "kind": "unreachable",
+        "title": "Crossing off squares no block can reach",
+        "paragraphs": [
+          "Put a dot in every square you know is empty. When you push the blocks left and right, a block may not cover a dot, so the dots move the blocks.",
+          "Each block can sit anywhere from its left position to its right position. A square that no block can reach this way is empty: dot it. Look at both ends of the line and at the gaps between the blocks."
+        ]
+      }
+    },
+    {
+      "level": 3, "size": 15, "count": 20, "name": "Shaded squares pull, 15 x 15",
+      "lesson": {
+        "kind": "pull",
+        "title": "Shaded squares pull blocks",
+        "paragraphs": [
+          "Every shaded square belongs to some block. When the blocks are pushed left, the last block may have to reach right to cover the last shaded square: that square pulls it. The first block is pulled the same way when you push right.",
+          "Push the blocks left and right again, this time covering every shaded square and no dot, and compare the two positions as before."
+        ]
+      }
+    },
+    {
+      "level": 4, "size": 20, "count": 20, "name": "Big plots, 20 x 20",
+      "lesson": {
+        "kind": "big",
+        "title": "Big grids",
+        "paragraphs": [
+          "In a 20 x 20 grid the thick lines every five squares help you count: square 13 is three past the second thick line. Count every push twice.",
+          "When the shaded squares of a line add up to its clue, the line is finished: dot all its remaining squares, then check that the blocks have the right lengths in the right order."
+        ]
+      }
+    },
+    {
+      "level": 5, "size": 20, "count": 20, "name": "The whole garden, 20 x 20",
+      "lesson": {
+        "kind": "room",
+        "title": "Testing each block's room",
+        "paragraphs": [
+          "With many blocks, test one block at a time. How far left can it go, and how far right, with the other blocks packed beside it, every shaded square covered and no dot covered?",
+          "Shade where the two positions of a block overlap and dot where no block reaches. Work from one end of the line to the other."
+        ]
+      }
+    }
+  ],
+  "how_to_play": [
+    "Each puzzle hides a picture from the garden. Shade squares in the grid to bring it out.",
+    "The numbers beside each row and above each column are its clue: the lengths of the runs of shaded squares in that line, in order from left to right and from top to bottom. Between two runs there is at least one empty square.",
+    "Every puzzle has exactly one solution, and it can be found one line at a time, so you never need to guess. Put a dot in each square you know is empty."
+  ],
+  "how_to_example": "A 5 x 5 example, solved line by line. Rows are counted from the top, columns from the left.",
+  "copyright": [
+    "{title}",
+    "Copyright © {year} {author}. All rights reserved.",
+    "Independently published.",
+    "The puzzles in this book were made and checked by computer programs written for it. Each puzzle has exactly one solution, and each was solved by a program that looks at one line at a time and never guesses.",
+    "You may copy single pages for your own use. No part of this book may be sold or shared in any other form without permission."
+  ],
+  "back_cover": {
+    "headline": "Shade the squares.\nWatch the garden grow.",
+    "paragraphs": [
+      "A sunflower, a watering can, a hedgehog under the hedge. {puzzles} picture logic puzzles from the garden: flowers, vegetables and fruit, tools and pots, and the birds, bugs and small animals that visit.",
+      "The numbers give the runs of shaded squares in each row and column. Every puzzle has exactly one solution and can be finished one line at a time, without guessing.",
+      "Five levels, from 10 x 10 to 20 x 20, each opened by a one-page lesson. Large print, clue numbers in bold 16 point type, solutions at the back."
+    ],
+    "sample_caption": "Try a small one. The picture is not one of the {puzzles} inside."
+  },
+  "description": [
+    "Shade the right squares and a picture appears: a sunflower, a watering can, a hedgehog under the hedge.",
+    "Garden Nonograms holds {puzzles} picture logic puzzles from the garden: flowers, vegetables and fruit, tools and pots, and the birds, bugs and small animals that visit.",
+    "The numbers beside each row and above each column give the runs of shaded squares in that line. Work them out one line at a time. Every puzzle has exactly one solution, and a computer has checked that each can be finished by reasoning about one line at a time, so you never need to guess.",
+    "The book climbs in five levels, from 10 x 10 to 20 x 20 grids. Each level opens with a one-page lesson that shows a solving step on a line taken from a real puzzle in the book.",
+    "One puzzle per 8.5 x 11 page, clue numbers in bold 16 point type, squares big enough to shade with a pencil. Each picture's name is printed only with its solution, so the picture stays a surprise. Solutions at the back, six to a page.",
+    "Inside: how to play with a worked example, {lesson_pages} lesson pages, {puzzles} puzzles in 5 levels of {puzzles_per_level}, and all the solutions. {pages} pages."
+  ],
+  "ai_text_parts": "the instructions, the {lesson_pages} lesson pages, the hints on the puzzle pages, the back-cover text and the description",
+  "ai_images": "Yes. AI-generated: the pixel pictures that the puzzles reveal, and the cover pictures, were designed as pixel grids by an AI assistant, then checked and edited. The drawings around them are made by program code.",
+  "keywords": [
+    "nonogram puzzle book",
+    "large print nonograms",
+    "nonograms for adults",
+    "picture logic puzzles",
+    "gifts for gardeners",
+    "garden puzzle book",
+    "japanese grid puzzles"
+  ],
+  "categories": [
+    "Puzzles & Games > Logic & Brain Teasers",
+    "Puzzles & Games > Puzzles",
+    "Puzzles & Games > Brain Teasers"
+  ]
+}

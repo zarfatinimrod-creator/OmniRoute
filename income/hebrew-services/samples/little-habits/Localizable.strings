@@ -1,0 +1,13 @@
+/* Home screen title */
+"home.title" = "Today";
+
+/* Shown when every habit is done. %@ is the user's first name */
+"home.allDone" = "All done, %@. See you tomorrow.";
+
+/* Badge on the history tab */
+"history.badge" = "%ld new";
+
+/* Button that opens the paywall */
+"pro.unlock" = "Unlock \"Pro\" for %@ per month";
+
+"settings.notifications" = "Notifications";

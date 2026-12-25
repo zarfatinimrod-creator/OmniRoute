@@ -1,0 +1,31 @@
+/* minimal-ink: editorial, right-aligned, thin Heebo, one vertical rule and a sage dot */
+body.tpl-minimal-ink {
+  --paper: #f7f5f0; --ink: #161616; --muted: #6d6a63; --accent: #5f7a63; --hero: #161616;
+  --s-name: 168; --s-amp: 84; --s-invite: 34; --s-opening: 28; --s-daynum: 210; --s-month: 34; --s-venue: 38;
+  --gapmax: 90;
+}
+.tpl-minimal-ink .col { align-items: flex-start; text-align: start; }
+.tpl-minimal-ink .rule { background: #1d1d1d; opacity: .85; }
+.tpl-minimal-ink .dot { border-radius: 50%; background: var(--accent); }
+.tpl-minimal-ink .b-names { align-items: flex-start; }
+.tpl-minimal-ink .name { font-weight: 200; letter-spacing: -.02em; line-height: 1.02; }
+body.has-niqqud.tpl-minimal-ink .name { line-height: 1.3; }
+.tpl-minimal-ink .amp { font-weight: 200; color: var(--accent); line-height: 1.1; }
+.tpl-minimal-ink .opening, .tpl-minimal-ink .bsd { font-weight: 400; letter-spacing: .04em; color: var(--muted); }
+.tpl-minimal-ink .invite { font-weight: 300; }
+.tpl-minimal-ink .title { font-weight: 500; letter-spacing: .14em; color: var(--accent); }
+.tpl-minimal-ink .subtitle { font-weight: 300; }
+.tpl-minimal-ink .when-big { align-items: flex-start; }
+.tpl-minimal-ink .weekday { font-weight: 500; font-size: calc(var(--u) * 30 * var(--k)); letter-spacing: .04em; color: var(--accent); }
+.tpl-minimal-ink .daynum { font-weight: 100; letter-spacing: -.03em; }
+.tpl-minimal-ink .month { font-weight: 300; }
+.tpl-minimal-ink .heb { font-weight: 300; }
+.tpl-minimal-ink .b-schedule { align-items: flex-start; }
+.tpl-minimal-ink .item { justify-content: flex-start; }
+.tpl-minimal-ink .time { font-weight: 500; color: var(--ink); }
+.tpl-minimal-ink .label { font-weight: 300; }
+.tpl-minimal-ink .venue { font-weight: 500; }
+.tpl-minimal-ink .address, .tpl-minimal-ink .host { font-weight: 300; }
+.tpl-minimal-ink .host .hk { font-weight: 500; color: var(--ink); }
+.tpl-minimal-ink .closing { font-weight: 400; color: var(--ink); }
+body.fmt-chat.tpl-minimal-ink { --s-daynum: 150; --s-name: 140; }

@@ -1,0 +1,26 @@
+{
+  "app": {
+    "name": "Little Habits",
+    "tagline": "Small steps, every day"
+  },
+  "home": {
+    "greeting": "Good morning, {{name}}",
+    "streak": "You are on a {{count}}-day streak",
+    "empty": "No habits yet. Tap + to add your first one.",
+    "progress": "{{done}} of {{total}} done today"
+  },
+  "habit": {
+    "new": "New habit",
+    "namePlaceholder": "For example: drink a glass of water",
+    "remindAt": "Remind me at {{time}}",
+    "save": "Save",
+    "delete": "Delete habit",
+    "deleteConfirm": "Delete \"{{habit}}\"? Your history for it will be lost."
+  },
+  "settings": {
+    "title": "Settings",
+    "weekStart": "Week starts on",
+    "export": "Export my data (CSV)",
+    "privacy": "Read our <a href=\"/privacy\">privacy policy</a>"
+  }
+}

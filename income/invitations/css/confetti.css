@@ -1,0 +1,21 @@
+/* confetti: bright confetti around the edges, a sun-yellow age badge, Fredoka + Varela Round */
+body.tpl-confetti {
+  --paper: #fffaf2; --ink: #2d2a3e; --muted: #67637c; --accent: #ef5a4a; --hero: #ef5a4a;
+  --s-name: 140; --s-age: 150; --s-invite: 38; --s-opening: 34; --s-subtitle: 44;
+}
+.tpl-confetti .b-age { display: flex; justify-content: center; }
+.tpl-confetti .age {
+  display: flex; align-items: center; justify-content: center; width: calc(var(--u) * 230 * var(--k)); height: calc(var(--u) * 230 * var(--k));
+  border-radius: 50%; background: #ffc145; color: #2d2a3e; font-weight: 700;
+  box-shadow: inset 0 0 0 calc(var(--u) * 8) #fff, 0 0 0 calc(var(--u) * 4) #ffc145;
+}
+.tpl-confetti .name { font-weight: 700; color: var(--hero); letter-spacing: 0; }
+.tpl-confetti .opening { color: #2ec4b6; font-weight: 400; }
+.tpl-confetti .subtitle { font-family: var(--f-display); font-weight: 600; color: #7b61ff; }
+.tpl-confetti .title { font-family: var(--f-display); font-weight: 600; color: #7b61ff; }
+.tpl-confetti .when-row .sep, .tpl-confetti .item .dot { background: #ffc145; }
+.tpl-confetti .date { letter-spacing: .06em; }
+.tpl-confetti .time { color: #2ec4b6; font-family: var(--f-display); font-weight: 600; }
+.tpl-confetti .venue { font-family: var(--f-display); font-weight: 600; }
+.tpl-confetti .host .hk { color: #7b61ff; }
+.tpl-confetti .closing { font-family: var(--f-display); font-weight: 600; color: #2ec4b6; }

@@ -1,0 +1,282 @@
+{
+  "date": "2026-12-24",
+  "insider_cluster": [
+    {
+      "filing_date": "2026-12-23",
+      "trade_date": "2026-12-21",
+      "ticker": "BPRE",
+      "company": "Bluerock Private Real Estate Fund",
+      "industry": "Closed-End Funds",
+      "insiders": 3,
+      "price": 12.36,
+      "value": 55315518.0,
+      "delta_own": ">999%"
+    },
+    {
+      "filing_date": "2026-12-23",
+      "trade_date": "2026-12-17",
+      "ticker": "NXRT",
+      "company": "Nexpoint Residential Trust, Inc.",
+      "industry": "Real Estate Investment Trusts",
+      "insiders": 3,
+      "price": 16.22,
+      "value": 873388.0,
+      "delta_own": "+1%"
+    },
+    {
+      "filing_date": "2026-12-23",
+      "trade_date": "2026-12-22",
+      "ticker": "GLNG",
+      "company": "Golar Lng Ltd",
+      "industry": "Water Transportation",
+      "insiders": 2,
+      "price": 45.19,
+      "value": 5197000.0,
+      "delta_own": "+4%"
+    },
+    {
+      "filing_date": "2026-12-23",
+      "trade_date": "2026-12-18",
+      "ticker": "ESOA",
+      "company": "Energy Services of America Corp",
+      "industry": "Water, Sewer, Pipeline, Comm & Power Line Construction",
+      "insiders": 3,
+      "price": 8.59,
+      "value": 994392.0,
+      "delta_own": "+4%"
+    },
+    {
+      "filing_date": "2026-12-23",
+      "trade_date": "2026-11-20",
+      "ticker": "TSM",
+      "company": "Taiwan Semiconductor Manufacturing Co Ltd",
+      "industry": "Semiconductors & Related Devices",
+      "insiders": 4,
+      "price": 134.25,
+      "value": 1237109.0,
+      "delta_own": "+3%"
+    },
+    {
+      "filing_date": "2026-12-22",
+      "trade_date": "2026-12-22",
+      "ticker": "PSUS",
+      "company": "Pershing Square Usa, Ltd.",
+      "industry": "Closed-End Funds",
+      "insiders": 2,
+      "price": 37.44,
+      "value": 10115232.0,
+      "delta_own": "+54%"
+    },
+    {
+      "filing_date": "2026-12-22",
+      "trade_date": "2026-12-18",
+      "ticker": "IE",
+      "company": "Ivanhoe Electric Inc.",
+      "industry": "Metal Mining",
+      "insiders": 2,
+      "price": 5.62,
+      "value": 216442.0,
+      "delta_own": "+5%"
+    },
+    {
+      "filing_date": "2026-12-22",
+      "trade_date": "2026-11-05",
+      "ticker": "MTDR",
+      "company": "Matador Resources Co",
+      "industry": "Crude Petroleum & Natural Gas",
+      "insiders": 8,
+      "price": 48.78,
+      "value": 642195.0,
+      "delta_own": "+2%"
+    },
+    {
+      "filing_date": "2026-12-22",
+      "trade_date": "2026-09-25",
+      "ticker": "DMRA",
+      "company": "Damora Therapeutics, Inc.",
+      "industry": "Pharmaceutical Preparations",
+      "insiders": 2,
+      "price": 29.65,
+      "value": 10252865.0,
+      "delta_own": "+4%"
+    },
+    {
+      "filing_date": "2026-12-22",
+      "trade_date": "2026-12-18",
+      "ticker": "XZO",
+      "company": "Exzeo Group, Inc.",
+      "industry": "Prepackaged Software",
+      "insiders": 3,
+      "price": 13.94,
+      "value": 453747.0,
+      "delta_own": "+3%"
+    },
+    {
+      "filing_date": "2026-12-21",
+      "trade_date": "2026-12-17",
+      "ticker": "CRH",
+      "company": "Crh Public Ltd Co",
+      "industry": "Cement, Hydraulic",
+      "insiders": 3,
+      "price": 86.12,
+      "value": 6097503.0,
+      "delta_own": "+27%"
+    },
+    {
+      "filing_date": "2026-12-21",
+      "trade_date": "2026-12-17",
+      "ticker": "BBT",
+      "company": "Beacon Financial Corp",
+      "industry": "Savings Institutions, Not Federally Chartered",
+      "insiders": 7,
+      "price": 29.52,
+      "value": 363975.0,
+      "delta_own": "+6%"
+    },
+    {
+      "filing_date": "2026-12-21",
+      "trade_date": "2026-12-17",
+      "ticker": "UEC",
+      "company": "Uranium Energy Corp",
+      "industry": "Miscellaneous Metal Ores",
+      "insiders": 3,
+      "price": 5.23,
+      "value": 227377.0,
+      "delta_own": "+2%"
+    },
+    {
+      "filing_date": "2026-12-18",
+      "trade_date": "2026-12-16",
+      "ticker": "SCM",
+      "company": "Stellus Capital Investment Corp",
+      "industry": "Closed-End Funds",
+      "insiders": 2,
+      "price": 6.12,
+      "value": 657218.0,
+      "delta_own": "+12%"
+    },
+    {
+      "filing_date": "2026-12-18",
+      "trade_date": "2026-12-17",
+      "ticker": "LIS",
+      "company": "Lis Technologies Inc",
+      "industry": "Industrial Inorganic Chemicals",
+      "insiders": 2,
+      "price": 6.0,
+      "value": 492000.0,
+      "delta_own": "+1%"
+    },
+    {
+      "filing_date": "2026-12-18",
+      "trade_date": "2026-12-16",
+      "ticker": "BZUN",
+      "company": "Baozun Inc.",
+      "industry": "Catalog & Mail-Order Houses",
+      "insiders": 2,
+      "price": 3.24,
+      "value": 301045.0,
+      "delta_own": "+5%"
+    },
+    {
+      "filing_date": "2026-12-17",
+      "trade_date": "2026-12-17",
+      "ticker": "XPRO",
+      "company": "Expro Ltd",
+      "industry": "Oil & Gas Field Services",
+      "insiders": 2,
+      "price": 10.28,
+      "value": 359714.0,
+      "delta_own": "+5%"
+    },
+    {
+      "filing_date": "2026-12-17",
+      "trade_date": "2026-12-17",
+      "ticker": "TCBX",
+      "company": "Third Coast Bancshares, Inc.",
+      "industry": "Savings Institutions, Not Federally Chartered",
+      "insiders": 3,
+      "price": 35.24,
+      "value": 140311.0,
+      "delta_own": "+1%"
+    },
+    {
+      "filing_date": "2026-12-17",
+      "trade_date": "2026-12-17",
+      "ticker": "FISI",
+      "company": "Financial Institutions Inc",
+      "industry": "National Commercial Banks",
+      "insiders": 5,
+      "price": 36.82,
+      "value": 297311.0,
+      "delta_own": "+3%"
+    },
+    {
+      "filing_date": "2026-12-17",
+      "trade_date": "2026-12-15",
+      "ticker": "EQBK",
+      "company": "Equity Bancshares Inc",
+      "industry": "State Commercial Banks",
+      "insiders": 3,
+      "price": 43.39,
+      "value": 291998.0,
+      "delta_own": "+17%"
+    },
+    {
+      "filing_date": "2026-12-17",
+      "trade_date": "2026-12-10",
+      "ticker": "CMCL",
+      "company": "Caledonia Mining Corp Plc",
+      "industry": "Gold & Silver Ores",
+      "insiders": 4,
+      "price": 17.73,
+      "value": 473527.0,
+      "delta_own": "+1%"
+    },
+    {
+      "filing_date": "2026-12-16",
+      "trade_date": "2026-12-15",
+      "ticker": "CE",
+      "company": "Celanese Corp",
+      "industry": "Plastic Material, Synth Resin/Rubber, Cellulos (No Glass)",
+      "insiders": 2,
+      "price": 41.52,
+      "value": 174369.0,
+      "delta_own": "+7%"
+    },
+    {
+      "filing_date": "2026-12-16",
+      "trade_date": "2026-12-14",
+      "ticker": "LOGC",
+      "company": "Contextlogic Holdings Inc.",
+      "industry": "Mining & Quarrying of Nonmetallic Minerals",
+      "insiders": 2,
+      "price": 14.72,
+      "value": 3255177.0,
+      "delta_own": "+35%"
+    },
+    {
+      "filing_date": "2026-12-16",
+      "trade_date": "2026-12-07",
+      "ticker": "BUSE",
+      "company": "First Busey Corp /Nv/",
+      "industry": "State Commercial Banks",
+      "insiders": 2,
+      "price": 24.38,
+      "value": 146300.0,
+      "delta_own": "+5%"
+    },
+    {
+      "filing_date": "2026-12-16",
+      "trade_date": "2026-12-11",
+      "ticker": "OXM",
+      "company": "Oxford Industries Inc",
+      "industry": "Men's & Boys' Furnishgs, Work Clothg, & Allied Garments",
+      "insiders": 2,
+      "price": 24.94,
+      "value": 327896.0,
+      "delta_own": "+7%"
+    }
+  ],
+  "congress_buy": null,
+  "logged": 50
+}

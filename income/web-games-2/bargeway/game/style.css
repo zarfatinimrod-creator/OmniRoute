@@ -1,0 +1,21 @@
+/* Bargeway: a canal basin seen from above. Teal water, pale quay stone, warm wood, a gold barge.
+   Titles in Inter Display Black, everything else in Inter. No image files. */
+@font-face { font-family: "Inter Display"; src: url("fonts/interdisplay-black.woff") format("woff"); font-weight: 900; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/inter-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/inter-semibold.woff") format("woff"); font-weight: 600; font-display: swap; }
+
+:root {
+  --bg: #1d3f45;
+  --bg-2: #27535a;
+  --panel: #173438;
+  --ink: #f3efe6;
+  --ink-2: #b9cfcf;
+  --line: #c9c2b5;
+  --accent: #e0b13a;
+  --accent-ink: #2b2112;
+  --mark: #e0b13a;
+  --veil: rgba(10, 28, 32, 0.6);
+  --title: "Inter Display", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+  --title-weight: 900;
+}
+#app.land #stat-a::after { content: ","; }
