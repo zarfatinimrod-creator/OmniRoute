@@ -21,6 +21,12 @@
   - equity ‏93,819.73 (-6.18%).
 - backlog 71(g): המקרה העשירי נסגר בריצה שאחרי, כמו ב-12-21 (שם רק ריצת הבוקר הצליחה).
 
+### בוקר (06:03 UTC)
+- סנכרון: merge-tree יצא 0. `cycle --book crypto` (rc 0): decided_now false, אין מילויים, equity ‏93,819.73 (-6.18%), regime risk_off.
+- `summary --book crypto --send`: exit 0, נמסר ב-ntfy, urgent ריק. newest ‏2026-12-25T01:07:47+00:00.
+- דשבורד: dataset גרסה 272, ה-blob הקודם נמחק. רשימת data/users ריקה (אין check או runs עם תקלה).
+- `postmortem`: pending 0.
+
 ## קבצים ששונו
 - `state/*`
 - `state/backlog.md` (71(g), המקרה העשירי)
@@ -33,7 +39,7 @@
 - הבנייה השעתית של 12-24 נכשלה (null_value). זו תקלה ידועה, backlog 71(g).
 
 ## אימות
-- `verify --book crypto` 0 בשתי הריצות, `cycle --book crypto` 0 בשתי הריצות.
+- `verify --book crypto` 0 בשתי הריצות. `cycle --book crypto` 0 בשלוש הריצות. `summary` 0.
 
 ## עבודה ידנית חוזרת → לאוטומציה
 - backlog 71(g): ניסיון חוזר של הבנייה השעתית בתוך אותה ריצה, אחרי כמה דקות, במקום ניסיון יחיד של 0.1 שניות.
