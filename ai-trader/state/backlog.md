@@ -23,6 +23,11 @@ PASS -> only then merge. Sources: research/2026-11-09-repo-sweep-take-list.md, r
     2026-12-24: Yahoo refilled the 12-22 row (SPY 728.70, TTWO 212.19, read 21:42Z). The 12-24 close graded 127
     predictions, among them the ones that had waited at 12-23 (eval_date 2026-12-23 in state/grades.jsonl). The gap
     was seen from the 12-23 open run (14:54Z) to the 12-23 close; the 12-23 decision was the only one made on it.
+    2026-12-26 (weekly review): h1 and h3 DONE, merged d0f9a8fe (quant-critic PASS, 0 blocking; 4 new tests in
+    tests/test_cycle_older_close.py; full suite 1088, 1 failure that predates it, item 103). h2 stays open. Gate notes:
+    the crypto backlog-68 message at cycle.py:892-893 still always names the fill (pinned by
+    tests/test_crypto_hourly_rebuild.py:198); a refused propose keeps the earlier proposal.json, which then carries the
+    recorded decision date (safe, but proposal.json is not always the newest date).
     Critic follow-ups (nonblocking): (h1) `cycle --propose` still proposes on the older close and saves proposal.json
     dated D1, so a desk veto/shrink logged in that window would bind to no decision (cycle.py:915 skips the guard under
     propose; one condition change); (h2) a blocked run appends an event, so each slot notifies until a newer final
@@ -926,6 +931,11 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     same_split_days (95(h)); or require |g - log r| <= tau, which kills the 16 MEDIUM rows of its probe but reads a
     real split with a large day move as not shown (as base does). Related: 96 (freeze on a split-sized gap). Not
     urgent: no held name has a split after its entry. Spec first (superpowers:brainstorming), then rule 4.
+
+103. [tests][small] tests/test_news_inputs.py:162 (MoveToday.test_live_price_returns_the_price_and_the_percent_move)
+    reads the real clock (datetime.now(NY), line 155) and fails on a weekend or holiday: '(730.17, None) !=
+    (730.17, 5.82)' on Saturday 2026-12-26, on d574b9ab and on d0f9a8fe alike (quant-critic gate of 102 h1). Fix: freeze
+    the clock in that test to a weekday in market hours. A red suite on weekends hides real failures.
 
 ## Done
 - 2026-12-20: backlog 95(c)+(e) done (merge f0d2b91e of c5c91b91; weekly review of 2026-12-19, round 7). A split the feed

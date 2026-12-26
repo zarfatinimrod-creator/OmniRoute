@@ -5,11 +5,6 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
 
 ## Open
 
-- **2026-12-26 15:20 - trader session (weekly review)** - files: `aitrader/cycle.py`, `tests/test_cycle_older_close.py`.
-  Purpose: backlog 102 follow-up h1 (and h3 wording): `cycle --propose` must also refuse a close older than the
-  recorded decision, so a desk veto/shrink never binds to a stale proposal. Gate: quant-critic + unit suite
-  (cycle.py is not on the time-machine list).
-
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
   `aitrader/notify.py`, `aitrader/supervise.py`, `aitrader/deadman.py`, `aitrader/ownerlines.py`,
   `aitrader/uptime.py`, `aitrader/slots.py`, `aitrader/watch.py`, `config.json`, `.gitignore`, `CLAUDE.md`,
@@ -51,6 +46,14 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
      exist; Nimrod was told by push, as the 08:00 slot asked.
 
 ## Done
+
+- **2026-12-26 15:20 - trader session (weekly review)** - files: `aitrader/cycle.py`, `tests/test_cycle_older_close.py`.
+  Purpose: backlog 102 follow-up h1 (and h3 wording): `cycle --propose` must also refuse a close older than the
+  recorded decision, so a desk veto/shrink never binds to a stale proposal. Gate: quant-critic + unit suite
+  (cycle.py is not on the time-machine list).
+  Done 2026-12-26 15:47 UTC: merged d0f9a8fe (fast-forward); quant-critic PASS (0 blocking); new and cycle tests OK
+  (12); full suite 1088 with 1 failure that predates the change (test_news_inputs MoveToday reads the real clock;
+  fails the same on d574b9ab); no sweep (no time-machine file).
 
 - **2026-12-23 14:57 - trader session** - files: `aitrader/cycle.py`, new `tests/test_cycle_older_close.py`.
   Purpose: backlog 102 (defect): the stock branch must never decide on a close older than the decision already
