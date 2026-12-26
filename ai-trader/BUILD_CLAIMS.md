@@ -5,6 +5,11 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
 
 ## Open
 
+- **2026-12-26 15:20 - trader session (weekly review)** - files: `aitrader/cycle.py`, `tests/test_cycle_older_close.py`.
+  Purpose: backlog 102 follow-up h1 (and h3 wording): `cycle --propose` must also refuse a close older than the
+  recorded decision, so a desk veto/shrink never binds to a stale proposal. Gate: quant-critic + unit suite
+  (cycle.py is not on the time-machine list).
+
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
   `aitrader/notify.py`, `aitrader/supervise.py`, `aitrader/deadman.py`, `aitrader/ownerlines.py`,
   `aitrader/uptime.py`, `aitrader/slots.py`, `aitrader/watch.py`, `config.json`, `.gitignore`, `CLAUDE.md`,
