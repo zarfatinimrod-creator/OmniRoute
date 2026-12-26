@@ -87,6 +87,80 @@ class OlderCloseNeverDecided(unittest.TestCase):
         self.assertEqual((pend["decision_date"], pend["status"]), (str(d2.date()), "executed"))
         self.assertFalse(self._says_why(out, d1, d2))
 
+    # --- follow-up h1: `cycle --propose` refuses the older close too (a desk veto/shrink would bind to no decision) ---
+
+    def _snapshot(self):
+        """Every file of the temp state dir, with its bytes: a refused proposal writes none of them."""
+        return {p.relative_to(self.tmp).as_posix(): p.read_bytes() for p in sorted(self.tmp.rglob("*")) if p.is_file()}
+
+    def _assert_refused(self, out, d1, d2):
+        self.assertIn("skipped", out)
+        self.assertEqual((out["executed"], out["decided_now"]), ([], False))
+        self.assertEqual(out["events"], [out["skipped"]])
+        self.assertTrue(self._says_why(out, d1, d2), out["events"])
+
+    def test_propose_refuses_the_older_close(self):
+        d1, d2, d3 = self._decided_on_d2()
+        self._serve(self.gap, lambda d: d < d3)  # D3 intraday, D2 missing: the newest final close is D1
+        before = self._snapshot()
+        self.assertNotIn("proposal.json", before)
+        out = cycle.run_cycle(propose=True)
+        self._assert_refused(out, d1, d2)
+        self.assertEqual(self._snapshot(), before)  # no proposal.json dated D1, no other state
+        cycle.run_cycle()  # the open run fills the D2 order; a later proposal on the same reply still refuses
+        self.assertEqual(journal.load_json("pending.json")["status"], "executed")
+        before = self._snapshot()
+        out = cycle.run_cycle(propose=True)
+        self._assert_refused(out, d1, d2)
+        self.assertEqual(self._snapshot(), before)
+
+    def test_propose_keeps_the_saved_proposal(self):
+        d1, d2, d3 = self._decided_on_d2()
+        ds2 = str(d2.date())
+        self._serve(list(range(400)), lambda d: True)  # the D2 close reply again: the desk's proposal for D2
+        self.assertEqual(cycle.run_cycle(propose=True)["decision_date"], ds2)
+        before = self._snapshot()
+        self._serve(self.gap, lambda d: d < d3)
+        out = cycle.run_cycle(propose=True)
+        self._assert_refused(out, d1, d2)
+        self.assertEqual(self._snapshot(), before)
+        self.assertEqual(journal.load_json("proposal.json")["decision_date"], ds2)
+
+    def test_propose_without_a_gap_proposes_as_before(self):
+        d1, d2, d3 = self._decided_on_d2()
+        ds2, ds3 = str(d2.date()), str(d3.date())
+        pend = (self.tmp / "pending.json").read_text(encoding="utf-8")
+        self._serve(list(range(401)), lambda d: d < d3)  # the D2 row present, D3 intraday: the recorded D2 close itself
+        out = cycle.run_cycle(propose=True)
+        self.assertNotIn("skipped", out)
+        self.assertIn("new_entries", out)
+        self.assertEqual(out["decision_date"], ds2)
+        self.assertEqual(journal.load_json("proposal.json")["decision_date"], ds2)
+        self._serve(self.gap, lambda d: True)  # D3 final across the D2 gap: newer than the recorded decision
+        out = cycle.run_cycle(propose=True)
+        self.assertNotIn("skipped", out)
+        self.assertEqual(out["decision_date"], ds3)
+        self.assertEqual(journal.load_json("proposal.json")["decision_date"], ds3)
+        self.assertEqual((self.tmp / "pending.json").read_text(encoding="utf-8"), pend)  # a proposal decides nothing
+        self.assertEqual([r["date"] for r in journal.read("decisions.jsonl")], [ds2])
+
+    # --- follow-up h3: the message says the waiting order fills only when one waits ---
+
+    def test_message_names_the_fill_only_when_an_order_waits(self):
+        d1, d2, d3 = self._decided_on_d2()
+        head = (f"הסגירה הסופית האחרונה בנתונים היא {d1.date()}, ישנה מההחלטה הרשומה של {d2.date()} (שורה יומית חסרה או לא"
+                " סופית) - אין החלטה בריצה הזו, ")
+        fills, tail = "הזמנה ממתינה עדיין מתמלאת, ", "ריצה מאוחרת תנסה שוב"
+        self._serve(self.gap, lambda d: d < d3)
+        out = cycle.run_cycle()  # pending.json status "pending": the D2 order waits for this open
+        self.assertIn(head + fills + tail, out["events"])
+        self.assertEqual(journal.load_json("pending.json")["status"], "executed")
+        out2 = cycle.run_cycle()  # executed: nothing waits
+        self.assertIn(head + tail, out2["events"])
+        self.assertFalse(any(fills.strip(", ") in e for e in out2["events"]), out2["events"])
+        out3 = cycle.run_cycle(propose=True)  # the proposal's refusal reads the same status
+        self.assertEqual(out3.get("skipped"), head + tail)
+
 
 if __name__ == "__main__":
     unittest.main()
