@@ -38,3 +38,4 @@
 {"logged_at": "2026-12-23T00:12:43+00:00", "event": "rebuild_declined", "bar": "2026-12-22", "symbols": ["BTC-USD"], "symbol": "BTC-USD", "reason": "null_value", "tries": 1, "waited_s": 0.1}
 {"logged_at": "2026-12-23T01:07:49+00:00", "event": "rebuild_declined", "bar": "2026-12-22", "symbols": ["BTC-USD"], "symbol": "BTC-USD", "reason": "null_value", "tries": 1, "waited_s": 0.1}
 {"logged_at": "2026-12-25T00:12:53+00:00", "event": "rebuild_declined", "bar": "2026-12-24", "symbols": ["BTC-USD"], "symbol": "BTC-USD", "reason": "null_value", "tries": 1, "waited_s": 0.1}
+{"logged_at": "2026-12-26T00:12:44+00:00", "event": "rebuild_declined", "bar": "2026-12-25", "symbols": ["BTC-USD"], "symbol": "BTC-USD", "reason": "null_value", "tries": 1, "waited_s": 0.1}
