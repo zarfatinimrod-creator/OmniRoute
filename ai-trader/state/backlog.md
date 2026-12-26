@@ -532,10 +532,11 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     the 12-23 night had decided on time). Ten cases in nineteen nights (12-06..12-24). Book in cash, risk_off, no
     entries waiting; the 01:07 fill run and the 06:03 morning run retry (logs/2026-12-25-crypto-night.md).
     2026-12-25 (eleventh case, open): Yahoo's BTC-USD daily row for 12-25 is null (12-26 row 49,789.77) and 3 of
-    the 24 hourly bars of 12-25 are null, among them 22:00 and 23:00 (read-only check 01:10Z on 12-26). Both the
-    00:12 and the 01:07 runs made no decision (fail-closed, book in cash), but neither printed the 71(b) decline
-    line ('no hourly rebuild of ... - symbol reason'), which every declined rebuild should print. To check by day:
-    why _rebuild_waiting returned no decline (want, need, or the panel cache) - a logging gap, no wrong trade.
+    the 24 hourly bars of 12-25 are null, among them 22:00 and 23:00 (read-only check 01:10Z on 12-26). The 00:12 and
+    01:07 runs both declined ('[cycle] backlog 71: no hourly rebuild of 2026-12-25 - BTC-USD null_value (1 tries,
+    0.1 s)'); the line is on stdout, and the session's parse of the JSON had hidden it (an earlier note here called it
+    missing; that was a reading error, corrected 06:05Z). The 06:03 morning run rebuilt the day from 24 hourly bars
+    (close BTC-USD 49,860.25) and decided 2026-12-25 (risk_off, no targets). Eleven cases in twenty nights.
 66. [news][rule 4] An engine whose lock call fails (not a held lock) runs unlocked and checks the stops, as before;
     the quant-critic (gate of 2026-11-11) recommends that such an engine opens no new position ("no_lock" in
     `_buys_blocked`), which removes a double-buy risk. A new check: log mode first, then rule 4 and the owner.
@@ -676,6 +677,10 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     2026-12-02 14:53 UTC: the open cycle hit the quota again ('[notify] ntfy failed: HTTP 429 code 42908'), less than 9
     hours after the morning delivery. The shared anonymous quota runs out during the trading day, so the stock-book alerts
     are the ones lost. The question to Nimrod stays open.
+    2026-12-26 06:03 UTC: the crypto morning cycle's own alert got '[notify] ntfy failed: HTTP 429 code 42908 - daily
+    message quota reached', and the `summary --send` a few seconds later was accepted by ntfy (exit 2, channels ntfy).
+    So the refusal is not steady even within a minute; the lost alert was the informational 'rebuilt 12-25 from 24
+    hourly bars' line (logs/2026-12-26-crypto-night.md). The question to Nimrod stays open.
 
 91. [stocks][small, from the 89 gates] Two leftovers of the dividend path, none hit live yet ((a), a non-finite amount
     reaching cash, is done: merge 5ea1940b, 2026-12-06):
