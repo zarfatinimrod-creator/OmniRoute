@@ -544,6 +544,7 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     (close BTC-USD 49,860.25) and decided 2026-12-25 (risk_off, no targets). Eleven cases in twenty nights.
     2026-12-26 (twelfth case, third night in a row): '[cycle] backlog 71: no hourly rebuild of 2026-12-26 - BTC-USD
     null_value (1 tries, 0.1 s)' at 00:12 UTC on 12-27. Twelve cases in twenty-one nights. Book in cash, risk_off.
+    The 01:07 run declined the same way; the 06:03 run rebuilt 12-26 (close BTC-USD 49,300.90) and decided it.
 66. [news][rule 4] An engine whose lock call fails (not a held lock) runs unlocked and checks the stops, as before;
     the quant-critic (gate of 2026-11-11) recommends that such an engine opens no new position ("no_lock" in
     `_buys_blocked`), which removes a double-buy risk. A new check: log mode first, then rule 4 and the owner.
@@ -688,6 +689,9 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     message quota reached', and the `summary --send` a few seconds later was accepted by ntfy (exit 2, channels ntfy).
     So the refusal is not steady even within a minute; the lost alert was the informational 'rebuilt 12-25 from 24
     hourly bars' line (logs/2026-12-26-crypto-night.md). The question to Nimrod stays open.
+    2026-12-27 06:03 UTC: this time the morning `summary --send` itself was refused (exit 3, '[notify] ntfy failed: HTTP
+    429 code 42908 - daily message quota reached'); sent by PushNotification per step 3 at 06:04 UTC. Three readings of
+    the quota at the morning slot in 4 weeks (12-01, 12-26, 12-27). The question to Nimrod stays open.
 
 91. [stocks][small, from the 89 gates] Two leftovers of the dividend path, none hit live yet ((a), a non-finite amount
     reaching cash, is done: merge 5ea1940b, 2026-12-06):
