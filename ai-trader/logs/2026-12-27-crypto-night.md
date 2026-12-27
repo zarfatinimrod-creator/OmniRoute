@@ -13,6 +13,11 @@
 - אין כניסות שממתינות, ולכן לא נקראו חדשות ואין veto או shrink.
 - backlog 71(g): זה המקרה ה-12, והלילה השלישי ברציפות (12-24, 12-25, 12-26). ריצות 01:07 ו-06:03 ינסו שוב.
 
+### מילוי (01:07 UTC)
+- סנכרון: merge-tree יצא 0. `verify --book crypto` (exit 0): ALL CHAINS OK.
+- `cycle --book crypto` (rc 0): עדיין אין החלטה. `[cycle] backlog 71: no hourly rebuild of 2026-12-26 - BTC-USD null_value (1 tries, 0.1 s)`. אין מילויים ואין fill_source. ‏equity ‏93,819.73.
+- ריצת הבוקר (06:03) תנסה שוב.
+
 ## קבצים ששונו
 - `state/*`
 - `state/backlog.md` (71(g), המקרה ה-12)
@@ -25,7 +30,7 @@
 - הבנייה מנרות שעתיים של 12-26 נכשלה (null_value). זו תקלה ידועה, backlog 71(g).
 
 ## אימות
-- `verify --book crypto` 0, `cycle --book crypto` 0.
+- `verify --book crypto` 0 בשתי הריצות, `cycle --book crypto` 0 בשתי הריצות.
 
 ## עבודה ידנית חוזרת → לאוטומציה
 - backlog 71(g): ניסיון חוזר של הבנייה השעתית בתוך הריצה. שלושה לילות ברצף מצדיקים לקדם את זה.
