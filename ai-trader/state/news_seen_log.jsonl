@@ -41361,3 +41361,6 @@
 {"key": "c94c98c6a34eb86d", "symbol": "META", "published": "2026-12-28T20:49:00+00:00", "first_seen": "2026-12-28T20:55:13.858423+00:00", "outcome": "scored"}
 {"key": "c9df1c9f756536ba", "symbol": "LLY", "published": "2026-12-28T20:50:02+00:00", "first_seen": "2026-12-28T20:57:13.947148+00:00", "outcome": "scored"}
 {"key": "26998f414405118c", "symbol": "NVDA", "published": "2026-12-28T20:50:02+00:00", "first_seen": "2026-12-28T20:57:53.969023+00:00", "outcome": "scored"}
+{"key": "c29d5b32bd1f9738", "symbol": "ORCL", "published": "2026-12-28T20:38:04+00:00", "first_seen": "2026-12-28T20:58:53.983424+00:00", "outcome": "scored"}
+{"key": "95ee935ce31688b0", "symbol": "AMD", "published": "2026-12-28T20:37:51+00:00", "first_seen": "2026-12-28T20:58:53.983465+00:00", "outcome": "scored"}
+{"key": "9317b096a1bfa7d3", "symbol": "INTC", "published": "2026-12-28T20:37:27+00:00", "first_seen": "2026-12-28T20:59:13.985668+00:00", "outcome": "scored"}
