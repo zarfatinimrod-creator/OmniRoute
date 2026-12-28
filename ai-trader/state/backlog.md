@@ -692,6 +692,9 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     2026-12-27 06:03 UTC: this time the morning `summary --send` itself was refused (exit 3, '[notify] ntfy failed: HTTP
     429 code 42908 - daily message quota reached'); sent by PushNotification per step 3 at 06:04 UTC. Three readings of
     the quota at the morning slot in 4 weeks (12-01, 12-26, 12-27). The question to Nimrod stays open.
+    2026-12-28 06:03 UTC: the morning summary refused again (exit 3, same 429 code 42908), second morning in a row;
+    sent by PushNotification at 06:04 UTC. The quota no longer resets in time for the morning slot. The question to
+    Nimrod stays open.
 
 91. [stocks][small, from the 89 gates] Two leftovers of the dividend path, none hit live yet ((a), a non-finite amount
     reaching cash, is done: merge 5ea1940b, 2026-12-06):

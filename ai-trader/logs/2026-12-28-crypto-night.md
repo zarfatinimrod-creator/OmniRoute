@@ -17,6 +17,17 @@
 - סנכרון: merge-tree יצא 0. `verify --book crypto` (exit 0): ALL CHAINS OK.
 - `cycle --book crypto` (rc 0): ההחלטה של 12-27 executed בלי מילויים (בלי יעדים, risk_off). אין fill_source. ‏equity ‏93,819.73.
 
+### בוקר (06:03 UTC)
+- סנכרון: merge-tree יצא 0.
+- `cycle --book crypto` (rc 0): decided_now false, אין מילויים, risk_off, equity ‏93,819.73.
+  - ה-event מראה בנייה מחדש של 12-27 עם close ‏49,249.08, בעוד שההחלטה ב-00:12 התקבלה על 49,159.79 (הפרש של כ-18 נקודות בסיס).
+  - זו התופעה שמתוארת ב-backlog 71(d): הנר של 23:00 זמין לפני שהוא סופי. ההחלטה לא השתנתה (risk_off, מזומן).
+- `summary --book crypto --send`: exit 3, לא נמסר. `[notify] ntfy failed: HTTP 429 code 42908 - daily message quota reached` (backlog 88).
+  - נשלח ב-PushNotification ב-06:04 UTC (08:04 שעון ישראל), עם 'כסף נייר' ו'אין יתרון מוכח' (dsr ‏0.2938). urgent ריק.
+  - `summary --ack 2026-12-28T01:07:58+00:00`: acked 2.
+- דשבורד: dataset גרסה 283, ה-blob הקודם נמחק, ורשימת data/users ריקה.
+- `postmortem`: pending 0.
+
 ## קבצים ששונו
 - `state/*`
 - הלוג הזה
@@ -25,10 +36,11 @@
 - אין התערבות של Claude: אין כניסות, והתיק במזומן.
 
 ## כשלים בדרך
-- אין. השורה היומית חסרה שוב, אבל הבנייה מנרות שעתיים הצליחה בניסיון הראשון.
+- השורה היומית חסרה שוב, אבל הבנייה מנרות שעתיים הצליחה בניסיון הראשון.
+- סיכום הבוקר לא עבר ב-ntfy בגלל המכסה היומית, יום שני ברציפות (backlog 88).
 
 ## אימות
-- `verify --book crypto` 0 בשתי הריצות, `cycle --book crypto` 0 בשתי הריצות.
+- `verify --book crypto` 0 בשתי הריצות. `cycle --book crypto` 0 בשלוש הריצות. `summary` 3, ונשלח במקום זה ב-PushNotification.
 
 ## עבודה ידנית חוזרת → לאוטומציה
 - backlog 71(g): ממשיכים לספור לילות שבהם השורה היומית חסרה. הלילה היא חסרה, אבל הבנייה הצליחה.
