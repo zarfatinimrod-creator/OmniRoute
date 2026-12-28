@@ -40848,3 +40848,7 @@
 {"key": "c3b651f722a74411", "symbol": "KO", "published": "2026-12-28T14:33:59+00:00", "first_seen": "2026-12-28T14:49:51.522123+00:00", "outcome": "scored"}
 {"key": "eefe541bbceae790", "symbol": "LMT", "published": "2026-12-28T14:33:31+00:00", "first_seen": "2026-12-28T14:49:51.522270+00:00", "outcome": "scored"}
 {"key": "826699fc8ba4a529", "symbol": "NVDA", "published": "2026-12-28T14:46:01+00:00", "first_seen": "2026-12-28T14:51:51.569199+00:00", "outcome": "scored"}
+{"key": "a8987187981bbdd0", "symbol": "MSFT", "published": "2026-12-28T14:50:39+00:00", "first_seen": "2026-12-28T14:55:32.677840+00:00", "outcome": "scored"}
+{"key": "b5e609c139a978fd", "symbol": "NVDA", "published": "2026-12-28T14:47:28+00:00", "first_seen": "2026-12-28T14:56:31.696043+00:00", "outcome": "scored"}
+{"key": "d7f50db98402455d", "symbol": "MU", "published": "2026-12-28T13:36:37+00:00", "first_seen": "2026-12-28T14:57:31.762327+00:00", "outcome": "stale"}
+{"key": "58a6bcc7df1fc64d", "symbol": "AVGO", "published": "2026-12-28T13:36:37+00:00", "first_seen": "2026-12-28T14:57:52.041256+00:00", "outcome": "stale"}
