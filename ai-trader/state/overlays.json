@@ -1,6 +1,28 @@
 {
-  "date": "2026-12-24",
+  "date": "2026-12-28",
   "insider_cluster": [
+    {
+      "filing_date": "2026-12-28",
+      "trade_date": "2026-12-22",
+      "ticker": "NA",
+      "company": "Vinebrook Homes Trust, Inc.",
+      "industry": "Real Estate Investment Trusts",
+      "insiders": 2,
+      "price": 17.75,
+      "value": 650023.0,
+      "delta_own": "%"
+    },
+    {
+      "filing_date": "2026-12-28",
+      "trade_date": "2026-11-20",
+      "ticker": "TSM",
+      "company": "Taiwan Semiconductor Manufacturing Co Ltd",
+      "industry": "Semiconductors & Related Devices",
+      "insiders": 4,
+      "price": 127.42,
+      "value": 1301569.0,
+      "delta_own": "+3%"
+    },
     {
       "filing_date": "2026-12-23",
       "trade_date": "2026-12-21",
@@ -8,9 +30,9 @@
       "company": "Bluerock Private Real Estate Fund",
       "industry": "Closed-End Funds",
       "insiders": 3,
-      "price": 12.36,
-      "value": 55315518.0,
-      "delta_own": ">999%"
+      "price": 12.35,
+      "value": 51570904.0,
+      "delta_own": "+785%"
     },
     {
       "filing_date": "2026-12-23",
@@ -46,17 +68,6 @@
       "delta_own": "+4%"
     },
     {
-      "filing_date": "2026-12-23",
-      "trade_date": "2026-11-20",
-      "ticker": "TSM",
-      "company": "Taiwan Semiconductor Manufacturing Co Ltd",
-      "industry": "Semiconductors & Related Devices",
-      "insiders": 4,
-      "price": 134.25,
-      "value": 1237109.0,
-      "delta_own": "+3%"
-    },
-    {
       "filing_date": "2026-12-22",
       "trade_date": "2026-12-22",
       "ticker": "PSUS",
@@ -88,17 +99,6 @@
       "price": 48.78,
       "value": 642195.0,
       "delta_own": "+2%"
-    },
-    {
-      "filing_date": "2026-12-22",
-      "trade_date": "2026-09-25",
-      "ticker": "DMRA",
-      "company": "Damora Therapeutics, Inc.",
-      "industry": "Pharmaceutical Preparations",
-      "insiders": 2,
-      "price": 29.65,
-      "value": 10252865.0,
-      "delta_own": "+4%"
     },
     {
       "filing_date": "2026-12-22",

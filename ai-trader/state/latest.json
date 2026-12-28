@@ -1,27 +1,27 @@
 {
   "date": "2026-12-28",
-  "as_of_utc": "2026-12-28T17:52:45+00:00",
+  "as_of_utc": "2026-12-28T21:27:14+00:00",
   "market": {
-    "is_open": true,
+    "is_open": false,
     "regular_start_utc": "2026-12-28T14:30:00+00:00",
     "regular_end_utc": "2026-12-28T21:00:00+00:00",
-    "last_trade_utc": "2026-12-28T17:52:43+00:00",
-    "price": 737.01
+    "last_trade_utc": "2026-12-28T21:00:00+00:00",
+    "price": 738.64
   },
-  "equity": 96927.56,
-  "cash": 59069.08,
-  "gross": 0.3906,
-  "return_since_start": -0.0307,
-  "shadow_return_since_start": -0.0297,
+  "equity": 96827.89,
+  "cash": 59077.14,
+  "gross": 0.3899,
+  "return_since_start": -0.0317,
+  "shadow_return_since_start": -0.0307,
   "baselines": {
-    "spy_since_start": 0.0024,
-    "equal_weight_since_start": 0.0082
+    "spy_since_start": 0.0046,
+    "equal_weight_since_start": 0.0099
   },
   "started": "2026-11-06",
   "regime": "risk_on",
   "dd_state": "normal",
-  "drawdown": -0.0469,
-  "decided_now": false,
+  "drawdown": -0.0479,
+  "decided_now": true,
   "weights": {
     "tsmom": 0.25,
     "xsmom": 0.25,
@@ -33,38 +33,45 @@
     "lowvol": 0.0
   },
   "pending": {
-    "decision_date": "2026-12-24",
-    "status": "executed",
-    "rebalance": true,
+    "decision_date": "2026-12-28",
+    "status": "pending",
+    "rebalance": false,
     "targets": {
-      "AMGN": 0.06883735973924623,
-      "V": 0.06759825841475636,
-      "PG": 0.08123838553342903,
-      "XLE": 0.04290619406593805,
-      "XLV": 0.06409342742837923,
-      "XLRE": 0.0793843498968484
+      "AMGN": 0.068653975179312,
+      "V": 0.06925896599675763,
+      "PG": 0.0796815873222319,
+      "XLE": 0.038604577778926424,
+      "XLV": 0.06555187735549627,
+      "XLRE": 0.06812375846711813
     },
     "overrides": [],
-    "earnings_blackout": {
-      "TMO": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28",
-      "CSCO": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28",
-      "BRK-B": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28",
-      "LMT": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28",
-      "DIS": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28",
-      "TEVA": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28",
-      "MRK": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28",
-      "DE": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28",
-      "WMT": "calendar unavailable: 2026-12-23,2026-12-24,2026-12-25,2026-12-26,2026-12-27,2026-12-28"
-    },
+    "earnings_blackout": {},
     "preview_at_close": []
   },
   "executed": [],
-  "top_scores": null,
-  "bottom_scores": null,
+  "top_scores": {
+    "PANW": 0.84,
+    "AMGN": 0.754,
+    "PG": 0.671,
+    "TXN": 0.647,
+    "CSCO": 0.617,
+    "V": 0.608,
+    "KO": 0.601,
+    "ABBV": 0.587,
+    "TMO": 0.576,
+    "AMD": 0.57
+  },
+  "bottom_scores": {
+    "NKE": -0.766,
+    "MNDY": -0.755,
+    "NOW": -0.742,
+    "ADBE": -0.704,
+    "NFLX": -0.624
+  },
   "stopped": [],
   "scorecard": {
-    "open": 2129,
-    "evaluated": 1146,
+    "open": 2168,
+    "evaluated": 1211,
     "claude_h20": {
       "n": 1,
       "hit_rate": 1.0,
@@ -80,23 +87,45 @@
       "n_prob": 14
     },
     "insider_cluster_h20": {
-      "n": 320,
-      "hit_rate": 0.494,
-      "avg_excess_up_calls": 0.0013
+      "n": 345,
+      "hit_rate": 0.484,
+      "avg_excess_up_calls": -0.0001
     },
     "quant_h5": {
-      "n": 515,
-      "hit_rate": 0.515,
+      "n": 533,
+      "hit_rate": 0.516,
       "avg_excess_up_calls": -0.0032
     },
     "quant_h20": {
-      "n": 296,
-      "hit_rate": 0.449,
-      "avg_excess_up_calls": -0.0062
+      "n": 318,
+      "hit_rate": 0.437,
+      "avg_excess_up_calls": -0.0061
     }
   },
   "overlays": {
     "insider_cluster": [
+      {
+        "filing_date": "2026-12-28",
+        "trade_date": "2026-12-22",
+        "ticker": "NA",
+        "company": "Vinebrook Homes Trust, Inc.",
+        "industry": "Real Estate Investment Trusts",
+        "insiders": 2,
+        "price": 17.75,
+        "value": 650023.0,
+        "delta_own": "%"
+      },
+      {
+        "filing_date": "2026-12-28",
+        "trade_date": "2026-11-20",
+        "ticker": "TSM",
+        "company": "Taiwan Semiconductor Manufacturing Co Ltd",
+        "industry": "Semiconductors & Related Devices",
+        "insiders": 4,
+        "price": 127.42,
+        "value": 1301569.0,
+        "delta_own": "+3%"
+      },
       {
         "filing_date": "2026-12-23",
         "trade_date": "2026-12-21",
@@ -104,9 +133,9 @@
         "company": "Bluerock Private Real Estate Fund",
         "industry": "Closed-End Funds",
         "insiders": 3,
-        "price": 12.36,
-        "value": 55315518.0,
-        "delta_own": ">999%"
+        "price": 12.35,
+        "value": 51570904.0,
+        "delta_own": "+785%"
       },
       {
         "filing_date": "2026-12-23",
@@ -142,17 +171,6 @@
         "delta_own": "+4%"
       },
       {
-        "filing_date": "2026-12-23",
-        "trade_date": "2026-11-20",
-        "ticker": "TSM",
-        "company": "Taiwan Semiconductor Manufacturing Co Ltd",
-        "industry": "Semiconductors & Related Devices",
-        "insiders": 4,
-        "price": 134.25,
-        "value": 1237109.0,
-        "delta_own": "+3%"
-      },
-      {
         "filing_date": "2026-12-22",
         "trade_date": "2026-12-22",
         "ticker": "PSUS",
@@ -184,17 +202,6 @@
         "price": 48.78,
         "value": 642195.0,
         "delta_own": "+2%"
-      },
-      {
-        "filing_date": "2026-12-22",
-        "trade_date": "2026-09-25",
-        "ticker": "DMRA",
-        "company": "Damora Therapeutics, Inc.",
-        "industry": "Pharmaceutical Preparations",
-        "insiders": 2,
-        "price": 29.65,
-        "value": 10252865.0,
-        "delta_own": "+4%"
       },
       {
         "filing_date": "2026-12-22",
@@ -380,53 +387,45 @@
     "AMGN": {
       "qty": 14,
       "avg_cost": 473.93,
-      "last": 476.95,
-      "pnl_pct": 0.0064,
+      "last": 474.83,
+      "pnl_pct": 0.0019,
       "since": "2026-11-09"
     },
     "V": {
       "qty": 15,
       "avg_cost": 423.78,
-      "last": 447.92,
-      "pnl_pct": 0.057,
+      "last": 447.08,
+      "pnl_pct": 0.055,
       "since": "2026-11-24"
     },
     "PG": {
       "qty": 44,
       "avg_cost": 172.2,
-      "last": 176.28,
-      "pnl_pct": 0.0237,
+      "last": 175.35,
+      "pnl_pct": 0.0183,
       "since": "2026-11-24"
     },
     "XLE": {
       "qty": 60,
       "avg_cost": 59.25,
-      "last": 62.25,
-      "pnl_pct": 0.0506,
+      "last": 62.3,
+      "pnl_pct": 0.0515,
       "since": "2026-12-18"
     },
     "XLV": {
       "qty": 35,
       "avg_cost": 178.3,
-      "last": 181.8,
-      "pnl_pct": 0.0197,
+      "last": 181.35,
+      "pnl_pct": 0.0171,
       "since": "2026-12-18"
     },
     "XLRE": {
       "qty": 146,
       "avg_cost": 44.27,
-      "last": 45.26,
-      "pnl_pct": 0.0223,
+      "last": 45.18,
+      "pnl_pct": 0.0205,
       "since": "2026-12-18"
     }
-  },
-  "day_moves": {
-    "AMGN": 0.0011,
-    "V": 0.0011,
-    "PG": -0.0012,
-    "XLE": 0.0027,
-    "XLV": 0.0018,
-    "XLRE": 0.002
   },
   "events": []
 }

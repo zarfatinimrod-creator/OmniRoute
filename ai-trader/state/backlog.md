@@ -925,6 +925,8 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     connection and never answers (python requests ReadTimeout after 20 s; curl HTTP/2 exit 92, HTTP/1.1 no reply),
     with no [agent-proxy] refusal line, so the likely cause is the site's bot shield on cloud IPs, not our headers.
     Headers will not fix it; the second-source idea above is the way. Priority raised: next improvement in work.
+    Eighth day: the 2026-12-28 close (`cycle --propose` and `cycle`) found it unavailable for 12-27..2027-01-01.
+    No rebalance that day, so nothing was blocked (logs/2026-12-28-close.md).
 101. [stocks][design, rule 4; from the 95(c)+(e) round-7 critic, 2026-12-20] Replace the anchor inference with
     located split dates. Today `_shows_split` guesses from one date's close move whether a stale listing was a real
     split, and seven rounds showed it cannot converge (95). The critic's design: (1) a split is an event (ratio,
