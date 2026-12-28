@@ -7565,3 +7565,4 @@
 {"t": "2026-12-28T13:09:00+00:00", "ev": "start", "sup": 28534, "child": 28547, "n": 1, "backoff_s": 0}
 {"t": "2026-12-28T13:09:01+00:00", "ev": "up", "sup": 28534, "child": 28547, "down_from": null, "down_s": null, "blind_s": 0, "handover_s": null, "held": {}, "blind": [], "commit": null, "dirty": null, "code_changed": null, "sold": []}
 {"t": "2026-12-28T13:09:02+00:00", "ev": "code", "sup": 28534, "child": 28547, "commit": "a9d842a9", "dirty": false, "code_changed": true}
+{"t": "2026-12-28T13:10:00+00:00", "ev": "mark", "sup": 28534, "hb": 2.3, "stop": null, "n": 0, "open": false, "blind": [], "dm": null, "left": null}

@@ -40645,3 +40645,6 @@
 {"key": "adb3f1fab0b766d2", "symbol": "MU", "published": "2026-12-28T12:41:48+00:00", "first_seen": "2026-12-28T13:09:03.822177+00:00", "outcome": "scored"}
 {"key": "4ecdf5375535103a", "symbol": "TMUS", "published": "2026-12-28T13:00:00+00:00", "first_seen": "2026-12-28T13:09:03.830935+00:00", "outcome": "scored"}
 {"key": "1c5e0c1559f28c1c", "symbol": "COST", "published": "2026-12-28T12:47:45+00:00", "first_seen": "2026-12-28T13:09:03.836687+00:00", "outcome": "scored"}
+{"key": "b0a41555e0180cc8", "symbol": "WMT", "published": "2026-12-28T12:47:45+00:00", "first_seen": "2026-12-28T13:09:43.000535+00:00", "outcome": "scored"}
+{"key": "deea530e397cf80d", "symbol": "NVDA", "published": "2026-12-28T12:56:29+00:00", "first_seen": "2026-12-28T13:10:03.119559+00:00", "outcome": "scored"}
+{"key": "e7421b2f47ccf201", "symbol": "CSCO", "published": "2026-12-28T12:56:29+00:00", "first_seen": "2026-12-28T13:10:03.119623+00:00", "outcome": "scored"}
