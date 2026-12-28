@@ -41026,3 +41026,4 @@
 {"key": "6c0381017c8eacc9", "symbol": "AAPL", "published": "2026-12-28T16:05:09+00:00", "first_seen": "2026-12-28T16:06:12.232056+00:00", "outcome": "scored"}
 {"key": "fc61e322de897a3f", "symbol": "AMZN", "published": "2026-12-28T15:58:36+00:00", "first_seen": "2026-12-28T16:07:32.338874+00:00", "outcome": "scored"}
 {"key": "c50641ad8a6cdfe3", "symbol": "TXN", "published": "2026-12-26T17:33:15+00:00", "first_seen": "2026-12-28T16:07:52.419577+00:00", "outcome": "stale"}
+{"key": "9faa4d30b09afc15", "symbol": "ABT", "published": "2026-12-26T17:33:15+00:00", "first_seen": "2026-12-28T16:08:52.321733+00:00", "outcome": "stale"}
