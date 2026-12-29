@@ -13,6 +13,12 @@
 - אין כניסות שממתינות, ולכן לא נקראו חדשות ואין veto או shrink.
 - backlog 71(g): המקרה ה-13 ב-23 לילות. נוספה שורה.
 
+### מילוי (01:07 UTC)
+- סנכרון: merge-tree יצא 0. `verify --book crypto` (exit 0): ALL CHAINS OK.
+- `cycle --book crypto` (rc 0): אין מילויים, ואין fill_source. אין הזמנה ממתינה, כי ההחלטה של 12-27 כבר executed בלי יעדים.
+  - הבנייה של 12-28 נדחתה שוב: `[cycle] backlog 71: no hourly rebuild of 2026-12-28 - BTC-USD null_value (1 tries, 0.1 s)`.
+  - equity ‏93,819.73, risk_off. ריצת הבוקר (06:03) תנסה שוב.
+
 ## קבצים ששונו
 - `state/*` (ריצת הקריפטו)
 - `state/backlog.md` (פריט 71(g))
