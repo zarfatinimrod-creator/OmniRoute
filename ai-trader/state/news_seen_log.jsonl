@@ -41885,3 +41885,11 @@
 {"key": "dba6547f32267828", "symbol": "GOOGL", "published": "2026-12-29T14:37:10+00:00", "first_seen": "2026-12-29T14:49:14.220227+00:00", "outcome": "scored"}
 {"key": "3be964e4dc7124bc", "symbol": "META", "published": "2026-12-29T14:37:10+00:00", "first_seen": "2026-12-29T14:49:34.269968+00:00", "outcome": "scored"}
 {"key": "90c721c72030767d", "symbol": "AAPL", "published": "2026-12-29T14:28:57+00:00", "first_seen": "2026-12-29T14:49:54.287185+00:00", "outcome": "scored"}
+{"key": "81da2b854b3a6d88", "symbol": "MU", "published": "2026-12-29T14:30:23+00:00", "first_seen": "2026-12-29T14:53:54.325229+00:00", "outcome": "scored"}
+{"key": "303291a54113a41d", "symbol": "NVDA", "published": "2026-12-29T14:45:40+00:00", "first_seen": "2026-12-29T14:54:34.361037+00:00", "outcome": "scored"}
+{"key": "761c5f71d6c5a3b8", "symbol": "CAT", "published": "2026-12-29T14:45:40+00:00", "first_seen": "2026-12-29T14:55:14.457155+00:00", "outcome": "scored"}
+{"key": "f46525d5654d7c7a", "symbol": "LMT", "published": "2026-12-29T13:40:03+00:00", "first_seen": "2026-12-29T14:55:54.340183+00:00", "outcome": "stale"}
+{"key": "851687b3c7eccb12", "symbol": "COP", "published": "2026-12-29T13:53:00+00:00", "first_seen": "2026-12-29T14:56:34.416985+00:00", "outcome": "stale"}
+{"key": "31e44494545280d6", "symbol": "UNH", "published": "2026-12-29T13:41:00+00:00", "first_seen": "2026-12-29T14:56:54.427392+00:00", "outcome": "stale"}
+{"key": "15e43b4df8f244f0", "symbol": "AMAT", "published": "2026-12-29T13:40:03+00:00", "first_seen": "2026-12-29T14:57:14.447341+00:00", "outcome": "stale"}
+{"key": "6f4b47220fa91067", "symbol": "AMZN", "published": "2026-12-29T13:43:00+00:00", "first_seen": "2026-12-29T14:57:34.506486+00:00", "outcome": "stale"}
