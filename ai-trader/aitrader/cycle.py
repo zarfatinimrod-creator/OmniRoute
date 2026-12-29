@@ -25,7 +25,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from . import data, journal, notify
+from . import data, earnings_alt, journal, notify
 from .broker import PaperBroker
 from .data import (Unreachable, apply_close_source, coinbase_close, corporate_actions, earnings_on, fetch_panel, load_config,
                    load_market, market_status, official_opens, stale_symbols)
@@ -163,18 +163,22 @@ def _overlays_once_per_day(cfg: dict, ds: str, bench: str) -> dict:
     return out
 
 
-def _earnings_blackout(ds: str, days: int) -> dict[str, str]:
+def _earnings_blackout(ds: str, days: int, cfg: dict | None = None) -> dict[str, str]:
     """Symbols reporting from the decision day through the next `days` calendar days, plus the day before
-    (no entries from ~2 sessions before earnings to 1 session after). Cached per decision date."""
+    (no entries from ~2 sessions before earnings to 1 session after). Cached per decision date.
+    cfg (backlog 100, log only): the book config. With its earnings_alt block enabled in mode "log", a calendar read
+    here from Nasdaq (not a cached one) is handed with its window to earnings_alt.shadow_log, which writes its own line
+    and changes nothing this returns or caches."""
     cache = journal.load_json("earnings.json", {}) or {}
     if cache.get("date") == ds:
         return cache["blackout"]
     d0 = datetime.strptime(ds, "%Y-%m-%d").date()
     out: dict[str, str] = {}
     unknown = []
+    by_day: dict[str, dict | None] = {}  # Nasdaq's answer per window day, for the log-only second calendar
     for k in range(-1, days + 1):
         day = (d0 + timedelta(days=k)).isoformat()
-        got = earnings_on(day)
+        got = by_day[day] = earnings_on(day)
         if got is None:
             unknown.append(day)
             continue
@@ -185,6 +189,14 @@ def _earnings_blackout(ds: str, days: int) -> dict[str, str]:
         out["*"] = "calendar unavailable: " + ",".join(unknown)
     else:
         journal.save_json("earnings.json", {"date": ds, "blackout": out})
+    # Its record names Nasdaq's answers as Nasdaq's, so only the real source is compared: a stand-in calendar (every
+    # cycle test stubs cycle.earnings_on) is never logged, and the tests never reach the network through it.
+    try:  # the config read too: a malformed block must not reach the decision either
+        alt = (cfg or {}).get("earnings_alt") or {}
+        if alt.get("enabled") and alt.get("mode") == "log" and earnings_on is data.earnings_on:
+            earnings_alt.shadow_log(ds, list(by_day), by_day, list(cfg["universe"]), cfg)
+    except Exception as e:  # noqa: BLE001 - a measurement: no failure of it may reach the decision
+        print(f"[earnings_alt] {type(e).__name__}")
     return out
 
 
@@ -753,7 +765,7 @@ def _decide(panel, cfg, main, shadow, dec: pd.Timestamp, force_rebalance: bool, 
     if exits_only:  # off-cycle: hold the book, act only on stops (exits), never re-trade overnight gaps
         targets_raw = {s: w for s, w in m.weights(px).items() if s not in stopped}
     targets_raw = _hold_frozen(targets_raw, m.weights(px), frozen, r["max_gross"])
-    bo = _earnings_blackout(ds, r.get("earnings_blackout_days", 4)) if mk.get("earnings_blackout", True) else {}
+    bo = _earnings_blackout(ds, r.get("earnings_blackout_days", 4), cfg) if mk.get("earnings_blackout", True) else {}
     etf = etf_groups(cfg)
     skipped = {s: bo.get(s, bo.get("*")) for s in list(targets_raw)
                if s not in m.positions and (s in bo or ("*" in bo and cfg["universe"].get(s) not in etf))}
