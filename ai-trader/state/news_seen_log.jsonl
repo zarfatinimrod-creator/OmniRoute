@@ -42326,3 +42326,15 @@
 {"key": "a7a93740f0368b15", "symbol": "NVDA", "published": "2026-12-29T20:36:01+00:00", "first_seen": "2026-12-29T20:50:15.345749+00:00", "outcome": "scored"}
 {"key": "e662e0a5ff7567c0", "symbol": "TSLA", "published": "2026-12-29T20:36:01+00:00", "first_seen": "2026-12-29T20:50:35.409227+00:00", "outcome": "scored"}
 {"key": "50cca46c123d7ced", "symbol": "GS", "published": "2026-12-29T20:47:00+00:00", "first_seen": "2026-12-29T20:52:15.384505+00:00", "outcome": "scored"}
+{"key": "46a9f9a6359d2eeb", "symbol": "GOOGL", "published": "2026-12-29T20:53:00+00:00", "first_seen": "2026-12-29T20:58:15.541398+00:00", "outcome": "scored"}
+{"key": "4fedcb7a7761660e", "symbol": "AMZN", "published": "2026-12-29T20:53:00+00:00", "first_seen": "2026-12-29T20:58:15.541492+00:00", "outcome": "scored"}
+{"key": "8d6acbd48b9b66f4", "symbol": "WMT", "published": "2026-12-29T20:53:00+00:00", "first_seen": "2026-12-29T20:58:36.112315+00:00", "outcome": "scored"}
+{"key": "e8f3306c19d5b0a2", "symbol": "MSFT", "published": "2026-12-29T20:53:00+00:00", "first_seen": "2026-12-29T20:58:55.533128+00:00", "outcome": "scored"}
+{"key": "b446730e5ce7605e", "symbol": "META", "published": "2026-12-29T20:56:53+00:00", "first_seen": "2026-12-29T20:59:15.594136+00:00", "outcome": "scored"}
+{"key": "7ec7ba5d427587be", "symbol": "TSLA", "published": "2026-12-29T20:49:03+00:00", "first_seen": "2026-12-29T20:59:15.594215+00:00", "outcome": "scored"}
+{"key": "b474abaaca346bcd", "symbol": "JNJ", "published": "2026-12-29T20:53:26+00:00", "first_seen": "2026-12-29T20:59:15.594446+00:00", "outcome": "scored"}
+{"key": "348ed1c7c84fc7c2", "symbol": "SBUX", "published": "2026-12-29T20:49:03+00:00", "first_seen": "2026-12-29T20:59:35.581402+00:00", "outcome": "scored"}
+{"key": "90f96e769462507c", "symbol": "NVDA", "published": "2026-12-29T20:22:28+00:00", "first_seen": "2026-12-29T20:59:55.533680+00:00", "outcome": "stale"}
+{"key": "368d98d871bcfef6", "symbol": "MCD", "published": "2026-12-29T20:47:13+00:00", "first_seen": "2026-12-29T21:00:15.717148+00:00", "outcome": "scored"}
+{"key": "307c7fd8fb43d0a5", "symbol": "SBUX", "published": "2026-12-29T20:47:13+00:00", "first_seen": "2026-12-29T21:00:35.716192+00:00", "outcome": "scored"}
+{"key": "635dd6ae850e6cd7", "symbol": "ADBE", "published": "2026-12-29T14:54:53+00:00", "first_seen": "2026-12-29T21:02:15.710571+00:00", "outcome": "stale"}
