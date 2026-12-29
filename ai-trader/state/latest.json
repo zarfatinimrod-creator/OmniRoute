@@ -1,27 +1,27 @@
 {
-  "date": "2026-12-28",
-  "as_of_utc": "2026-12-28T21:27:14+00:00",
+  "date": "2026-12-29",
+  "as_of_utc": "2026-12-29T14:52:45+00:00",
   "market": {
-    "is_open": false,
-    "regular_start_utc": "2026-12-28T14:30:00+00:00",
-    "regular_end_utc": "2026-12-28T21:00:00+00:00",
-    "last_trade_utc": "2026-12-28T21:00:00+00:00",
-    "price": 738.64
+    "is_open": true,
+    "regular_start_utc": "2026-12-29T14:30:00+00:00",
+    "regular_end_utc": "2026-12-29T21:00:00+00:00",
+    "last_trade_utc": "2026-12-29T14:52:40+00:00",
+    "price": 737.71
   },
-  "equity": 96827.89,
+  "equity": 96816.91,
   "cash": 59077.14,
-  "gross": 0.3899,
-  "return_since_start": -0.0317,
-  "shadow_return_since_start": -0.0307,
+  "gross": 0.3898,
+  "return_since_start": -0.0318,
+  "shadow_return_since_start": -0.0308,
   "baselines": {
-    "spy_since_start": 0.0046,
-    "equal_weight_since_start": 0.0099
+    "spy_since_start": 0.0032,
+    "equal_weight_since_start": 0.0091
   },
   "started": "2026-11-06",
   "regime": "risk_on",
   "dd_state": "normal",
-  "drawdown": -0.0479,
-  "decided_now": true,
+  "drawdown": -0.048,
+  "decided_now": false,
   "weights": {
     "tsmom": 0.25,
     "xsmom": 0.25,
@@ -34,7 +34,7 @@
   },
   "pending": {
     "decision_date": "2026-12-28",
-    "status": "pending",
+    "status": "executed",
     "rebalance": false,
     "targets": {
       "AMGN": 0.068653975179312,
@@ -49,25 +49,8 @@
     "preview_at_close": []
   },
   "executed": [],
-  "top_scores": {
-    "PANW": 0.84,
-    "AMGN": 0.754,
-    "PG": 0.671,
-    "TXN": 0.647,
-    "CSCO": 0.617,
-    "V": 0.608,
-    "KO": 0.601,
-    "ABBV": 0.587,
-    "TMO": 0.576,
-    "AMD": 0.57
-  },
-  "bottom_scores": {
-    "NKE": -0.766,
-    "MNDY": -0.755,
-    "NOW": -0.742,
-    "ADBE": -0.704,
-    "NFLX": -0.624
-  },
+  "top_scores": null,
+  "bottom_scores": null,
   "stopped": [],
   "scorecard": {
     "open": 2168,
@@ -387,8 +370,8 @@
     "AMGN": {
       "qty": 14,
       "avg_cost": 473.93,
-      "last": 474.83,
-      "pnl_pct": 0.0019,
+      "last": 475.96,
+      "pnl_pct": 0.0043,
       "since": "2026-11-09"
     },
     "V": {
@@ -401,31 +384,39 @@
     "PG": {
       "qty": 44,
       "avg_cost": 172.2,
-      "last": 175.35,
-      "pnl_pct": 0.0183,
+      "last": 174.47,
+      "pnl_pct": 0.0132,
       "since": "2026-11-24"
     },
     "XLE": {
       "qty": 60,
       "avg_cost": 59.25,
-      "last": 62.3,
-      "pnl_pct": 0.0515,
+      "last": 62.76,
+      "pnl_pct": 0.0592,
       "since": "2026-12-18"
     },
     "XLV": {
       "qty": 35,
       "avg_cost": 178.3,
-      "last": 181.35,
-      "pnl_pct": 0.0171,
+      "last": 181.39,
+      "pnl_pct": 0.0173,
       "since": "2026-12-18"
     },
     "XLRE": {
       "qty": 146,
       "avg_cost": 44.27,
-      "last": 45.18,
-      "pnl_pct": 0.0205,
+      "last": 45.06,
+      "pnl_pct": 0.0179,
       "since": "2026-12-18"
     }
+  },
+  "day_moves": {
+    "AMGN": 0.0024,
+    "V": 0.0,
+    "PG": -0.005,
+    "XLE": 0.0073,
+    "XLV": 0.0002,
+    "XLRE": -0.0025
   },
   "events": []
 }
