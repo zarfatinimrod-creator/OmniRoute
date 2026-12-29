@@ -152,11 +152,17 @@ class MoveToday(TempState):  # on a temp state dir: a move that cannot be worked
             news_live._chart = chart
 
     def test_live_price_returns_the_price_and_the_percent_move(self):
-        now = datetime.now(NY)
+        now = self.AT  # backlog 103: the real clock gave no move on a weekend ('(730.17, None) != (730.17, 5.82)')
+
+        class Pinned(datetime):  # live_price reads the day from news_live's clock: a Monday in market hours
+            @classmethod
+            def now(cls, tz=None):
+                return now.astimezone(tz) if tz is not None else now.astimezone().replace(tzinfo=None)
         chart = news_live._chart
         news_live._chart = lambda sym, rng, interval: chart_reply(730.17, MU_CLOSES, now)
         try:
-            px, move = news_live.live_price("MU")
+            with mock.patch.object(news_live, "datetime", Pinned):
+                px, move = news_live.live_price("MU")
         finally:
             news_live._chart = chart
         self.assertEqual((px, move), (730.17, 5.82))

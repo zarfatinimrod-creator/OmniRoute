@@ -351,6 +351,15 @@
                 "engine_window_ny": ["08:07", "16:01"], "quiet_hours": {"tz": "Asia/Jerusalem", "from": "23:00", "to": "08:00"},
                 "max_cost_share": 0.2}
   },
+  "earnings_alt": {
+    "_note": "Backlog 100, log only: a second earnings calendar (Yahoo's per-day calendar page, aitrader/earnings_alt.py) read beside Nasdaq's for every decision whose calendar cycle._earnings_blackout reads (not a cached one), one line per decision date in state/earnings_alt.jsonl. It changes no trade: the blackout is still Nasdaq's alone, and using this calendar in it is a rule change (rule 4) that waits for the forward record. mode: log is the only mode the code knows; any other value logs nothing. page_size: rows asked per page (Yahoo gives at most 100); max_pages: pages read per day at most (rows come largest market cap first); timeout_s: per request.",
+    "enabled": true,
+    "mode": "log",
+    "url": "https://finance.yahoo.com/calendar/earnings",
+    "page_size": 100,
+    "max_pages": 3,
+    "timeout_s": 20
+  },
   "books": {
     "_note": "Book profiles (spec 2026-11-09-crypto-book-design, sections 3.1 and 5; plan planning decisions). load_config('crypto') = this file without 'books', then books.crypto merged over it, then books.<ship_profile> over that when it is not 'crypto'. universe, prior_weights, signals and benchmark are replaced whole; every other block merges key by key. crypto_base lists only what differs from the candidate. Zero-weight signals keep the stock parameters (the values the replays used); max_positions 2 = the whole two-coin universe (the replays' 15 behaves the same). The candidate leaves risk.dd_reentry_ref to its default (dd_halve + dd_flat) / 2 = -0.375 (planning decision 1). risk.max_position_pct_by_symbol XRP-USD is read only by the crypto sweep's BTC+XRP hindsight control (XRP is in no profile's universe).",
     "crypto": {
