@@ -42205,3 +42205,15 @@
 {"key": "6efd5cb65aba8a0a", "symbol": "GOOGL", "published": "2026-12-29T19:05:25+00:00", "first_seen": "2026-12-29T19:11:34.912582+00:00", "outcome": "scored"}
 {"key": "575965e60ca6ad16", "symbol": "NVDA", "published": "2026-12-29T19:01:02+00:00", "first_seen": "2026-12-29T19:12:54.909048+00:00", "outcome": "scored"}
 {"key": "f1820ccf57c09196", "symbol": "BRK-B", "published": "2026-12-29T19:01:02+00:00", "first_seen": "2026-12-29T19:12:54.909480+00:00", "outcome": "scored"}
+{"key": "d9a2b70bf8c33621", "symbol": "NVDA", "published": "2026-12-29T18:36:21+00:00", "first_seen": "2026-12-29T19:21:33.044705+00:00", "outcome": "stale"}
+{"key": "b197f6071913b9c6", "symbol": "GE", "published": "2026-12-29T18:36:21+00:00", "first_seen": "2026-12-29T19:21:33.045638+00:00", "outcome": "stale"}
+{"key": "303075bb021c6d00", "symbol": "MU", "published": "2026-12-29T19:08:29+00:00", "first_seen": "2026-12-29T19:21:33.045212+00:00", "outcome": "scored"}
+{"key": "db1782d3b95ac219", "symbol": "META", "published": "2026-12-29T18:50:25+00:00", "first_seen": "2026-12-29T19:21:53.005446+00:00", "outcome": "stale"}
+{"key": "386a617551f58730", "symbol": "NKE", "published": "2026-12-29T19:00:36+00:00", "first_seen": "2026-12-29T19:22:13.019021+00:00", "outcome": "scored"}
+{"key": "a16ec24ec9d1b83a", "symbol": "NVDA", "published": "2026-12-29T19:20:02+00:00", "first_seen": "2026-12-29T19:23:53.069668+00:00", "outcome": "scored"}
+{"key": "245e5e318f278091", "symbol": "GOOGL", "published": "2026-12-29T19:11:04+00:00", "first_seen": "2026-12-29T19:28:13.189335+00:00", "outcome": "scored"}
+{"key": "220369dc6835738b", "symbol": "AMZN", "published": "2026-12-29T19:11:04+00:00", "first_seen": "2026-12-29T19:28:13.189418+00:00", "outcome": "scored"}
+{"key": "eb7c4be90be323b5", "symbol": "MSFT", "published": "2026-12-29T19:11:04+00:00", "first_seen": "2026-12-29T19:28:53.185787+00:00", "outcome": "scored"}
+{"key": "3008498f3c8aebe4", "symbol": "LOW", "published": "2026-12-29T19:17:40+00:00", "first_seen": "2026-12-29T19:32:33.341494+00:00", "outcome": "scored"}
+{"key": "50891eacdef0d1c9", "symbol": "HD", "published": "2026-12-29T19:17:40+00:00", "first_seen": "2026-12-29T19:32:54.062270+00:00", "outcome": "scored"}
+{"key": "1f1dd0bf4c50fa36", "symbol": "AMD", "published": "2026-12-29T19:25:02+00:00", "first_seen": "2026-12-29T19:34:53.362567+00:00", "outcome": "scored"}
