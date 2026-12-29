@@ -53,7 +53,7 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
   `test_live_price_returns_the_price_and_the_percent_move`, backlog 103). Purpose: backlog 100, a log-only second
   earnings calendar (Yahoo per-day calendar page) consulted beside Nasdaq; it changes no trade. Built in a worktree
   under the session scratchpad on local branch `earn2-build`, gated by quant-critic + unit suite, then merged.
-  Done 2026-12-29 19:50 UTC: merged 27d587a9 (earn2-build: a334e1ae + gate fix 8dc26e4a). Gates (workflow
+  Done 2026-12-29 18:50 UTC: merged 27d587a9 (earn2-build: a334e1ae + gate fix 8dc26e4a). Gates (workflow
   wf_899147af-b62): round 1 quant-critic PASS, adversarial reviewer HOLD (a day cut short by max_pages, a short page
   below Yahoo's total, or a smaller served page size counted as read whole); fixed test-first; round 2 quant-critic
   PASS and reviewer PASS (0 blocking). Touches no time-machine file (data.py untouched; config.json gets only the new

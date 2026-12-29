@@ -952,7 +952,7 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     Alpha Vantage (demo key only; a real key needs an account). Licence: Yahoo ToS 2(d) restricts automated collection,
     the same posture as the bot's Yahoo prices; not cleared. Company-checked 2026-12-29: WMT 2027-02-18 BMO, MRK
     2027-02-02. Build started (claim 17:43 UTC): log-only, it changes no trade; Nasdaq-down days still fail closed.
-    LOG-ONLY STEP SHIPPED 2026-12-29 19:50 UTC (merge 27d587a9): aitrader/earnings_alt.py reads the Yahoo per-day page
+    LOG-ONLY STEP SHIPPED 2026-12-29 18:50 UTC (merge 27d587a9): aitrader/earnings_alt.py reads the Yahoo per-day page
     beside Nasdaq for each decision whose calendar is read (not cached) and writes one line per decision date to
     state/earnings_alt.jsonl (per-day nasdaq/alt status, universe hits from each, agreement lists, alt_covers_unknown,
     alt_would_blackout). A day not read whole is None (short page, other page size, max_pages hit, other day served,
