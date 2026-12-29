@@ -42185,3 +42185,15 @@
 {"key": "8612a0e1d0ec94e9", "symbol": "GOOGL", "published": "2026-12-29T17:47:00+00:00", "first_seen": "2026-12-29T18:57:34.554051+00:00", "outcome": "stale"}
 {"key": "050ab89fe937f2e1", "symbol": "META", "published": "2026-12-29T17:47:00+00:00", "first_seen": "2026-12-29T18:57:34.554153+00:00", "outcome": "stale"}
 {"key": "4849fd8c2b990fd6", "symbol": "MSFT", "published": "2026-12-29T17:47:00+00:00", "first_seen": "2026-12-29T18:57:54.654087+00:00", "outcome": "stale"}
+{"key": "9e6072deafc6e3b5", "symbol": "MSFT", "published": "2026-12-29T18:47:02+00:00", "first_seen": "2026-12-29T18:58:55.136698+00:00", "outcome": "scored"}
+{"key": "100205f89a5e2791", "symbol": "TSLA", "published": "2026-12-29T18:49:49+00:00", "first_seen": "2026-12-29T19:00:34.706213+00:00", "outcome": "scored"}
+{"key": "56e6dc4f46d2c1bc", "symbol": "META", "published": "2026-12-29T19:00:00+00:00", "first_seen": "2026-12-29T19:00:55.335098+00:00", "outcome": "scored"}
+{"key": "9daabb2d09e05733", "symbol": "AMZN", "published": "2026-12-29T19:00:00+00:00", "first_seen": "2026-12-29T19:00:55.335149+00:00", "outcome": "scored"}
+{"key": "181da751b2a88b6a", "symbol": "TSLA", "published": "2026-12-29T18:57:59+00:00", "first_seen": "2026-12-29T19:01:34.705306+00:00", "outcome": "scored"}
+{"key": "952236bb791ba76a", "symbol": "NVDA", "published": "2026-12-29T18:56:51+00:00", "first_seen": "2026-12-29T19:01:54.767696+00:00", "outcome": "scored"}
+{"key": "5f6959d3fc403047", "symbol": "NVDA", "published": "2026-12-29T18:40:45+00:00", "first_seen": "2026-12-29T19:01:54.767715+00:00", "outcome": "scored"}
+{"key": "1e5a280be9966a06", "symbol": "NVDA", "published": "2026-12-29T18:52:01+00:00", "first_seen": "2026-12-29T19:01:54.767725+00:00", "outcome": "scored"}
+{"key": "47eaf128714e8f36", "symbol": "META", "published": "2026-12-29T18:44:14+00:00", "first_seen": "2026-12-29T19:01:54.767936+00:00", "outcome": "scored"}
+{"key": "b90c36a3ce23aa3c", "symbol": "UBER", "published": "2026-12-29T18:44:14+00:00", "first_seen": "2026-12-29T19:01:54.768341+00:00", "outcome": "scored"}
+{"key": "66c05c018e78e6a6", "symbol": "PLTR", "published": "2026-12-29T18:40:45+00:00", "first_seen": "2026-12-29T19:02:34.663054+00:00", "outcome": "scored"}
+{"key": "f9252d8b740981b6", "symbol": "AMGN", "published": "2026-12-29T18:45:36+00:00", "first_seen": "2026-12-29T19:06:54.801737+00:00", "outcome": "scored"}
