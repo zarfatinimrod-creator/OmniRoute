@@ -703,6 +703,13 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     Nimrod stays open.
     2026-12-29 06:03 UTC: refused a third morning in a row (exit 3, same 429 code 42908); sent by PushNotification
     at 06:04 UTC. The question to Nimrod stays open.
+    2026-12-29 ~17:10 UTC: NIMROD ANSWERED א (Telegram bot). No code change is needed: notify.send already posts to
+    Telegram when AITRADER_TELEGRAM_TOKEN and AITRADER_TELEGRAM_CHAT are set (config.json alerts), and api.telegram.org
+    is reachable from the container (a dummy token got Telegram's own 401 at 17:12 UTC). A network secret cannot carry
+    the token (Telegram puts it in the URL path; the proxy injects headers only), so Nimrod creates the bot himself
+    (@BotFather) and adds both values as environment variables in the environment's settings; a new container picks
+    them up. Claude creates no account and never sees the token in chat. Next: first Telegram delivery, then compare
+    channels for two weeks before ntfy is retired.
 
 91. [stocks][small, from the 89 gates] Two leftovers of the dividend path, none hit live yet ((a), a non-finite amount
     reaching cash, is done: merge 5ea1940b, 2026-12-06):
