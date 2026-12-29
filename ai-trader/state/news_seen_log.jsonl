@@ -41858,3 +41858,5 @@
 {"key": "c66d954e5b019d69", "symbol": "NVDA", "published": "2026-12-29T13:51:00+00:00", "first_seen": "2026-12-29T14:36:53.907335+00:00", "outcome": "stale"}
 {"key": "6afd488852e0a37d", "symbol": "NVDA", "published": "2026-12-29T14:27:53+00:00", "first_seen": "2026-12-29T14:36:53.907314+00:00", "outcome": "scored"}
 {"key": "20f00c128a86d974", "symbol": "AAPL", "published": "2026-12-29T13:51:00+00:00", "first_seen": "2026-12-29T14:37:33.957705+00:00", "outcome": "stale"}
+{"key": "189ea7e5905dd223", "symbol": "NFLX", "published": "2026-12-29T14:06:45+00:00", "first_seen": "2026-12-29T14:37:53.956060+00:00", "outcome": "stale"}
+{"key": "175632542ffd970e", "symbol": "AMZN", "published": "2026-12-29T13:50:48+00:00", "first_seen": "2026-12-29T14:37:53.956385+00:00", "outcome": "stale"}
