@@ -952,6 +952,19 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     Alpha Vantage (demo key only; a real key needs an account). Licence: Yahoo ToS 2(d) restricts automated collection,
     the same posture as the bot's Yahoo prices; not cleared. Company-checked 2026-12-29: WMT 2027-02-18 BMO, MRK
     2027-02-02. Build started (claim 17:43 UTC): log-only, it changes no trade; Nasdaq-down days still fail closed.
+    LOG-ONLY STEP SHIPPED 2026-12-29 19:50 UTC (merge 27d587a9): aitrader/earnings_alt.py reads the Yahoo per-day page
+    beside Nasdaq for each decision whose calendar is read (not cached) and writes one line per decision date to
+    state/earnings_alt.jsonl (per-day nasdaq/alt status, universe hits from each, agreement lists, alt_covers_unknown,
+    alt_would_blackout). A day not read whole is None (short page, other page size, max_pages hit, other day served,
+    shape surprise); the blackout and earnings.json are byte-identical with it on or off. Live: 161 rows for 2027-01-28
+    (TMO present) in 1.6 s; a quiet window 4.8 s, an earnings-season window 7.0 s. Gates: quant-critic PASS twice,
+    reviewer HOLD then PASS. Open notes from the gates (not blocking, for the later rule-4 review): no total time limit
+    on the alt read (worst case ~120 s if Yahoo hangs); the line is written by the --propose run, so its Nasdaq side is
+    the propose run's; max_pages 3 caps a day at 300 rows (peak days may log None); the request uses a full browser
+    User-Agent while data.py names the bot - the licence write-up must say so; Yahoo ToS 2(d) not cleared. Promotion
+    (letting it lift the '*' blackout) is a risk-INCREASING rule change: rule 4, Nimrod's approval, and a ground-truth
+    check against actual report dates, not only agreement with Nasdaq. Records logged after a decision's fill cutoff
+    are left out of that analysis.
 101. [stocks][design, rule 4; from the 95(c)+(e) round-7 critic, 2026-12-20] Replace the anchor inference with
     located split dates. Today `_shows_split` guesses from one date's close move whether a stale listing was a real
     split, and seven rounds showed it cannot converge (95). The critic's design: (1) a split is an event (ratio,
@@ -972,6 +985,9 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     reads the real clock (datetime.now(NY), line 155) and fails on a weekend or holiday: '(730.17, None) !=
     (730.17, 5.82)' on Saturday 2026-12-26, on d574b9ab and on d0f9a8fe alike (quant-critic gate of 102 h1). Fix: freeze
     the clock in that test to a weekday in market hours. A red suite on weekends hides real failures.
+    DONE 2026-12-29 (merge 27d587a9, commit a334e1ae): the clock is pinned inside that test only; news_live.py
+    untouched. The old body fails after any exchange holiday, not on weekends in general (the fixture skips weekends
+    only); the pinned test passes on every clock tried (12-26, 12-27, 12-29, 01-02, Sunday 23:59).
 
 ## Done
 - 2026-12-20: backlog 95(c)+(e) done (merge f0d2b91e of c5c91b91; weekly review of 2026-12-19, round 7). A split the feed
