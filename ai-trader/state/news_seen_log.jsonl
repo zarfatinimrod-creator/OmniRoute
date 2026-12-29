@@ -42217,3 +42217,4 @@
 {"key": "3008498f3c8aebe4", "symbol": "LOW", "published": "2026-12-29T19:17:40+00:00", "first_seen": "2026-12-29T19:32:33.341494+00:00", "outcome": "scored"}
 {"key": "50891eacdef0d1c9", "symbol": "HD", "published": "2026-12-29T19:17:40+00:00", "first_seen": "2026-12-29T19:32:54.062270+00:00", "outcome": "scored"}
 {"key": "1f1dd0bf4c50fa36", "symbol": "AMD", "published": "2026-12-29T19:25:02+00:00", "first_seen": "2026-12-29T19:34:53.362567+00:00", "outcome": "scored"}
+{"key": "fcfc0de0c2ee509b", "symbol": "TSLA", "published": "2026-12-29T16:14:47+00:00", "first_seen": "2026-12-29T19:37:53.479350+00:00", "outcome": "stale"}
