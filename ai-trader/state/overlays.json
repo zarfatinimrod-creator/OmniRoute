@@ -1,6 +1,28 @@
 {
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "insider_cluster": [
+    {
+      "filing_date": "2026-12-29",
+      "trade_date": "2026-12-28",
+      "ticker": "BPRE",
+      "company": "Bluerock Private Real Estate Fund",
+      "industry": "Closed-End Funds",
+      "insiders": 3,
+      "price": 12.31,
+      "value": 47377771.0,
+      "delta_own": "+400%"
+    },
+    {
+      "filing_date": "2026-12-28",
+      "trade_date": "2026-12-28",
+      "ticker": "XRN",
+      "company": "Chiron Real Estate Inc.",
+      "industry": "Real Estate Investment Trusts",
+      "insiders": 4,
+      "price": 32.86,
+      "value": 1647886.0,
+      "delta_own": "+23%"
+    },
     {
       "filing_date": "2026-12-28",
       "trade_date": "2026-12-22",
@@ -22,17 +44,6 @@
       "price": 127.42,
       "value": 1301569.0,
       "delta_own": "+3%"
-    },
-    {
-      "filing_date": "2026-12-23",
-      "trade_date": "2026-12-21",
-      "ticker": "BPRE",
-      "company": "Bluerock Private Real Estate Fund",
-      "industry": "Closed-End Funds",
-      "insiders": 3,
-      "price": 12.35,
-      "value": 51570904.0,
-      "delta_own": "+785%"
     },
     {
       "filing_date": "2026-12-23",
@@ -264,17 +275,6 @@
       "price": 24.38,
       "value": 146300.0,
       "delta_own": "+5%"
-    },
-    {
-      "filing_date": "2026-12-16",
-      "trade_date": "2026-12-11",
-      "ticker": "OXM",
-      "company": "Oxford Industries Inc",
-      "industry": "Men's & Boys' Furnishgs, Work Clothg, & Allied Garments",
-      "insiders": 2,
-      "price": 24.94,
-      "value": 327896.0,
-      "delta_own": "+7%"
     }
   ],
   "congress_buy": null,

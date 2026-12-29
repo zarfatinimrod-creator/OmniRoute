@@ -1,27 +1,27 @@
 {
   "date": "2026-12-29",
-  "as_of_utc": "2026-12-29T17:52:39+00:00",
+  "as_of_utc": "2026-12-29T21:27:13+00:00",
   "market": {
-    "is_open": true,
+    "is_open": false,
     "regular_start_utc": "2026-12-29T14:30:00+00:00",
     "regular_end_utc": "2026-12-29T21:00:00+00:00",
-    "last_trade_utc": "2026-12-29T17:52:36+00:00",
-    "price": 736.045
+    "last_trade_utc": "2026-12-29T21:00:00+00:00",
+    "price": 736.27
   },
-  "equity": 96802.64,
-  "cash": 59077.14,
-  "gross": 0.3897,
-  "return_since_start": -0.032,
-  "shadow_return_since_start": -0.031,
+  "equity": 96872.63,
+  "cash": 59085.21,
+  "gross": 0.3901,
+  "return_since_start": -0.0313,
+  "shadow_return_since_start": -0.0303,
   "baselines": {
-    "spy_since_start": 0.001,
-    "equal_weight_since_start": 0.0073
+    "spy_since_start": 0.0013,
+    "equal_weight_since_start": 0.0074
   },
   "started": "2026-11-06",
   "regime": "risk_on",
   "dd_state": "normal",
-  "drawdown": -0.0481,
-  "decided_now": false,
+  "drawdown": -0.0474,
+  "decided_now": true,
   "weights": {
     "tsmom": 0.25,
     "xsmom": 0.25,
@@ -33,28 +33,45 @@
     "lowvol": 0.0
   },
   "pending": {
-    "decision_date": "2026-12-28",
-    "status": "executed",
+    "decision_date": "2026-12-29",
+    "status": "pending",
     "rebalance": false,
     "targets": {
-      "AMGN": 0.068653975179312,
-      "V": 0.06925896599675763,
-      "PG": 0.0796815873222319,
-      "XLE": 0.038604577778926424,
-      "XLV": 0.06555187735549627,
-      "XLRE": 0.06812375846711813
+      "AMGN": 0.0688766272906427,
+      "V": 0.06919756697587941,
+      "PG": 0.07962661886943197,
+      "XLE": 0.039088441011760795,
+      "XLV": 0.06565889590337512,
+      "XLRE": 0.06762508589888569
     },
     "overrides": [],
     "earnings_blackout": {},
     "preview_at_close": []
   },
   "executed": [],
-  "top_scores": null,
-  "bottom_scores": null,
+  "top_scores": {
+    "PANW": 0.827,
+    "AMGN": 0.729,
+    "TXN": 0.681,
+    "PG": 0.647,
+    "V": 0.616,
+    "CSCO": 0.611,
+    "AMD": 0.588,
+    "KO": 0.585,
+    "ABBV": 0.575,
+    "COP": 0.572
+  },
+  "bottom_scores": {
+    "NOW": -0.768,
+    "MNDY": -0.748,
+    "NKE": -0.734,
+    "ADBE": -0.717,
+    "WIX": -0.69
+  },
   "stopped": [],
   "scorecard": {
-    "open": 2168,
-    "evaluated": 1211,
+    "open": 2208,
+    "evaluated": 1275,
     "claude_h20": {
       "n": 1,
       "hit_rate": 1.0,
@@ -70,23 +87,45 @@
       "n_prob": 14
     },
     "insider_cluster_h20": {
-      "n": 345,
-      "hit_rate": 0.484,
-      "avg_excess_up_calls": -0.0001
-    },
-    "quant_h5": {
-      "n": 533,
-      "hit_rate": 0.516,
+      "n": 370,
+      "hit_rate": 0.476,
       "avg_excess_up_calls": -0.0032
     },
+    "quant_h5": {
+      "n": 551,
+      "hit_rate": 0.521,
+      "avg_excess_up_calls": -0.0029
+    },
     "quant_h20": {
-      "n": 318,
-      "hit_rate": 0.437,
-      "avg_excess_up_calls": -0.0061
+      "n": 339,
+      "hit_rate": 0.44,
+      "avg_excess_up_calls": -0.0054
     }
   },
   "overlays": {
     "insider_cluster": [
+      {
+        "filing_date": "2026-12-29",
+        "trade_date": "2026-12-28",
+        "ticker": "BPRE",
+        "company": "Bluerock Private Real Estate Fund",
+        "industry": "Closed-End Funds",
+        "insiders": 3,
+        "price": 12.31,
+        "value": 47377771.0,
+        "delta_own": "+400%"
+      },
+      {
+        "filing_date": "2026-12-28",
+        "trade_date": "2026-12-28",
+        "ticker": "XRN",
+        "company": "Chiron Real Estate Inc.",
+        "industry": "Real Estate Investment Trusts",
+        "insiders": 4,
+        "price": 32.86,
+        "value": 1647886.0,
+        "delta_own": "+23%"
+      },
       {
         "filing_date": "2026-12-28",
         "trade_date": "2026-12-22",
@@ -108,17 +147,6 @@
         "price": 127.42,
         "value": 1301569.0,
         "delta_own": "+3%"
-      },
-      {
-        "filing_date": "2026-12-23",
-        "trade_date": "2026-12-21",
-        "ticker": "BPRE",
-        "company": "Bluerock Private Real Estate Fund",
-        "industry": "Closed-End Funds",
-        "insiders": 3,
-        "price": 12.35,
-        "value": 51570904.0,
-        "delta_own": "+785%"
       },
       {
         "filing_date": "2026-12-23",
@@ -350,17 +378,6 @@
         "price": 24.38,
         "value": 146300.0,
         "delta_own": "+5%"
-      },
-      {
-        "filing_date": "2026-12-16",
-        "trade_date": "2026-12-11",
-        "ticker": "OXM",
-        "company": "Oxford Industries Inc",
-        "industry": "Men's & Boys' Furnishgs, Work Clothg, & Allied Garments",
-        "insiders": 2,
-        "price": 24.94,
-        "value": 327896.0,
-        "delta_own": "+7%"
       }
     ],
     "congress_buy": null,
@@ -370,53 +387,45 @@
     "AMGN": {
       "qty": 14,
       "avg_cost": 473.93,
-      "last": 475.64,
-      "pnl_pct": 0.0036,
+      "last": 476.59,
+      "pnl_pct": 0.0056,
       "since": "2026-11-09"
     },
     "V": {
       "qty": 15,
       "avg_cost": 423.78,
-      "last": 446.27,
-      "pnl_pct": 0.0531,
+      "last": 446.89,
+      "pnl_pct": 0.0545,
       "since": "2026-11-24"
     },
     "PG": {
       "qty": 44,
       "avg_cost": 172.2,
-      "last": 174.82,
-      "pnl_pct": 0.0152,
+      "last": 175.31,
+      "pnl_pct": 0.0181,
       "since": "2026-11-24"
     },
     "XLE": {
       "qty": 60,
       "avg_cost": 59.25,
-      "last": 63.04,
-      "pnl_pct": 0.064,
+      "last": 63.11,
+      "pnl_pct": 0.0652,
       "since": "2026-12-18"
     },
     "XLV": {
       "qty": 35,
       "avg_cost": 178.3,
-      "last": 181.22,
-      "pnl_pct": 0.0164,
+      "last": 181.73,
+      "pnl_pct": 0.0192,
       "since": "2026-12-18"
     },
     "XLRE": {
       "qty": 146,
       "avg_cost": 44.27,
-      "last": 44.9,
-      "pnl_pct": 0.0142,
+      "last": 44.87,
+      "pnl_pct": 0.0135,
       "since": "2026-12-18"
     }
-  },
-  "day_moves": {
-    "AMGN": 0.0017,
-    "V": -0.0018,
-    "PG": -0.003,
-    "XLE": 0.0119,
-    "XLV": -0.0007,
-    "XLRE": -0.0062
   },
   "events": []
 }
