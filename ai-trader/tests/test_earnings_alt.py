@@ -182,13 +182,56 @@ class Reader(Base):
         self.assertEqual(got["B036"]["time"], "AMC")
         self.assertEqual([c[1]["offset"] for c in http.calls], [0, 100])
 
-    def test_no_more_than_max_pages(self):
+    def test_no_more_than_max_pages_and_a_day_still_full_at_the_last_page_is_unknown(self):
+        for total in (None, 450):  # no count given, or Yahoo's count says more than the page budget holds
+            with self.subTest(total=total):
+                full = {(self.DAY, 100 * k): reply(page(self.DAY, [row(f"P{k}{i:03d}", self.DAY) for i in range(100)],
+                                                        total=total, offset=100 * k)) for k in range(5)}
+                http = self.serve(full)
+                self.assertIsNone(earnings_alt.yahoo_earnings_on(self.DAY, alt_cfg(max_pages=3)))
+                self.assertEqual(len(http.calls), 3)
+                self.assertEqual(earnings_alt._fetch_day(self.DAY, alt_cfg(max_pages=3))[1]["why"], "max_pages")
+
+    def test_the_last_allowed_page_that_reaches_the_count_is_the_whole_day(self):
         full = {(self.DAY, 100 * k): reply(page(self.DAY, [row(f"P{k}{i:03d}", self.DAY) for i in range(100)],
-                                                total=None, offset=100 * k)) for k in range(5)}  # no count: pages only
-        http = self.serve(full)
-        got = earnings_alt.yahoo_earnings_on(self.DAY, alt_cfg(max_pages=3))
-        self.assertEqual(len(http.calls), 3)
-        self.assertEqual(len(got), 300)
+                                                total=300, offset=100 * k)) for k in range(3)}
+        self.serve(full)
+        self.assertEqual(len(earnings_alt.yahoo_earnings_on(self.DAY, alt_cfg(max_pages=3))), 300)
+
+    def test_with_no_count_a_short_page_ends_the_list(self):
+        p1 = [row(f"A{i:03d}", self.DAY) for i in range(100)]
+        p2 = [row(f"B{i:03d}", self.DAY) for i in range(37)]
+        self.serve({(self.DAY, 0): reply(page(self.DAY, p1, total=None)),
+                    (self.DAY, 100): reply(page(self.DAY, p2, total=None, offset=100))})
+        self.assertEqual(len(earnings_alt.yahoo_earnings_on(self.DAY, alt_cfg())), 137)
+
+    def test_a_short_page_below_yahoos_count_is_unknown(self):
+        p1 = [row(f"A{i:03d}", self.DAY) for i in range(100)]
+        cases = {  # (answers, why)
+            "first page short": ({(self.DAY, 0): reply(page(self.DAY, p1[:25], total=137))}, "short"),
+            "later page short": ({(self.DAY, 0): reply(page(self.DAY, p1, total=137)),
+                                  (self.DAY, 100): reply(page(self.DAY, p1[:25], total=137, offset=100))}, "short"),
+            "no rows while the count says 5": ({(self.DAY, 0): reply(page(self.DAY, [], total=5))}, "short"),
+        }
+        for name, (answers, why) in cases.items():
+            with self.subTest(name):
+                self.serve(answers)
+                self.assertIsNone(earnings_alt.yahoo_earnings_on(self.DAY, alt_cfg()))
+                self.assertEqual(earnings_alt._fetch_day(self.DAY, alt_cfg())[1]["why"], why)
+
+    def test_a_page_served_at_another_page_size_is_unknown(self):
+        # 2026-12-29: a page asked with no size came back with criteriaMeta.size 25, 25 rows and total 161
+        p1 = [row(f"A{i:03d}", self.DAY) for i in range(25)]
+        for total in (137, None):
+            with self.subTest(total=total):
+                self.serve({(self.DAY, 0): reply(page(self.DAY, p1, total=total, size=25))})
+                self.assertIsNone(earnings_alt.yahoo_earnings_on(self.DAY, alt_cfg()))
+                about = earnings_alt._fetch_day(self.DAY, alt_cfg())[1]
+                self.assertEqual((about["why"], about["total"]), ("size", total))  # Yahoo's count is still logged
+        good = page(self.DAY, p1, total=25)
+        self.serve({(self.DAY, 0): reply(good.replace('\\"size\\":100,', "", 1))})  # a page that names no size
+        self.assertNotIn('\\"size\\":100,', good.replace('\\"size\\":100,', "", 1))
+        self.assertIsNone(earnings_alt.yahoo_earnings_on(self.DAY, alt_cfg()))
 
     def test_a_full_page_that_holds_the_whole_count_ends_the_read(self):
         http = self.serve({(self.DAY, 0): reply(page(self.DAY, [row(f"A{i:03d}", self.DAY) for i in range(100)]))})
@@ -334,6 +377,25 @@ class ShadowLog(Base):
         self.assertIs(rec["alt_covers_unknown"], False)
         self.assertEqual(rec["alt_would_blackout"], {"CVX": "2027-01-29 BMO"})  # what it did read is still written
 
+    def test_a_day_not_read_whole_never_covers_an_unknown_day(self):
+        full = {("2027-01-29", 100 * k): reply(page("2027-01-29", [row(f"F{k}{i:03d}", "2027-01-29") for i in range(100)],
+                                                    total=None, offset=100 * k, counts=WEEK_0124)) for k in range(3)}
+        cut = [  # the unknown Friday 01-29 as pages that hold less than the whole day
+            ("short", {("2027-01-29", 0): reply(page("2027-01-29", [row("CVX", "2027-01-29")], total=3,
+                                                     counts=WEEK_0124))}),
+            ("short", {("2027-01-29", 0): reply(page("2027-01-29", [], total=1, counts=WEEK_0124))}),
+            ("max_pages", full),
+        ]
+        for why, answers in cut:
+            with self.subTest(why, answers=len(answers)):
+                self.setUp()
+                self.serve({**window_pages(), **answers})
+                rec = earnings_alt.shadow_log("2027-01-28", WINDOW, NASDAQ, UNIVERSE, alt_cfg())
+                self.assertEqual({k: rec["days"]["2027-01-29"][k] for k in ("alt", "alt_rows", "alt_from", "alt_why")},
+                                 {"alt": None, "alt_rows": None, "alt_from": None, "alt_why": why})
+                self.assertIs(rec["alt_covers_unknown"], False)
+                self.assertEqual(rec["alt_would_blackout"], {})  # CVX is never named from a day not read whole
+
     def test_nothing_to_cover_when_nasdaq_read_every_day(self):
         self.serve(window_pages())
         every = {d: (v if v is not None else {}) for d, v in NASDAQ.items()}
@@ -349,6 +411,14 @@ class ShadowLog(Base):
         self.assertIsNone(earnings_alt.shadow_log("2027-01-28", WINDOW, NASDAQ, UNIVERSE, alt_cfg()))
         self.assertEqual(len(http.calls), asked)  # a second run of the same decision fetches nothing
         self.assertEqual(len(journal.read("earnings_alt.jsonl")), 1)
+
+    def test_a_line_that_is_not_an_object_does_not_stop_the_log(self):
+        (self.tmp / "earnings_alt.jsonl").write_text('[1, 2]\n"x"\n7\n', encoding="utf-8")
+        self.serve(window_pages())
+        rec = earnings_alt.shadow_log("2027-01-28", WINDOW, NASDAQ, UNIVERSE, alt_cfg())
+        self.assertIsNotNone(rec)
+        self.assertEqual(journal.read("earnings_alt.jsonl")[-1], rec)
+        self.assertIsNone(earnings_alt.shadow_log("2027-01-28", WINDOW, NASDAQ, UNIVERSE, alt_cfg()))  # still one per ds
 
     def test_a_dead_source_is_still_written_down(self):
         self.serve({(d, 0): requests.Timeout("read") for d in WINDOW})
@@ -424,6 +494,18 @@ class BlackoutUnchanged(Base):
                 self.assertEqual(on[:3], off[:3])
                 self.assertEqual(sl.call_count, 1)
                 said.assert_any_call("[earnings_alt] ValueError")
+
+    def test_a_malformed_config_block_changes_nothing(self):
+        for name, nasdaq in self._both_branches().items():
+            off = self._run(nasdaq, alt_cfg(enabled=False))
+            for bad in (True, "log", ["enabled"], 1):
+                with self.subTest(name, block=bad), mock.patch("builtins.print") as said:
+                    cfg = alt_cfg()
+                    cfg["earnings_alt"] = bad
+                    on = self._run(nasdaq, cfg)
+                    self.assertEqual(on[:3], off[:3])
+                    self.assertEqual(len(on[3].calls), 0)
+                    said.assert_any_call("[earnings_alt] AttributeError")
 
     def test_what_the_log_is_handed(self):
         with mock.patch.object(earnings_alt, "shadow_log", return_value=None) as sl:

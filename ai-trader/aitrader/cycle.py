@@ -189,14 +189,14 @@ def _earnings_blackout(ds: str, days: int, cfg: dict | None = None) -> dict[str,
         out["*"] = "calendar unavailable: " + ",".join(unknown)
     else:
         journal.save_json("earnings.json", {"date": ds, "blackout": out})
-    alt = (cfg or {}).get("earnings_alt") or {}
     # Its record names Nasdaq's answers as Nasdaq's, so only the real source is compared: a stand-in calendar (every
     # cycle test stubs cycle.earnings_on) is never logged, and the tests never reach the network through it.
-    if alt.get("enabled") and alt.get("mode") == "log" and earnings_on is data.earnings_on:
-        try:
+    try:  # the config read too: a malformed block must not reach the decision either
+        alt = (cfg or {}).get("earnings_alt") or {}
+        if alt.get("enabled") and alt.get("mode") == "log" and earnings_on is data.earnings_on:
             earnings_alt.shadow_log(ds, list(by_day), by_day, list(cfg["universe"]), cfg)
-        except Exception as e:  # noqa: BLE001 - a measurement: no failure of it may reach the decision
-            print(f"[earnings_alt] {type(e).__name__}")
+    except Exception as e:  # noqa: BLE001 - a measurement: no failure of it may reach the decision
+        print(f"[earnings_alt] {type(e).__name__}")
     return out
 
 

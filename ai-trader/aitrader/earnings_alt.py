@@ -24,6 +24,10 @@ Limits, each seen on 2026-12-29:
   a window day) lists it with 0 reports, Yahoo's own count; otherwise it is None.
 - The confirmed / estimate flag is not reliable: it marked CSCO's date confirmed with no Cisco notice, and gave DE
   Feb 11 where other sources had Feb 18. It is logged as Yahoo gives it, never trusted.
+- A day counts as read only when it is read whole: the rows read reach Yahoo's count of the day (total), or, with no
+  count given, a page at the asked size comes back short. A page asked with no size came back cut at 25 rows
+  (criteriaMeta.size 25, total 161), so a page served at another size, a short page below the count and a day still
+  full at the last of max_pages are each None (alt_why "size", "short", "max_pages"), never the part read.
 - Paging a list sorted by live market cap can repeat or skip a row at a page edge (around the 100th largest reporter
   of the day, far below the universe's names). The first sighting is kept; alt_total (Yahoo's count) shows a gap.
 - Terms: Yahoo's terms of service, section 2(d), restrict automated collection. This is the same posture as the bot's
@@ -118,7 +122,10 @@ def _ny_day(stamp) -> str:
 
 def _fetch_day(day: str, cfg: dict) -> tuple[dict | None, dict]:
     """(calendar or None, about) for one New York day. about: total (Yahoo's count of the day, or None), counts (the
-    first page's per-day count block), why (None, or why the day was not read), from ("rows" when read)."""
+    first page's per-day count block), why (None, or why the day was not read), from ("rows" when read).
+    A day is read whole only when the rows read reach Yahoo's count, or (no count given) a page at the asked size
+    comes back short. A short page below the count is "short", a page cut at another size "size", and full pages to
+    the end of max_pages "max_pages": None each time, never the part that was read."""
     a = cfg["earnings_alt"]
     size, pages, timeout = int(a["page_size"]), int(a["max_pages"]), float(a["timeout_s"])
     about: dict = {"total": None, "counts": {}, "why": None, "from": None}
@@ -147,6 +154,8 @@ def _fetch_day(day: str, cfg: dict) -> tuple[dict | None, dict]:
             total = b["res"].get("total")
             if k == 0:
                 about["total"] = total if type(total) is int else None
+            if meta.get("size") != size:  # a page cut at another size (Yahoo's default is 25) ends early: not the day
+                raise _Unread("size")
             for raw in b["rows"]:
                 if not isinstance(raw, list):
                     raise _Unread("shape")
@@ -160,8 +169,14 @@ def _fetch_day(day: str, cfg: dict) -> tuple[dict | None, dict]:
                                                        "estimate": bool(x.get("dateisestimate")),
                                                        "start": x["startdatetime"]})
             seen += len(b["rows"])
-            if len(b["rows"]) < size or (about["total"] is not None and seen >= about["total"]):
-                break
+            if about["total"] is not None and seen >= about["total"]:
+                break  # every row of Yahoo's own count is read
+            if len(b["rows"]) < size:
+                if about["total"] is not None:
+                    raise _Unread("short")  # the list ended before Yahoo's own count of the day
+                break  # no count given: a short page at the asked size is the end of the list
+        else:
+            raise _Unread("max_pages")  # still full pages when the page budget ran out: part of the day only
     except _Unread as e:
         about["why"] = e.args[0]
         return None, about
@@ -193,8 +208,10 @@ def _read_days(days: list[str], cfg: dict) -> tuple[dict, dict]:
 def yahoo_earnings_on(day: str, cfg: dict) -> dict[str, dict] | None:
     """{SYMBOL: {"time": BMO/AMC/TAS/TNS or "", "estimate": bool, "start": UTC ISO}} for one New York day, "." in a
     symbol read as "-" (as data.earnings_on). None when the day could not be read whole: a reply that is not 200 (429
-    too), a timeout or other request error, a page without the block, a JSON or shape surprise, a page for another day
-    or a later page that fails. {} only for a page of that day with no rows, or a day Yahoo's own count gives 0."""
+    too), a timeout or other request error, a page without the block, a JSON or shape surprise, a page for another day,
+    a later page that fails, fewer rows than Yahoo's own count of the day, a page cut at another size than the one
+    asked, or a day still full at the last of max_pages. {} only for a page of that day with no rows and a count of 0
+    (or none given), or a day Yahoo's own count gives 0."""
     return _read_days([day], cfg)[0][day]
 
 
@@ -245,7 +262,7 @@ def shadow_log(ds: str, window_days: list[str], nasdaq_by_day: dict[str, dict | 
     days Nasdaq could not read (nasdaq_unknown): alt_covers_unknown (alt read every one of them; null when there was
     none) and alt_would_blackout ({symbol: "day time"} for the universe symbols alt puts on them)."""
     try:
-        if any(r.get("ds") == ds for r in journal.read(LOG)):
+        if any(isinstance(r, dict) and r.get("ds") == ds for r in journal.read(LOG)):
             return None
         t0 = time.monotonic()
         alt, about = _read_days(list(window_days), cfg)
