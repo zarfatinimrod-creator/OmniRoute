@@ -42197,3 +42197,11 @@
 {"key": "b90c36a3ce23aa3c", "symbol": "UBER", "published": "2026-12-29T18:44:14+00:00", "first_seen": "2026-12-29T19:01:54.768341+00:00", "outcome": "scored"}
 {"key": "66c05c018e78e6a6", "symbol": "PLTR", "published": "2026-12-29T18:40:45+00:00", "first_seen": "2026-12-29T19:02:34.663054+00:00", "outcome": "scored"}
 {"key": "f9252d8b740981b6", "symbol": "AMGN", "published": "2026-12-29T18:45:36+00:00", "first_seen": "2026-12-29T19:06:54.801737+00:00", "outcome": "scored"}
+{"key": "73e4979162742a70", "symbol": "NVDA", "published": "2026-12-29T18:35:23+00:00", "first_seen": "2026-12-29T19:10:34.918555+00:00", "outcome": "stale"}
+{"key": "5150f3cc8fa2f4b8", "symbol": "AMD", "published": "2026-12-29T18:35:23+00:00", "first_seen": "2026-12-29T19:10:34.918930+00:00", "outcome": "stale"}
+{"key": "de34f95084e6cca0", "symbol": "NVDA", "published": "2026-12-29T18:50:28+00:00", "first_seen": "2026-12-29T19:10:34.918873+00:00", "outcome": "scored"}
+{"key": "9f1642feedeaf658", "symbol": "XOM", "published": "2026-12-29T18:51:19+00:00", "first_seen": "2026-12-29T19:10:34.919286+00:00", "outcome": "scored"}
+{"key": "4e23f022a03aea66", "symbol": "QCOM", "published": "2026-12-29T18:50:28+00:00", "first_seen": "2026-12-29T19:10:54.922274+00:00", "outcome": "scored"}
+{"key": "6efd5cb65aba8a0a", "symbol": "GOOGL", "published": "2026-12-29T19:05:25+00:00", "first_seen": "2026-12-29T19:11:34.912582+00:00", "outcome": "scored"}
+{"key": "575965e60ca6ad16", "symbol": "NVDA", "published": "2026-12-29T19:01:02+00:00", "first_seen": "2026-12-29T19:12:54.909048+00:00", "outcome": "scored"}
+{"key": "f1820ccf57c09196", "symbol": "BRK-B", "published": "2026-12-29T19:01:02+00:00", "first_seen": "2026-12-29T19:12:54.909480+00:00", "outcome": "scored"}
