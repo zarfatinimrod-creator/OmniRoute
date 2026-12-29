@@ -42281,3 +42281,4 @@
 {"key": "8aca4aa9c321a8eb", "symbol": "META", "published": "2026-12-29T19:56:51+00:00", "first_seen": "2026-12-29T20:06:54.166825+00:00", "outcome": "scored"}
 {"key": "c555b988c29edf65", "symbol": "MSFT", "published": "2026-12-29T18:44:46+00:00", "first_seen": "2026-12-29T20:08:14.226818+00:00", "outcome": "stale"}
 {"key": "4fcfa65ded8db05f", "symbol": "NVDA", "published": "2026-12-29T18:44:46+00:00", "first_seen": "2026-12-29T20:08:34.243338+00:00", "outcome": "stale"}
+{"key": "918b1a3318616aa9", "symbol": "AMD", "published": "2026-12-29T18:44:46+00:00", "first_seen": "2026-12-29T20:08:54.295046+00:00", "outcome": "stale"}
