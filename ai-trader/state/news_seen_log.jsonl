@@ -41893,3 +41893,6 @@
 {"key": "31e44494545280d6", "symbol": "UNH", "published": "2026-12-29T13:41:00+00:00", "first_seen": "2026-12-29T14:56:54.427392+00:00", "outcome": "stale"}
 {"key": "15e43b4df8f244f0", "symbol": "AMAT", "published": "2026-12-29T13:40:03+00:00", "first_seen": "2026-12-29T14:57:14.447341+00:00", "outcome": "stale"}
 {"key": "6f4b47220fa91067", "symbol": "AMZN", "published": "2026-12-29T13:43:00+00:00", "first_seen": "2026-12-29T14:57:34.506486+00:00", "outcome": "stale"}
+{"key": "39957b0c7653fb0a", "symbol": "MSFT", "published": "2026-12-29T13:43:00+00:00", "first_seen": "2026-12-29T14:57:54.436817+00:00", "outcome": "stale"}
+{"key": "d31d9a9f777176f4", "symbol": "GOOGL", "published": "2026-12-29T13:43:00+00:00", "first_seen": "2026-12-29T14:57:54.437441+00:00", "outcome": "stale"}
+{"key": "cd380b4498fc7e78", "symbol": "NVDA", "published": "2026-12-29T14:30:14+00:00", "first_seen": "2026-12-29T14:57:54.437230+00:00", "outcome": "scored"}
