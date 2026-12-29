@@ -8270,3 +8270,4 @@
 {"t": "2026-12-29T16:06:00+00:00", "ev": "mark", "sup": 12168, "hb": 8.0, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
 {"t": "2026-12-29T16:07:00+00:00", "ev": "mark", "sup": 12168, "hb": 0.2, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
 {"t": "2026-12-29T16:08:00+00:00", "ev": "mark", "sup": 12168, "hb": 8.1, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-29T16:09:00+00:00", "ev": "mark", "sup": 12168, "hb": 8.2, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
