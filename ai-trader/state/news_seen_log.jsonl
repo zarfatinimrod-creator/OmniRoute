@@ -42112,3 +42112,10 @@
 {"key": "88aa24f34ddcbb3e", "symbol": "AAPL", "published": "2026-12-29T17:13:44+00:00", "first_seen": "2026-12-29T17:22:54.163832+00:00", "outcome": "scored"}
 {"key": "f91691396cb53d6c", "symbol": "JNJ", "published": "2026-12-29T17:16:54+00:00", "first_seen": "2026-12-29T17:26:54.260426+00:00", "outcome": "scored"}
 {"key": "8446b857eab7ba43", "symbol": "MSFT", "published": "2026-12-29T17:11:52+00:00", "first_seen": "2026-12-29T17:28:13.186996+00:00", "outcome": "scored"}
+{"key": "8c57dca983c06fa4", "symbol": "AMZN", "published": "2026-12-29T17:11:52+00:00", "first_seen": "2026-12-29T17:28:32.328731+00:00", "outcome": "scored"}
+{"key": "2b69d7ee001d4d58", "symbol": "ORCL", "published": "2026-12-29T17:17:15+00:00", "first_seen": "2026-12-29T17:33:12.519136+00:00", "outcome": "scored"}
+{"key": "208e4ba2e253f01f", "symbol": "MSFT", "published": "2026-12-29T17:17:15+00:00", "first_seen": "2026-12-29T17:33:33.251407+00:00", "outcome": "scored"}
+{"key": "bc3dffedb4b6f717", "symbol": "PEP", "published": "2026-12-29T17:25:41+00:00", "first_seen": "2026-12-29T17:33:33.251578+00:00", "outcome": "scored"}
+{"key": "3f127c463d9bfcde", "symbol": "CRM", "published": "2026-12-29T17:17:15+00:00", "first_seen": "2026-12-29T17:33:53.970404+00:00", "outcome": "scored"}
+{"key": "63a68aa618abc8bc", "symbol": "TSLA", "published": "2026-12-29T17:15:49+00:00", "first_seen": "2026-12-29T17:33:53.970608+00:00", "outcome": "scored"}
+{"key": "6bc1cae9308c4156", "symbol": "NVDA", "published": "2026-12-29T17:27:01+00:00", "first_seen": "2026-12-29T17:34:12.449548+00:00", "outcome": "scored"}
