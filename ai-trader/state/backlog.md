@@ -942,6 +942,16 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     Headers will not fix it; the second-source idea above is the way. Priority raised: next improvement in work.
     Eighth day: the 2026-12-28 close (`cycle --propose` and `cycle`) found it unavailable for 12-27..2027-01-01.
     No rebalance that day, so nothing was blocked (logs/2026-12-28-close.md).
+    2026-12-29 research (workflow wf_3c5a8cca-f9e: 3 Opus probes from this container + 1 adversarial check). Usable:
+    the Yahoo per-day calendar page finance.yahoo.com/calendar/earnings?day=YYYY-MM-DD&offset=N&size=100 (HTTP 200,
+    ~1.4 MB, no crumb or account; rows in an embedded v1/finance/visualization JSON block; <=100 rows per page, offset
+    pages verified; BMO/AMC field; includes estimated dates). Its confirmed flag is unreliable (CSCO flagged confirmed with
+    no Cisco notice; DE Feb 11 vs Feb 18 elsewhere). Rejected: Yahoo quoteSummary/quote/crumb (429), the ws
+    calendar-events JSON (drops estimated dates, so it would wrongly allow entries), v8 chart (no earnings data),
+    stockanalysis.com (Terms ban bots), Zacks quote feed (no timing, stale confirmed flag), Quiver (no earnings data),
+    Alpha Vantage (demo key only; a real key needs an account). Licence: Yahoo ToS 2(d) restricts automated collection,
+    the same posture as the bot's Yahoo prices; not cleared. Company-checked 2026-12-29: WMT 2027-02-18 BMO, MRK
+    2027-02-02. Build started (claim 17:43 UTC): log-only, it changes no trade; Nasdaq-down days still fail closed.
 101. [stocks][design, rule 4; from the 95(c)+(e) round-7 critic, 2026-12-20] Replace the anchor inference with
     located split dates. Today `_shows_split` guesses from one date's close move whether a stale listing was a real
     split, and seven rounds showed it cannot converge (95). The critic's design: (1) a split is an event (ratio,
