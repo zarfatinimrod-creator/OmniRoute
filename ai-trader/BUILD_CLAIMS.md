@@ -5,6 +5,13 @@ The rule is in `CLAUDE.md` ("One builder at a time"). Claims are listed newest f
 
 ## Open
 
+- **2026-12-29 17:43 UTC - trader session** - files: `aitrader/earnings_alt.py` (new), `aitrader/cycle.py`
+  (`_earnings_blackout` and its one caller only), `config.json` (new top-level `earnings_alt` block only),
+  `tests/test_earnings_alt.py` (new), `tests/fixtures/earnings_alt/` (new), `tests/test_news_inputs.py` (clock pin of
+  `test_live_price_returns_the_price_and_the_percent_move`, backlog 103). Purpose: backlog 100, a log-only second
+  earnings calendar (Yahoo per-day calendar page) consulted beside Nasdaq; it changes no trade. Built in a worktree
+  under the session scratchpad on local branch `earn2-build`, gated by quant-critic + unit suite, then merged.
+
 - **2026-11-11 10:09 (refreshed 21:10; rollout step 1 landed at 21:08 UTC, ab7b27f9) - main session** - files: `aitrader/news_live.py`, `aitrader/__main__.py`,
   `aitrader/notify.py`, `aitrader/supervise.py`, `aitrader/deadman.py`, `aitrader/ownerlines.py`,
   `aitrader/uptime.py`, `aitrader/slots.py`, `aitrader/watch.py`, `config.json`, `.gitignore`, `CLAUDE.md`,

@@ -42119,3 +42119,4 @@
 {"key": "3f127c463d9bfcde", "symbol": "CRM", "published": "2026-12-29T17:17:15+00:00", "first_seen": "2026-12-29T17:33:53.970404+00:00", "outcome": "scored"}
 {"key": "63a68aa618abc8bc", "symbol": "TSLA", "published": "2026-12-29T17:15:49+00:00", "first_seen": "2026-12-29T17:33:53.970608+00:00", "outcome": "scored"}
 {"key": "6bc1cae9308c4156", "symbol": "NVDA", "published": "2026-12-29T17:27:01+00:00", "first_seen": "2026-12-29T17:34:12.449548+00:00", "outcome": "scored"}
+{"key": "3d845c48310236b8", "symbol": "INTC", "published": "2026-12-29T11:34:03+00:00", "first_seen": "2026-12-29T17:38:32.631128+00:00", "outcome": "stale"}
