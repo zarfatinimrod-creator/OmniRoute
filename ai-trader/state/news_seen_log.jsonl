@@ -42121,3 +42121,7 @@
 {"key": "6bc1cae9308c4156", "symbol": "NVDA", "published": "2026-12-29T17:27:01+00:00", "first_seen": "2026-12-29T17:34:12.449548+00:00", "outcome": "scored"}
 {"key": "3d845c48310236b8", "symbol": "INTC", "published": "2026-12-29T11:34:03+00:00", "first_seen": "2026-12-29T17:38:32.631128+00:00", "outcome": "stale"}
 {"key": "cfd5dd23369db5f8", "symbol": "PLTR", "published": "2026-12-29T17:32:01+00:00", "first_seen": "2026-12-29T17:43:32.690060+00:00", "outcome": "scored"}
+{"key": "11e09e7c4de304dd", "symbol": "NVDA", "published": "2026-12-29T17:32:01+00:00", "first_seen": "2026-12-29T17:44:13.614284+00:00", "outcome": "scored"}
+{"key": "704dc4da19c5aa66", "symbol": "PEP", "published": "2026-12-29T16:45:05+00:00", "first_seen": "2026-12-29T17:48:32.846008+00:00", "outcome": "stale"}
+{"key": "deb7678e903f35f5", "symbol": "KO", "published": "2026-12-29T16:45:05+00:00", "first_seen": "2026-12-29T17:48:52.863837+00:00", "outcome": "stale"}
+{"key": "2929611fe0266315", "symbol": "AVGO", "published": "2026-12-29T16:45:02+00:00", "first_seen": "2026-12-29T17:51:53.128411+00:00", "outcome": "stale"}
