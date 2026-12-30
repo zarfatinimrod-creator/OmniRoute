@@ -43244,3 +43244,17 @@
 {"key": "246fe4cc8a0261f9", "symbol": "NVDA", "published": "2026-12-30T16:51:11+00:00", "first_seen": "2026-12-30T16:56:23.666921+00:00", "outcome": "scored"}
 {"key": "30d44378dad4f54d", "symbol": "CSCO", "published": "2026-12-30T16:40:08+00:00", "first_seen": "2026-12-30T16:57:43.582268+00:00", "outcome": "scored"}
 {"key": "8ae231b80cec50e4", "symbol": "AMGN", "published": "2026-12-30T16:38:49+00:00", "first_seen": "2026-12-30T16:58:02.796702+00:00", "outcome": "scored"}
+{"key": "1f620847d17fd307", "symbol": "MSFT", "published": "2026-12-30T16:35:15+00:00", "first_seen": "2026-12-30T16:58:22.731090+00:00", "outcome": "scored"}
+{"key": "af3fce5026e8c4fc", "symbol": "GOOGL", "published": "2026-12-30T16:35:15+00:00", "first_seen": "2026-12-30T16:58:42.776772+00:00", "outcome": "scored"}
+{"key": "6d6bb89965c53ae1", "symbol": "TSLA", "published": "2026-12-30T16:57:28+00:00", "first_seen": "2026-12-30T17:02:42.837167+00:00", "outcome": "scored"}
+{"key": "614f25c0f40685fd", "symbol": "BRK-B", "published": "2026-12-30T16:50:02+00:00", "first_seen": "2026-12-30T17:03:03.903272+00:00", "outcome": "scored"}
+{"key": "6849f97bd43cca84", "symbol": "NVDA", "published": "2026-12-30T16:52:30+00:00", "first_seen": "2026-12-30T17:05:02.966421+00:00", "outcome": "scored"}
+{"key": "17427237ad4800b0", "symbol": "GS", "published": "2026-12-30T05:01:00+00:00", "first_seen": "2026-12-30T17:05:22.953246+00:00", "outcome": "stale"}
+{"key": "19eb3791d2b0a560", "symbol": "GS", "published": "2026-12-30T05:01:00+00:00", "first_seen": "2026-12-30T17:05:22.953617+00:00", "outcome": "stale"}
+{"key": "e00456ca5aa44873", "symbol": "JPM", "published": "2026-12-30T05:01:00+00:00", "first_seen": "2026-12-30T17:05:43.032094+00:00", "outcome": "stale"}
+{"key": "3562dbf828c0e559", "symbol": "AVGO", "published": "2026-12-30T16:52:30+00:00", "first_seen": "2026-12-30T17:05:43.031677+00:00", "outcome": "scored"}
+{"key": "c40e05d11cb4ed66", "symbol": "UBER", "published": "2026-12-30T16:19:38+00:00", "first_seen": "2026-12-30T17:06:22.999403+00:00", "outcome": "stale"}
+{"key": "92c90f4b00144079", "symbol": "V", "published": "2026-12-30T14:27:31+00:00", "first_seen": "2026-12-30T17:07:22.953005+00:00", "outcome": "stale"}
+{"key": "909ef8ffb323329a", "symbol": "JNJ", "published": "2026-12-30T15:54:00+00:00", "first_seen": "2026-12-30T17:09:23.016368+00:00", "outcome": "stale"}
+{"key": "6866b53715d60eb5", "symbol": "ABBV", "published": "2026-12-30T15:54:00+00:00", "first_seen": "2026-12-30T17:09:23.016715+00:00", "outcome": "stale"}
+{"key": "203a9ae1827c30ca", "symbol": "TSLA", "published": "2026-12-30T17:00:39+00:00", "first_seen": "2026-12-30T17:09:23.016028+00:00", "outcome": "scored"}
