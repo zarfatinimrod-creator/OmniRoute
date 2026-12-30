@@ -43280,3 +43280,15 @@
 {"key": "1b0fa43e37e585eb", "symbol": "MU", "published": "2026-12-30T17:03:10+00:00", "first_seen": "2026-12-30T17:25:43.418799+00:00", "outcome": "scored"}
 {"key": "24089a2c72532c92", "symbol": "UNP", "published": "2026-12-30T17:09:17+00:00", "first_seen": "2026-12-30T17:25:43.419271+00:00", "outcome": "scored"}
 {"key": "5eb6b9b44f201954", "symbol": "INTC", "published": "2026-12-30T13:48:01+00:00", "first_seen": "2026-12-30T17:28:15.840945+00:00", "outcome": "stale"}
+{"key": "57b264c1a8a7f9e4", "symbol": "PANW", "published": "2026-12-30T17:10:05+00:00", "first_seen": "2026-12-30T17:30:34.951835+00:00", "outcome": "scored"}
+{"key": "8ffe177fa2145fe9", "symbol": "TSLA", "published": "2026-12-30T17:20:42+00:00", "first_seen": "2026-12-30T17:31:14.940349+00:00", "outcome": "scored"}
+{"key": "829326d14a6d94ca", "symbol": "CSCO", "published": "2026-12-30T17:24:02+00:00", "first_seen": "2026-12-30T17:35:35.117111+00:00", "outcome": "scored"}
+{"key": "7eaa1fa43accb764", "symbol": "KO", "published": "2026-12-30T17:20:02+00:00", "first_seen": "2026-12-30T17:35:35.117385+00:00", "outcome": "scored"}
+{"key": "1de31e800f390210", "symbol": "NVDA", "published": "2026-12-30T17:24:02+00:00", "first_seen": "2026-12-30T17:35:55.026634+00:00", "outcome": "scored"}
+{"key": "fb24ab9be5852e1f", "symbol": "NVDA", "published": "2026-12-30T17:20:02+00:00", "first_seen": "2026-12-30T17:35:55.026658+00:00", "outcome": "scored"}
+{"key": "b953dbda9ec28031", "symbol": "GOOGL", "published": "2026-12-30T17:20:02+00:00", "first_seen": "2026-12-30T17:35:55.026852+00:00", "outcome": "scored"}
+{"key": "9bd2c5affebbda51", "symbol": "BRK-B", "published": "2026-12-30T17:20:02+00:00", "first_seen": "2026-12-30T17:36:15.055015+00:00", "outcome": "scored"}
+{"key": "dd7ae5557a29efde", "symbol": "META", "published": "2026-12-30T17:13:53+00:00", "first_seen": "2026-12-30T17:36:35.038702+00:00", "outcome": "scored"}
+{"key": "512bb7453d7d4942", "symbol": "PEP", "published": "2026-12-30T17:20:02+00:00", "first_seen": "2026-12-30T17:36:35.038857+00:00", "outcome": "scored"}
+{"key": "1de319f738f8a8f7", "symbol": "MU", "published": "2026-12-30T17:26:46+00:00", "first_seen": "2026-12-30T17:36:55.072903+00:00", "outcome": "scored"}
+{"key": "65b9f09d78ce259b", "symbol": "WMT", "published": "2026-12-30T17:17:39+00:00", "first_seen": "2026-12-30T17:36:55.073086+00:00", "outcome": "scored"}
