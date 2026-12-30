@@ -43317,3 +43317,4 @@
 {"key": "d55a8bc08d5f1cb1", "symbol": "AMZN", "published": "2026-12-30T17:25:58+00:00", "first_seen": "2026-12-30T18:00:55.771828+00:00", "outcome": "stale"}
 {"key": "630efde93aff7ab4", "symbol": "GOOGL", "published": "2026-12-30T17:25:58+00:00", "first_seen": "2026-12-30T18:01:15.702102+00:00", "outcome": "stale"}
 {"key": "461618e880b607bb", "symbol": "AMZN", "published": "2026-12-30T17:49:54+00:00", "first_seen": "2026-12-30T18:02:55.793242+00:00", "outcome": "scored"}
+{"key": "17c0696c07bac388", "symbol": "NVDA", "published": "2026-12-30T17:55:02+00:00", "first_seen": "2026-12-30T18:08:55.903420+00:00", "outcome": "scored"}
