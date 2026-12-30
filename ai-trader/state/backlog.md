@@ -980,6 +980,12 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     12-28..2027-01-02 (no rebalance, nothing blocked); state/earnings_alt.jsonl got one line for ds 2026-12-29 (the
     --propose run; the deciding run skipped by the one-line rule): Yahoo answered all 6 days (rows 0/22/6/2/1/0),
     alt_covers_unknown true, alt_would_blackout {} (no universe name reports in the window), 4.1 s.
+    Tenth day (2026-12-30 close): Nasdaq unavailable for 12-29..2027-01-03 (no rebalance, nothing blocked). The second
+    calendar's line for ds 2026-12-30: all 6 days read whole (rows 2/14/4/1/0/0), alt_covers_unknown true,
+    alt_would_blackout {}, 4.1 s. Data-quality note for the forward record: Yahoo's count for the same day moved between
+    the two reads - 2026-12-29 went 22 -> 2 rows, 2026-12-30 went 6 -> 14, 2026-12-31 went 2 -> 4 (ds 2026-12-29 vs
+    2026-12-30 lines of state/earnings_alt.jsonl). A day read 'whole' is whole only for that moment's listing; any later
+    use of this source to lift a blackout must take the union over several reads, not one read. Log-only, no trade changed.
 101. [stocks][design, rule 4; from the 95(c)+(e) round-7 critic, 2026-12-20] Replace the anchor inference with
     located split dates. Today `_shows_split` guesses from one date's close move whether a stale listing was a real
     split, and seven rounds showed it cannot converge (95). The critic's design: (1) a split is an event (ratio,

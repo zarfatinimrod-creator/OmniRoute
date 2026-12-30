@@ -1,6 +1,28 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "insider_cluster": [
+    {
+      "filing_date": "2026-12-30",
+      "trade_date": "2026-12-29",
+      "ticker": "EFC",
+      "company": "Ellington Financial Inc.",
+      "industry": "Real Estate",
+      "insiders": 2,
+      "price": 10.84,
+      "value": 2297857.0,
+      "delta_own": "+8%"
+    },
+    {
+      "filing_date": "2026-12-29",
+      "trade_date": "2026-12-29",
+      "ticker": "MITT",
+      "company": "Tpg Mortgage Investment Trust, Inc.",
+      "industry": "Real Estate Investment Trusts",
+      "insiders": 2,
+      "price": 4.38,
+      "value": 1240756.0,
+      "delta_own": "+52%"
+    },
     {
       "filing_date": "2026-12-29",
       "trade_date": "2026-12-28",
@@ -253,28 +275,6 @@
       "price": 41.52,
       "value": 174369.0,
       "delta_own": "+7%"
-    },
-    {
-      "filing_date": "2026-12-16",
-      "trade_date": "2026-12-14",
-      "ticker": "LOGC",
-      "company": "Contextlogic Holdings Inc.",
-      "industry": "Mining & Quarrying of Nonmetallic Minerals",
-      "insiders": 2,
-      "price": 14.72,
-      "value": 3255177.0,
-      "delta_own": "+35%"
-    },
-    {
-      "filing_date": "2026-12-16",
-      "trade_date": "2026-12-07",
-      "ticker": "BUSE",
-      "company": "First Busey Corp /Nv/",
-      "industry": "State Commercial Banks",
-      "insiders": 2,
-      "price": 24.38,
-      "value": 146300.0,
-      "delta_own": "+5%"
     }
   ],
   "congress_buy": null,

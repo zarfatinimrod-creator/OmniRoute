@@ -1,27 +1,27 @@
 {
   "date": "2026-12-30",
-  "as_of_utc": "2026-12-30T17:52:35+00:00",
+  "as_of_utc": "2026-12-30T21:27:27+00:00",
   "market": {
-    "is_open": true,
+    "is_open": false,
     "regular_start_utc": "2026-12-30T14:30:00+00:00",
     "regular_end_utc": "2026-12-30T21:00:00+00:00",
-    "last_trade_utc": "2026-12-30T17:52:31+00:00",
-    "price": 729.77
+    "last_trade_utc": "2026-12-30T21:00:00+00:00",
+    "price": 729.74
   },
-  "equity": 96617.41,
-  "cash": 59085.21,
-  "gross": 0.3885,
-  "return_since_start": -0.0338,
-  "shadow_return_since_start": -0.0328,
+  "equity": 96560.83,
+  "cash": 59093.28,
+  "gross": 0.388,
+  "return_since_start": -0.0344,
+  "shadow_return_since_start": -0.0334,
   "baselines": {
     "spy_since_start": -0.0075,
-    "equal_weight_since_start": 0.0006
+    "equal_weight_since_start": -0.0002
   },
   "started": "2026-11-06",
   "regime": "risk_on",
   "dd_state": "normal",
-  "drawdown": -0.0499,
-  "decided_now": false,
+  "drawdown": -0.0505,
+  "decided_now": true,
   "weights": {
     "tsmom": 0.25,
     "xsmom": 0.25,
@@ -33,28 +33,45 @@
     "lowvol": 0.0
   },
   "pending": {
-    "decision_date": "2026-12-29",
-    "status": "executed",
+    "decision_date": "2026-12-30",
+    "status": "pending",
     "rebalance": false,
     "targets": {
-      "AMGN": 0.0688766272906427,
-      "V": 0.06919756697587941,
-      "PG": 0.07962661886943197,
-      "XLE": 0.039088441011760795,
-      "XLV": 0.06565889590337512,
-      "XLRE": 0.06762508589888569
+      "AMGN": 0.0685625890143399,
+      "V": 0.06883381261888616,
+      "PG": 0.07921846375827696,
+      "XLE": 0.038941256603500354,
+      "XLV": 0.06549757471018604,
+      "XLRE": 0.06696649587463382
     },
     "overrides": [],
     "earnings_blackout": {},
     "preview_at_close": []
   },
   "executed": [],
-  "top_scores": null,
-  "bottom_scores": null,
+  "top_scores": {
+    "PANW": 0.812,
+    "AMGN": 0.742,
+    "PG": 0.654,
+    "V": 0.652,
+    "TXN": 0.651,
+    "COP": 0.595,
+    "ABBV": 0.59,
+    "CSCO": 0.588,
+    "SBUX": 0.575,
+    "KO": 0.57
+  },
+  "bottom_scores": {
+    "NOW": -0.788,
+    "NKE": -0.768,
+    "MNDY": -0.739,
+    "ADBE": -0.736,
+    "WIX": -0.688
+  },
   "stopped": [],
   "scorecard": {
-    "open": 2208,
-    "evaluated": 1275,
+    "open": 2248,
+    "evaluated": 1339,
     "claude_h20": {
       "n": 1,
       "hit_rate": 1.0,
@@ -70,23 +87,45 @@
       "n_prob": 14
     },
     "insider_cluster_h20": {
-      "n": 370,
-      "hit_rate": 0.476,
-      "avg_excess_up_calls": -0.0032
+      "n": 395,
+      "hit_rate": 0.468,
+      "avg_excess_up_calls": -0.0059
     },
     "quant_h5": {
-      "n": 551,
-      "hit_rate": 0.521,
-      "avg_excess_up_calls": -0.0029
+      "n": 569,
+      "hit_rate": 0.527,
+      "avg_excess_up_calls": -0.0025
     },
     "quant_h20": {
-      "n": 339,
-      "hit_rate": 0.44,
-      "avg_excess_up_calls": -0.0054
+      "n": 360,
+      "hit_rate": 0.442,
+      "avg_excess_up_calls": -0.0039
     }
   },
   "overlays": {
     "insider_cluster": [
+      {
+        "filing_date": "2026-12-30",
+        "trade_date": "2026-12-29",
+        "ticker": "EFC",
+        "company": "Ellington Financial Inc.",
+        "industry": "Real Estate",
+        "insiders": 2,
+        "price": 10.84,
+        "value": 2297857.0,
+        "delta_own": "+8%"
+      },
+      {
+        "filing_date": "2026-12-29",
+        "trade_date": "2026-12-29",
+        "ticker": "MITT",
+        "company": "Tpg Mortgage Investment Trust, Inc.",
+        "industry": "Real Estate Investment Trusts",
+        "insiders": 2,
+        "price": 4.38,
+        "value": 1240756.0,
+        "delta_own": "+52%"
+      },
       {
         "filing_date": "2026-12-29",
         "trade_date": "2026-12-28",
@@ -339,28 +378,6 @@
         "price": 41.52,
         "value": 174369.0,
         "delta_own": "+7%"
-      },
-      {
-        "filing_date": "2026-12-16",
-        "trade_date": "2026-12-14",
-        "ticker": "LOGC",
-        "company": "Contextlogic Holdings Inc.",
-        "industry": "Mining & Quarrying of Nonmetallic Minerals",
-        "insiders": 2,
-        "price": 14.72,
-        "value": 3255177.0,
-        "delta_own": "+35%"
-      },
-      {
-        "filing_date": "2026-12-16",
-        "trade_date": "2026-12-07",
-        "ticker": "BUSE",
-        "company": "First Busey Corp /Nv/",
-        "industry": "State Commercial Banks",
-        "insiders": 2,
-        "price": 24.38,
-        "value": 146300.0,
-        "delta_own": "+5%"
       }
     ],
     "congress_buy": null,
@@ -370,22 +387,22 @@
     "AMGN": {
       "qty": 14,
       "avg_cost": 473.93,
-      "last": 473.36,
-      "pnl_pct": -0.0012,
+      "last": 472.89,
+      "pnl_pct": -0.0022,
       "since": "2026-11-09"
     },
     "V": {
       "qty": 15,
       "avg_cost": 423.78,
-      "last": 444.51,
-      "pnl_pct": 0.0489,
+      "last": 443.11,
+      "pnl_pct": 0.0456,
       "since": "2026-11-24"
     },
     "PG": {
       "qty": 44,
       "avg_cost": 172.2,
-      "last": 173.93,
-      "pnl_pct": 0.0101,
+      "last": 173.85,
+      "pnl_pct": 0.0096,
       "since": "2026-11-24"
     },
     "XLE": {
@@ -398,25 +415,17 @@
     "XLV": {
       "qty": 35,
       "avg_cost": 178.3,
-      "last": 180.95,
-      "pnl_pct": 0.0149,
+      "last": 180.7,
+      "pnl_pct": 0.0135,
       "since": "2026-12-18"
     },
     "XLRE": {
       "qty": 146,
       "avg_cost": 44.27,
-      "last": 44.46,
-      "pnl_pct": 0.0042,
+      "last": 44.29,
+      "pnl_pct": 0.0004,
       "since": "2026-12-18"
     }
-  },
-  "day_moves": {
-    "AMGN": -0.0068,
-    "V": -0.0053,
-    "PG": -0.0079,
-    "XLE": -0.007,
-    "XLV": -0.0042,
-    "XLRE": -0.0091
   },
   "events": []
 }
