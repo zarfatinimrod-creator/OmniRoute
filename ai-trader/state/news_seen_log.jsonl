@@ -43392,3 +43392,16 @@
 {"key": "8c3fc8886fe3491a", "symbol": "INTC", "published": "2026-12-30T13:48:01+00:00", "first_seen": "2026-12-30T18:56:16.928076+00:00", "outcome": "stale"}
 {"key": "c9933b3bbcbc3c40", "symbol": "PANW", "published": "2026-12-30T18:49:48+00:00", "first_seen": "2026-12-30T18:56:16.928412+00:00", "outcome": "scored"}
 {"key": "a69e78f0ebcd69f6", "symbol": "PLTR", "published": "2026-12-30T17:50:00+00:00", "first_seen": "2026-12-30T18:56:56.984415+00:00", "outcome": "stale"}
+{"key": "431b93d9186430a5", "symbol": "LLY", "published": "2026-12-30T18:50:02+00:00", "first_seen": "2026-12-30T19:01:57.112537+00:00", "outcome": "scored"}
+{"key": "dd4cf1cb4511cac4", "symbol": "MSFT", "published": "2026-12-30T18:12:35+00:00", "first_seen": "2026-12-30T19:04:37.121002+00:00", "outcome": "stale"}
+{"key": "383706d1a5d577e2", "symbol": "GOOGL", "published": "2026-12-30T18:12:35+00:00", "first_seen": "2026-12-30T19:04:37.121437+00:00", "outcome": "stale"}
+{"key": "e283e233f824b145", "symbol": "AMZN", "published": "2026-12-30T18:12:35+00:00", "first_seen": "2026-12-30T19:04:37.121603+00:00", "outcome": "stale"}
+{"key": "a00d402b537ebaa7", "symbol": "TSLA", "published": "2026-12-30T19:00:41+00:00", "first_seen": "2026-12-30T19:04:37.121696+00:00", "outcome": "scored"}
+{"key": "738b435d19fdde6b", "symbol": "AMZN", "published": "2026-12-30T18:55:15+00:00", "first_seen": "2026-12-30T19:05:37.187210+00:00", "outcome": "scored"}
+{"key": "a0f5a0705be8a3a1", "symbol": "TSLA", "published": "2026-12-30T18:55:15+00:00", "first_seen": "2026-12-30T19:05:37.187240+00:00", "outcome": "scored"}
+{"key": "7e363ac93d1b0e80", "symbol": "BAC", "published": "2026-12-30T18:53:32+00:00", "first_seen": "2026-12-30T19:05:37.187387+00:00", "outcome": "scored"}
+{"key": "e38b977e3f5ad75f", "symbol": "NVDA", "published": "2026-12-30T19:00:36+00:00", "first_seen": "2026-12-30T19:06:57.181047+00:00", "outcome": "scored"}
+{"key": "298172c844510939", "symbol": "MU", "published": "2026-12-30T19:02:07+00:00", "first_seen": "2026-12-30T19:06:57.181230+00:00", "outcome": "scored"}
+{"key": "8f3dcfb10080d0a4", "symbol": "INTC", "published": "2026-12-30T18:59:03+00:00", "first_seen": "2026-12-30T19:07:17.243573+00:00", "outcome": "scored"}
+{"key": "c4d8c6436aee49c8", "symbol": "AMAT", "published": "2026-12-30T18:59:03+00:00", "first_seen": "2026-12-30T19:07:17.243622+00:00", "outcome": "scored"}
+{"key": "08fce590abf28c99", "symbol": "NFLX", "published": "2026-12-30T19:01:19+00:00", "first_seen": "2026-12-30T19:07:17.243651+00:00", "outcome": "scored"}
