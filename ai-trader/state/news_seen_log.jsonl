@@ -43117,3 +43117,4 @@
 {"key": "8e6008cbd943806e", "symbol": "LLY", "published": "2026-12-30T15:47:41+00:00", "first_seen": "2026-12-30T15:51:01.283399+00:00", "outcome": "scored"}
 {"key": "bac477131ac087b3", "symbol": "LLY", "published": "2026-12-30T15:42:06+00:00", "first_seen": "2026-12-30T15:51:01.283419+00:00", "outcome": "scored"}
 {"key": "4eb7bd13361d7929", "symbol": "TSLA", "published": "2026-12-30T15:30:04+00:00", "first_seen": "2026-12-30T15:52:21.290310+00:00", "outcome": "scored"}
+{"key": "77d6005d4623f5ab", "symbol": "AMD", "published": "2026-12-30T13:48:01+00:00", "first_seen": "2026-12-30T15:58:01.387205+00:00", "outcome": "stale"}
