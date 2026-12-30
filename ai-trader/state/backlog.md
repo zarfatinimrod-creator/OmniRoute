@@ -716,6 +716,11 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     channels for two weeks before ntfy is retired.
     2026-12-30 06:03 UTC: the morning summary refused a fourth morning in a row (exit 3, 429 code 42908); sent by
     PushNotification at 06:04 UTC. The Telegram variables are not set in this container yet (checked 06:03 UTC).
+    2026-12-30 OWNER DECISION (Nimrod, chat, answer ב to 'מה לעצור?' after he wrote 'תפסיק לעבוד'): quiet mode. The bot
+    keeps running every slot as before (paper money). The session stops repeating the Telegram question, starts no new
+    improvement work until he asks, and sends only the mandatory alerts (fills, stops, losses, regime/drawdown change, a
+    failure that stops the bot). The Telegram setup stays open on his side; when the two variables appear, the next slot
+    tests one delivery and says so once.
 
 91. [stocks][small, from the 89 gates] Two leftovers of the dividend path, none hit live yet ((a), a non-finite amount
     reaching cash, is done: merge 5ea1940b, 2026-12-06):
