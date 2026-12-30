@@ -43028,3 +43028,6 @@
 {"key": "b4b69b0f4066fc82", "symbol": "KO", "published": "2026-12-30T14:50:34+00:00", "first_seen": "2026-12-30T15:07:42.739312+00:00", "outcome": "scored"}
 {"key": "1e5570bce17ccd90", "symbol": "TSLA", "published": "2026-12-30T14:50:34+00:00", "first_seen": "2026-12-30T15:08:22.745611+00:00", "outcome": "scored"}
 {"key": "1cbb5ae0ca91337f", "symbol": "PG", "published": "2026-12-30T14:50:34+00:00", "first_seen": "2026-12-30T15:08:22.745693+00:00", "outcome": "scored"}
+{"key": "9b7796b056883efa", "symbol": "MSFT", "published": "2026-12-30T14:45:27+00:00", "first_seen": "2026-12-30T15:08:42.734313+00:00", "outcome": "scored"}
+{"key": "76b60363f7cab9b0", "symbol": "NVDA", "published": "2026-12-30T15:00:00+00:00", "first_seen": "2026-12-30T15:08:42.734338+00:00", "outcome": "scored"}
+{"key": "8dc164de369d4c9a", "symbol": "BRK-B", "published": "2026-12-30T14:50:34+00:00", "first_seen": "2026-12-30T15:08:42.734708+00:00", "outcome": "scored"}
