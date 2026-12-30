@@ -1,12 +1,12 @@
 {
-  "date": "2026-12-29",
-  "as_of_utc": "2026-12-29T06:04:03+00:00",
+  "date": "2026-12-30",
+  "as_of_utc": "2026-12-30T00:13:09+00:00",
   "market": {
     "is_open": true,
-    "regular_start_utc": "2026-12-29T00:00:00+00:00",
-    "regular_end_utc": "2026-12-29T23:59:00+00:00",
-    "last_trade_utc": "2026-12-29T06:03:57+00:00",
-    "price": 49000.85
+    "regular_start_utc": "2026-12-30T00:00:00+00:00",
+    "regular_end_utc": "2026-12-30T23:59:00+00:00",
+    "last_trade_utc": "2026-12-30T00:13:03+00:00",
+    "price": 48084.68
   },
   "equity": 93819.73,
   "cash": 93819.73,
@@ -14,14 +14,14 @@
   "return_since_start": -0.0618,
   "shadow_return_since_start": -0.0618,
   "baselines": {
-    "bench_since_start": -0.3353,
-    "equal_weight_since_start": -0.3353
+    "bench_since_start": -0.3477,
+    "equal_weight_since_start": -0.3477
   },
   "started": "2026-11-10",
   "regime": "risk_off",
   "dd_state": "normal",
   "drawdown": -0.0618,
-  "decided_now": true,
+  "decided_now": false,
   "weights": {
     "tsmom": 0.0,
     "xsmom": 0.0,
@@ -34,7 +34,7 @@
   },
   "pending": {
     "decision_date": "2026-12-28",
-    "status": "pending",
+    "status": "executed",
     "rebalance": false,
     "targets": {},
     "overrides": [],
@@ -42,24 +42,20 @@
     "preview_at_close": []
   },
   "executed": [],
-  "top_scores": {
-    "BTC-USD": -0.996
-  },
-  "bottom_scores": {
-    "BTC-USD": -0.996
-  },
+  "top_scores": null,
+  "bottom_scores": null,
   "stopped": [],
   "scorecard": {
-    "open": 75,
-    "evaluated": 51,
+    "open": 73,
+    "evaluated": 53,
     "quant_h7": {
-      "n": 34,
-      "hit_rate": 0.647,
+      "n": 35,
+      "hit_rate": 0.629,
       "avg_excess_up_calls": -0.1302
     },
     "quant_h30": {
-      "n": 17,
-      "hit_rate": 0.824,
+      "n": 18,
+      "hit_rate": 0.833,
       "avg_excess_up_calls": -0.3332
     }
   },
@@ -71,10 +67,9 @@
   "positions": {},
   "day_moves": {},
   "alert_channels": [
-    "ntfy"
+    "queued"
   ],
   "events": [
-    "השורה היומית של 2026-12-28 ב-Yahoo ריקה - היום נבנה מ-24 נרות שעתיים של Yahoo (close BTC-USD 48,964.55)",
-    "סגירה מתוקנת: ההחלטה של 2026-12-27 השתמשה בסגירה שההיסטוריה שינתה - BTC-USD +15.7bp (סף 5bp). לבדוק את market.close_source (סגירת ההחלטה נבנתה מנרות שעתיים, backlog 70)"
+    "אין שורה יומית של 2026-12-29 בנתונים (הנר האחרון הסופי הוא 2026-12-28) - אין החלטה בריצה הזו, הזמנה ממתינה עדיין מתמלאת, ריצה מאוחרת תנסה שוב"
   ]
 }
