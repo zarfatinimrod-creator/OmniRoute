@@ -13,6 +13,11 @@
 - אין כניסות שממתינות, ולכן לא נקראו חדשות ואין veto או shrink.
 - backlog 71(g): המקרה ה-14 ב-24 לילות, הלילה השני ברצף. נוספה שורה.
 
+### מילוי (01:07 UTC)
+- סנכרון: merge-tree יצא 0. `verify --book crypto` (exit 0): ALL CHAINS OK.
+- `cycle --book crypto` (rc 0): אין מילויים ואין fill_source. אין הזמנה ממתינה, כי ההחלטה של 12-28 כבר executed בלי יעדים.
+  - הבנייה של 12-29 נדחתה שוב (null_value). equity ‏93,819.73, ‏risk_off. ריצת הבוקר (06:03) תנסה שוב.
+
 ## קבצים ששונו
 - `state/*`, ‏`state/backlog.md` (71(g)), הלוג הזה
 
