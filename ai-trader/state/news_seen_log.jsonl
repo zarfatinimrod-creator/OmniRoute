@@ -43406,3 +43406,8 @@
 {"key": "c4d8c6436aee49c8", "symbol": "AMAT", "published": "2026-12-30T18:59:03+00:00", "first_seen": "2026-12-30T19:07:17.243622+00:00", "outcome": "scored"}
 {"key": "08fce590abf28c99", "symbol": "NFLX", "published": "2026-12-30T19:01:19+00:00", "first_seen": "2026-12-30T19:07:17.243651+00:00", "outcome": "scored"}
 {"key": "1d0ecf1846c42afb", "symbol": "BAC", "published": "2026-12-30T18:45:05+00:00", "first_seen": "2026-12-30T19:08:57.224420+00:00", "outcome": "scored"}
+{"key": "a44316ab61b9367a", "symbol": "MA", "published": "2026-12-30T19:03:51+00:00", "first_seen": "2026-12-30T19:12:17.297117+00:00", "outcome": "scored"}
+{"key": "70ec6b465ed8bbb3", "symbol": "GOOGL", "published": "2026-12-30T19:11:55+00:00", "first_seen": "2026-12-30T19:12:37.313842+00:00", "outcome": "scored"}
+{"key": "fe31b8ef1cd709fb", "symbol": "JPM", "published": "2026-12-30T19:02:52+00:00", "first_seen": "2026-12-30T19:12:37.314003+00:00", "outcome": "scored"}
+{"key": "e9fe0488028ddee4", "symbol": "PANW", "published": "2026-12-30T19:11:55+00:00", "first_seen": "2026-12-30T19:12:57.303563+00:00", "outcome": "scored"}
+{"key": "bd7b902a265bc86f", "symbol": "MSFT", "published": "2026-12-30T19:11:55+00:00", "first_seen": "2026-12-30T19:13:17.335572+00:00", "outcome": "scored"}
