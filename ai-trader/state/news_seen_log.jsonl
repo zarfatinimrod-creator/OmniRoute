@@ -44080,3 +44080,6 @@
 {"key": "fcc97240541ca387", "symbol": "MU", "published": "2026-12-31T14:21:28+00:00", "first_seen": "2026-12-31T14:50:21.892874+00:00", "outcome": "scored"}
 {"key": "53be9a4e743ab688", "symbol": "MSFT", "published": "2026-12-31T08:23:14+00:00", "first_seen": "2026-12-31T14:50:41.129661+00:00", "outcome": "stale"}
 {"key": "81d89acfa32fc869", "symbol": "ORCL", "published": "2026-12-31T14:20:49+00:00", "first_seen": "2026-12-31T14:51:21.136288+00:00", "outcome": "stale"}
+{"key": "2054cbc8678692ba", "symbol": "TXN", "published": "2026-12-31T13:45:00+00:00", "first_seen": "2026-12-31T14:54:41.303416+00:00", "outcome": "stale"}
+{"key": "9e20df77663287ca", "symbol": "ORCL", "published": "2026-12-31T11:00:00+00:00", "first_seen": "2026-12-31T14:55:41.942536+00:00", "outcome": "stale"}
+{"key": "ed658de1e099d89f", "symbol": "META", "published": "2026-12-31T11:00:00+00:00", "first_seen": "2026-12-31T14:57:01.257471+00:00", "outcome": "stale"}
