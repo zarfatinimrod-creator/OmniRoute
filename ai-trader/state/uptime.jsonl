@@ -8601,3 +8601,4 @@
 {"t": "2026-12-31T17:35:00+00:00", "ev": "mark", "sup": 31545, "hb": 6.7, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
 {"t": "2026-12-31T17:36:00+00:00", "ev": "mark", "sup": 31545, "hb": 6.9, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
 {"t": "2026-12-31T17:37:00+00:00", "ev": "mark", "sup": 31545, "hb": 6.9, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
+{"t": "2026-12-31T17:38:00+00:00", "ev": "mark", "sup": 31545, "hb": 6.4, "stop": null, "n": 0, "open": true, "blind": [], "dm": null, "left": null}
