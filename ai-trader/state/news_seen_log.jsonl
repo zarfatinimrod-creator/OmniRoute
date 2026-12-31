@@ -44111,3 +44111,5 @@
 {"key": "a6caaeef81dedf8c", "symbol": "AVGO", "published": "2026-12-31T13:55:01+00:00", "first_seen": "2026-12-31T15:04:21.398648+00:00", "outcome": "stale"}
 {"key": "8b1efa041c78a9f4", "symbol": "GS", "published": "2026-12-31T13:56:00+00:00", "first_seen": "2026-12-31T15:05:21.458919+00:00", "outcome": "stale"}
 {"key": "af830026b8e4f20a", "symbol": "GE", "published": "2026-12-31T13:51:00+00:00", "first_seen": "2026-12-31T15:05:41.544861+00:00", "outcome": "stale"}
+{"key": "22dc57e08426d6df", "symbol": "GOOGL", "published": "2026-12-31T15:00:00+00:00", "first_seen": "2026-12-31T15:09:01.623626+00:00", "outcome": "scored"}
+{"key": "7bae8bd68dd58734", "symbol": "META", "published": "2026-12-31T15:08:12+00:00", "first_seen": "2026-12-31T15:09:01.623660+00:00", "outcome": "scored"}
