@@ -1,12 +1,12 @@
 {
-  "date": "2026-12-30",
-  "as_of_utc": "2026-12-30T06:04:01+00:00",
+  "date": "2026-12-31",
+  "as_of_utc": "2026-12-31T00:13:09+00:00",
   "market": {
     "is_open": true,
-    "regular_start_utc": "2026-12-30T00:00:00+00:00",
-    "regular_end_utc": "2026-12-30T23:59:00+00:00",
-    "last_trade_utc": "2026-12-30T06:03:54+00:00",
-    "price": 48697.15
+    "regular_start_utc": "2026-12-31T00:00:00+00:00",
+    "regular_end_utc": "2026-12-31T23:59:00+00:00",
+    "last_trade_utc": "2026-12-31T00:13:05+00:00",
+    "price": 49956.38
   },
   "equity": 93819.73,
   "cash": 93819.73,
@@ -14,8 +14,8 @@
   "return_since_start": -0.0618,
   "shadow_return_since_start": -0.0618,
   "baselines": {
-    "bench_since_start": -0.3394,
-    "equal_weight_since_start": -0.3394
+    "bench_since_start": -0.3224,
+    "equal_weight_since_start": -0.3224
   },
   "started": "2026-11-10",
   "regime": "risk_off",
@@ -33,7 +33,7 @@
     "lowvol": 0.0
   },
   "pending": {
-    "decision_date": "2026-12-29",
+    "decision_date": "2026-12-30",
     "status": "pending",
     "rebalance": false,
     "targets": {},
@@ -43,23 +43,23 @@
   },
   "executed": [],
   "top_scores": {
-    "BTC-USD": -0.997
+    "BTC-USD": -0.995
   },
   "bottom_scores": {
-    "BTC-USD": -0.997
+    "BTC-USD": -0.995
   },
   "stopped": [],
   "scorecard": {
-    "open": 76,
-    "evaluated": 53,
+    "open": 77,
+    "evaluated": 55,
     "quant_h7": {
-      "n": 35,
-      "hit_rate": 0.629,
+      "n": 36,
+      "hit_rate": 0.611,
       "avg_excess_up_calls": -0.1302
     },
     "quant_h30": {
-      "n": 18,
-      "hit_rate": 0.833,
+      "n": 19,
+      "hit_rate": 0.842,
       "avg_excess_up_calls": -0.3332
     }
   },
@@ -71,9 +71,9 @@
   "positions": {},
   "day_moves": {},
   "alert_channels": [
-    "ntfy"
+    "queued"
   ],
   "events": [
-    "השורה היומית של 2026-12-29 ב-Yahoo ריקה - היום נבנה מ-24 נרות שעתיים של Yahoo (close BTC-USD 48,029.25)"
+    "השורה היומית של 2026-12-30 ב-Yahoo ריקה - היום נבנה מ-24 נרות שעתיים של Yahoo (close BTC-USD 49,749.52)"
   ]
 }
