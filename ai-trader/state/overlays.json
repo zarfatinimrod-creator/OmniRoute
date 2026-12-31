@@ -1,6 +1,17 @@
 {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "insider_cluster": [
+    {
+      "filing_date": "2026-12-31",
+      "trade_date": "2026-10-05",
+      "ticker": "AGMB",
+      "company": "Agomab Therapeutics Nv",
+      "industry": "Biological Products, (No Diagnostic Substances)",
+      "insiders": 3,
+      "price": 7.27,
+      "value": 698144.0,
+      "delta_own": "+209%"
+    },
     {
       "filing_date": "2026-12-30",
       "trade_date": "2026-12-29",
@@ -264,17 +275,6 @@
       "price": 17.73,
       "value": 473527.0,
       "delta_own": "+1%"
-    },
-    {
-      "filing_date": "2026-12-16",
-      "trade_date": "2026-12-15",
-      "ticker": "CE",
-      "company": "Celanese Corp",
-      "industry": "Plastic Material, Synth Resin/Rubber, Cellulos (No Glass)",
-      "insiders": 2,
-      "price": 41.52,
-      "value": 174369.0,
-      "delta_own": "+7%"
     }
   ],
   "congress_buy": null,

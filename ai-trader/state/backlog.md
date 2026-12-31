@@ -989,6 +989,10 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     the two reads - 2026-12-29 went 22 -> 2 rows, 2026-12-30 went 6 -> 14, 2026-12-31 went 2 -> 4 (ds 2026-12-29 vs
     2026-12-30 lines of state/earnings_alt.jsonl). A day read 'whole' is whole only for that moment's listing; any later
     use of this source to lift a blackout must take the union over several reads, not one read. Log-only, no trade changed.
+    Eleventh day (2026-12-31 close): Nasdaq unavailable for 12-30..2027-01-04 (no rebalance, nothing blocked). Second
+    calendar, ds 2026-12-31: all 6 days read whole (rows 0/16/1/0/0/5), alt_covers_unknown true, alt_would_blackout {},
+    3.9 s. The count moved again for days already read: 2026-12-30 went 6 -> 14 -> 0 over three reads, 2026-12-31 went
+    2 -> 4 -> 16. A day that has passed can drop to 0 rows, so a past day's listing is not evidence either way.
 101. [stocks][design, rule 4; from the 95(c)+(e) round-7 critic, 2026-12-20] Replace the anchor inference with
     located split dates. Today `_shows_split` guesses from one date's close move whether a stale listing was a real
     split, and seven rounds showed it cannot converge (95). The critic's design: (1) a split is an event (ratio,
