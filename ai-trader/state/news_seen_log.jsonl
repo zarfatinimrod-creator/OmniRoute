@@ -44330,3 +44330,6 @@
 {"key": "e87b913e43a51202", "symbol": "KO", "published": "2026-12-31T17:08:51+00:00", "first_seen": "2026-12-31T17:22:35.980203+00:00", "outcome": "scored"}
 {"key": "2f9c966ea2831135", "symbol": "MSFT", "published": "2026-12-31T17:08:51+00:00", "first_seen": "2026-12-31T17:23:15.955957+00:00", "outcome": "scored"}
 {"key": "299ea503f7377511", "symbol": "CRM", "published": "2026-12-31T17:10:43+00:00", "first_seen": "2026-12-31T17:28:33.355616+00:00", "outcome": "scored"}
+{"key": "5439f2d5a6cd990b", "symbol": "NVDA", "published": "2026-12-31T17:30:02+00:00", "first_seen": "2026-12-31T17:34:13.487799+00:00", "outcome": "scored"}
+{"key": "4d9508728df17cd6", "symbol": "GOOGL", "published": "2026-12-31T17:30:02+00:00", "first_seen": "2026-12-31T17:34:13.487957+00:00", "outcome": "scored"}
+{"key": "d1754643ee5c841f", "symbol": "AMZN", "published": "2026-12-31T17:30:02+00:00", "first_seen": "2026-12-31T17:34:13.488022+00:00", "outcome": "scored"}
