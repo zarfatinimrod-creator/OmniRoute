@@ -14,6 +14,11 @@
 - אין כניסות שממתינות, ולכן לא נקראו חדשות ואין veto או shrink.
 - backlog 71(g): נוספה שורה ל-12-30 ("no case").
 
+### מילוי (01:07 UTC)
+- סנכרון: merge-tree יצא 0. `verify --book crypto` (exit 0): ALL CHAINS OK.
+- `cycle --book crypto` (rc 0): אין מילויים ואין fill_source. ההחלטה של 12-30 עברה ל-executed בלי יעדים (risk_off), כך שאין פקודה למלא.
+  - equity ‏93,819.73 (-6.18%), normal. ההתראה נכנסה לתור בגלל שעות השקט.
+
 ## קבצים ששונו
 - `state/crypto/*`, `state/backlog.md` (71(g))
 - הלוג הזה
