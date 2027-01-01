@@ -558,6 +558,8 @@ effects of 33, 34 and 35 are covered by the news hold for as long as it lasts. O
     2026-12-30: decided on time at 00:12 UTC on 12-31, from the hourly rebuild (close BTC-USD 49,749.52), so no case.
     The 06:03 run rebuilt 12-30 again from hourly bars, close 49,947.93 (+39.9bp vs the deciding read); no revised_close
     event (that check waits for the daily row, still empty). Decision unchanged: risk_off, no targets.
+    2026-12-31 (fifteenth case): '[cycle] backlog 71: no hourly rebuild of 2026-12-31 - BTC-USD null_value (1 tries,
+    0.1 s)' at 00:12 UTC on 2027-01-01; no decision that run. Fifteen cases in twenty-six nights. Book in cash, risk_off.
 66. [news][rule 4] An engine whose lock call fails (not a held lock) runs unlocked and checks the stops, as before;
     the quant-critic (gate of 2026-11-11) recommends that such an engine opens no new position ("no_lock" in
     `_buys_blocked`), which removes a double-buy risk. A new check: log mode first, then rule 4 and the owner.
