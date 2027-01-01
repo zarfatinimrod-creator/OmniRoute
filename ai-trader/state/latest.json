@@ -1,14 +1,14 @@
 {
   "date": "2026-12-31",
-  "as_of_utc": "2026-12-31T21:27:20+00:00",
+  "as_of_utc": "2027-01-01T14:52:42+00:00",
   "market": {
     "is_open": false,
     "regular_start_utc": "2026-12-31T14:30:00+00:00",
     "regular_end_utc": "2026-12-31T21:00:00+00:00",
     "last_trade_utc": "2026-12-31T21:00:00+00:00",
-    "price": 723.38
+    "price": 723.41
   },
-  "equity": 96229.78,
+  "equity": 96227.98,
   "cash": 59101.34,
   "gross": 0.3858,
   "return_since_start": -0.0377,
@@ -21,7 +21,7 @@
   "regime": "risk_on",
   "dd_state": "normal",
   "drawdown": -0.0538,
-  "decided_now": true,
+  "decided_now": false,
   "weights": {
     "tsmom": 0.25,
     "xsmom": 0.25,
@@ -49,25 +49,8 @@
     "preview_at_close": []
   },
   "executed": [],
-  "top_scores": {
-    "PANW": 0.843,
-    "AMGN": 0.735,
-    "CSCO": 0.652,
-    "TXN": 0.635,
-    "PG": 0.626,
-    "V": 0.6,
-    "COP": 0.58,
-    "BRK-B": 0.577,
-    "AMD": 0.571,
-    "LMT": 0.569
-  },
-  "bottom_scores": {
-    "NOW": -0.795,
-    "MNDY": -0.775,
-    "NKE": -0.771,
-    "ADBE": -0.744,
-    "WIX": -0.704
-  },
+  "top_scores": null,
+  "bottom_scores": null,
   "stopped": [],
   "scorecard": {
     "open": 2306,
@@ -408,8 +391,8 @@
     "XLE": {
       "qty": 60,
       "avg_cost": 59.25,
-      "last": 62.77,
-      "pnl_pct": 0.0594,
+      "last": 62.74,
+      "pnl_pct": 0.0589,
       "since": "2026-12-18"
     },
     "XLV": {
