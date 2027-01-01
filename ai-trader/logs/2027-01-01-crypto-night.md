@@ -13,6 +13,12 @@
 - אין כניסות שממתינות, ולכן לא נקראו חדשות ואין veto או shrink.
 - backlog 71(g): המקרה ה-15 ב-26 לילות. נוספה שורה.
 
+### מילוי (01:07 UTC)
+- סנכרון: merge-tree יצא 0. `verify --book crypto` (exit 0): ALL CHAINS OK.
+- `cycle --book crypto` (rc 0): decided_now true. היום של 12-31 נבנה מ-24 נרות שעתיים (close BTC-USD 49,315.76). החלטה 2026-12-31: risk_off, בלי יעדים. אין מילויים ואין fill_source.
+  - אותה ריצה סימנה revised_close: הסגירה שעליה הוחלט 12-30 (מנרות שעתיים) תוקנה ב-‎+37.9bp (סף 5bp, backlog 70). ההחלטה לא משתנה: risk_off, בלי יעדים. נרשם ב-backlog 71(g).
+  - equity ‏93,819.73 (-6.18%), normal. ההתראה נכנסה לתור בגלל שעות השקט.
+
 ## קבצים ששונו
 - `state/crypto/*`, `state/backlog.md` (71(g))
 - הלוג הזה
