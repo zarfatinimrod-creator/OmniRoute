@@ -23,7 +23,7 @@
 - `cycle --book crypto` (rc 0): decided_now true. היום של 2027-01-01 נבנה מ-24 נרות שעתיים של Yahoo (close BTC-USD ‏47,322.06) והוחלט.
   - ההחלטה של 2027-01-01: pending, rebalance false, בלי יעדים. regime risk_off, התיק במזומן, equity ‏93,819.73 (-6.18%).
 - `summary --book crypto --send` יצא 2: נשלח ב-ntfy, עם פריט דחוף אחד: `2 skipped runs in 24 h (last: null_value)` (ריצות 00:12 ו-01:07 שנדחו, backlog 71). newest ‏2027-01-02T01:08:05+00:00.
-  - ntfy קיבל את הסיכום הבוקר, אחרי ארבעה בקרים של 429. לכן לא נשלח PushNotification.
+  - ntfy קיבל את הסיכום הבוקר, אחרי שישה בקרים ברצף של 429 (27/12 עד 1/1). לכן לא נשלח PushNotification.
 - `postmortem`: pending 0.
 - לוח הבקרה רוענן: dataset גרסה 328, blob ‏2992c493c7ae89ca6386b17ac799dbd8, ה-blob הישן נמחק.
 
