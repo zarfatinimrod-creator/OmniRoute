@@ -1,12 +1,12 @@
 {
-  "date": "2027-01-01",
-  "as_of_utc": "2027-01-01T06:04:04+00:00",
+  "date": "2027-01-02",
+  "as_of_utc": "2027-01-02T00:13:10+00:00",
   "market": {
     "is_open": true,
-    "regular_start_utc": "2027-01-01T00:00:00+00:00",
-    "regular_end_utc": "2027-01-01T23:59:00+00:00",
-    "last_trade_utc": "2027-01-01T06:03:59+00:00",
-    "price": 49159.98
+    "regular_start_utc": "2027-01-02T00:00:00+00:00",
+    "regular_end_utc": "2027-01-02T23:59:00+00:00",
+    "last_trade_utc": "2027-01-02T00:13:05+00:00",
+    "price": 46900.03
   },
   "equity": 93819.73,
   "cash": 93819.73,
@@ -14,8 +14,8 @@
   "return_since_start": -0.0618,
   "shadow_return_since_start": -0.0618,
   "baselines": {
-    "bench_since_start": -0.3332,
-    "equal_weight_since_start": -0.3332
+    "bench_since_start": -0.3638,
+    "equal_weight_since_start": -0.3638
   },
   "started": "2026-11-10",
   "regime": "risk_off",
@@ -46,16 +46,16 @@
   "bottom_scores": null,
   "stopped": [],
   "scorecard": {
-    "open": 78,
-    "evaluated": 57,
+    "open": 76,
+    "evaluated": 59,
     "quant_h7": {
-      "n": 37,
-      "hit_rate": 0.595,
+      "n": 38,
+      "hit_rate": 0.579,
       "avg_excess_up_calls": -0.1302
     },
     "quant_h30": {
-      "n": 20,
-      "hit_rate": 0.85,
+      "n": 21,
+      "hit_rate": 0.857,
       "avg_excess_up_calls": -0.3332
     }
   },
@@ -67,9 +67,9 @@
   "positions": {},
   "day_moves": {},
   "alert_channels": [
-    "ntfy"
+    "queued"
   ],
   "events": [
-    "השורה היומית של 2026-12-31 ב-Yahoo ריקה - היום נבנה מ-24 נרות שעתיים של Yahoo (close BTC-USD 49,315.76)"
+    "אין שורה יומית של 2027-01-01 בנתונים (הנר האחרון הסופי הוא 2026-12-31) - אין החלטה בריצה הזו, הזמנה ממתינה עדיין מתמלאת, ריצה מאוחרת תנסה שוב"
   ]
 }
