@@ -1,0 +1,180 @@
+{
+  "format": 1,
+  "game": "margin-line",
+  "baseSeed": "margin-line-levels-v1",
+  "nodeBudget": 400000,
+  "maxGrade": 999,
+  "pools": {
+    "4-plain": {
+      "size": 4,
+      "count": 40,
+      "noMarks": true,
+      "minFrac": 0.5,
+      "maxFrac": 0.75
+    },
+    "4-marked": {
+      "size": 4,
+      "count": 40,
+      "needMarks": true,
+      "minFrac": 0.5,
+      "maxFrac": 0.8
+    },
+    "4": {
+      "size": 4,
+      "count": 60,
+      "minFrac": 0.55,
+      "maxFrac": 0.8
+    },
+    "5e": {
+      "size": 5,
+      "count": 60,
+      "extraMarks": 1,
+      "minFrac": 0.5,
+      "maxFrac": 0.8
+    },
+    "5": {
+      "size": 5,
+      "count": 60,
+      "minFrac": 0.55,
+      "maxFrac": 0.8
+    },
+    "6e": {
+      "size": 6,
+      "count": 60,
+      "extraMarks": 1,
+      "minFrac": 0.5,
+      "maxFrac": 0.8
+    },
+    "6": {
+      "size": 6,
+      "count": 90,
+      "minFrac": 0.5,
+      "maxFrac": 0.8
+    },
+    "7e": {
+      "size": 7,
+      "count": 60,
+      "extraMarks": 1,
+      "minFrac": 0.5,
+      "maxFrac": 0.8
+    },
+    "7": {
+      "size": 7,
+      "count": 90,
+      "minFrac": 0.5,
+      "maxFrac": 0.8
+    }
+  },
+  "chapters": [
+    {
+      "name": "6H",
+      "slots": [
+        {
+          "pool": "4-plain",
+          "count": 3,
+          "grades": [
+            3,
+            4
+          ]
+        },
+        {
+          "pool": "4-marked",
+          "count": 1,
+          "grades": [
+            4,
+            6
+          ]
+        },
+        {
+          "pool": "4",
+          "count": 8,
+          "grades": [
+            4,
+            110
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4H",
+      "slots": [
+        {
+          "pool": "5e",
+          "count": 12,
+          "grades": [
+            4,
+            215
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2H",
+      "slots": [
+        {
+          "pool": "5",
+          "count": 6,
+          "grades": [
+            7,
+            215
+          ]
+        },
+        {
+          "pool": "6e",
+          "count": 6,
+          "grades": [
+            100,
+            320
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HB",
+      "slots": [
+        {
+          "pool": "6",
+          "count": 12,
+          "grades": [
+            100,
+            620
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2B",
+      "slots": [
+        {
+          "pool": "6",
+          "count": 6,
+          "grades": [
+            200,
+            520
+          ]
+        },
+        {
+          "pool": "7e",
+          "count": 6,
+          "grades": [
+            400,
+            800
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4B",
+      "slots": [
+        {
+          "pool": "7",
+          "count": 12,
+          "grades": [
+            500,
+            999
+          ]
+        }
+      ]
+    }
+  ]
+}

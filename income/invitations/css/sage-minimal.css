@@ -1,0 +1,19 @@
+/* sage-minimal: sage wall, soft ivory card, three sunrise arcs, Rubik */
+body.tpl-sage-minimal {
+  --paper: #dce3d6; --ink: #23382c; --muted: #5f7466; --accent: #c9774f; --hero: #2f4a3a;
+  --s-name: 124; --s-title: 32; --s-invite: 34; --s-opening: 28;
+}
+.tpl-sage-minimal .card { border-radius: calc(var(--u) * 46); background: #f8f8f3; box-shadow: 0 calc(var(--u) * 18) calc(var(--u) * 60) rgba(47,74,58,.14); }
+.tpl-sage-minimal .name { font-weight: 500; color: var(--hero); letter-spacing: -.01em; }
+.tpl-sage-minimal .title { font-weight: 500; letter-spacing: .18em; color: var(--accent); }
+.tpl-sage-minimal .invite, .tpl-sage-minimal .opening, .tpl-sage-minimal .bsd, .tpl-sage-minimal .address { font-weight: 300; }
+.tpl-sage-minimal .subtitle { font-weight: 400; }
+.tpl-sage-minimal .weekday { font-weight: 500; }
+.tpl-sage-minimal .date { font-weight: 300; letter-spacing: .1em; }
+.tpl-sage-minimal .heb { font-weight: 300; }
+.tpl-sage-minimal .time { font-weight: 600; }
+.tpl-sage-minimal .label { font-weight: 300; }
+.tpl-sage-minimal .venue { font-weight: 500; }
+.tpl-sage-minimal .host { font-weight: 300; }
+.tpl-sage-minimal .host .hk { font-weight: 500; color: var(--accent); }
+.tpl-sage-minimal .closing { font-weight: 500; color: var(--hero); }

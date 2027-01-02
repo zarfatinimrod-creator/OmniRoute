@@ -1,0 +1,40 @@
+{
+  "id": "006-balance",
+  "number": 6,
+  "format": "balance",
+  "difficulty": "easy",
+  "headline": "HOW HEAVY IS|*THE SQUARE?*",
+  "hook": "How heavy is the square?",
+  "question_lines": [
+    "All three scales are balanced.",
+    "The first two give you clues."
+  ],
+  "puzzle": {
+    "scales": [
+      {"left": ["tri", "tri"], "right": ["sq", 2]},
+      {"left": ["sq"], "right": ["tri", 3]},
+      {"left": ["sq"], "right": ["?"]}
+    ],
+    "steps": [
+      {"scale": 1, "glow": true},
+      {"scale": 0, "left": ["tri", "tri"], "right": ["tri", 3, 2]},
+      {"scale": 0, "left": ["tri"], "right": [3, 2]},
+      {"scale": 2, "left": ["sq"], "right": [8]}
+    ]
+  },
+  "countdown_s": 6,
+  "answer": 8,
+  "answer_display": "8",
+  "answer_say": "The square weighs 8.",
+  "explanation_lines": [
+    {"text": "Scale 2: square = triangle + 3.", "step": 1},
+    {"text": "Swap that into the first scale.", "step": 2},
+    {"text": "Take a triangle off each side.", "step": 3},
+    "3 plus 2: a triangle weighs 5.",
+    {"text": "So the square is 5 plus 3: 8.", "step": 4}
+  ],
+  "seed": 606,
+  "title": "How much does the square weigh?",
+  "teaser": "Two triangles balance a square and a 2. A square balances a triangle and a 3. How heavy is the square?",
+  "proof": "2t = s + 2 and s = t + 3, so 2t = t + 5, t = 5, s = 8. An exhaustive search of whole weights 1 to 50 finds only this pair, and every explanation step shown on the scale is checked to balance."
+}

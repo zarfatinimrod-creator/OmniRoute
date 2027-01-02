@@ -1,0 +1,15 @@
+{
+  "event": "kids_birthday",
+  "template": "balloons",
+  "package": "both",
+  "rush": true,
+  "names": ["מיכל"],
+  "gender": "f",
+  "age": "6",
+  "date": "2027-05-05",
+  "schedule": [{"time": "16:30", "label": ""}],
+  "venue": "פארק הדוגמה",
+  "address": "רחוב הדוגמה 10, חולון",
+  "note": "נא לאשר הגעה עד 01.05",
+  "client": {"name": "דוגמה"}
+}

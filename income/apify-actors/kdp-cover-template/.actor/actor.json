@@ -1,0 +1,18 @@
+{
+  "actorSpecification": 1,
+  "name": "kdp-cover-template-spine-calculator",
+  "title": "KDP Cover Template & Spine Width Calculator",
+  "description": "Exact KDP cover sizes for paperbacks and hardcovers: spine width from page count and paper, full-wrap size with bleed, safe areas, a keep-clear barcode zone, black-ink printing cost, royalty and lowest list price. PDF and 300 DPI PNG templates with guides, one row per book.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "defaultMemoryMbytes": 1024,
+  "minMemoryMbytes": 512,
+  "maxMemoryMbytes": 2048,
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

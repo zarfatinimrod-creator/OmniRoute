@@ -1,0 +1,35 @@
+{
+  "decision_date": "2027-01-01",
+  "status": "pending",
+  "rebalance": false,
+  "exits_only": true,
+  "targets": {},
+  "targets_raw": {},
+  "stopped_shadow": [],
+  "shadow_hold": {},
+  "stopped": [],
+  "overrides": [],
+  "earnings_blackout": {},
+  "preview_at_close": [],
+  "new_entries": [],
+  "logged_at": "2027-01-02T06:03:45+00:00",
+  "exec_ts": "2027-01-02T07:00:00+00:00",
+  "decision_close": {
+    "BTC-USD": 47322.05859375
+  },
+  "hourly_rebuild": {
+    "bar": "2027-01-01",
+    "source": "yahoo_1h",
+    "hours": 24,
+    "inserted": true,
+    "symbols": {
+      "BTC-USD": {
+        "open": 49315.76171875,
+        "high": 49596.16015625,
+        "low": 47008.41015625,
+        "close": 47322.05859375,
+        "volume": 4237633536.0
+      }
+    }
+  }
+}

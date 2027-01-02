@@ -1,0 +1,122 @@
+{
+  "actorSpecification": 1,
+  "title": "One row per puzzle",
+  "fields": {
+    "type": "object",
+    "properties": {
+      "number": {
+        "type": "integer",
+        "title": "Puzzle number",
+        "description": "Number printed on the puzzle page."
+      },
+      "type": {
+        "type": "string",
+        "title": "Type",
+        "enum": [
+          "sudoku",
+          "word-search",
+          "nonogram"
+        ],
+        "description": "sudoku, word-search or nonogram."
+      },
+      "level": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "title": "Level",
+        "description": "Sudoku 1-10 by hardest technique needed; nonogram 1-5; null for word search."
+      },
+      "techniques": {
+        "type": "array",
+        "title": "Techniques",
+        "description": "Sudoku: the solving techniques the puzzle needs."
+      },
+      "page": {
+        "type": "integer",
+        "title": "Page",
+        "description": "Page of the puzzle in the interior PDF."
+      },
+      "solutionPage": {
+        "type": "integer",
+        "title": "Solution page",
+        "description": "Page of its answer."
+      },
+      "fingerprint": {
+        "type": "string",
+        "title": "Fingerprint",
+        "description": "Hash that is the same for a puzzle and its turned or mirrored copies; used to keep puzzles unique."
+      },
+      "title": {
+        "type": "string",
+        "title": "Title",
+        "description": "Word list title, picture name, or sudoku level."
+      },
+      "puzzle": {
+        "type": [
+          "string",
+          "object"
+        ],
+        "title": "Puzzle",
+        "description": "Sudoku: 81 digits, 0 for empty. Word search: grid rows, printed words and hidden forms. Nonogram: size and clues."
+      },
+      "solution": {
+        "type": [
+          "string",
+          "array"
+        ],
+        "title": "Solution",
+        "description": "Sudoku: 81 digits. Word search: each word with row, column (from 1) and direction. Nonogram: rows of # and .."
+      }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Puzzles",
+      "transformation": {
+        "fields": [
+          "number",
+          "type",
+          "level",
+          "title",
+          "page",
+          "solutionPage",
+          "techniques"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "number": {
+            "label": "No.",
+            "format": "number"
+          },
+          "type": {
+            "label": "Type",
+            "format": "text"
+          },
+          "level": {
+            "label": "Level",
+            "format": "number"
+          },
+          "title": {
+            "label": "Title",
+            "format": "text"
+          },
+          "page": {
+            "label": "Page",
+            "format": "number"
+          },
+          "solutionPage": {
+            "label": "Answer page",
+            "format": "number"
+          },
+          "techniques": {
+            "label": "Techniques",
+            "format": "array"
+          }
+        }
+      }
+    }
+  }
+}

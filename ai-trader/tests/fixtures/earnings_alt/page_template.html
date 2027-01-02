@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<title>Earnings Calendar - Yahoo Finance</title>
+</head>
+<body>
+<!-- Synthetic test fixture (tests/test_earnings_alt.py), not a copy of Yahoo content: the markup and the JSON nesting
+     follow the per-day earnings calendar page as read on 2026-12-29 (finance.yahoo.com/calendar/earnings?day=...).
+     The test fills the two placeholders: the rows block, and the per-day count block of the served week. -->
+<div id="app"><table><tr><td>rendered table left out</td></tr></table></div>
+<script type="application/json" data-sveltekit-fetched data-url="/xhr/config?name=services" data-hash="1mg5egw" data-ttl="120">{"status":200,"statusText":"OK","headers":{},"body":"{\"services\":{\"ticker\":\"not a calendar\"}}"}</script>
+<script type="application/json" data-sveltekit-fetched data-url="https://query1.finance.yahoo.com/v1/finance/visualization?lang=en-US&amp;region=US&amp;crumb=TESTCRUMB" data-hash="u9vuuh">@@ROWS_JSON@@</script>
+<script type="application/json" data-sveltekit-fetched data-url="https://query1.finance.yahoo.com/v7/finance/quote?symbols=BTC-USD%2CCL%3DF&amp;lang=en-US&amp;region=US" data-hash="1ibomen" data-ttl="30">{"status":200,"statusText":"OK","headers":{},"body":"{\"quoteResponse\":{\"result\":[{\"symbol\":\"BTC-USD\"}],\"error\":null}}"}</script>
+<script type="application/json" data-sveltekit-fetched data-url="https://query1.finance.yahoo.com/v1/finance/visualization?lang=en-US&amp;region=US&amp;crumb=TESTCRUMB" data-hash="1bw0fx0">@@COUNT_JSON@@</script>
+<script>window.__fixture = "a script that is not JSON";</script>
+</body>
+</html>

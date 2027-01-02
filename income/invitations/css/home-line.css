@@ -1,0 +1,14 @@
+/* home-line: warm white, one continuous line drawing of a house, Rubik + Assistant */
+body.tpl-home-line {
+  --paper: #f8f4ec; --ink: #2f2a26; --muted: #7a6f66; --accent: #c0623b; --hero: #2f2a26;
+  --s-name: 124; --s-title: 34; --s-invite: 35; --s-opening: 29;
+}
+.tpl-home-line .name { font-weight: 600; color: var(--hero); letter-spacing: -.01em; }
+.tpl-home-line .title { font-weight: 600; letter-spacing: .14em; color: var(--accent); }
+.tpl-home-line .invite, .tpl-home-line .opening, .tpl-home-line .address { font-weight: 300; }
+.tpl-home-line .weekday { font-weight: 700; }
+.tpl-home-line .date { letter-spacing: .08em; }
+.tpl-home-line .time { font-weight: 700; }
+.tpl-home-line .venue { font-family: var(--f-display); font-weight: 500; }
+.tpl-home-line .host .hk { font-weight: 700; color: var(--accent); }
+.tpl-home-line .closing { font-family: var(--f-display); font-weight: 500; color: var(--accent); }
